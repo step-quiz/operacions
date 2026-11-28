@@ -234,6 +234,16 @@ export function pasEA(expr, tipus, dues) {
     return { ...comu, ...pas, nota: TEXTOS_PASSOS.notes.polinomi };
 }
 
+/**
+ * El nivell de la «Resolució pas a pas» (resolucio.html?activitat=expressions-algebraiques, decisió 31) d'una
+ * pregunta: 1 reduir, 2 producte de monomis, 3–5 treure parèntesis (nivells 1–3), 6 binomis (nivells 1–2),
+ * 7 binomis amb més termes (nivell 3).
+ */
+export function nivellResolucioEA(tipus, nivell) {
+    const n = Math.min(3, Math.max(1, Number(nivell) || 1));
+    return { reduir: 1, monomis: 2, distributiva: 2 + n, binomis: n === 3 ? 7 : 6 }[tipus] || 1;
+}
+
 /** Una pregunta nova: { tipus, expr, tex, text, passos }. */
 export function generaPreguntaEA(tipus, nivell, dues = false) {
     const n = Math.min(3, Math.max(1, nivell));

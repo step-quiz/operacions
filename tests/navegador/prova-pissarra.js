@@ -629,6 +629,17 @@ function engegaServidor() {
                 'resolucio.html?activitat=cilindres&nivell=2'
             );
             await cf.close();
+            // Expressions algebraiques (decisió 31): «Mira com es resol» porta al nivell del tipus i del nivell de la
+            // pregunta, i amb dues lletres, &lletres=2
+            const ea = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
+            await ea.goto(BASE + '/expressions-algebraiques.html?totaloperations=3&tipus=binomis&nivell=3&lletres=2');
+            await ea.waitForSelector('#jp-joc .jp-enllac');
+            eq(
+                'expressions algebraiques, binomis del nivell 3 amb x i y → «Mira com es resol» del nivell 7, &lletres=2',
+                await ea.getAttribute('#jp-joc .jp-enllac', 'href'),
+                'resolucio.html?activitat=expressions-algebraiques&nivell=7&lletres=2'
+            );
+            await ea.close();
             // El número de l'exercici (decisió 29): a l'adreça; el mateix número, el mateix exercici (també en una
             // pàgina nova, després d'haver fet altres exercicis); «Copia l'enllaç d'aquest exercici» el copia
             for (const [act, nv] of [
@@ -637,6 +648,7 @@ function engegaServidor() {
                 ['mcd-mcm', 1],
                 ['formules-steam', null],
                 ['prioritat', 7],
+                ['expressions-algebraiques', '6&lletres=2'],
             ]) {
                 const pa = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
                 await pa.goto(BASE + `/resolucio.html?activitat=${act}` + (nv ? `&nivell=${nv}` : ''));
@@ -671,6 +683,12 @@ function engegaServidor() {
                     /&exercici=\d+$/.test(adreca) && n === n2 && g1 === g2,
                     `${adreca} ${n} ${n2}`
                 );
+                if (act === 'expressions-algebraiques')
+                    ok(
+                        'expressions algebraiques: &lletres=2 es queda a l’adreça i l’exercici té x i y',
+                        /&lletres=2&exercici=\d+$/.test(adreca) && /y/.test(JSON.parse(g1)[0][1].join('')),
+                        adreca
+                    );
                 ok(
                     `${act}: «Copia l'enllaç d'aquest exercici» copia l'adreça amb el número`,
                     copiat === 'Copiat ✓' || copiat.includes(`exercici=${n}`),
@@ -751,6 +769,9 @@ function engegaServidor() {
                 // Potències: el quocient amb el detall dels factors tatxats (portàtil) i la base negativa (mòbil)
                 ['potencies', 'portàtil', { width: 1366, height: 768 }, 2],
                 ['potencies', 'mòbil', { width: 375, height: 740 }, 4],
+                // Expressions algebraiques: binomis amb un menys davant (portàtil) i el −1 que no s'escriu (mòbil)
+                ['expressions-algebraiques', 'portàtil', { width: 1366, height: 768 }, 7],
+                ['expressions-algebraiques', 'mòbil', { width: 375, height: 740 }, 4],
             ]) {
                 const nom = `${act}, ${lloc}`;
                 const p = await navegador.newPage({ viewport });
@@ -899,7 +920,7 @@ function engegaServidor() {
             eq(
                 'sense activitat, el portal té una targeta per activitat',
                 await p.$$eval('.targeta', ts => ts.length),
-                10
+                11
             );
             ok(
                 'cada targeta té la fórmula d’exemple dibuixada amb KaTeX (o l’esquema, a cilindres), els nivells, «Mira com es resol» i «Copia l’enllaç»',
@@ -936,7 +957,8 @@ function engegaServidor() {
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=factoritzar"]')) &&
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=mcd-mcm"]')) &&
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=enters"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=potencies"]'))
+                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=potencies"]')) &&
+                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=expressions-algebraiques"]'))
             );
             await p.close();
         }
@@ -1004,6 +1026,57 @@ function engegaServidor() {
                 })
             );
             await p.close();
+
+            // Les fletxes (decisió 31): un producte de binomis, una fletxa nova per pas; cada arc surt de damunt (o de
+            // sota) de la seva peça i hi arriba; les del segon terme, per sota
+            {
+                const pf = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
+                await pf.goto(BASE + '/resolucio.html?activitat=expressions-algebraiques&nivell=6&exercici=4242');
+                await pf.waitForFunction(() => window.resolucio && window.resolucio.pissarra);
+                const lliureF = () => pf.waitForFunction(() => !window.resolucio.pissarra.ocupat);
+                const fletxes = () =>
+                    pf.evaluate(() =>
+                        [...document.querySelectorAll('.pis-capa .pis-fletxa')].map(g => {
+                            const [de, a] = g.getAttribute('data-f').split('>');
+                            const q = k => document.querySelector(`.pis-capa [data-k="${k}"]`).getBoundingClientRect();
+                            const arc = g.querySelector('path').getBoundingClientRect();
+                            const [qd, qa] = [q(de), q(a)];
+                            return {
+                                actual: g.classList.contains('pis-fletxa-actual'),
+                                surt:
+                                    arc.left <= (qd.left + qd.right) / 2 + 2 &&
+                                    arc.right >= (qa.left + qa.right) / 2 - 2,
+                                damunt: arc.top < Math.min(qd.top, qa.top),
+                                sota: arc.bottom > Math.max(qd.bottom, qa.bottom),
+                            };
+                        })
+                    );
+                const vistes = [];
+                for (let k = 0; k < 4; k++) {
+                    await pf.evaluate(() => window.resolucio.pissarra.seguent());
+                    await lliureF();
+                    vistes.push(await fletxes());
+                }
+                ok(
+                    'fletxes: una de nova per pas (1, 2, 3, 4), la darrera ressaltada, i cada arc va de la seva peça a l’altra',
+                    vistes.map(v => v.length).join() === '1,2,3,4' &&
+                        vistes.every(v => v.filter(f => f.actual).length === 1 && v[v.length - 1].actual) &&
+                        vistes.every(v => v.every(f => f.surt)),
+                    JSON.stringify(vistes)
+                );
+                ok(
+                    'fletxes: les del primer terme, per damunt; les del segon, per sota',
+                    vistes[3].slice(0, 2).every(f => f.damunt) && vistes[3].slice(2).every(f => f.sota),
+                    JSON.stringify(vistes[3])
+                );
+                await pf.evaluate(() => window.resolucio.pissarra.salta(0));
+                await provaPasCongelat(pf, '#pissarra', 'expressions algebraiques, la primera fletxa', () =>
+                    pf.evaluate(() => {
+                        window.resolucio.pissarra.seguent();
+                    })
+                );
+                await pf.close();
+            }
 
             // «Vull comprovar la solució» (decisió 30): només a l'últim pas; afegeix dos passos i hi va
             for (const activitat of ['equacions', 'inequacions']) {

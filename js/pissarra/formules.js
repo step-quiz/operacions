@@ -284,10 +284,13 @@ export function enLinies(inici, peces, { ample = AMPLE_LINIA, sagnat = '\\qquad 
  *                                     l'anterior; final: true és classe 'final' (el resultat);
  *   · extra: { reanomena, copia }    per als símbols que vénen de fora de les línies (p. ex. d'un
  *                                     esquema SVG d'una altra fila): s'afegeixen tal qual al pas;
+ *   · fletxes: [{ de, a, sota }]     fletxes dibuixades d'una peça a una altra de les línies de més
+ *                                     amunt (refs com les velles; sota: per sota de la línia; decisió 31);
  *   · cursor, anunci                 passen tal qual al pas;
  *   · id, detall                     vegeu el detall a demanda.
- * canvia(linia, text, { classe }) canvia l'última línia sense escriure'n cap de nova (p. ex. per marcar
- * l'operació que es farà). clau(r, id) diu quina clau tindrà la peça id a la línia r (mentre no hagi
+ * canvia(linia, text, { classe, mou, fusiona, reparteix, fletxes }) canvia l'última línia sense escriure'n
+ * cap de nova (p. ex. per marcar l'operació que es farà, o una línia que es va escrivint terme a terme: les
+ * peces noves són de la línia que canvia i les velles, de les de més amunt). clau(r, id) diu quina clau tindrà la peça id a la línia r (mentre no hagi
  * baixat a la següent); nombre, quantes línies hi ha; ultima, { linia, classe } de l'última; passos,
  * els del guió. Les claus: peça «id» de la línia r → <prefix><r>k<id>; la seva còpia, quan ja ha
  * baixat a la línia r + 1 → <prefix>c<r>k<id>.
@@ -463,34 +466,52 @@ export function historial(
     }
 
     /**
+     * Com es diu, a la línia r (la nova, o la que canvia), una peça d'una línia de més amunt: «id@k» és la peça
+     * id de la línia escrita k línies més amunt (id@1 = id, la de just abans). Amb k ≥ 2 es compten només les
+     * línies del mateix nivell o de fora, i les del detall que es tanca (no les d'un altre detall obert entremig):
+     * així la referència és la mateixa amb el pas d'abans obert o tancat.
+     */
+    function referencies(r, nivell, tanca) {
+        const delNivell = escrites.slice(0, r).filter(l => l.nivell <= nivell || (tanca && l.dins.includes(tanca)));
+        return ref => {
+            const [id, k = '1'] = String(ref).split('@');
+            const l = Number(k) === 1 ? escrites[r - 1] : delNivell[delNivell.length - Number(k)];
+            if (!l || !(Number(k) >= 1)) throw new Error(`No hi ha cap línia escrita ${k} línies amunt («${ref}»)`);
+            return clauLinia(l.idLinia, id);
+        };
+    }
+    /**
+     * Els moviments d'un pas (mou, fusiona, reparteix, fletxes) amb claus: nova(id), la clau d'una peça de la
+     * línia que s'escriu o canvia; vella(ref), la d'una peça d'una línia de més amunt.
+     */
+    function moviments(op, nova, vella) {
+        const { mou = {}, fusiona = {}, reparteix = {}, fletxes = [] } = op;
+        const opcions = {};
+        if (Object.keys(mou).length) opcions.reanomena = mapa(mou, (n, v) => [nova(n), vella(v)]);
+        if (Object.keys(fusiona).length) opcions.fusiona = mapa(fusiona, (n, vs) => [nova(n), vs.map(vella)]);
+        if (Object.keys(reparteix).length) opcions.reparteix = mapa(reparteix, (v, ns) => [vella(v), ns.map(nova)]);
+        // Les fletxes (decisió 31) van d'una peça a una altra de les línies de més amunt
+        if (fletxes.length)
+            opcions.fletxes = fletxes.map(f =>
+                Object.assign({ de: vella(f.de), a: vella(f.a) }, f.sota ? { sota: true } : {})
+            );
+        return opcions;
+    }
+
+    /**
      * Escriu una línia nova a sota (vegeu la capçalera); nivell: el de la línia; dins: els calaixos on va;
      * m: les metadades del pas.
      */
     function escriuLinia(linia, text, op, classe, nivell, dins, m) {
-        const { mou = {}, fusiona = {}, reparteix = {} } = op;
         const r = escrites.length;
         const idLinia = m.tanca || m.id;
-        const opcions = {};
+        let opcions = {};
         if (r > 0) {
             const ant = escrites[r - 1];
             if (op.anterior !== undefined && op.anterior !== null) ant.linia = op.anterior;
             if (op.classeAnterior !== undefined) ant.classe = op.classeAnterior;
-            // De la línia anterior (que es queda) vola una còpia de cada peça que baixa; «id@k»: la peça id de
-            // la línia escrita k línies més amunt (p. ex. «0n@2», de la de just abans de l'anterior)
-            // Amb k ≥ 2 es compten només les línies del mateix nivell o de fora, i les del detall que es tanca
-            // (no les d'un altre detall obert entremig): així la referència és la mateixa amb el pas d'abans
-            // obert o tancat
-            const delNivell = escrites.filter(l => l.nivell <= nivell || (m.tanca && l.dins.includes(m.tanca)));
-            const vella = ref => {
-                const [id, k = '1'] = String(ref).split('@');
-                const l = Number(k) === 1 ? escrites[r - 1] : delNivell[delNivell.length - Number(k)];
-                if (!l || !(Number(k) >= 1)) throw new Error(`No hi ha cap línia escrita ${k} línies amunt («${ref}»)`);
-                return clauLinia(l.idLinia, id);
-            };
-            const nova = id => clauLinia(idLinia, id);
-            if (Object.keys(mou).length) opcions.reanomena = mapa(mou, (n, v) => [nova(n), vella(v)]);
-            if (Object.keys(fusiona).length) opcions.fusiona = mapa(fusiona, (n, vs) => [nova(n), vs.map(vella)]);
-            if (Object.keys(reparteix).length) opcions.reparteix = mapa(reparteix, (v, ns) => [vella(v), ns.map(nova)]);
+            // De la línia anterior (que es queda) vola una còpia de cada peça que baixa (vegeu referencies)
+            opcions = moviments(op, id => clauLinia(idLinia, id), referencies(r, nivell, m.tanca));
         }
         escrites.push({ linia, classe, nivell, dins, text, idLinia });
         const calaixNou = dins[dins.length - 1];
@@ -530,12 +551,19 @@ export function historial(
             op = hereta(op);
             return obre(id, linia, op, classeDe(op), nivell, pares);
         }
+        /**
+         * Canvia l'última línia sense escriure'n cap de nova. Pot portar mou, fusiona, reparteix i fletxes com
+         * escriu: les peces noves són de la línia que canvia, i les velles, de les de més amunt (id@1, la de just
+         * abans; p. ex. una línia que es va escrivint terme a terme, decisió 31).
+         */
         function canvia(linia, text, op = {}) {
             const id = op.id ?? nouId();
-            const l = escrites[escrites.length - 1];
+            const r = escrites.length - 1;
+            const l = escrites[r];
             if (linia !== undefined && linia !== null) l.linia = linia;
             if (op.classe !== undefined) l.classe = op.classe;
-            return afegeix(text, talQual(op, {}), meta(id, pares));
+            const opcions = r > 0 ? moviments(op, i => clauLinia(l.idLinia, i), referencies(r, nivell)) : {};
+            return afegeix(text, talQual(op, opcions), meta(id, pares));
         }
         return { escriu, canvia, obre: obreAra, hereta };
     }
@@ -626,7 +654,8 @@ export function guio(nFiles) {
         const igual =
             anterior &&
             anterior.files.join('\n') === pas.files.join('\n') &&
-            anterior.classes.join() === pas.classes.join();
+            anterior.classes.join() === pas.classes.join() &&
+            JSON.stringify(anterior.fletxes || []) === JSON.stringify(pas.fletxes || []);
         if (!igual) passos.push(pas);
     }
     /** Afegeix una frase al text de l'últim pas (quan la pissarra no ha de canviar). */

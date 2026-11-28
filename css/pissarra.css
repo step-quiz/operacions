@@ -93,6 +93,38 @@ DEPENDÈNCIES: css/tokens.css (colors de text i vores), KaTeX (vendor/).
 .pis-fila .katex {
     font-size: 1em;
 }
+/* Les fletxes d'una peça a una altra (decisió 31, pissarra.js dibuixaFletxes): un SVG a la fila, sense caixa.
+   La fila on aniran les fletxes es reserva l'espai des que s'escriu (fletxes-dalt, fletxes-baix): així no
+   creix quan hi apareixen. */
+.pis-fila.fletxes-dalt {
+    padding-top: 0.95em;
+}
+.pis-fila.fletxes-baix {
+    padding-bottom: 0.95em;
+}
+.pis-fletxes {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+.pis-fletxa path {
+    fill: none;
+    stroke: var(--pis-cat);
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.45;
+}
+.pis-fletxa path:first-child {
+    stroke-dasharray: 1;
+}
+.pis-fletxa.pis-fletxa-actual path {
+    opacity: 1;
+}
 /* Les files buides del final del pas (les que s'escriuran més endavant): no ocupen lloc */
 .pis-fila.pis-buida {
     display: none;

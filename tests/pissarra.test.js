@@ -354,6 +354,40 @@ function solucioLineal(text) {
         const p4 = H.canvia([P('r', '6', 'solucio')], 'Marca la solució.');
         eq('canvia(): la mateixa línia, amb la marca nova', /marca=solucio/.test(p4.files[2]) && p4.id, '4');
 
+        // Decisió 31: fletxes, i una línia que es va escrivint terme a terme (canvia amb moviments)
+        const gf = F.guio(2);
+        const Hf = F.historial(gf);
+        Hf.escriu([P('c', '3'), P('a', '('), P('x', 'x'), P('s', '-'), P('t', '4'), P('b', ')')], 'Treu el parèntesi.');
+        const f1 = Hf.escriu([P('q', '='), P('p', '3x')], 'El 3 per la x.', {
+            fusiona: { p: ['c', 'x'] },
+            fletxes: [{ de: 'c', a: 'x' }],
+        });
+        eq('fletxes: les claus de la línia de dalt', JSON.stringify(f1.fletxes), '[{"de":"L1kc","a":"L1kx"}]');
+        const f2 = Hf.canvia([P('q', '='), P('p', '3x'), P('m', '-'), P('r', '12')], 'El 3 pel −4.', {
+            fusiona: { r: ['c', 't'] },
+            mou: { m: 's' },
+            fletxes: [
+                { de: 'c', a: 'x' },
+                { de: 'c', a: 't', sota: true },
+            ],
+        });
+        eq(
+            'canvia() amb moviments: les peces noves són de la línia que canvia, les velles de la de dalt',
+            JSON.stringify([f2.fusiona, f2.reanomena, f2.fletxes]),
+            '[{"L2kr":["L1kc","L1kt"]},{"L2km":"L1ks"},[{"de":"L1kc","a":"L1kx"},{"de":"L1kc","a":"L1kt","sota":true}]]'
+        );
+        eq('fletxes: un guió correcte', C.comprovaGuio(gf.passos, 2).length, 0);
+        const gi = F.guio(1);
+        gi.files[0] = F.clau('a', '1') + F.clau('b', '2');
+        gi.afegeix('U.');
+        gi.afegeix('Només una fletxa.', { fletxes: [{ de: 'a', a: 'b' }] });
+        eq('guio: un pas que només afegeix una fletxa no és idèntic a l’anterior', gi.passos.length, 2);
+        const dolent = [gi.passos[0], Object.assign({}, gi.passos[1], { fletxes: [{ de: 'a', a: 'z' }] })];
+        ok(
+            'comprovaGuio: una fletxa cap a una peça que no hi és → error',
+            C.comprovaGuio(dolent, 1).some(e => /fletxa a→z/.test(e))
+        );
+
         // HTML en una sola fila (com equacions i fraccions)
         const pintaHtml = (linia, clauDe, classe) =>
             `<p class="${classe}">${linia.map(([id, t]) => `<span data-k="${clauDe(id)}">${t}</span>`).join('')}</p>`;

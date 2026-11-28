@@ -29,6 +29,9 @@ export const TEXTOS_EA = {
         binomis: 'producte de binomis',
     },
 
+    // L'enllaç a la resolució pas a pas (resolucio.html), sota l'expressió
+    enllac: 'Mira com es resol una expressió com aquesta ↗',
+
     nota: {
         monomi: 'Si un exponent és 1, el pots deixar en blanc.',
     },

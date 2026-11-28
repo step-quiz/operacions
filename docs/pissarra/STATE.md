@@ -826,6 +826,41 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     browser suite 9 (the button is absent on step 1, present on the last step, adds two steps and goes there).
     Next in the queue: A2 `expressions-algebraiques`.
 
+31. **A2 done: «Resolució pas a pas» for `expressions-algebraiques`** (2026-11-28; review artifact «Pissarra:
+    expressions algebraiques», https://claude.ai/artifact/1SC8teqd3X7Kf37qhr2hU4, 14 points, plus a dialog after
+    David asked to compare with how he does it in `step-quiz/pau` (`procediments/matrius.js` Sarrus,
+    `creixement.js`, `geometria.js`). `js/expressions-algebraiques/resolucio.js`, exported as **`ResolucioEA`**.
+    - **Levels (A1):** 1 reduce like terms, 2 product of monomials, 3 a number before the bracket, 4 a minus or a
+      monomial before it, 5 brackets and more terms (`distributiva` 1–3), 6 product of binomials (`binomis` 1–2),
+      7 binomials with more terms (`binomis` 3); exercises from `generaPreguntaEA`. «Mira com es resol» maps the
+      question's type and level (`math-engine.js nivellResolucioEA`); «Ara fes-ho tu» → `?tipus=…`.
+    - **Letters (A2 + dialog):** `&lletres=2` → x and y (new registry field `opcions`, passed to
+      `exercici(nivell, opcions)`, kept in the address and the copy link); with one letter, half x and half k or m
+      (a quarter each; PAU parameters), drawn with the exercise number.
+    - **Brackets (B1, B2, B5, D2, dialog: keep one arrow per step for ESO, unlike PAU's single «Treu els
+      parèntesis» step):** one arrow and one product per step. **New engine feature: arrows** (`pas.fletxes`, see
+      MOTOR.md): from the outside factor (or the «−» before the bracket) to each inner term; they stay until that
+      bracket is done. Binomials: arrows from the first term above, from the second term below (David). The new
+      line starts with «=» and is **written term by term** (first step `escriu`, then `canvia` with moves — also new
+      in `historial`); while unfinished it has class `parcial`. Plain terms come down with the next product.
+    - **Notation (dialog):** like the activity, `2(x − 1)` (not PAU's `2 · (x − 1)`); captions use PAU's wording:
+      «Treu el parèntesi: el $-$ del davant canvia el signe de cada terme de dins», «Agrupa els termes semblants».
+    - **Minus (B4, D3):** `−(x − 3)`: arrows from the «−»; «Vull més detall» writes `−1 · (x − 3)` (only when it is
+      the first step of a line). `k − (…)(…)`: the product first, in brackets, then reduce inside, then remove the
+      bracket with the minus (one arrow per term).
+    - **Reduce (C1, C2):** a marking step colours each kind of like terms (`cami0`–`cami2`, sign and body as one
+      group); then one step per kind, written in the activity's answer order (x², xy, y², x, y, 1); a kind that
+      appears once comes down with the next step; a kind that cancels says «(s’anul·len)».
+    - **No detail** on products (B3: «no vull mai arribar a aquest nivell de detall») nor on reducing (C3). **Product
+      of monomials (D1):** the result directly, in one animation; «Vull més detall»: order (numbers, then each
+      letter's powers), multiply the numbers and add the exponents (`x^{2+3}`), result.
+    - Tests: `tests/expressions-algebraiques-pissarra.test.js` (1 680 exercises, own BigInt parser at 7 points;
+      finished lines equal the statement, unfinished ones are a prefix of a finished one; last line reduced, ordered,
+      highlighted; arrows, marks, detail, letters, levels, link; two mutations caught), `tests/pissarra.test.js`
+      (arrows, `canvia` with moves), browser suites 6, 7 and 9 (arrows drawn one per step, from piece to piece,
+      second binomial term below; `&lletres=2` in the address). Next in the queue: A1 `identitats-notables` (it
+      will reuse the arrows).
+
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 
 - `js/potencies/resolucio.js`, exported as **`ResolucioPT`**. Challenges 1–3 generators moved from the game to

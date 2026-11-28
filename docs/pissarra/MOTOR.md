@@ -101,7 +101,7 @@ numbers from the statement again (`fraccions`: `{ pn: 'an@2' }`); a missing line
 trailing «=»); `classe` is the class of the new line and `classeAnterior` the new class of the previous one
 (`final: true` = `classe: 'final'`); `cursor` and `anunci` pass through; `extra: {reanomena, copia}` for
 symbols from outside the lines (an SVG figure; `H.clau(r, id)` is the key piece `id` will have in line r).
-`canvia(line, text, {classe})` rewrites the last line in place (marks only). Also `H.nombre`, `H.ultima`
+`canvia(line, text, {classe, mou, fusiona, reparteix, fletxes})` rewrites the last line in place: marks, or (decision 31) a line written term by term — its new pieces belong to the line being changed and the old refs to the lines above (`id@1` = the line just above it). `fletxes: [{de, a, sota}]` (refs like old ids, in `escriu` and `canvia`) draws arrows between two pieces of the lines above (see the step object). Also `H.nombre`, `H.ultima`
 (`{linia, classe}`), `H.passos`. Keys are permanent: piece `id` of a line → `<prefix><ID>k<id>`, where ID is
 the id of the step that wrote the line, upper-cased (`L3kx`, `E2Akc1`; the closing line of an opened step has
 the id of the closed step), so a line has the same keys in every view. `H.clau(r, id)` gives the key of piece
@@ -120,9 +120,9 @@ Low level (what `historial()` writes for you): set `g.files[i]` to keyed TeX (`c
 `g.afegeix(text, {fusiona, reanomena, reparteix, copia, cursor})`; `g.classes[i] = 'final'` highlights the
 result row. Writing a row in place (instead of a new line) is only for marks.
 
-Step object: `{files, classes, text, reanomena?, fusiona?, reparteix?, copia?, cursor?, anunci?}`
+Step object: `{files, classes, text, reanomena?, fusiona?, reparteix?, copia?, cursor?, anunci?, fletxes?}`
 (`copia: {new: old}` = a copy of a symbol that stays where it is; `reparteix: {old: [news]}` = one old symbol
-flies to several places; `cursor: {clic: 'k'}` or `{arrossega: 'k', fins: 'k2'}`). Steps written by
+flies to several places; `cursor: {clic: 'k'}` or `{arrossega: 'k', fins: 'k2'}`; `fletxes: [{de: 'k1', a: 'k2', sota?}]`, decision 31: `pissarra.js` `dibuixaFletxes` draws, after layout, a curved arrow with a head from the top of `de` to the top of `a` (or bottom to bottom with `sota`) in an SVG inside the row of `de` (made `position: relative`), so the arrows cross-fade with their row like any other change and unchanged rows stay still; the last arrow is the current one (full colour), earlier ones are lighter; an arrow that was not in the previous step is drawn progressively (stroke-dashoffset on `pathLength=1`, head at the end). Reserve room for them from the moment the line is written with the row classes `fletxes-dalt` / `fletxes-baix` (`css/pissarra.css`), or the row grows when they appear. `comprovaGuio` checks both keys are in the step and no arrow is repeated; `guio` does not drop a step that only changes the arrows). Steps written by
 `historial()` also carry metadata for the tests and the stage-3 interface: `id`, `estat`, and with detail
 `teDetall`, `pare`, `pares`, `tanca` (§3b). Rules (all checked by `comprovaGuio`): a key matches
 `/^[A-Za-z][A-Za-z0-9]*$/` and is **unique within a step across all rows**; every source of a move (`reanomena`,
@@ -221,13 +221,15 @@ level chips that link straight to a level, and «Copia l'enllaç» for teachers.
 
 To give an activity its scenario B (reference: `equacions`):
 
-1. **A pure procedure** `js/<activity>/resolucio.js` exporting `{ NIVELLS, exercici(nivell), passos(exercici,
+1. **A pure procedure** `js/<activity>/resolucio.js` exporting `{ NIVELLS, exercici(nivell, opcions), passos(exercici,
    { oberts }), files(exercici) }`: `exercici` uses the activity's generator; `passos` builds the script with
    `guio(files)` + `historial(g, { pinta, oberts, objectiu: true })` (TeX lines, one per row, the step's caption in
    second person, `detall` on the steps that have it), so the player can open and fold steps. `equacions`: the
    steps are those of `math-engine.js` `determineSteps`; `pintaTex` turns the activity's term model into keyed
    TeX; `moviments` says which symbols fly; `detallPas` gives each step's sub-steps (§3b) and the caption of the
-   closing computation (`textAcaba`).
+   closing computation (`textAcaba`). `opcions`: the address parameters listed in the registry entry's `opcions`
+   (e.g. `lletres` of `expressions-algebraiques`), also kept in the address and in «Copia l'enllaç d'aquest
+   exercici» and passed to `enllac(nivell, grup, opcions)`.
 2. **Register it** in `js/resolucio/activitats.js` (`tema`, `nom`, `frase`, `exemple`, `pagina`, named `nivells`,
    `carrega: () => import(…)`). That is all: the portal and the index button pick it up. check-repo §9 checks that
    the page and the procedure exist; `tests/pissarra.test.js` §6 that the card data is complete and KaTeX renders

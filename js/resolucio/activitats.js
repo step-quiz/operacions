@@ -20,7 +20,9 @@
  *     (resolucio.html?activitat=…&grup=…);
  *   · carrega(): el procediment pur de l'activitat ({ NIVELLS, exercici(nivell), passos(exercici,
  *     { oberts }), files(exercici) }), carregat només quan cal;
- *   · enllac(nivell, grup) (opcional): l'adreça d'«Ara fes-ho tu» (si no n'hi ha, pagina?nivell=…).
+ *   · enllac(nivell, grup, opcions) (opcional): l'adreça d'«Ara fes-ho tu» (si no n'hi ha, pagina?nivell=…);
+ *   · opcions (opcional): paràmetres de l'adreça que passen al procediment, exercici(nivell, opcions), i que
+ *     es queden a l'adreça i a «Copia l'enllaç d'aquest exercici» (Expressions algebraiques: lletres=2).
  *   Prioritat: els nivells 6–8 són d'enters, i «Ara fes-ho tu» hi afegeix ?nombres=enters.
  *   Fórmules STEAM: la matèria (física, química, tecnologia) i la fórmula (el David, 24/11/2026); «Ara
  *   fes-ho tu» porta a formules-steam.html?materia=….
@@ -35,7 +37,10 @@
  *   «Ara fes-ho tu» porta a enters.html; s'exporta com a ResolucioEN.
  *   Potències: nivells 1–7 (els tipus d'exercici dels cinc reptes); «Ara fes-ho tu» porta a potencies.html (el
  *   menú dels reptes); s'exporta com a ResolucioPT.
- *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN i ResolucioPT: els tests carreguen tots els mòduls en un mateix àmbit,
+ *   Expressions algebraiques (decisió 31): nivells 1–7 (reduir, monomis, tres de treure parèntesis, dos de
+ *   binomis); &lletres=2, x i y; «Ara fes-ho tu» porta a expressions-algebraiques.html?tipus=…; s'exporta com a
+ *   ResolucioEA.
+ *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN, ResolucioPT i ResolucioEA: els tests carreguen tots els mòduls en un mateix àmbit,
  *   tests/harness.js, i les inequacions hi tenen al costat el Resolucio de les equacions.)
  * - No hi ha cap altra llista: index.html només hi enllaça (el botó «Resolució pas a pas» obre
  *   resolucio.html), i tests/check-repo.js comprova que cada clau té la seva pàgina i el seu
@@ -81,7 +86,39 @@ const ESQUEMA_CILINDRES = [
     '</svg>',
 ].join('');
 
+/** «Ara fes-ho tu» d'Expressions algebraiques: el tipus (i el nivell) de l'activitat de cada nivell de la pissarra. */
+const ACTIVITAT_EA = Object.freeze({
+    1: 'reduir',
+    2: 'monomis',
+    3: 'distributiva&nivell=1',
+    4: 'distributiva&nivell=2',
+    5: 'distributiva&nivell=3',
+    6: 'binomis&nivell=2',
+    7: 'binomis&nivell=3',
+});
+
 export const ACTIVITATS = Object.freeze({
+    'expressions-algebraiques': Object.freeze({
+        tema: 'algebra',
+        nom: 'Expressions algebraiques',
+        frase: 'Treure parèntesis amb una fletxa per terme i agrupar els termes semblants.',
+        exemple: '2(x - 1) - 3(x + 2)',
+        pagina: 'expressions-algebraiques.html',
+        nivells: Object.freeze([
+            [1, 'Reduir termes semblants'],
+            [2, 'Producte de monomis'],
+            [3, 'Un nombre davant del parèntesi'],
+            [4, 'Un menys o un monomi davant'],
+            [5, 'Parèntesis i més termes'],
+            [6, 'Producte de binomis'],
+            [7, 'Binomis amb més termes'],
+        ]),
+        // &lletres=2 (x i y), com a l'activitat: passa al procediment i a «Ara fes-ho tu»
+        opcions: Object.freeze(['lletres']),
+        enllac: (nivell, grup, opcions = {}) =>
+            `expressions-algebraiques.html?tipus=${ACTIVITAT_EA[nivell] || 'reduir'}${opcions.lletres === '2' ? '&lletres=2' : ''}`,
+        carrega: () => import('../expressions-algebraiques/resolucio.js').then(m => m.ResolucioEA),
+    }),
     'equacions': Object.freeze({
         tema: 'algebra',
         nom: 'Equacions de 1r grau',

@@ -304,6 +304,13 @@ async function inicia() {
     const delGrup = activitat.grups && nivells.find(n => n[2] === parametres.get('grup'));
     let nivell = (nivells.find(([v]) => String(v) === demanat) || delGrup || nivells[0])[0];
     const grupDe = v => (nivells.find(([x]) => x === v) || [])[2];
+    // Els paràmetres de l'adreça que fa servir el procediment (p. ex. &lletres=2 d'Expressions algebraiques)
+    const opcions = Object.fromEntries(
+        (activitat.opcions || []).map(k => [k, parametres.get(k)]).filter(([, v]) => v !== null && v !== '')
+    );
+    const ambOpcions = Object.entries(opcions)
+        .map(([k, v]) => `&${k}=${encodeURIComponent(v)}`)
+        .join('');
 
     fesHoTu.hidden = false;
     botoProfessor.hidden = false;
@@ -336,19 +343,22 @@ async function inicia() {
         llavor = null;
         numero = n;
         // L'atzar del procediment, sembrat amb el número: el mateix número, el mateix exercici (i els mateixos passos)
-        const exercici = ambLlavor(n, () => procediment.exercici(nivell));
+        // (les opcions, només a les activitats que en tenen: el segon paràmetre d'altres procediments és un altre)
+        const exercici = ambLlavor(n, () =>
+            activitat.opcions ? procediment.exercici(nivell, opcions) : procediment.exercici(nivell)
+        );
         reproductor.carrega(oberts => ambLlavor(n, () => procediment.passos(exercici, { oberts })));
         triaNivell.posa(nivell);
         if (triaGrup) triaGrup.posa(grupDe(nivell));
         fesHoTu.href = activitat.enllac
-            ? activitat.enllac(nivell, grupDe(nivell))
+            ? activitat.enllac(nivell, grupDe(nivell), opcions)
             : `${activitat.pagina}?nivell=${nivell}`;
         posaAdreca();
     }
     let numero = null;
     /** L'enllaç d'aquest exercici: l'activitat, el nivell i el número. */
     const enllacExercici = () =>
-        `${location.pathname}?activitat=${clau}&nivell=${encodeURIComponent(nivell)}&exercici=${numero}`;
+        `${location.pathname}?activitat=${clau}&nivell=${encodeURIComponent(nivell)}${ambOpcions}&exercici=${numero}`;
     /** L'adreça diu l'activitat, el nivell, el número i, si hi és, el mode professor (per poder-la enllaçar). */
     function posaAdreca() {
         const professor = document.body.classList.contains('professor') ? '&professor=1' : '';

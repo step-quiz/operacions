@@ -9,7 +9,7 @@
  *   (claus vàlides i úniques a cada pas, fusions, canvis de nom, còpies i
  *   repartiments coherents: les velles eren al pas anterior i les noves són al
  *   nou; una vella que desapareix no es fa servir dues vegades; el cursor apunta
- *   a símbols que hi són, cap pas idèntic a l'anterior…). Torna la llista d'errors (buida si tot és correcte). text: false
+ *   a símbols que hi són, les fletxes van entre peces del pas, cap pas idèntic a l'anterior…). Torna la llista d'errors (buida si tot és correcte). text: false
  *   no demana el text de cada pas (els historials de les activitats no en tenen).
  * - comprovaDetall(fesGuio, nFiles, nom, { text }): la regla del detall a demanda.
  *   fesGuio({ oberts }) torna els passos d'un guió fet amb historial() (formules.js) amb els
@@ -74,10 +74,24 @@ export function comprovaGuio(passos, nFiles, nom = 'guió', { text = true } = {}
         );
         if (anterior) {
             comprova(
-                anterior.files.join('\n') !== pas.files.join('\n') || anterior.classes.join() !== pas.classes.join(),
+                anterior.files.join('\n') !== pas.files.join('\n') ||
+                    anterior.classes.join() !== pas.classes.join() ||
+                    JSON.stringify(anterior.fletxes || []) !== JSON.stringify(pas.fletxes || []),
                 () => `${on}: idèntic a l'anterior`
             );
         }
+        // Les fletxes (decisió 31) van d'una peça a una altra del mateix pas, i no n'hi ha dues d'iguals
+        const fletxes = pas.fletxes || [];
+        comprova(Array.isArray(fletxes), () => `${on}: fletxes ha de ser una llista`);
+        for (const f of Array.isArray(fletxes) ? fletxes : [])
+            comprova(
+                f && B.has(f.de) && B.has(f.a) && f.de !== f.a,
+                () => `${on}: fletxa ${f && f.de}→${f && f.a}: les dues peces han de ser al pas`
+            );
+        comprova(
+            new Set(fletxes.map(f => f && `${f.de}>${f.a}`)).size === fletxes.length,
+            () => `${on}: fletxes repetides`
+        );
         const reanomena = Object.entries(pas.reanomena || {});
         const fusiona = Object.entries(pas.fusiona || {});
         const reparteix = Object.entries(pas.reparteix || {});

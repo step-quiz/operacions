@@ -49,6 +49,9 @@
  *   mesuren sobre el que ha dibuixat el navegador: res no es col·loca a mà. Cada símbol que
  *   es mou és un «fantasma» (una còpia) amb els estils de caixa de l'original, perquè fora
  *   del seu lloc es dibuixi exactament igual.
+ * - pas.fletxes = [{ de, a, sota }] (decisió 31): arcs amb punta d'una peça amb clau a una altra, per damunt
+ *   de la línia (o per sota), dibuixats a la fila de «de»; una fletxa nova es dibuixa a poc a poc. Per
+ *   exemple, la propietat distributiva: del 3 de 3(x − 4) a cada terme del parèntesi.
  * - Moviment reduït (prefers-reduced-motion): cap símbol no viatja; el pas nou es fon al
  *   seu lloc i les files que no canvien no es toquen.
  * - La mida de la lletra s'ajusta perquè la fila més ampla de tots els passos hi
@@ -457,12 +460,88 @@ export function creaPissarra(contenidor, { files: nFiles, etiqueta = 'Resolució
         else if (dalt < e.scrollTop) e.scrollTop = Math.max(0, dalt - 12);
     }
 
+    /**
+     * Les fletxes del pas (decisió 31): pas.fletxes = [{ de, a, sota }], dues claus de la capa. Cada fletxa és un
+     * arc amb punta per damunt de les dues peces (o per sota, amb sota), dins d'un SVG a la fila de «de» (que es
+     * posa position: relative): així es fon amb la seva fila com qualsevol altre canvi, i les files que no canvien
+     * no es toquen. Es mesura sobre el que ha dibuixat el navegador: cal que la capa ja sigui a la pàgina. La
+     * darrera fletxa és la del pas (plena); les d'abans, més suaus. Torna els camins nous (els que no són a
+     * «abans», un Set de «de>a»), per dibuixar-los a poc a poc.
+     */
+    function dibuixaFletxes(c, pas, abans = null) {
+        c.querySelectorAll('svg.pis-fletxes').forEach(e => e.remove());
+        const llista = Array.isArray(pas.fletxes) ? pas.fletxes : [];
+        const noves = [];
+        const svgs = new Map();
+        llista.forEach((f, i) => {
+            const de = c.querySelector(`[data-k="${f.de}"]`),
+                a = c.querySelector(`[data-k="${f.a}"]`);
+            const fila = de && de.closest('.pis-fila');
+            if (!de || !a || !fila) return;
+            if (getComputedStyle(fila).position === 'static') fila.style.position = 'relative';
+            if (!svgs.has(fila)) {
+                const svg = document.createElementNS(NS_SVG, 'svg');
+                svg.setAttribute('class', 'pis-fletxes');
+                svg.setAttribute('aria-hidden', 'true');
+                fila.append(svg);
+                svgs.set(fila, svg);
+            }
+            const o = fila.getBoundingClientRect();
+            const q0 = de.getBoundingClientRect(),
+                q1 = a.getBoundingClientRect();
+            const mida = parseFloat(getComputedStyle(fila).fontSize) || 20;
+            const sota = !!f.sota;
+            // On surt i on arriba: una mica per dins de la caixa de cada peça (la caixa de KaTeX és més alta que la lletra)
+            const vora = q => (sota ? q.bottom - q.height * 0.12 : q.top + q.height * 0.12) - o.top;
+            const x0 = (q0.left + q0.right) / 2 - o.left,
+                x1 = (q1.left + q1.right) / 2 - o.left;
+            const y0 = vora(q0),
+                y1 = vora(q1);
+            const alt = mida * (0.5 + Math.min(0.35, Math.abs(x1 - x0) / (mida * 20)));
+            const yc = sota ? Math.max(y0, y1) + alt : Math.min(y0, y1) - alt;
+            const dx = (x1 - x0) * 0.12;
+            const [c1x, c2x] = [x0 + dx, x1 - dx];
+            // La punta, en la direcció de l'arc a l'arribada
+            const [tx, ty] = [x1 - c2x, y1 - yc];
+            const n = Math.hypot(tx, ty) || 1;
+            const [ux, uy] = [tx / n, ty / n];
+            const p = mida * 0.3,
+                ang = 0.45;
+            const punta = s => {
+                const [cx, cy] = [Math.cos(s * ang), Math.sin(s * ang)];
+                return [x1 - p * (ux * cx - uy * cy), y1 - p * (uy * cx + ux * cy)];
+            };
+            const [pa, pb] = [punta(1), punta(-1)];
+            const r2 = v => Math.round(v * 10) / 10;
+            const g = document.createElementNS(NS_SVG, 'g');
+            const id = `${f.de}>${f.a}`;
+            g.setAttribute('class', 'pis-fletxa' + (i === llista.length - 1 ? ' pis-fletxa-actual' : ''));
+            g.setAttribute('data-f', id);
+            const arc = document.createElementNS(NS_SVG, 'path');
+            arc.setAttribute('pathLength', '1');
+            arc.setAttribute(
+                'd',
+                `M${r2(x0)} ${r2(y0)} C${r2(c1x)} ${r2(yc)} ${r2(c2x)} ${r2(yc)} ${r2(x1)} ${r2(y1)}`
+            );
+            const cap = document.createElementNS(NS_SVG, 'path');
+            cap.setAttribute('class', 'pis-punta');
+            cap.setAttribute('d', `M${r2(pa[0])} ${r2(pa[1])} L${r2(x1)} ${r2(y1)} L${r2(pb[0])} ${r2(pb[1])}`);
+            g.append(arc, cap);
+            svgs.get(fila).append(g);
+            if (abans && !abans.has(id)) noves.push(g);
+        });
+        return noves;
+    }
+    /** Les fletxes que es veuen a una capa («de>a»). */
+    const fletxesDe = c => new Set([...c.querySelectorAll('.pis-fletxa')].map(g => g.getAttribute('data-f')));
+
     function mostra(pas) {
         r.efectes.replaceChildren();
         const vella = capa;
         capa = dibuixaCapa(pas);
         capa.classList.add('pis-vista'); // es veu ara (el calaix d'un detall nou s'obre: css/pissarra.css)
         r.pissarra.replaceChildren(capa);
+        dibuixaFletxes(capa, pas);
         fesVisible(vella, capa);
     }
 
@@ -702,6 +781,7 @@ export function creaPissarra(contenidor, { files: nFiles, etiqueta = 'Resolució
             const marge = cs.boxSizing === 'border-box' ? 0 : parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
             r.pissarra.style.minHeight = nova.offsetHeight - marge + 'px';
         }
+        const fletxesNoves = dibuixaFletxes(nova, pas, fletxesDe(vella));
         fesVisible(vella, nova);
         if (reduit) return fonAlLloc(vella, nova);
 
@@ -818,6 +898,18 @@ export function creaPissarra(contenidor, { files: nFiles, etiqueta = 'Resolució
                 })
             );
         });
+
+        // Una fletxa nova es dibuixa a poc a poc, de la peça d'on surt a la d'arribada (i la punta, al final)
+        for (const g of fletxesNoves) {
+            const [arc, cap] = g.children;
+            feines.push(
+                anima(arc, [{ strokeDashoffset: 1 }, { offset: 0.2, strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
+                    duration: D,
+                    easing: 'ease-in-out',
+                }),
+                anima(cap, [{ opacity: 0 }, { offset: 0.85, opacity: 0 }, { opacity: 1 }], { duration: D })
+            );
+        }
 
         // Els requadres d'avís segueixen el seu símbol, o s'esvaeixen amb ell.
         for (const a of avisos) {
