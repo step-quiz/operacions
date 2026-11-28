@@ -539,6 +539,15 @@ body.activitat {
     border-color: var(--primary-hover);
     box-shadow: 0 0 0 3px var(--primary-light);
 }
+/* «Copia l'enllaç d'aquest exercici» (decisió 29): la segona acció, només amb el contorn */
+.accio-secundaria {
+    background: transparent;
+    color: var(--primary);
+}
+.accio-secundaria:hover {
+    background: var(--primary-light);
+    border-color: var(--primary);
+}
 @media (max-width: 560px) {
     .nivell-etiqueta {
         position: absolute;

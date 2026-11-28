@@ -43,7 +43,9 @@ export const ResolucioPT = (() => {
         if (nv === 4) {
             // Els quatre casos de l'activitat i, només aquí, −(−t)ⁿ (C1)
             const forma = pick(['par', 'par', 'fora', 'fora', 'dobl']);
-            const p = genRepte2(rand(0, 3));
+            // genRepte2(0) torna a barrejar els quatre casos (amb opIdx > 0 faria servir l'ordre guardat d'una crida
+            // anterior): així el mateix número d'exercici dona sempre el mateix exercici (js/resolucio/llavor.js)
+            const p = genRepte2(0);
             const base = p.base;
             const exp = forma === 'dobl' ? rand(2, maxExpForBase(base)) : p.exp;
             return { nivell: 4, p: { base, exp, forma } };

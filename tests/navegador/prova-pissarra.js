@@ -629,6 +629,56 @@ function engegaServidor() {
                 'resolucio.html?activitat=cilindres&nivell=2'
             );
             await cf.close();
+            // El número de l'exercici (decisió 29): a l'adreça; el mateix número, el mateix exercici (també en una
+            // pàgina nova, després d'haver fet altres exercicis); «Copia l'enllaç d'aquest exercici» el copia
+            for (const [act, nv] of [
+                ['enters', 5],
+                ['potencies', 4],
+                ['mcd-mcm', 1],
+                ['formules-steam', null],
+                ['prioritat', 7],
+            ]) {
+                const pa = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
+                await pa.goto(BASE + `/resolucio.html?activitat=${act}` + (nv ? `&nivell=${nv}` : ''));
+                await pa.waitForFunction(() => window.resolucio && window.resolucio.pissarra);
+                await pa.click('#un-altre');
+                await pa.click('#un-altre');
+                await pa.waitForFunction(() => !window.resolucio.pissarra.ocupat);
+                const estat = () =>
+                    pa.evaluate(() => [
+                        window.resolucio.numero(),
+                        location.search,
+                        JSON.stringify(window.resolucio.pissarra.passos.map(q => [q.text, q.files])),
+                    ]);
+                const [n, adreca, g1] = await estat();
+                await pa.click('#copia-exercici');
+                // El porta-retalls és asíncron: s'espera que el botó canviï el text
+                await pa.waitForFunction(
+                    () =>
+                        document.querySelector('#copia-exercici-text').textContent !==
+                        "Copia l'enllaç d'aquest exercici"
+                );
+                const copiat = await pa.textContent('#copia-exercici-text');
+                const pb = await navegador.newPage({ viewport: { width: 375, height: 740 } });
+                await pb.goto(BASE + '/resolucio.html' + adreca);
+                await pb.waitForFunction(() => window.resolucio && window.resolucio.pissarra);
+                const [n2, g2] = await pb.evaluate(() => [
+                    window.resolucio.numero(),
+                    JSON.stringify(window.resolucio.pissarra.passos.map(q => [q.text, q.files])),
+                ]);
+                ok(
+                    `${act}: el número de l'exercici a l'adreça, i amb el mateix número el mateix exercici en una pàgina nova`,
+                    /&exercici=\d+$/.test(adreca) && n === n2 && g1 === g2,
+                    `${adreca} ${n} ${n2}`
+                );
+                ok(
+                    `${act}: «Copia l'enllaç d'aquest exercici» copia l'adreça amb el número`,
+                    copiat === 'Copiat ✓' || copiat.includes(`exercici=${n}`),
+                    copiat
+                );
+                await pa.close();
+                await pb.close();
+            }
             // Descompondre en factors primers: la primera pregunta (primers 2, 3 i 5) → el nivell 1 de la resolució
             const fa = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
             await fa.goto(BASE + '/factoritzar.html?totaloperations=3');
@@ -761,7 +811,7 @@ function engegaServidor() {
                 await p.waitForFunction(() => !window.resolucio.pissarra.ocupat);
                 eq(
                     `${nom}: el nivell queda a l'adreça`,
-                    await p.evaluate(() => location.search),
+                    (await p.evaluate(() => location.search)).replace(/&exercici=\d+$/, ''),
                     `?activitat=${act}&nivell=${v1}`
                 );
                 eq(
@@ -791,7 +841,7 @@ function engegaServidor() {
                 eq(
                     `${nom}: amb el teclat (↓ ↓ Retorn) es tria el segon nivell, i les fletxes no passen cap pas`,
                     [
-                        await p.evaluate(() => location.search),
+                        (await p.evaluate(() => location.search)).replace(/&exercici=\d+$/, ''),
                         await p.evaluate(() => window.resolucio.pissarra.pas),
                     ].join(' '),
                     `?activitat=${act}&nivell=${v2} 0`

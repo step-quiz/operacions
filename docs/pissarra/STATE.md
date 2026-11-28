@@ -793,6 +793,16 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     (C1, B1, A2, A1, A4, A5, A7, A8, A9, B4), then stage 6 in the order above. Each board still gets its own design
     review before it is built.
 
+29. **C1 done: the exercise number** (2026-11-28, the first item of the decision-23 queue, built as approved there).
+    Every new exercise on `resolucio.html` gets a number (`js/resolucio/llavor.js`, 1000–99999) that seeds
+    `Math.random` (Mulberry32) while the procedure generates the exercise and its steps; the number goes to the address
+    (`&exercici=48213`), and the button «Copia l'enllaç d'aquest exercici» (next to «Un altre exercici») copies that
+    address without the teacher mode. Same number → same exercise and same steps, on any device. No board changed,
+    except `potencies` level 4: `genRepte2(0)` instead of `genRepte2(rand(0, 3))` (with opIdx > 0 it reused the case order
+    stored by an earlier call). **Rule for every future procedure: `exercici()` and `passos()` must not keep state
+    between exercises** — `tests/llavor.test.js` checks every board in the registry, every level, closed and fully open,
+    after generating other exercises. Next in the queue: B1 «Comprovem-ho».
+
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 
 - `js/potencies/resolucio.js`, exported as **`ResolucioPT`**. Challenges 1–3 generators moved from the game to

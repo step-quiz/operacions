@@ -30,12 +30,17 @@
  *   «Projectar» (o ?professor=1) fa la pissarra gran (--pis-escala) a tota la pantalla
  *   i amaga el títol, el nivell, les frases i el peu; amb el botó, pantalla completa.
  *   Els passos es passen amb les fletxes, l'espai o un comandament (Re Pàg / Av Pàg).
- * DEPENDÈNCIES: pissarra.js, reproductor.js, activitats.js (i el procediment de
+ * - El número de l'exercici (decisió 29, la C1 de la decisió 23): cada exercici nou té un número
+ *   (js/resolucio/llavor.js) que sembra l'atzar del procediment i queda a l'adreça (&exercici=48213);
+ *   amb el mateix número, el mateix exercici. «Copia l'enllaç d'aquest exercici» copia aquesta
+ *   adreça (sense el mode professor), per passar-la als alumnes.
+ * DEPENDÈNCIES: pissarra.js, reproductor.js, activitats.js, llavor.js (i el procediment de
  *      cada activitat). KaTeX el carrega la pàgina.
  * ============================================================================
  */
 import { creaPissarra, element } from '../pissarra/pissarra.js';
 import { creaReproductor } from '../pissarra/reproductor.js';
+import { ambLlavor, llegeixLlavor, novaLlavor } from './llavor.js';
 import { ACTIVITATS, TEMES } from './activitats.js';
 
 const $ = id => document.getElementById(id);
@@ -322,11 +327,17 @@ async function inicia() {
         : null;
     if (activitat.grups) $('nivell-etiqueta').textContent = 'Fórmula';
 
-    /** Un exercici nou del nivell, amb el detall tancat; el nivell queda a l'adreça i a «Ara fes-ho tu». */
+    // El número de l'exercici: el de l'adreça (el primer cop) o un de nou
+    let llavor = llegeixLlavor(parametres.get('exercici'));
+    /** Un exercici nou del nivell, amb el detall tancat; el nivell i el número queden a l'adreça. */
     function nouExercici() {
         reproductor.atura();
-        const exercici = procediment.exercici(nivell);
-        reproductor.carrega(oberts => procediment.passos(exercici, { oberts }));
+        const n = llavor ?? novaLlavor();
+        llavor = null;
+        numero = n;
+        // L'atzar del procediment, sembrat amb el número: el mateix número, el mateix exercici (i els mateixos passos)
+        const exercici = ambLlavor(n, () => procediment.exercici(nivell));
+        reproductor.carrega(oberts => ambLlavor(n, () => procediment.passos(exercici, { oberts })));
         triaNivell.posa(nivell);
         if (triaGrup) triaGrup.posa(grupDe(nivell));
         fesHoTu.href = activitat.enllac
@@ -334,17 +345,28 @@ async function inicia() {
             : `${activitat.pagina}?nivell=${nivell}`;
         posaAdreca();
     }
-    /** L'adreça diu l'activitat, el nivell i, si hi és, el mode professor (per poder-la enllaçar). */
+    let numero = null;
+    /** L'enllaç d'aquest exercici: l'activitat, el nivell i el número. */
+    const enllacExercici = () =>
+        `${location.pathname}?activitat=${clau}&nivell=${encodeURIComponent(nivell)}&exercici=${numero}`;
+    /** L'adreça diu l'activitat, el nivell, el número i, si hi és, el mode professor (per poder-la enllaçar). */
     function posaAdreca() {
         const professor = document.body.classList.contains('professor') ? '&professor=1' : '';
         try {
-            history.replaceState(null, '', `${location.pathname}?activitat=${clau}&nivell=${nivell}${professor}`);
+            history.replaceState(null, '', enllacExercici() + professor);
         } catch (e) {
             /* alguns visors no deixen canviar l'adreça */
         }
     }
     unAltre.addEventListener('click', () => {
         if (!pissarra.ocupat) nouExercici();
+    });
+    const botoExercici = $('copia-exercici');
+    botoExercici.addEventListener('click', async () => {
+        const url = new URL(enllacExercici(), location.href).href;
+        const text = $('copia-exercici-text');
+        text.textContent = (await copia(url)) ? 'Copiat ✓' : url;
+        setTimeout(() => (text.textContent = "Copia l'enllaç d'aquest exercici"), 2500);
     });
 
     // Projectar (el mode professor, per al projector): la pissarra gran, sense les frases. En entrar-hi amb el botó,
@@ -374,7 +396,7 @@ async function inicia() {
     nouExercici();
     if (parametres.get('professor') === '1') posaProfessor(true);
     // Per a les proves amb el navegador (tests/navegador/prova-pissarra.js)
-    window.resolucio = Object.freeze({ pissarra, reproductor, nouExercici });
+    window.resolucio = Object.freeze({ pissarra, reproductor, nouExercici, numero: () => numero });
 }
 
 if (activitat) inicia();
