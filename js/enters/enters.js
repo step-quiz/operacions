@@ -3,12 +3,13 @@
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: js/enters/enters.js
  * ROL: Joc «Operacions amb Enters» (enters.html). Abans era dins de l'HTML.
- * DEPENDÈNCIES: Mòdul ES (<script type="module">). Importa utils.js, game-core.js, config.js.
+ * DEPENDÈNCIES: Mòdul ES (<script type="module">). Importa game-core.js, config.js i math-engine.js (les
+ *      expressions, compartides amb la resolució pas a pas).
  * ============================================================================
  */
 
 import { MAX_INTENTS, TOTAL_OPERATIONS, TOTAL_SESSIONS } from '../config.js';
-import { randInt, randIntNonZero, shuffle } from '../utils.js';
+import { generateExpression, calculate } from './math-engine.js';
 import {
     state,
     hideCustomKeyboard,
@@ -44,6 +45,7 @@ const els = {
     stepValue: document.getElementById('step-value'),
     valueInput: document.getElementById('value-input'),
     btnSubmitVal: document.getElementById('btn-submit-val'),
+    miraCom: document.getElementById('mira-com'), // «Mira com es resol» (resolucio.html)
 };
 
 let isPenalizing = false;
@@ -54,64 +56,7 @@ let opBlinkTimeoutId = null;
 let opCueDelayTimeoutId = null;
 let opCueLocked = false;
 
-// ---- GENERACIÓ D'EXPRESSIONS ----
-function getTerm() {
-    if (Math.random() > 0.5) {
-        // [FIX m1] Almenys un operand no-zero per evitar 0·0 trivial
-        return [
-            { type: 'num', val: randIntNonZero(-8, 8) },
-            { type: 'op', val: '·' },
-            { type: 'num', val: randInt(-8, 8) },
-        ];
-    } else {
-        const b = randIntNonZero(-8, 8);
-        const ans = randInt(-8, 8);
-        return [
-            { type: 'num', val: b * ans },
-            { type: 'op', val: ':' },
-            { type: 'num', val: b },
-        ];
-    }
-}
-
-function getNum() {
-    return [{ type: 'num', val: randInt(-15, 15) }];
-}
-
-function generateExpression(opIndex) {
-    const op1 = Math.random() > 0.5 ? '+' : '-';
-    const op2 = Math.random() > 0.5 ? '+' : '-';
-
-    if (opIndex <= 1) {
-        return opIndex === 0 ? [...getNum(), { type: 'op', val: op1 }, ...getNum()] : getTerm();
-    }
-    if (opIndex <= 4) {
-        const term = getTerm(),
-            num = getNum();
-        return Math.random() > 0.5
-            ? [...term, { type: 'op', val: op1 }, ...num]
-            : [...num, { type: 'op', val: op1 }, ...term];
-    }
-    if (opIndex <= 7) {
-        return [...getTerm(), { type: 'op', val: op1 }, ...getTerm()];
-    }
-    const parts = [getTerm(), getTerm(), getNum()];
-    shuffle(parts);
-    return [...parts[0], { type: 'op', val: op1 }, ...parts[1], { type: 'op', val: op2 }, ...parts[2]];
-}
-
-function calculate(a, op, b) {
-    switch (op) {
-        case '+':
-            return a + b;
-        case '-':
-            return a - b;
-        case '·':
-            return a * b;
-        case ':':
-            return a / b;
-    }
-}
+// ---- GENERACIÓ D'EXPRESSIONS ---- (generateExpression i calculate: math-engine.js)
 
 function getOpPriority(op) {
     if (op === '·' || op === ':') return 2;
@@ -270,6 +215,13 @@ function updateUI() {
 function buildLevel() {
     state.attemptsLeft = MAX_INTENTS;
     tokens = generateExpression(state.currentOperation);
+    // «Mira com es resol»: el nivell de la resolució pas a pas amb el mateix tipus d'expressió (com generateExpression:
+    // pregunta 0 → 1, 1 → 2, 2–4 → 3, 5–7 → 4, 8 i més → 5)
+    if (els.miraCom) {
+        const q = state.currentOperation;
+        const nivell = q === 0 ? 1 : q === 1 ? 2 : q <= 4 ? 3 : q <= 7 ? 4 : 5;
+        els.miraCom.href = `resolucio.html?activitat=enters&nivell=${nivell}`;
+    }
     activeOpIndex = -1;
     expectedSubAns = null;
     state.isTransitioning = false;

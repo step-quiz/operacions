@@ -58,6 +58,18 @@
         .op-instruction-line.error { color: var(--danger); font-weight: 700; }
         .op-instruction-line.hint  { color: var(--text-soft); font-weight: 600; margin-top: 6px; }
 
+        /* «Mira com es resol»: la resolució pas a pas d'una expressió semblant (resolucio.html) */
+        .mira-com {
+            display: block;
+            width: fit-content;
+            margin: 14px auto 4px;
+            font-size: 0.9em;
+            font-weight: 600;
+            color: var(--primary);
+            text-decoration: none;
+            border-bottom: 1px dashed currentColor;
+        }
+        .mira-com:hover { color: var(--primary-dark); border-bottom-style: solid; }
         .resolution-panel {
             background-color: var(--bg-color); border-top: 1px solid var(--border-color);
             padding: 25px 20px; display: none; flex-direction: column;
@@ -171,6 +183,7 @@
                 </div>
             </div>
         </div>
+        <a class="mira-com" id="mira-com" href="resolucio.html?activitat=enters" target="_blank" rel="noopener">Mira com es resol una expressió com aquesta ↗</a>
     </div>
 </div>
 

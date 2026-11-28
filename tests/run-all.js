@@ -45,6 +45,7 @@ const TESTS = [
     ['Cilindres amb un full (passos amb arrossegament i errors)', 'tests/cilindres.test.js'],
     ['Descompondre en factors primers (generador i resolució pas a pas)', 'tests/factoritzar.test.js'],
     ['MCD i mcm (generador i resolució pas a pas amb diagrames de Venn)', 'tests/mcd-mcm.test.js'],
+    ['Nombres enters (expressions i resolució pas a pas)', 'tests/enters.test.js'],
     ['Inequacions de 2n grau i racionals (taula de signes, recta amb trams)', 'tests/inequacions-no-lineals.test.js'],
     ["Estudi d'una funció (derivades, taula de signes, gràfica i errors)", 'tests/estudi-funcio.test.js'],
     ['Distribució binomial (problemes, passos, tolerància i errors)', 'tests/binomial.test.js'],

@@ -294,3 +294,28 @@ DEPENDÈNCIES: css/tokens.css, css/pissarra.css (--pis-cat, --pis-cat-fons).
         font-size: 0.58em;
     }
 }
+
+/* ── Nombres enters (js/enters/resolucio.js): la recta numèrica del detall del nivell 1 ── */
+.jp-en-recta {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+    overflow: visible;
+}
+.jp-en-recta-n {
+    font-size: 16px;
+    font-family: inherit;
+    fill: currentColor;
+}
+.jp-en-recta-n.jp-en-recta-r {
+    fill: var(--pis-cat);
+    font-weight: 600;
+}
+.jp-en-salt {
+    stroke: var(--pis-cat);
+    stroke-width: 2;
+}
+.jp-en-punta {
+    fill: var(--pis-cat);
+}

@@ -3,7 +3,7 @@
 Agent-facing memory between sessions. English. Update it in the same commit as any change to the feature.
 How the engine works: [`MOTOR.md`](MOTOR.md). Where they disagree, this file wins (it records later decisions).
 
-## Status (2026-11-28: two scenarios; B for `equacions`, `fraccions`, `prioritat`, `formules-steam`, `inequacions`, `cilindres`, `factoritzar` (X1) and `mcd-mcm` (P8, built, waiting for David) published or delivered; a portal at `resolucio.html` opened from the index)
+## Status (2026-11-28: two scenarios; B for `equacions`, `fraccions`, `prioritat`, `formules-steam`, `inequacions`, `cilindres`, `factoritzar` (X1), `mcd-mcm` (P8) and `enters` (P2, built, waiting for David) published or delivered; a portal at `resolucio.html` opened from the index)
 
 | Wave | Part | Status |
 |---|---|---|
@@ -29,7 +29,7 @@ says what it will do, after it shows how it turned out, and David tries it befor
 | — | C4 keyed SVG elements (David: «implementa-la ja»), with the Pythagoras demo | DONE (2026-11-14) |
 | 2 | Common base: A2 pure transition plan (`planifica`), A1 `historial()` for HTML and TeX together with D1 the step tree (detail on demand), A3 common test battery, C1 `reparteix` | DONE (2026-11-14) |
 | 3 | «Vull més detall»: D6 pilot `equacions`, then `fraccions` and `prioritat`; D2 accordion, D3, D4 | REFRAMED 2026-11-15 (decisions 14–16): scenario B for `equacions` with the player's «Vull més detall» DONE and published (PR #20). Scenario B for `fraccions` DONE on the branch (decision 18). B for `fraccions` published (PR #21). Scenario B for `prioritat` DONE on the branch (decision 19): stage 3 complete |
-| 4 | 1r–2n ESO: P8 `mcd-mcm`, X1 factor tree, P2 `enters`, P1 `potencies` | X1 DONE 2026-11-28 (decision 24, `factoritzar`); P8 DONE 2026-11-28 (decision 25, `mcd-mcm`), waiting for David to try it; P2, P1 PENDING |
+| 4 | 1r–2n ESO: P8 `mcd-mcm`, X1 factor tree, P2 `enters`, P1 `potencies` | X1 DONE 2026-11-28 (decision 24, `factoritzar`); P8 DONE 2026-11-28 (decision 25, `mcd-mcm`); P2 DONE 2026-11-28 (decision 26, `enters`), waiting for David to try them; P1 PENDING |
 | 5 | Class use: U1 tap to finish + ↺ replay, U3 teacher mode (projector) | DONE 2026-11-16 on the branch (decision 20) |
 | 6 | 3r–4t ESO and Batxillerat: N1, P3, P4, N3, P5, P6, P7, N2, N4, N5, N6, X2, X3, P9, C2, C3 | PENDING |
 
@@ -212,6 +212,19 @@ C new capabilities, P planned activities, X existing activities, N new activitie
     form** (mcm(60, 90) = 2² · 3² · 5 = 180); the Venn diagram itself has no powers. **C3 «MCD» and «mcm» everywhere in
     the activity** (done: texts, title, banners, theme comment in CONTRIBUTING). C4 no MCD · mcm check. D1 link and a
     shared generator. D2 only two numbers. Section «Scenario B for `mcd-mcm`» below.
+
+26. **P2, the integer operations board** (review artifact «Pissarra: operacions amb enters»,
+    https://claude.ai/artifact/ERA4xc2h7xVneuL5BsMfLx, 2026-11-28, all 12 points answered, plus a four-question dialog).
+    **A1 (David: «també has de fer potències»)**; dialog: **two new levels, 6 «Potències» (a power alone) and 7
+    «Expressions amb potències» (power first); both (−3)² = 9 and −3² = −9; exponent 2 or 3, base −5 to 5; the activity
+    `enters.html` does NOT get powers for now.** Levels 1–5 = the activity's question types. **B1 the operation is marked
+    on the line above, but the caption does not say why.** B2 one step per operation; sign and value as two sub-steps on
+    demand. **B3 (David: «a i b són la mateixa»): removing a parenthesis is its own line** (−12 − (−4) = −12 + 4).
+    **B4 captions say only the computation; the rule (same sign / different signs, the larger wins) only in «Vull més
+    detall».** B5 a number line in the level-1 detail. B6 exact divisions with the sign rule. C1 new lines start with «=».
+    C2 a negative that is not first in parentheses. C3 last line highlighted. D1 link and shared generator. D2
+    `enters-ordenar` stays out. Section «Scenario B for `enters`» below. Note: the `prioritat` board already has integer
+    levels (6–8, `?nombres=enters`) with a different style (centred table, captions that say why); both stay.
 
 ## Technical decisions (agent)
 
@@ -731,6 +744,25 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
   line is `final`. Font 0.72em of the row (0.58em under 600 px).
 - Tests: `tests/mcd-mcm.test.js` (912 exercises, closed and every detail open; own model: Euclid, the common factors
   one by one and the remainders; verified to catch a wrong remainder and a wrong MCD value); browser suites 6–7.
+
+## Scenario B for `enters` (P2, 2026-11-28, decision 26)
+
+- `js/enters/resolucio.js`, exported as **`ResolucioEN`**. The activity's generator moved to a pure module,
+  `js/enters/math-engine.js` (`generateExpression`, `getTerm`, `getNum`, `calculate`), imported by the game and the
+  board; the powers (`generatePowerExpression`, `getPower`, `valorPotencia`; token `{ type: 'pow', base, exp, fora }`,
+  `fora` = −3²) are board-only for now. Level → activity question: 1→0, 2→1, 3→2, 4→5, 5→8.
+- **One TeX line per row** (historial without envolta, default `pintaTex`); `files(ex)` = the rows of the view with
+  every detail open (a dry run with 200 rows, cached per exercise). Order: powers, then · and : (leftmost), then + and −
+  (leftmost); before a + or − whose right operand is a negative in parentheses, a «Treu el parèntesi» step flips the
+  operator and the number (`mou`). Each step marks the operation on the line above (`anterior`, one `grup` with marca
+  `actual`) and fuses its pieces into the result.
+- **Detail** (`detallOperacio`, `detallPotencia`): sign line (`(−) · (+) → −`, `(−)(−) → −`, `12 > 4 → −`,
+  `(−)^{3} → −`, `−(+)^{2} → −`) and value line (`3 · 4 = 12`, `12 − 4 = 8`, `2^{3} = 2 · 2 · 2 = 8`); zeros and
+  opposites in one sub-step; level 1 starts with the number line (an SVG line in a TeX row, fixed 360-unit width,
+  `data-eq`). `D.acaba` fuses the sign and the value into the result.
+- Tests: `tests/enters.test.js` (1 762 exercises; an own TeX parser checks every expression line equals the
+  statement's value, every detail equality and sign rule, and that sign captions match their sign line; verified to
+  catch a wrong result and swapped parity captions); browser suites 6–7.
 
 ## Known limits
 

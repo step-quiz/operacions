@@ -31,7 +31,9 @@
  *   les divisions en columna; «Ara fes-ho tu» porta a factoritzar.html (no té nivells); s'exporta com a ResolucioFA.
  *   MCD i mcm: nivells 1–3 (primers 2, 3 i 5; també el 7; també l'11 i el 13), els dos arbres i els diagrames de
  *   Venn; «Ara fes-ho tu» porta a mcd-mcm.html; s'exporta com a ResolucioMM.
- *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA i ResolucioMM: els tests carreguen tots els mòduls en un mateix àmbit,
+ *   Nombres enters: nivells 1–5 (les preguntes de l'activitat) i 6–7 (potències, només a la pissarra);
+ *   «Ara fes-ho tu» porta a enters.html; s'exporta com a ResolucioEN.
+ *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM i ResolucioEN: els tests carreguen tots els mòduls en un mateix àmbit,
  *   tests/harness.js, i les inequacions hi tenen al costat el Resolucio de les equacions.)
  * - No hi ha cap altra llista: index.html només hi enllaça (el botó «Resolució pas a pas» obre
  *   resolucio.html), i tests/check-repo.js comprova que cada clau té la seva pàgina i el seu
@@ -139,6 +141,25 @@ export const ACTIVITATS = Object.freeze({
         // L'activitat no té nivells (la dificultat puja amb la pregunta)
         enllac: () => 'factoritzar.html',
         carrega: () => import('../factoritzar/resolucio.js').then(m => m.ResolucioFA),
+    }),
+    'enters': Object.freeze({
+        tema: 'nombres',
+        nom: 'Nombres enters',
+        frase: 'Una operació per línia: el signe i el valor, i els parèntesis que cauen.',
+        exemple: '-3 \\cdot 4 - (-20) : 5 = -8',
+        pagina: 'enters.html',
+        nivells: Object.freeze([
+            [1, 'Sumes i restes'],
+            [2, 'Multiplicacions i divisions'],
+            [3, 'Un producte i una suma'],
+            [4, 'Dos productes'],
+            [5, 'Tres termes'],
+            [6, 'Potències'],
+            [7, 'Expressions amb potències'],
+        ]),
+        // L'activitat no té nivells (la dificultat puja amb la pregunta); les potències (6, 7) només són aquí
+        enllac: () => 'enters.html',
+        carrega: () => import('../enters/resolucio.js').then(m => m.ResolucioEN),
     }),
     'mcd-mcm': Object.freeze({
         tema: 'nombres',
