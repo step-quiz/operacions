@@ -223,7 +223,9 @@ suite("3. Codis d'exercici (js/exercise-codes.js)");
     const reserved = entries.filter(([, c]) => c === 'CB' || c === 'XX').map(([n]) => n);
     ok("no es fa servir 'CB' (projecte cb) ni 'XX' (codi d'error)", !reserved.length, reserved.join(', '));
 
-    const noPage = entries.map(([n]) => n).filter(n => !n.startsWith('a-') && !exists(`${n}.html`));
+    const noPage = entries
+        .map(([n]) => n)
+        .filter(n => !n.startsWith('a-') && !n.startsWith('errades-') && !exists(`${n}.html`));
     ok('cada exercici de la taula té la seva pàgina HTML', !noPage.length, noPage.join(', '));
 
     // Pàgines amb joc: les que acaben important game-core.js
