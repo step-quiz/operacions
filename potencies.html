@@ -162,6 +162,18 @@
         }
 
         /* ── PANELL DE RESOLUCIÓ ─────────────────────────────── */
+        /* «Mira com es resol»: la resolució pas a pas d'un exercici semblant (resolucio.html) */
+        .mira-com {
+            display: block;
+            width: fit-content;
+            margin: 14px auto 4px;
+            font-size: 0.9em;
+            font-weight: 600;
+            color: var(--primary);
+            text-decoration: none;
+            border-bottom: 1px dashed currentColor;
+        }
+        .mira-com:hover { color: var(--primary-dark); border-bottom-style: solid; }
         .resolution-panel {
             background-color: var(--bg-color); border-top: 1px solid var(--border-color);
             padding: 25px 20px; display: none; flex-direction: column; align-items: center;
@@ -313,6 +325,7 @@
                 <button class="btn-submit-schema" id="btn-submit-step" onclick="checkStep()">OK</button>
             </div>
         </div>
+        <a class="mira-com" id="mira-com" href="resolucio.html?activitat=potencies" target="_blank" rel="noopener">Mira com es resol un exercici com aquest ↗</a>
     </div>
 </div>
 

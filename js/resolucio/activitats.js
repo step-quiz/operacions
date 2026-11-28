@@ -33,7 +33,9 @@
  *   Venn; «Ara fes-ho tu» porta a mcd-mcm.html; s'exporta com a ResolucioMM.
  *   Nombres enters: nivells 1–5 (les preguntes de l'activitat) i 6–7 (potències, només a la pissarra);
  *   «Ara fes-ho tu» porta a enters.html; s'exporta com a ResolucioEN.
- *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM i ResolucioEN: els tests carreguen tots els mòduls en un mateix àmbit,
+ *   Potències: nivells 1–7 (els tipus d'exercici dels cinc reptes); «Ara fes-ho tu» porta a potencies.html (el
+ *   menú dels reptes); s'exporta com a ResolucioPT.
+ *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN i ResolucioPT: els tests carreguen tots els mòduls en un mateix àmbit,
  *   tests/harness.js, i les inequacions hi tenen al costat el Resolucio de les equacions.)
  * - No hi ha cap altra llista: index.html només hi enllaça (el botó «Resolució pas a pas» obre
  *   resolucio.html), i tests/check-repo.js comprova que cada clau té la seva pàgina i el seu
@@ -160,6 +162,25 @@ export const ACTIVITATS = Object.freeze({
         // L'activitat no té nivells (la dificultat puja amb la pregunta); les potències (6, 7) només són aquí
         enllac: () => 'enters.html',
         carrega: () => import('../enters/resolucio.js').then(m => m.ResolucioEN),
+    }),
+    'potencies': Object.freeze({
+        tema: 'nombres',
+        nom: 'Potències',
+        frase: 'Les propietats, la base negativa, la notació científica i els exponents zero i negatius.',
+        exemple: '2^{3} \\cdot 2^{4} = 2^{3+4} = 2^{7}',
+        pagina: 'potencies.html',
+        nivells: Object.freeze([
+            [1, 'Producte de potències'],
+            [2, 'Quocient de potències'],
+            [3, "Potència d'una potència"],
+            [4, 'Base negativa'],
+            [5, 'Notació científica'],
+            [6, 'Exponent zero i negatiu'],
+            [7, 'Operacions en notació científica'],
+        ]),
+        // L'activitat té cinc reptes en un menú (sense nivells a l'adreça)
+        enllac: () => 'potencies.html',
+        carrega: () => import('../potencies/resolucio.js').then(m => m.ResolucioPT),
     }),
     'mcd-mcm': Object.freeze({
         tema: 'nombres',

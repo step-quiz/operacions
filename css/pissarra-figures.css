@@ -319,3 +319,31 @@ DEPENDÈNCIES: css/tokens.css, css/pissarra.css (--pis-cat, --pis-cat-fons).
 .jp-en-punta {
     fill: var(--pis-cat);
 }
+
+/* ── Potències (js/potencies/resolucio.js): la fila de xifres de la notació científica (D1, amb «zoom») ── */
+.jp-pt-xifres {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+    overflow: visible;
+}
+.jp-pt-xifra,
+.jp-pt-coma {
+    font-size: 34px;
+    font-family: inherit;
+    fill: currentColor;
+}
+.jp-pt-coma {
+    fill: var(--pis-cat);
+    font-weight: 700;
+}
+.jp-pt-salt {
+    stroke: var(--pis-cat);
+    stroke-width: 1.6;
+}
+.jp-pt-num {
+    font-size: 15px;
+    font-family: inherit;
+    fill: var(--pis-cat);
+}

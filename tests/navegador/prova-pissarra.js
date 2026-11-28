@@ -19,7 +19,7 @@
  *      del mateix nivell en una pestanya nova; a fraccions, prioritat i fórmules STEAM,
  *      l'enllaç porta el nivell que toca;
  *   7. escenari B, resolucio.html?activitat=equacions, fraccions, prioritat,
- *      formules-steam, inequacions, cilindres, factoritzar, mcd-mcm i enters (portàtil i mòbil): cada pas amb els seus símbols, «Vull més
+ *      formules-steam, inequacions, cilindres, factoritzar, mcd-mcm, enters i potencies (portàtil i mòbil): cada pas amb els seus símbols, «Vull més
  *      detall» a cada pas que en té (la línia del pas en gris com a objectiu, els
  *      subpassos al calaix, «Menys detall»), el nivell (el desplegable, també amb el
  *      teclat), «Un altre exercici» i «Ara fes-ho tu»; el peu flotant a la vista; a la
@@ -698,6 +698,9 @@ function engegaServidor() {
                 // Nombres enters: tres termes (portàtil) i sumes, amb la recta al detall (mòbil)
                 ['enters', 'portàtil', { width: 1366, height: 768 }, 5],
                 ['enters', 'mòbil', { width: 375, height: 740 }, 1],
+                // Potències: el quocient amb el detall dels factors tatxats (portàtil) i la base negativa (mòbil)
+                ['potencies', 'portàtil', { width: 1366, height: 768 }, 2],
+                ['potencies', 'mòbil', { width: 375, height: 740 }, 4],
             ]) {
                 const nom = `${act}, ${lloc}`;
                 const p = await navegador.newPage({ viewport });
@@ -846,7 +849,7 @@ function engegaServidor() {
             eq(
                 'sense activitat, el portal té una targeta per activitat',
                 await p.$$eval('.targeta', ts => ts.length),
-                9
+                10
             );
             ok(
                 'cada targeta té la fórmula d’exemple dibuixada amb KaTeX (o l’esquema, a cilindres), els nivells, «Mira com es resol» i «Copia l’enllaç»',
@@ -882,7 +885,8 @@ function engegaServidor() {
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=cilindres"]')) &&
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=factoritzar"]')) &&
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=mcd-mcm"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=enters"]'))
+                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=enters"]')) &&
+                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=potencies"]'))
             );
             await p.close();
         }

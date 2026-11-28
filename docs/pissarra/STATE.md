@@ -3,7 +3,7 @@
 Agent-facing memory between sessions. English. Update it in the same commit as any change to the feature.
 How the engine works: [`MOTOR.md`](MOTOR.md). Where they disagree, this file wins (it records later decisions).
 
-## Status (2026-11-28: two scenarios; B for `equacions`, `fraccions`, `prioritat`, `formules-steam`, `inequacions`, `cilindres`, `factoritzar` (X1), `mcd-mcm` (P8) and `enters` (P2, built, waiting for David) published or delivered; a portal at `resolucio.html` opened from the index)
+## Status (2026-11-28: two scenarios; B for `equacions`, `fraccions`, `prioritat`, `formules-steam`, `inequacions`, `cilindres`, `factoritzar` (X1), `mcd-mcm` (P8), `enters` (P2) and `potencies` (P1, built, waiting for David; stage 4 complete) published or delivered; a portal at `resolucio.html` opened from the index)
 
 | Wave | Part | Status |
 |---|---|---|
@@ -29,7 +29,7 @@ says what it will do, after it shows how it turned out, and David tries it befor
 | — | C4 keyed SVG elements (David: «implementa-la ja»), with the Pythagoras demo | DONE (2026-11-14) |
 | 2 | Common base: A2 pure transition plan (`planifica`), A1 `historial()` for HTML and TeX together with D1 the step tree (detail on demand), A3 common test battery, C1 `reparteix` | DONE (2026-11-14) |
 | 3 | «Vull més detall»: D6 pilot `equacions`, then `fraccions` and `prioritat`; D2 accordion, D3, D4 | REFRAMED 2026-11-15 (decisions 14–16): scenario B for `equacions` with the player's «Vull més detall» DONE and published (PR #20). Scenario B for `fraccions` DONE on the branch (decision 18). B for `fraccions` published (PR #21). Scenario B for `prioritat` DONE on the branch (decision 19): stage 3 complete |
-| 4 | 1r–2n ESO: P8 `mcd-mcm`, X1 factor tree, P2 `enters`, P1 `potencies` | X1 DONE 2026-11-28 (decision 24, `factoritzar`); P8 DONE 2026-11-28 (decision 25, `mcd-mcm`); P2 DONE 2026-11-28 (decision 26, `enters`), waiting for David to try them; P1 PENDING |
+| 4 | 1r–2n ESO: P8 `mcd-mcm`, X1 factor tree, P2 `enters`, P1 `potencies` | X1 DONE 2026-11-28 (decision 24, `factoritzar`); P8 DONE 2026-11-28 (decision 25, `mcd-mcm`); P2 DONE 2026-11-28 (decision 26, `enters`); P1 DONE 2026-11-28 (decision 27, `potencies`); **stage 4 complete**, waiting for David to try the boards |
 | 5 | Class use: U1 tap to finish + ↺ replay, U3 teacher mode (projector) | DONE 2026-11-16 on the branch (decision 20) |
 | 6 | 3r–4t ESO and Batxillerat: N1, P3, P4, N3, P5, P6, P7, N2, N4, N5, N6, X2, X3, P9, C2, C3 | PENDING |
 
@@ -225,6 +225,21 @@ C new capabilities, P planned activities, X existing activities, N new activitie
     C2 a negative that is not first in parentheses. C3 last line highlighted. D1 link and shared generator. D2
     `enters-ordenar` stays out. Section «Scenario B for `enters`» below. Note: the `prioritat` board already has integer
     levels (6–8, `?nombres=enters`) with a different style (centred table, captions that say why); both stay.
+
+27. **P1, the powers board** (review artifact «Pissarra: potències», https://claude.ai/artifact/Ue2qw4AhpchKGRb454tz8w,
+    2026-11-28, all 12 points answered). A1 seven levels, one per exercise type of the five challenges: 1 product,
+    2 quotient, 3 power of a power, 4 negative base, 5 scientific notation, 6 zero and negative exponent, 7 operations
+    in scientific notation. **A2 (David): all at once**, not in two deliveries. B1 lines 2³ · 2⁴ / = 2^(3+4) / = 2⁷; B2
+    detail = the factors written (product), the fraction with cancelled factors (quotient, B3 «:» in the main line),
+    the power repeated (power of a power). **B4 (David): it ends at the power (2⁷), never the value 128, because the
+    point is the properties.** **C1 (David): highlight which is the base and which the exponent, and whether there is
+    an opposite; include −3⁵ (base 3) and −(−3)⁵ (base −3)** — done with marks (base cami0 blue, exponent cami1 pink,
+    the outer minus menys red) and the opposite as its own step; −(−t)ⁿ is board-only. **D1 (David): what matters is
+    that the comma moves through the decimal system as many places as the exponent; a «zoom» on the digits while it
+    moves, then back to natural size** — done with a big digits row (one jump per step, jumps counted) that shrinks at
+    the final step. D2 mantissas, powers of 10, adjust (three steps). E1 7⁰ = 1 (detail 7³ : 7³), 2⁻³ = 1/2³ = 1/8,
+    (2/3)⁻² = (3/2)² = 9/4, properties with negative exponents. F1 captions only the computation, the rule in the
+    detail. F2 link per challenge and shared generators. Section «Scenario B for `potencies`» below.
 
 ## Technical decisions (agent)
 
@@ -763,6 +778,27 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
 - Tests: `tests/enters.test.js` (1 762 exercises; an own TeX parser checks every expression line equals the
   statement's value, every detail equality and sign rule, and that sign captions match their sign line; verified to
   catch a wrong result and swapped parity captions); browser suites 6–7.
+
+## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
+
+- `js/potencies/resolucio.js`, exported as **`ResolucioPT`**. Challenges 1–3 generators moved from the game to
+  `js/potencies/math-engine.js` (`genRepte1(opIdx, tipus?)`, `genRepte2`, `genRepte3`, `maxExpForBase`, `rand`, `pick`,
+  `intPow`); challenges 4–5 come from `reptes-nous.js` (`generaRepte4`, `generaRepte5`, their `dades`).
+- **Own TeX painter** (one TeX line per row, historial): a line is a list of pieces `{ id, tex, op, rel, marca }`,
+  `{ pot: [base, exponent] }` (so base and exponent are separate keyed pieces, `{B}^{E}`), `{ frac: [num, den] }`,
+  `{ grup }`; uses `clau` and `marca` from formules.js. Every new line starts with «=». `files(ex)`: dry run with every
+  detail open (like `enters`).
+- Levels 1–3 and the properties of level 6 share `propietat()`: statement, `= a^{m ∘ n}` (bases fused, exponents
+  moved), `= a^{r}` (exponents fused), final. Level 4: statement, a marking step (`H.canvia`, base/exponent/minus
+  marks), the power (detail: sign line, value line), and the opposite step. Level 5: statement, a big digits row
+  (`{ xifres, ds, coma, inici, gran }`, SVG with keyed digits and comma), one `H.canvia` per jump (the comma keeps its
+  key and slides; jumps drawn as arcs and numbered), then the final line with the row shrunk (`anterior`, `gran:
+  false`). Level 6: zero (detail 7³ : 7³), negative exponent (two lines), fraction base (flip, then raise). Level 7:
+  mantissas, exponents, adjust.
+- Tests: `tests/potencies-pissarra.test.js` (1 543 exercises; an own TeX → number translator checks that every
+  expression line and detail expansion equals the statement, every equality chain, every sign line, and that the
+  digits row keeps the number's value; verified to catch a wrong property exponent and a wrong power value); browser
+  suites 6–7.
 
 ## Known limits
 
