@@ -190,6 +190,10 @@ function passos({ oberts = new Set() } = {}) {
   usable from any later step: the player removes that id (and the ids inside it) from `oberts` and calls
   `canviaGuio(nous, j, { senseVols: true })`, where `j` is the same step id in the new script (or the opened step,
   if the current step is inside that detail). A folded detail stays folded until «Vull més detall» is asked again.
+  **«Vull comprovar la solució»** (decision 30): a step with `comprova: true` (procedures put it on the last step
+  while `oberts` lacks `'comprova'`) shows a second button; a click adds `'comprova'` to `oberts`, rebuilds the
+  script and moves to the next step (`canviaGuio(nous, pas + 1)`), so the procedure's appended check steps play with
+  their flights. `'comprova'` is not a step id: `comprovaDetall` never opens it, and «Menys detall»/«▴ Plega» keep it.
   The buttons live in a `.pis-plecs` layer inside `.pis-escenari` (they scroll with the board), are redrawn on
   every `escolta` call and on resize, and are hidden while a step animates. How the player finds the drawers:
   `historial()` adds the class `plega:<id>` to the first TeX row of each drawer (one per drawer starting on that

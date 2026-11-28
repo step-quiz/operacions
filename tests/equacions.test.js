@@ -252,6 +252,52 @@ suite('2. Resolució pas a pas (resolucio.html): el guió de cada equació');
     );
     ok('les frases són en segona persona', !plurals.length, plurals.join('\n      → '));
     ok('l’últim pas té el resultat ressaltat (classe «final»)', !senseFinal.length, senseFinal.join(', '));
+
+    // Decisió 30 (B1): «Vull comprovar la solució». L'últim pas porta la marca (el botó); amb «comprova» oberta, dos
+    // passos més: l'enunciat amb la solució substituïda (els dos costats valen el que diu l'enunciat a x = solució)
+    // i els dos membres calculats (iguals). El guió sencer passa la revisió, i també amb tot el detall obert.
+    const { comprovaGuio, comprovaDetall } = w;
+    const malComprova = [];
+    let comprovades = 0;
+    for (const nivell of Resolucio.NIVELLS)
+        for (let k = 0; k < 120; k++) {
+            const eqn = Resolucio.exercici(nivell);
+            const on = `nivell ${nivell}, equació ${k} (comprovació)`;
+            const tancat = Resolucio.passos(eqn);
+            const nota = t => malComprova.length < 5 && malComprova.push(`${on}: ${t}`);
+            if (!tancat[tancat.length - 1].comprova || tancat.slice(0, -1).some(p => p.comprova))
+                nota('només l’últim pas porta la marca «comprova»');
+            const detall = new Set(tancat.filter(p => p.teDetall).map(p => p.id));
+            for (const oberts of [new Set(['comprova']), new Set([...detall, 'comprova'])]) {
+                const amb = Resolucio.passos(eqn, { oberts });
+                for (const e of comprovaGuio(amb, Resolucio.files(eqn), on, { text: true })) nota(e);
+                if (amb.some(p => p.comprova)) nota('amb la comprovació oberta, cap pas no porta la marca');
+                const fila = i => textPla(amb[amb.length - i].files.filter(Boolean).pop());
+                const [enunciat] = amb[0].files.filter(Boolean).map(textPla);
+                const [eL, eR] = enunciat.split('=').map(c => avalua(c, Q(eqn.xSol)));
+                const [sL, sR] = fila(2)
+                    .split('=')
+                    .map(c => avalua(c, Q(0)));
+                const [cL, cR] = fila(1)
+                    .split('=')
+                    .map(c => avalua(c, Q(0)));
+                if (/x/.test(fila(2) + fila(1))) nota(`a la comprovació encara hi ha x: ${fila(2)}`);
+                const igual = (a, b) => a.n === b.n && a.d === b.d;
+                // L'enunciat es pot veure girat (dreta = esquerra): es compara el parell sense ordre
+                const mateix = (a, b, c, d) => (igual(a, c) && igual(b, d)) || (igual(a, d) && igual(b, c));
+                if (!mateix(sL, sR, eL, eR)) nota(`${fila(2)} no és l’enunciat ${enunciat} amb x = ${eqn.xSol}`);
+                if (!igual(cL, cR) || !igual(cL, sL) || !igual(cR, sR)) nota(`${fila(1)} no calcula ${fila(2)}`);
+                if (!/correcta/.test(amb[amb.length - 1].text)) nota('l’últim pas no diu que la solució és correcta');
+            }
+            for (const e of comprovaDetall(o => Resolucio.passos(eqn, o), Resolucio.files(eqn), on, { text: true }))
+                nota(e);
+            comprovades++;
+        }
+    ok(
+        `«Vull comprovar la solució» (${comprovades} equacions): substitueix a l’enunciat i calcula els dos membres`,
+        !malComprova.length,
+        malComprova.join('\n      → ')
+    );
 }
 
 finish('TESTS D’EQUACIONS');

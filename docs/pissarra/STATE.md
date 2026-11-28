@@ -803,6 +803,29 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     between exercises** — `tests/llavor.test.js` checks every board in the registry, every level, closed and fully open,
     after generating other exercises. Next in the queue: B1 «Comprovem-ho».
 
+30. **B1 done: «Vull comprovar la solució»** (2026-11-28, the second item of the decision-23 queue). David: **always
+    an optional request of the student**, never a fixed step. Engine contract: a procedure that supports it marks its
+    last step `comprova: true` when `oberts` lacks `'comprova'`; the player (`reproductor.js`) then shows the button
+    «Vull comprovar la solució» (same style as «Vull més detall», next to it) on that step only; a click adds
+    `'comprova'` to `oberts`, rebuilds the script (`canviaGuio`) and goes to the first check step. With `'comprova'`
+    open the procedure appends **two steps** after the result (`files()` reserves 2 more rows): (1) the statement with
+    every x replaced by the value — the x of the last line flies (`reparteix`) to each substituted value; caption
+    «Comprova-ho: substitueix $x = 5$ a l'equació de l'enunciat.»; (2) both members computed — each member's pieces
+    `fusiona` into its value; caption «Calcula els dos membres: tots dos valen $-18$. La solució és correcta.» Values
+    are written with parentheses when negative (`3·(−2)`), but not inside an existing bracket (`2·(−3 − 5)`). It
+    stays open while the student opens or folds detail; a new exercise closes it. Shared helper:
+    `Resolucio.ajudants.escriuComprovacio(H, eq, v, { gira, rel, xId, textos })` and `ambComprova(passos, oberts)` in
+    `js/equacions/resolucio.js`. **`inequacions`**: the value is the integer nearest to the endpoint *strictly inside*
+    the solution set (x ≥ 6 → 7; x < 7/3 → 2); the substituted line keeps the statement's orientation and sign (x on
+    the right stays on the right); **at level 4 it substitutes into the inequality without denominators** (the caption
+    says so); caption (2) «Calcula els dos membres: $7 \ge 5$ és cert. El $7$ compleix la inequació, com havia de
+    passar.» (a single value cannot prove the whole set, so no «correcta»). **`sistemes-equacions`** (stage 6, E2)
+    must offer the same button when built. Tests: `tests/equacions.test.js` and `tests/inequacions.test.js` (480
+    exercises each: only the last step is marked; with the check open, both views pass `comprovaGuio`/`comprovaDetall`;
+    the substituted line equals the statement at the value, the computed line equals it and is true; no x left);
+    browser suite 9 (the button is absent on step 1, present on the last step, adds two steps and goes there).
+    Next in the queue: A2 `expressions-algebraiques`.
+
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 
 - `js/potencies/resolucio.js`, exported as **`ResolucioPT`**. Challenges 1–3 generators moved from the game to

@@ -521,9 +521,70 @@ export const Resolucio = (() => {
         return `${pas.instruction}.`;
     }
 
-    /** Les files de la pissarra d'una equació: totes les línies, amb tots els passos oberts. */
+    // ---- COMPROVAR LA SOLUCIÓ (decisió 30: només si l'alumne ho demana, «Vull comprovar la solució») ----
+
+    /**
+     * Les peces d'un costat amb la x substituïda per un valor: 3x → 3·(−2), x + 4 → (−2) + 4, 2(x − 1) → 2·(−2 − 1).
+     * Els valors són peces S<i>v (on vola la x); torna { peces, valor } (el valor del costat).
+     */
+    function costatSubstituit(arr, S, v) {
+        const peces = [];
+        let valor = 0;
+        const termes = visibles(arr);
+        if (!termes.length) return { peces: [pc(`${S}0z`, '0')], valor: 0 };
+        termes.forEach(({ t, i }, j) => {
+            const id = p => `${S}${i}${p}`;
+            const neg = esNegatiu(t);
+            if (j > 0) peces.push(pc(id('s'), neg ? '−' : '+', 'op'));
+            else if (neg) peces.push(pc(id('s'), '−'));
+            const a = Math.abs(t.c);
+            if (t.k === 'n') {
+                peces.push(pc(id('n'), Math.abs(t.v)));
+                valor += t.v;
+                return;
+            }
+            if (a !== 1) peces.push(pc(id('c'), a), pc(id('d'), '·', 'op'));
+            if (t.k === 'x') {
+                peces.push(pc(id('v'), factor(v)));
+                valor += t.c * v;
+            } else {
+                // dins del parèntesi, el valor sense parèntesi: 2·(−3 − 5), no 2·((−3) − 5)
+                peces.push(pc(id('a'), '('), pc(id('v'), ambSigne(v)));
+                if (t.n) peces.push(pc(id('t'), t.n > 0 ? '+' : '−', 'op'), pc(id('m'), Math.abs(t.n)));
+                peces.push(pc(id('b'), ')'));
+                valor += t.c * (v + (t.n || 0));
+            }
+        });
+        return { peces, valor };
+    }
+
+    /**
+     * Els dos passos de la comprovació, després del resultat: la x de la línia final vola a cada x de l'enunciat
+     * (substituïda pel valor) i després els dos membres es calculen. eq: { dispLeft, dispRight }; gira: l'enunciat es
+     * veu girat (dreta = esquerra); rel(peces): la línia amb la relació (=, <, ≥…) com es veu; xId: la peça x de la
+     * línia final; textos: { substitueix, calcula(vL, vR) }.
+     */
+    function escriuComprovacio(H, eq, v, { gira = false, rel = l => ({ peces: l }), xId, textos }) {
+        const L = costatSubstituit(eq.dispLeft, 'L', v);
+        const R = costatSubstituit(eq.dispRight, 'R', v);
+        const vs = [...L.peces, ...R.peces].filter(p => /v$/.test(p.id)).map(p => p.id);
+        const ordre = (a, b) => (gira ? [...b, IGUAL, ...a] : [...a, IGUAL, ...b]);
+        H.escriu(rel(ordre(L.peces, R.peces)), textos.substitueix, vs.length ? { reparteix: { [xId]: vs } } : {});
+        const a = pc('ca', ambSigne(L.valor));
+        const b = pc('cb', ambSigne(R.valor));
+        H.escriu(rel(ordre([a], [b])), textos.calcula(L.valor, R.valor), {
+            fusiona: { ca: L.peces.map(p => p.id), cb: R.peces.map(p => p.id) },
+        });
+    }
+    /** El guió amb la marca «es pot comprovar» a l'últim pas (el botó del reproductor), si no s'ha demanat. */
+    const ambComprova = (passos, oberts) =>
+        oberts.has('comprova')
+            ? passos
+            : passos.map((p, i) => (i === passos.length - 1 ? Object.freeze({ ...p, comprova: true }) : p));
+
+    /** Les files de la pissarra d'una equació: totes les línies, amb tots els passos oberts (i la comprovació). */
     const files = (eq, etapes = MathEngine.determineSteps(eq)) =>
-        1 + etapes.reduce((n, p) => n + 1 + (detallPas(p) ? detallPas(p).subpassos.length : 0), 0);
+        3 + etapes.reduce((n, p) => n + 1 + (detallPas(p) ? detallPas(p).subpassos.length : 0), 0);
 
     /**
      * El guió d'una equació (math-engine.js): la primera línia i una línia per pas, cadascun amb la seva frase.
@@ -553,14 +614,27 @@ export const Resolucio = (() => {
                 });
             H.escriu(linia, frase(pas) + (final ? solucio : ''), op);
         });
-        return g.passos;
+        if (oberts.has('comprova')) {
+            const fi = etapes[etapes.length - 1];
+            const xId = pecesDe({ left: fi.dispLeftAfter, right: fi.dispRightAfter }).find(p => p.tipus === 'x').id;
+            escriuComprovacio(H, eq, eq.xSol, {
+                gira: !!eq.swapInitial,
+                xId,
+                textos: {
+                    substitueix: `Comprova-ho: substitueix $x = ${tex(ambSigne(eq.xSol))}$ a l'equació de l'enunciat.`,
+                    calcula: vL =>
+                        `Calcula els dos membres: tots dos valen $${tex(ambSigne(vL))}$. La solució és correcta.`,
+                },
+            });
+        }
+        return ambComprova(g.passos, oberts);
     }
 
     /** Una equació nova del nivell (1, 2 o 3, com els de l'activitat). */
     const exercici = nivell => MathEngine.generateEquation(0, { nivell, totalOperations: 10, pur: true });
 
     // Els ajudants de les peces, per a les inequacions (js/inequacions/resolucio.js), que en fan servir el motor
-    const ajudants = Object.freeze({ pc, IGUAL, tex, ambSigne, factor });
+    const ajudants = Object.freeze({ pc, IGUAL, tex, ambSigne, factor, escriuComprovacio, ambComprova });
     return Object.freeze({
         NIVELLS: [1, 2, 3],
         exercici,

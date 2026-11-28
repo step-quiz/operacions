@@ -472,6 +472,58 @@ suite('4. Resolució pas a pas (resolucio.html?activitat=inequacions): la pissar
     ok('la recta: el punt ple quan hi entra, i el nombre hi vola', !dolents.recta.length, llista(dolents.recta));
     ok('l’última línia (l’interval) és ressaltada', !dolents.final.length, llista(dolents.final));
     ok('nivell 4: el primer pas treu els denominadors', !dolents.nivell4.length, llista(dolents.nivell4));
+
+    // Decisió 30 (B1): «Vull comprovar la solució». L'últim pas porta la marca (el botó); amb «comprova» oberta, dos
+    // passos més: un nombre de dins de la solució substituït a la inequació (la de l'enunciat; al nivell 4, la de
+    // sense denominadors) i els dos membres calculats: la desigualtat és certa. El guió passa la revisió.
+    const malComprova = [];
+    let comprovades = 0;
+    const SIGNE = /^(.*?)([<>≤≥])(.*)$/;
+    for (const nivell of R.NIVELLS)
+        for (let k = 0; k < 120; k++) {
+            const ex = R.exercici(nivell);
+            const d = ex.dades;
+            const on = `nivell ${nivell}, ${ex.tex} (comprovació)`;
+            const nota = t => malComprova.length < 5 && malComprova.push(`${on}: ${t}`);
+            const tancat = R.passos(ex);
+            if (!tancat[tancat.length - 1].comprova || tancat.slice(0, -1).some(x => x.comprova))
+                nota('només l’últim pas porta la marca «comprova»');
+            const darrera = ps => textPla(ps.files.filter(f => f && !f.startsWith('<svg')).pop());
+            const base = darrera(tancat[nivell === 4 ? 1 : 0]);
+            const detall = new Set(tancat.filter(x => x.teDetall).map(x => x.id));
+            for (const oberts of [new Set(['comprova']), new Set([...detall, 'comprova'])]) {
+                const amb = R.passos(ex, { oberts });
+                for (const e of p.comprovaGuio(amb, R.files(ex), on, { text: true })) nota(e);
+                if (amb.some(x => x.comprova)) nota('amb la comprovació oberta, cap pas no porta la marca');
+                const subs = darrera(amb[amb.length - 2]);
+                const calc = darrera(amb[amb.length - 1]);
+                const v = /x = \$?(-?\d+)/.exec(amb[amb.length - 2].text.replace(/\$/g, ''));
+                if (!v) {
+                    nota(`no diu quin nombre prova: ${amb[amb.length - 2].text}`);
+                    continue;
+                }
+                const x = Q(v[1]);
+                if (!certaFinal(d, x) || cmp(x, solQ(d)) === 0) nota(`el ${v[1]} no és de dins de la solució`);
+                if (/x/.test(subs + calc)) nota(`a la comprovació encara hi ha x: ${subs}`);
+                const [, bL, bS, bR] = SIGNE.exec(base);
+                const [, sL, sS, sR] = SIGNE.exec(subs) || [];
+                const [, cL, cS, cR] = SIGNE.exec(calc) || [];
+                const igual = (a, b) => cmp(a, b) === 0;
+                if (sS !== bS || !igual(avalua(sL, x), avalua(bL, x)) || !igual(avalua(sR, x), avalua(bR, x)))
+                    nota(`${subs} no és ${base} amb x = ${v[1]}`);
+                if (cS !== sS || !igual(avalua(cL, x), avalua(sL, x)) || !igual(avalua(cR, x), avalua(sR, x)))
+                    nota(`${calc} no calcula ${subs}`);
+                if (!COMPARA[cS](cmp(avalua(cL, x), avalua(cR, x)))) nota(`${calc} no és cert`);
+                if (!/és cert/.test(amb[amb.length - 1].text)) nota('l’últim pas no diu que és cert');
+            }
+            for (const e of p.comprovaDetall(o => R.passos(ex, o), R.files(ex), on, { text: true })) nota(e);
+            comprovades++;
+        }
+    ok(
+        `«Vull comprovar la solució» (${comprovades} inequacions): un nombre de la solució fa certa la inequació`,
+        comprovades === 480 && !malComprova.length,
+        llista(malComprova)
+    );
     ok(
         'l’activitat hi enllaça («Mira com es resol», amb el nivell)',
         /resolucio\.html\?activitat=inequacions&nivell=\$\{nivell\}/.test(

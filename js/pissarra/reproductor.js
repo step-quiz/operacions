@@ -26,6 +26,8 @@
  *                 cada calaix obert porta a la cantonada el botó «▴ Plega», que el plega des de
  *                 qualsevol pas (el David, 24/11/2026): es queda al mateix pas, i el detall queda
  *                 plegat fins que es torni a demanar.
+ * - «Vull comprovar la solució» (decisió 30): a l'últim pas, si el guió ho admet (pas.comprova), un botó que
+ *   torna a fer el guió amb «comprova» als oberts i continua amb els passos de la comprovació.
  * - Torna { reprodueix(), atura(), carrega(passos o detall), element }: carrega() posa un
  *   guió nou (o, amb una funció, el guió d'un exercici nou amb el detall tancat).
  * - L'alumne sempre marca el ritme: res no avança sol si no prem «Reprodueix».
@@ -89,6 +91,13 @@ export function creaReproductor(contenidor, pissarra, opcions = {}) {
         }),
         textPas: element('span', { class: 'pis-text-pas' }),
         detall: element('button', { class: 'pis-detall-boto', type: 'button', hidden: '' }),
+        // «Vull comprovar la solució» (decisió 30): a l'últim pas d'un guió que ho admet (pas.comprova)
+        comprova: element('button', {
+            class: 'pis-detall-boto pis-comprova-boto',
+            type: 'button',
+            hidden: '',
+            text: 'Vull comprovar la solució',
+        }),
     };
     // Els botons «▴ Plega», un per calaix obert, en una capa de la pissarra (es desplacen amb ella)
     const plecs = pissarra.element ? element('div', { class: 'pis-plecs' }) : null;
@@ -127,6 +136,7 @@ export function creaReproductor(contenidor, pissarra, opcions = {}) {
         r.repeteix,
         element('p', { 'class': 'pis-explicacio', 'aria-live': 'polite' }, [r.numPas, r.textPas]),
         r.detall,
+        r.comprova,
     ]);
     if (o.dalt) contenidor.prepend(filaExplicacio);
     else bloc.append(filaExplicacio);
@@ -173,6 +183,8 @@ export function creaReproductor(contenidor, pissarra, opcions = {}) {
         r.detall.hidden = !detall || !(pas.teDetall || pas.pare);
         r.detall.textContent = pas.teDetall ? 'Vull més detall' : 'Menys detall';
         r.detall.disabled = pissarra.ocupat;
+        r.comprova.hidden = !detall || !pas.comprova || oberts.has('comprova');
+        r.comprova.disabled = pissarra.ocupat;
         r.repeteix.hidden = idx === 0;
         r.repeteix.disabled = pissarra.ocupat;
         r.anterior.disabled = idx === 0;
@@ -279,6 +291,21 @@ export function creaReproductor(contenidor, pissarra, opcions = {}) {
     }
 
     /**
+     * «Vull comprovar la solució» (decisió 30): el guió es torna a fer amb «comprova» als oberts (el procediment hi
+     * afegeix, després del resultat, els passos de la comprovació) i es continua al pas següent, com quan s'obre un
+     * detall. Un exercici nou (carrega) la torna a treure.
+     */
+    async function comprovaSolucio() {
+        const pas = pissarra.passos[pissarra.pas];
+        if (!detall || pissarra.ocupat || !pas || !pas.comprova) return;
+        atura();
+        oberts.add('comprova');
+        const nous = detall(new Set(oberts));
+        await pissarra.canviaGuio(nous, Math.min(pissarra.pas + 1, nous.length - 1));
+        r.seguent.focus();
+    }
+
+    /**
      * «▴ Plega» (el calaix del pas obert «id»): el detall es tanca i es queda al mateix pas; si s'era dins
      * del detall, al pas que s'havia obert (com «Menys detall»). Les línies pugen, sense vols.
      */
@@ -313,6 +340,7 @@ export function creaReproductor(contenidor, pissarra, opcions = {}) {
         rellotgePlecs = setTimeout(pintaPlecs, 450); // després que la pissarra s'hagi tornat a ajustar
     });
     r.detall.addEventListener('click', canviaDetall);
+    r.comprova.addEventListener('click', comprovaSolucio);
     if (r.reprodueix) r.reprodueix.addEventListener('click', reprodueix);
     r.seguent.addEventListener('click', () => {
         atura();

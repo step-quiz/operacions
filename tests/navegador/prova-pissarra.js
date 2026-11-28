@@ -1005,6 +1005,44 @@ function engegaServidor() {
             );
             await p.close();
 
+            // «Vull comprovar la solució» (decisió 30): només a l'últim pas; afegeix dos passos i hi va
+            for (const activitat of ['equacions', 'inequacions']) {
+                p = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
+                await p.goto(BASE + `/resolucio.html?activitat=${activitat}&nivell=3`);
+                await p.waitForFunction(() => window.resolucio && window.resolucio.pissarra);
+                const lliureC = () => p.waitForFunction(() => !window.resolucio.pissarra.ocupat);
+                const visible = () => p.isVisible('.pis-comprova-boto');
+                ok(`${activitat}: al primer pas no hi ha «Vull comprovar la solució»`, !(await visible()));
+                const abans = await p.evaluate(() => window.resolucio.pissarra.total);
+                await p.evaluate(() => window.resolucio.pissarra.salta(window.resolucio.pissarra.total - 1));
+                await lliureC();
+                ok(`${activitat}: a l'últim pas hi ha «Vull comprovar la solució»`, await visible());
+                await p.click('.pis-comprova-boto');
+                await lliureC();
+                const ara = await p.evaluate(() => {
+                    const ps = window.resolucio.pissarra;
+                    return { total: ps.total, pas: ps.pas, text: ps.passos[ps.pas].text };
+                });
+                ok(
+                    `${activitat}: la comprovació són dos passos més i s'hi va («${ara.text.slice(0, 40)}…»)`,
+                    ara.total === abans + 2 && ara.pas === abans && /^Comprova-ho/.test(ara.text) && !(await visible())
+                );
+                await provaPasCongelat(p, '#pissarra', `${activitat}, calcular els dos membres`, () =>
+                    p.evaluate(() => {
+                        window.resolucio.pissarra.seguent();
+                    })
+                );
+                await lliureC();
+                ok(
+                    `${activitat}: l'últim pas de la comprovació ho diu`,
+                    await p.evaluate(() => {
+                        const ps = window.resolucio.pissarra;
+                        return /correcta|és cert/.test(ps.passos[ps.pas].text);
+                    })
+                );
+                await p.close();
+            }
+
             // Fraccions: el detall del comú denominador fa volar nombres d'una línia de més amunt (id@k)
             p = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
             await p.goto(BASE + '/resolucio.html?activitat=fraccions&nivell=3');

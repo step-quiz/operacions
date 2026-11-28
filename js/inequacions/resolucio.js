@@ -47,7 +47,7 @@ export const ResolucioIQ = (() => {
     const MARCA = 'tria';
 
     // Les peces, el «=», el TeX i els nombres amb signe s'escriuen com a les equacions (els mateixos ajudants)
-    const { pc, IGUAL, tex, ambSigne, factor } = Equacions.ajudants;
+    const { pc, IGUAL, tex, ambSigne, factor, escriuComprovacio, ambComprova } = Equacions.ajudants;
     /** El TeX d'un racional [n, d]: 3, -2, \dfrac{7}{3}, -\dfrac{7}{3}. */
     const texQ = ([n, d]) => (d === 1 ? tex(ambSigne(n)) : `${n < 0 ? '-' : ''}\\dfrac{${Math.abs(n)}}{${d}}`);
 
@@ -252,7 +252,8 @@ export const ResolucioIQ = (() => {
 
     /** Les files de la pissarra d'una inequació: totes les línies, amb tots els passos oberts. */
     function files(ex, P = planteja(ex), etapes = MathEngine.determineSteps(P.eq)) {
-        let n = 1 + (P.denominadors ? 2 : 0) + (P.mirall ? 1 : 0) + 2;
+        // + 2: la recta i l'interval; + 2: la comprovació (decisió 30)
+        let n = 1 + (P.denominadors ? 2 : 0) + (P.mirall ? 1 : 0) + 2 + 2;
         for (const pas of etapes) {
             const det = Equacions.detallPas(pas);
             n += 1 + (det ? det.subpassos.length : 0);
@@ -375,7 +376,27 @@ export const ResolucioIQ = (() => {
                 final: true,
             }
         );
-        return g.passos;
+
+        // «Vull comprovar la solució» (decisió 30): un nombre de dins de la solució, el més proper a l'extrem
+        if (oberts.has('comprova')) {
+            const [n, d] = P.sol;
+            const esq = costat === 'esq';
+            const v = d === 1 ? n + (esq ? -1 : 1) : esq ? Math.floor(n / d) : Math.ceil(n / d);
+            const vist = P.mirall ? GIRA[P.signe] : P.signe;
+            const on = P.denominadors ? 'a la inequació sense denominadors' : "a la inequació de l'enunciat";
+            escriuComprovacio(H, P.eq, v, {
+                rel: l => linia(l, P.signe, P),
+                xId: 'x',
+                textos: {
+                    substitueix: `Comprova-ho amb un nombre de la solució, per exemple $x = ${tex(ambSigne(v))}$: substitueix-lo ${on}.`,
+                    calcula: (vL, vR) => {
+                        const [a, b] = P.mirall ? [vR, vL] : [vL, vR];
+                        return `Calcula els dos membres: $${tex(ambSigne(a))} ${TEX_SIGNE[vist]} ${tex(ambSigne(b))}$ és cert. El $${tex(ambSigne(v))}$ compleix la inequació, com havia de passar.`;
+                    },
+                },
+            });
+        }
+        return ambComprova(g.passos, oberts);
     }
 
     /** Una inequació nova del nivell (1–4, com els de l'activitat). */
