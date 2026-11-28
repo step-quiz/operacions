@@ -69,7 +69,7 @@ ways; compare the volumes V₁ and V₂. **Decided 2026-11-23 (question dialog):
 | Stage / wave | Content | Status |
 |---|---|---|
 | Stage 4 | 1r–2n ESO boards: P8 `mcd-mcm`, X1 factor tree, P2 `enters`, P1 `potencies` | **X1 DONE 2026-11-28** (decision 24: `resolucio.html?activitat=factoritzar`, levels 1–3 tree, 4 column), waiting for David to try it. **P8 DONE 2026-11-28** (decision 25: `resolucio.html?activitat=mcd-mcm`, David's Venn method; the activity now has 11 and 13 in question 3 and 20 % coprime pairs, and writes «mcm»), waiting for David to try it. **P2 DONE 2026-11-28** (decision 26: `resolucio.html?activitat=enters`, levels 1–5 the activity's questions, 6–7 powers only on the board), waiting for David to try it. **P1 DONE 2026-11-28** (decision 27: `resolucio.html?activitat=potencies`, seven levels). **Stage 4 complete**; next, stage 6 (needs the meaning of N1, N2, N4, N5, P3, P6, X3 from David) |
-| Stage 6 | 3r–4t ESO and Batxillerat: N1, P3, P4, N3, P5, P6, P7, N2, N4, N5, N6, X2, X3, P9, C2, C3 | PENDING |
+| Stage 6 | 3r–4t ESO and Batxillerat, **redefined by decision 28** (the old codes N1, N2, N4, N5, P3, P6, X3 were lost): E1 `equacions-segon-grau`, E2 `sistemes-equacions` (reduction and substitution), E3 `radicals`, E4 `raons-trigonometria`, B1 `ruffini`, B4 `complexos`; after the decision-23 queue | PENDING (decision 28) |
 | New ideas (decision 23, 2026-11-25) | After stage 4, in this order (David may change it): C1 exercise seed in the link + «Copia l'enllaç»; B1 «Comprovem-ho» step; A2 `expressions-algebraiques`; A1 `identitats-notables`; A4 `percentatges` (inverse problem as a level); A5 `triangle-rectangle`; A7 `mitjana` (context: the term mark); A8 `recta` and `parabola` (two independent boards); A9 `logaritmes`; B4 «Troba l'error» (pilot `equacions`, the student marks the errors). Later: C3 portal course filter | PENDING (design questions before each) |
 | Waves 4–7 | `potencies`/`enters`; `sistemes-equacions`/`radicals`; Batx `esglaonar-matriu` → `ruffini` → `complexos`; optional `mcd-mcm`, `inversa-matriu`, `derivades`/`integrals` | PENDING (overlap with the stages above; the stages are the current plan) |
 | Known limits | rotated/skewed SVG travellers; wrapping keyed phrases cross-fade; `fraccions` step heights differ | Documented, no fix planned |
@@ -93,5 +93,5 @@ ways; compare the volumes V₁ and V₂. **Decided 2026-11-23 (question dialog):
 4. Real student error cases for Fórmules STEAM (E1).
 5. When to resume the «Resolució pas a pas» stages 4 and 6 and the fading pilots (§3, §4). Decision 23 (2026-11-25):
    stage 4 first, then the new ideas of §3.
-6. The meaning of stage 6 items N1, N2, N4, N5, P3, P6, X3 is only in the review artifact of 2026-11-14, not in
-   this repository: ask David for it (or the artifact) before planning stage 6.
+6. Stage 6 was redefined on 2026-11-28 (decision 28); the old codes are no longer used. Batxillerat procedures
+   already in `step-quiz/pau` are not duplicated here.

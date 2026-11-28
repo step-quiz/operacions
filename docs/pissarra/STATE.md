@@ -31,7 +31,7 @@ says what it will do, after it shows how it turned out, and David tries it befor
 | 3 | «Vull més detall»: D6 pilot `equacions`, then `fraccions` and `prioritat`; D2 accordion, D3, D4 | REFRAMED 2026-11-15 (decisions 14–16): scenario B for `equacions` with the player's «Vull més detall» DONE and published (PR #20). Scenario B for `fraccions` DONE on the branch (decision 18). B for `fraccions` published (PR #21). Scenario B for `prioritat` DONE on the branch (decision 19): stage 3 complete |
 | 4 | 1r–2n ESO: P8 `mcd-mcm`, X1 factor tree, P2 `enters`, P1 `potencies` | X1 DONE 2026-11-28 (decision 24, `factoritzar`); P8 DONE 2026-11-28 (decision 25, `mcd-mcm`); P2 DONE 2026-11-28 (decision 26, `enters`); P1 DONE 2026-11-28 (decision 27, `potencies`); **stage 4 complete**, waiting for David to try the boards |
 | 5 | Class use: U1 tap to finish + ↺ replay, U3 teacher mode (projector) | DONE 2026-11-16 on the branch (decision 20) |
-| 6 | 3r–4t ESO and Batxillerat: N1, P3, P4, N3, P5, P6, P7, N2, N4, N5, N6, X2, X3, P9, C2, C3 | PENDING |
+| 6 | 3r–4t ESO and Batxillerat, **redefined by decision 28** (the old codes N1, N2, N4, N5, P3, P6, X3 were lost): E1 `equacions-segon-grau`, E2 `sistemes-equacions` (reduction and substitution), E3 `radicals`, E4 `raons-trigonometria`, B1 `ruffini`, B4 `complexos`; after the decision-23 queue | PENDING |
 
 ## Decisions approved by the user
 
@@ -778,6 +778,20 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
 - Tests: `tests/enters.test.js` (1 762 exercises; an own TeX parser checks every expression line equals the
   statement's value, every detail equality and sign rule, and that sign captions match their sign line; verified to
   catch a wrong result and swapped parity captions); browser suites 6–7.
+
+28. **Stage 6 redefined** (review artifact «Pissarra: etapa 6, la llista», https://claude.ai/artifact/GrKK9L6bVTDMp3nrvi7NaR,
+    2026-11-28). The meaning of the old stage-6 codes (N1, N2, N4, N5, P3, P6, X3, from a lost review artifact of
+    2026-11-14) could not be recovered, so the list was rebuilt from the activities without a board. **Approved, in
+    this order:** E1 `equacions-segon-grau` (incomplete ones by the short path, complete ones by the formula with the
+    discriminant apart); **E2 `sistemes-equacions`, reduction and substitution** (David); E3 `radicals` (factor the
+    radicand, reuse the factor tree); E4 `raons-trigonometria` (exact values from the 30°–60° and 45° triangles, the
+    quadrant for the sign); B1 `ruffini` (one column per step); B4 `complexos` (binomial operations, conjugate,
+    polar form). **Rejected:** E5 `probabilitat`, B2 `esglaonar-matriu`, B3 `inversa-matriu`, B5 `derivades`,
+    B6 `integrals`, B7 `asimptotes`, B8 `estudi-funcio`, B9 `rectes-plans`, B10 `binomial`. **David: much of this
+    Batxillerat procedural work is already done in the `step-quiz/pau` repository**
+    (https://step-quiz.github.io/pau/procediments/…); do not duplicate it here. **O1: the decision-23 queue goes first**
+    (C1, B1, A2, A1, A4, A5, A7, A8, A9, B4), then stage 6 in the order above. Each board still gets its own design
+    review before it is built.
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 
