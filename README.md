@@ -122,7 +122,7 @@ Les versions adaptades per a l'aula d'acollida (alumnat que fa poc que és a Cat
 
 ### Localitza l'errada
 
-*Localitza l'errada* (https://errades.step-quiz.net, repositori `step-quiz/errades`) dona el mateix codi v2, amb una còpia idèntica de `js/codi-verificacio.js` i `js/codi-finestra.js`. Codis: `LE` (equacions) i `LP` (prioritat d'operacions); el camp D és el nivell (1-5); cada exercici, 1 (10 punts), 2 (7-9), 3 (1-6) o 4 (0 punts, li han ensenyat l'errada). L'analitzador els llegeix com qualsevol altre codi v2.
+*Localitza l'errada* (https://errades.step-quiz.net, repositori `step-quiz/errades`) dona el mateix codi v2, amb una còpia idèntica de `js/codi-verificacio.js` i `js/codi-finestra.js`. Codis: `LE` (equacions), `LP` (prioritat d'operacions) i `LF` (operacions amb fraccions, 29/11/2026); el camp D és el nivell (1-5); cada exercici, 1 (10 punts), 2 (7-9), 3 (1-6) o 4 (0 punts, li han ensenyat l'errada). L'analitzador els llegeix com qualsevol altre codi v2.
 
 ## Arquitectura
 

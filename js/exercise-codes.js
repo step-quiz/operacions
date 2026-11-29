@@ -84,9 +84,10 @@ export const EXERCISE_CODES = {
     'a-proporciodirecta': 'AO',
     'a-rellotge': 'AR', // cal afegir-lo també a js/game-core.js de step-quiz/a
     // Localitza l'errada (https://errades.step-quiz.net, repositori step-quiz/errades; el codi el fa la seva
-    // còpia de js/codi-verificacio.js i js/codi-finestra.js; D = nivell 1-5; 28/11/2026)
+    // còpia de js/codi-verificacio.js i js/codi-finestra.js; D = nivell 1-5; 28/11/2026; LF, 29/11/2026)
     'errades-equacions': 'LE',
     'errades-prioritat': 'LP',
+    'errades-fraccions': 'LF',
 };
 
 // Lookup invers: codi 2 lletres -> nom exercici
