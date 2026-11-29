@@ -640,6 +640,16 @@ function engegaServidor() {
                 'resolucio.html?activitat=expressions-algebraiques&nivell=7&lletres=2'
             );
             await ea.close();
+            // Identitats notables (decisió 32): factoritzar del nivell 2 amb fraccions → nivell 5, &fraccions=1
+            const inn = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
+            await inn.goto(BASE + '/identitats-notables.html?totaloperations=3&tipus=factoritzar&nivell=2&fraccions=1');
+            await inn.waitForSelector('#jp-joc .jp-enllac');
+            eq(
+                'identitats notables, factoritzar del nivell 2 amb fraccions → «Mira com es resol» del nivell 5, &fraccions=1',
+                await inn.getAttribute('#jp-joc .jp-enllac', 'href'),
+                'resolucio.html?activitat=identitats-notables&nivell=5&fraccions=1'
+            );
+            await inn.close();
             // El número de l'exercici (decisió 29): a l'adreça; el mateix número, el mateix exercici (també en una
             // pàgina nova, després d'haver fet altres exercicis); «Copia l'enllaç d'aquest exercici» el copia
             for (const [act, nv] of [
@@ -649,6 +659,7 @@ function engegaServidor() {
                 ['formules-steam', null],
                 ['prioritat', 7],
                 ['expressions-algebraiques', '6&lletres=2'],
+                ['identitats-notables', '2&fraccions=1'],
             ]) {
                 const pa = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
                 await pa.goto(BASE + `/resolucio.html?activitat=${act}` + (nv ? `&nivell=${nv}` : ''));
@@ -741,7 +752,7 @@ function engegaServidor() {
 
         suite('7. Escenari B: resolucio.html (mirar com es resol)');
         {
-            for (const [act, lloc, viewport, nivellInicial = 3] of [
+            for (const [act, lloc, viewport, nivellInicial = 3, ambDetall = true] of [
                 ['equacions', 'portàtil', { width: 1366, height: 768 }],
                 ['equacions', 'mòbil', { width: 375, height: 740 }],
                 ['fraccions', 'portàtil', { width: 1366, height: 768 }],
@@ -770,8 +781,13 @@ function engegaServidor() {
                 ['potencies', 'portàtil', { width: 1366, height: 768 }, 2],
                 ['potencies', 'mòbil', { width: 375, height: 740 }, 4],
                 // Expressions algebraiques: binomis amb un menys davant (portàtil) i el −1 que no s'escriu (mòbil)
-                ['expressions-algebraiques', 'portàtil', { width: 1366, height: 768 }, 7],
-                ['expressions-algebraiques', 'mòbil', { width: 375, height: 740 }, 4],
+                // (amb el número de l'exercici: el detall només hi és amb un −(…) al principi d'una línia)
+                ['expressions-algebraiques', 'portàtil', { width: 1366, height: 768 }, '7&exercici=1000'],
+                ['expressions-algebraiques', 'mòbil', { width: 375, height: 740 }, '4&exercici=1007'],
+                // Identitats notables: desenvolupar (quatre fletxes i la drecera) i factoritzar
+                // (sense «Vull més detall», decisió 32)
+                ['identitats-notables', 'portàtil', { width: 1366, height: 768 }, 2, false],
+                ['identitats-notables', 'mòbil', { width: 375, height: 740 }, 5, false],
             ]) {
                 const nom = `${act}, ${lloc}`;
                 const p = await navegador.newPage({ viewport });
@@ -788,7 +804,7 @@ function engegaServidor() {
                 );
                 ok(`${nom}: l'últim pas té el resultat ressaltat`, r.final);
                 ok(`${nom}: la pàgina no surt de la pantalla`, !r.ample);
-                await provaDetall(p, 'resolucio', nom);
+                if (ambDetall) await provaDetall(p, 'resolucio', nom);
                 // El peu, flotant i a la vista
                 const peu = await p.$eval('footer.peu', f => {
                     const r = f.getBoundingClientRect();
@@ -920,7 +936,7 @@ function engegaServidor() {
             eq(
                 'sense activitat, el portal té una targeta per activitat',
                 await p.$$eval('.targeta', ts => ts.length),
-                11
+                12
             );
             ok(
                 'cada targeta té la fórmula d’exemple dibuixada amb KaTeX (o l’esquema, a cilindres), els nivells, «Mira com es resol» i «Copia l’enllaç»',
@@ -958,7 +974,8 @@ function engegaServidor() {
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=mcd-mcm"]')) &&
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=enters"]')) &&
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=potencies"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=expressions-algebraiques"]'))
+                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=expressions-algebraiques"]')) &&
+                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=identitats-notables"]'))
             );
             await p.close();
         }

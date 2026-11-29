@@ -40,7 +40,9 @@
  *   Expressions algebraiques (decisió 31): nivells 1–7 (reduir, monomis, tres de treure parèntesis, dos de
  *   binomis); &lletres=2, x i y; «Ara fes-ho tu» porta a expressions-algebraiques.html?tipus=…; s'exporta com a
  *   ResolucioEA.
- *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN, ResolucioPT i ResolucioEA: els tests carreguen tots els mòduls en un mateix àmbit,
+ *   Identitats notables (decisió 32): nivells 1–3 desenvolupar, 4–6 factoritzar; &lletres=2 i &fraccions=1;
+ *   s'exporta com a ResolucioIN.
+ *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN, ResolucioPT, ResolucioEA i ResolucioIN: els tests carreguen tots els mòduls en un mateix àmbit,
  *   tests/harness.js, i les inequacions hi tenen al costat el Resolucio de les equacions.)
  * - No hi ha cap altra llista: index.html només hi enllaça (el botó «Resolució pas a pas» obre
  *   resolucio.html), i tests/check-repo.js comprova que cada clau té la seva pàgina i el seu
@@ -118,6 +120,28 @@ export const ACTIVITATS = Object.freeze({
         enllac: (nivell, grup, opcions = {}) =>
             `expressions-algebraiques.html?tipus=${ACTIVITAT_EA[nivell] || 'reduir'}${opcions.lletres === '2' ? '&lletres=2' : ''}`,
         carrega: () => import('../expressions-algebraiques/resolucio.js').then(m => m.ResolucioEA),
+    }),
+    'identitats-notables': Object.freeze({
+        tema: 'algebra',
+        nom: 'Identitats notables',
+        frase: 'Desenvolupar amb les quatre fletxes i amb la fórmula, i factoritzar.',
+        exemple: '(2x - 5)^2 = 4x^2 - 20x + 25',
+        pagina: 'identitats-notables.html',
+        nivells: Object.freeze([
+            [1, 'Desenvolupar: a = x'],
+            [2, 'Desenvolupar: a = kx'],
+            [3, 'Desenvolupar: més difícils'],
+            [4, 'Factoritzar: a = x'],
+            [5, 'Factoritzar: a = kx'],
+            [6, 'Factoritzar: més difícils'],
+        ]),
+        // &lletres=2 (b amb y) i &fraccions=1, com a l'activitat
+        opcions: Object.freeze(['lletres', 'fraccions']),
+        enllac: (nivell, grup, opcions = {}) =>
+            `identitats-notables.html?tipus=${nivell <= 3 ? 'desenvolupar' : 'factoritzar'}&nivell=${nivell <= 3 ? nivell : nivell - 3}` +
+            (opcions.lletres === '2' ? '&lletres=2' : '') +
+            (opcions.fraccions === '1' ? '&fraccions=1' : ''),
+        carrega: () => import('../identitats-notables/resolucio.js').then(m => m.ResolucioIN),
     }),
     'equacions': Object.freeze({
         tema: 'algebra',

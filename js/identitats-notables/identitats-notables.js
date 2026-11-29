@@ -9,6 +9,8 @@
  * PARÀMETRES: ?tipus= (buit: primer desenvolupar i després factoritzar ·
  *      desenvolupar · factoritzar), ?lletres=2 (b amb y), ?fraccions=1
  *      (coeficients fraccionaris) i ?nivell=1-3 (0 o absent: progressiu).
+ * ENLLAÇ: «Mira com es resol» (pregunta.enllac) porta a resolucio.html?activitat=identitats-notables amb el
+ *      nivell de la pissarra (1–3 desenvolupar, 4–6 factoritzar) i, si n'hi ha, &lletres=2 i &fraccions=1.
  * DEPENDÈNCIES: Mòdul ES (<script type="module">). KaTeX (global, vendor/).
  * ============================================================================
  */
@@ -26,7 +28,16 @@ const OPCIONS = { dues: urlParams.get('lletres') === '2', fraccions: urlParams.g
 iniciaJocPassos({
     element: TEXTOS_IN.element,
     generaPregunta({ nivell, index, total }) {
-        return generaPreguntaIN(tipusIN(OPCIO, index, total), nivell, OPCIONS);
+        const tipus = tipusIN(OPCIO, index, total);
+        const pregunta = generaPreguntaIN(tipus, nivell, OPCIONS);
+        // «Mira com es resol»: la pissarra del mateix tipus i nivell (1–3 desenvolupar, 4–6 factoritzar; decisió 32)
+        const n = Math.min(3, Math.max(1, Number(nivell) || 1)) + (tipus === 'factoritzar' ? 3 : 0);
+        const extra = (OPCIONS.dues ? '&lletres=2' : '') + (OPCIONS.fraccions ? '&fraccions=1' : '');
+        pregunta.enllac = {
+            href: `resolucio.html?activitat=identitats-notables&nivell=${n}${extra}`,
+            text: TEXTOS_IN.enllac,
+        };
+        return pregunta;
     },
     diagnostica: diagnosticaIN,
     textResposta: textRespostaIN,

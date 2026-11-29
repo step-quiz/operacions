@@ -14,6 +14,9 @@ export const TEXTOS_IN = {
     // Capçalera del joc: «Exercici 2 de 8»
     element: 'Exercici',
 
+    // L'enllaç a la resolució pas a pas (resolucio.html), sota l'expressió
+    enllac: 'Mira com es resol una identitat com aquesta ↗',
+
     // Cada identitat: el botó i la línia que queda escrita (TeX)
     identitat: {
         suma: {

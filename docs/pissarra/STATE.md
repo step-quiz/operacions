@@ -861,6 +861,32 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
       second binomial term below; `&lletres=2` in the address). Next in the queue: A1 `identitats-notables` (it
       will reuse the arrows).
 
+32. **A1 done: «Resolució pas a pas» for `identitats-notables`** (2026-11-29; review artifact «Pissarra: identitats
+    notables», https://claude.ai/artifact/3qBcXBkawbtFXKcyUr4rGj, 12 points, all approved as proposed except B3,
+    settled in a dialog). `js/identitats-notables/resolucio.js`, exported as **`ResolucioIN`**.
+    - **Levels (A1):** 1–3 expand (activity levels 1–3), 4–6 factorise (same three grades; as in the activity, 1 in
+      7 is a look-alike that is not an identity). «Mira com es resol» → level by type and level; «Ara fes-ho tu» →
+      `?tipus=…&nivell=…`. **Options (A2):** `&lletres=2` (b with y) and `&fraccions=1`, registry `opcions`.
+      **Letters (A3):** like `expressions-algebraiques` (half x, half k or m).
+    - **Expand (B3, dialog: «Sempre les quatre fletxes», always, not on demand):** a square is first rewritten as a
+      product, (2x − 5)(2x − 5) (the pieces are distributed with `reparteix`); then the four arrows of the binomial
+      product, one per step (first term above, second below), write the line term by term; the middle terms are
+      grouped (for a sum by difference they cancel). **Then the formula as a shortcut (B1, B2, B4):** a row with the
+      general formula (a and b in `cami0`/`cami1` via `marca`) and the values `a = 2x, b = 5` (they fly from the
+      statement); a line substituting term by term (`(2x)^2`, `− 2 · 2x · 5`, `+ 5^2`; a sum by difference in one
+      step); a line computing it: the same result («El mateix resultat que multiplicant»). **Reversed order (B5):**
+      (3 − 2x)²: a and b as written, and a last step orders by degree. Powers are a new local piece kind
+      `{pot: [pieces], exp}` painted as `{…}^{exp}`.
+    - **Factorise (C1, C2, C3):** a side row with the two squares (`4x^2 = (2x)^2, 25 = 5^2`, coloured), a row with
+      the double product (`2 · 2x · 5 = 20x`), and the result row `4x^2 − 20x + 25 = (2x − 5)^2` (the statement and
+      a, b fly in). Not an identity: as far as it fails (negative last term in red; `2 · 2x · 5 = 20x ≠ 30x`; a sum
+      of squares) and «…: no és cap identitat notable». No «Vull més detall».
+    - Tests: `tests/identitats-notables-pissarra.test.js` (1 920 exercises with and without options; own parser
+      with BigInt rationals; every «=» row equals the statement or is the prefix of one that does; side rows true
+      equality by equality, «≠» rows false; four arrows per expansion; the shortcut row; factorisation of the right
+      kind or «no és cap identitat notable»; one mutation caught), browser suites 6, 7 (12 cards). Next in the
+      queue: A4 `percentatges`.
+
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 
 - `js/potencies/resolucio.js`, exported as **`ResolucioPT`**. Challenges 1–3 generators moved from the game to

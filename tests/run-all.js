@@ -51,6 +51,7 @@ const TESTS = [
         'Expressions algebraiques (resolució pas a pas, fletxes i termes semblants)',
         'tests/expressions-algebraiques-pissarra.test.js',
     ],
+    ['Identitats notables (resolució pas a pas, fletxes i drecera)', 'tests/identitats-notables-pissarra.test.js'],
     ['El número de l’exercici (el mateix número, el mateix exercici a totes les pissarres)', 'tests/llavor.test.js'],
     ['Inequacions de 2n grau i racionals (taula de signes, recta amb trams)', 'tests/inequacions-no-lineals.test.js'],
     ["Estudi d'una funció (derivades, taula de signes, gràfica i errors)", 'tests/estudi-funcio.test.js'],
