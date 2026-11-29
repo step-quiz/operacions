@@ -173,7 +173,12 @@ function calculPE(nivell) {
             ],
             `${tx(p)}\\,\\% \\text{ de } ${tx(q)} = ${factor} \\cdot ${tx(q)} = ${tx(r, botiga)}${botiga ? '\\text{ €}' : ''}`
         );
-        return { enunciat, clau: `c${tt(p)}-${q}`, passos: [primer, segon] };
+        return {
+            enunciat,
+            clau: `c${tt(p)}-${q}`,
+            passos: [primer, segon],
+            dades: { p, q, r, botiga, prod, ambFraccio },
+        };
     }
 }
 
@@ -208,7 +213,12 @@ function variacioPE(nivell) {
             ],
             `${tx(q)} \\cdot ${tx(index)} = ${tx(r, true)}\\text{ €}`
         );
-        return { enunciat, clau: `v${p}${signe}-${q}`, passos: [pasIndexPE('index', p, signe), final] };
+        return {
+            enunciat,
+            clau: `v${p}${signe}-${q}`,
+            passos: [pasIndexPE('index', p, signe), final],
+            dades: { p, signe, q, r, index, prod },
+        };
     }
 }
 
@@ -241,7 +251,12 @@ function inversPreuPE() {
             ],
             `x = ${tx(f)} : ${tx(index)} = ${tx(q, true)}\\text{ €}`
         );
-        return { enunciat, clau: `i${p}${signe}-${q}`, passos: [pasIndexPE('index', p, signe), inicial] };
+        return {
+            enunciat,
+            clau: `i${p}${signe}-${q}`,
+            passos: [pasIndexPE('index', p, signe), inicial],
+            dades: { p, signe, q, f, index, prod },
+        };
     }
 }
 
@@ -250,9 +265,11 @@ function inversPartPE() {
     const a = randInt(1, t - 1);
     const quocient = entre(a, t);
     const percent = per(quocient, 100);
-    const enunciat = pick(TEXTOS_PE.problema.part)({ a, t });
+    const k = randInt(0, TEXTOS_PE.problema.part.length - 1);
+    const enunciat = TEXTOS_PE.problema.part[k]({ a, t });
     return {
         enunciat,
+        dades: { a, t, k, quocient, percent },
         clau: `p${a}-${t}`,
         passos: [
             pasPE(
@@ -305,6 +322,7 @@ function encadenatsPE() {
         return {
             enunciat: TEXTOS_PE.problema.encadenats({ canvi1: paraula(s1), p1, canvi2: paraula(s2), p2 }),
             clau: `e${s1 * p1}${s2 * p2}`,
+            dades: { s1, p1, s2, p2, i1, i2, total, puja, variacio, sumaPercent },
             passos: [
                 pasIndexPE('index1', p1, s1, 'i1'),
                 pasIndexPE('index2', p2, s2, 'i2'),
@@ -348,7 +366,10 @@ const GENERADORS_PE = {
     encadenats: encadenatsPE,
 };
 
-/** Una pregunta nova: { tipus, tex: '', enunciat, text, clau, passos }. */
+/**
+ * Una pregunta nova: { tipus, tex: '', enunciat, text, clau, passos, dades } (dades: els nombres del problema, per a la
+ * resolució pas a pas, js/percentatges/resolucio.js).
+ */
 export function generaPreguntaPE(tipus, nivell) {
     const n = Math.min(3, Math.max(1, nivell));
     const q = GENERADORS_PE[tipus](n);

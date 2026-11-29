@@ -93,6 +93,44 @@ DEPENDÈNCIES: css/tokens.css (colors de text i vores), KaTeX (vendor/).
 .pis-fila .katex {
     font-size: 1em;
 }
+/* Percentatges (decisió 33): l'enunciat en text, amb les dades marcades, i la barra del 100 % */
+.pis-enunciat-pe {
+    margin: 0;
+    font-size: 0.8em;
+    line-height: 1.5;
+    text-align: left;
+    max-width: 30em;
+}
+.pis-enunciat-pe [data-marca='cami0'] {
+    background: rgba(59, 130, 246, 0.22);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+    border-radius: 2px;
+}
+.pis-enunciat-pe [data-marca='cami1'] {
+    background: rgba(219, 39, 119, 0.18);
+    box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.18);
+    border-radius: 2px;
+}
+.pis-barra-fons {
+    fill: color-mix(in srgb, var(--pis-cat) 12%, transparent);
+    stroke: var(--pis-cat);
+    stroke-width: 1.5;
+}
+.pis-barra-part {
+    fill: color-mix(in srgb, var(--pis-cat) 45%, transparent);
+}
+.pis-barra-extra {
+    fill: color-mix(in srgb, var(--pis-cat) 25%, transparent);
+}
+.pis-barra-marca {
+    stroke: currentColor;
+    stroke-width: 1.5;
+}
+.pis-barra-text {
+    font-size: 15px;
+    fill: currentColor;
+}
+
 /* Les fletxes d'una peça a una altra (decisió 31, pissarra.js dibuixaFletxes): un SVG a la fila, sense caixa.
    La fila on aniran les fletxes es reserva l'espai des que s'escriu (fletxes-dalt, fletxes-baix): així no
    creix quan hi apareixen. */

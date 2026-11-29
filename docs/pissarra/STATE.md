@@ -887,6 +887,30 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
       kind or «no és cap identitat notable»; one mutation caught), browser suites 6, 7 (12 cards). Next in the
       queue: A4 `percentatges`.
 
+33. **A4 done: «Resolució pas a pas» for `percentatges`** (2026-11-29; review artifact «Pissarra: percentatges»,
+    https://claude.ai/artifact/Y3wJyTjU4f5DcE2UG5uoZW, 12 points; D2 (a check button for the previous price)
+    rejected; B1 and C1 changed in two dialogs). `js/percentatges/resolucio.js`, exported as **`ResolucioPE`**.
+    - **Levels (A1):** 1 compute a percentage, 2 increases and discounts, 3 the previous price, 4 what percentage it
+      is, 5 chained percentages; numbers from `generaPreguntaPE` (activity level 2; level 1 also activity level 1,
+      level 5 level 3); the generators now also return `dades`. «Mira com es resol» → level by type.
+    - **Statement (A2):** an HTML row with the problem, the percentage (`cami0`) and the quantity (`cami1`) as keyed
+      spans that fly. **Bar (A3):** an SVG row: the whole bar is 100 %, the coloured part the percentage looked for or
+      kept; an increase extends it (lighter extra part); keyed labels (`45 €`, `x`, `80 %`).
+    - **Proportion (B1 + dialogs, David: «els denominadors sempre expressen els percentatges», e.g. x/121 = 50/100
+      with VAT):** each quantity over its percentage — `x/20 = 45/100`, `x/80 = 45/100`, `x/100 = 36/80`,
+      `12/x = 40/100` — solved with **cross products** (`100 · x = 20 · 45`), isolating x and computing.
+    - **Then the shortcut (C1 changed: the proportion is the long way, no «9 € and 45 − 9»):** percentage as decimal
+      (`20 % = 0,20`, with «Vull més detall»: `20/100`, the comma jumps two places, B2) or as a fraction at activity
+      level 1, then the product; or the variation index (`−20 % ⇒ × 0,80`, «queda el 80 %», C2) and
+      `45 · 0,80 = 36 €`; the previous price `x · 0,80 = 36`, `x = 36 : 0,80` (D1); the part `12 : 40 = 0,3`,
+      `0,3 = 30 %` (D3). «El mateix resultat». **Chained (E1, dialog: only indexes):** two indexes, their product,
+      the total variation, and a warning when adding the percentages would give another result.
+    - Engine: `textPla` (`comprova.js`) now reads `\Rightarrow` and `\times`. CSS: `.pis-enunciat-pe`,
+      `.pis-barra-*`.
+    - Tests: `tests/percentatges-pissarra.test.js` (1 500 problems; the unknown computed independently with BigInt
+      rationals; every «=» row true with that x; «±p % ⇒ × i» and «× t ⇒ puja/baixa un v %» rows checked; marked
+      data, bar and proportion with x; one mutation caught), browser suites 6, 7 (13 cards). Next in the queue: A5 `triangle-rectangle`.
+
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 
 - `js/potencies/resolucio.js`, exported as **`ResolucioPT`**. Challenges 1–3 generators moved from the game to

@@ -359,6 +359,12 @@ export function textPla(tex) {
                     case '\\approx':
                         s += '≈';
                         break;
+                    case '\\Rightarrow':
+                        s += '⇒';
+                        break;
+                    case '\\times':
+                        s += '×';
+                        break;
                     case '\\infty':
                         s += '∞';
                         break;

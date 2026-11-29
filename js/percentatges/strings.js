@@ -48,6 +48,8 @@ export const TEXTOS_PE = {
         encadenats: ({ canvi1, p1, canvi2, p2 }) =>
             `El preu d'un producte ${canvi1} un ${p1} % i, després, ${canvi2} un ${p2} %. Quina és la variació total?`,
     },
+    // L'enllaç a la resolució pas a pas (resolucio.html), sota el problema
+    enllac: 'Mira com es resol un problema com aquest ↗',
     puja: 'puja',
     baixa: 'baixa',
 

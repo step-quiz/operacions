@@ -650,6 +650,16 @@ function engegaServidor() {
                 'resolucio.html?activitat=identitats-notables&nivell=5&fraccions=1'
             );
             await inn.close();
+            // Percentatges (decisió 33): el tipus «invers» de l'activitat → el nivell 3 o el 4 de la pissarra
+            const pe = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
+            await pe.goto(BASE + '/percentatges.html?totaloperations=3&tipus=encadenats');
+            await pe.waitForSelector('#jp-joc .jp-enllac');
+            eq(
+                'percentatges, encadenats → «Mira com es resol» del nivell 5',
+                await pe.getAttribute('#jp-joc .jp-enllac', 'href'),
+                'resolucio.html?activitat=percentatges&nivell=5'
+            );
+            await pe.close();
             // El número de l'exercici (decisió 29): a l'adreça; el mateix número, el mateix exercici (també en una
             // pàgina nova, després d'haver fet altres exercicis); «Copia l'enllaç d'aquest exercici» el copia
             for (const [act, nv] of [
@@ -788,6 +798,9 @@ function engegaServidor() {
                 // (sense «Vull més detall», decisió 32)
                 ['identitats-notables', 'portàtil', { width: 1366, height: 768 }, 2, false],
                 ['identitats-notables', 'mòbil', { width: 375, height: 740 }, 5, false],
+                // Percentatges: el percentatge amb el detall de la coma (portàtil) i un augment (mòbil)
+                ['percentatges', 'portàtil', { width: 1366, height: 768 }, '1&exercici=1000'],
+                ['percentatges', 'mòbil', { width: 375, height: 740 }, 2, false],
             ]) {
                 const nom = `${act}, ${lloc}`;
                 const p = await navegador.newPage({ viewport });
@@ -936,7 +949,7 @@ function engegaServidor() {
             eq(
                 'sense activitat, el portal té una targeta per activitat',
                 await p.$$eval('.targeta', ts => ts.length),
-                12
+                13
             );
             ok(
                 'cada targeta té la fórmula d’exemple dibuixada amb KaTeX (o l’esquema, a cilindres), els nivells, «Mira com es resol» i «Copia l’enllaç»',
@@ -975,7 +988,8 @@ function engegaServidor() {
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=enters"]')) &&
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=potencies"]')) &&
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=expressions-algebraiques"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=identitats-notables"]'))
+                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=identitats-notables"]')) &&
+                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=percentatges"]'))
             );
             await p.close();
         }

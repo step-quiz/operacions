@@ -42,7 +42,8 @@
  *   ResolucioEA.
  *   Identitats notables (decisió 32): nivells 1–3 desenvolupar, 4–6 factoritzar; &lletres=2 i &fraccions=1;
  *   s'exporta com a ResolucioIN.
- *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN, ResolucioPT, ResolucioEA i ResolucioIN: els tests carreguen tots els mòduls en un mateix àmbit,
+ *   Percentatges (decisió 33): nivells 1–5, un per tipus; s'exporta com a ResolucioPE.
+ *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN, ResolucioPT, ResolucioEA, ResolucioIN i ResolucioPE: els tests carreguen tots els mòduls en un mateix àmbit,
  *   tests/harness.js, i les inequacions hi tenen al costat el Resolucio de les equacions.)
  * - No hi ha cap altra llista: index.html només hi enllaça (el botó «Resolució pas a pas» obre
  *   resolucio.html), i tests/check-repo.js comprova que cada clau té la seva pàgina i el seu
@@ -142,6 +143,23 @@ export const ACTIVITATS = Object.freeze({
             (opcions.lletres === '2' ? '&lletres=2' : '') +
             (opcions.fraccions === '1' ? '&fraccions=1' : ''),
         carrega: () => import('../identitats-notables/resolucio.js').then(m => m.ResolucioIN),
+    }),
+    'percentatges': Object.freeze({
+        tema: 'nombres',
+        nom: 'Percentatges',
+        frase: 'Una proporció, cada quantitat sobre el seu percentatge, i la drecera de l’índex de variació.',
+        exemple: '\\dfrac{x}{80} = \\dfrac{45}{100} \\;\\Rightarrow\\; \\times 0{,}80',
+        pagina: 'percentatges.html',
+        nivells: Object.freeze([
+            [1, 'Calcular un percentatge'],
+            [2, 'Augments i rebaixes'],
+            [3, 'El preu d’abans'],
+            [4, 'Quin percentatge és'],
+            [5, 'Percentatges encadenats'],
+        ]),
+        enllac: nivell =>
+            `percentatges.html?tipus=${{ 1: 'calcul', 2: 'variacio', 3: 'invers', 4: 'invers', 5: 'encadenats' }[nivell] || 'calcul'}`,
+        carrega: () => import('../percentatges/resolucio.js').then(m => m.ResolucioPE),
     }),
     'equacions': Object.freeze({
         tema: 'algebra',

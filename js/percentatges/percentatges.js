@@ -22,7 +22,12 @@ const OPCIO = Object.prototype.hasOwnProperty.call(TIPUS_PE, tipusUrl) ? tipusUr
 iniciaJocPassos({
     element: TEXTOS_PE.element,
     generaPregunta({ nivell }) {
-        return generaPreguntaPE(tipusPE(OPCIO, nivell), nivell);
+        const tipus = tipusPE(OPCIO, nivell);
+        const pregunta = generaPreguntaPE(tipus, nivell);
+        // «Mira com es resol»: la pissarra del mateix tipus (decisió 33)
+        const n = { calcul: 1, variacio: 2, inversPreu: 3, inversPart: 4, encadenats: 5 }[tipus] || 1;
+        pregunta.enllac = { href: `resolucio.html?activitat=percentatges&nivell=${n}`, text: TEXTOS_PE.enllac };
+        return pregunta;
     },
     diagnostica: diagnosticaPE,
     textResposta: textRespostaPE,
