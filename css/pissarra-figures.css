@@ -393,3 +393,54 @@ DEPENDÈNCIES: css/tokens.css, css/pissarra.css (--pis-cat, --pis-cat-fons).
 .pis-tr .pis-tr-hip:is(text) {
     fill: #2563eb;
 }
+
+/* La taula de notes de la mitjana (js/mitjana/resolucio.js, decisió 35): la de l'activitat, amb totes les caselles
+   des del principi (no canvia de mida, R4) i les notes, els pesos i els productes en colors */
+.pis-mi {
+    font-size: 0.72em;
+    text-align: left;
+}
+.pis-mi-context,
+.pis-mi-pregunta {
+    margin: 0 0 0.5em;
+    line-height: 1.45;
+}
+.pis-mi-pregunta {
+    margin: 0.5em 0 0;
+}
+.pis-mi-taula {
+    border-collapse: collapse;
+}
+.pis-mi-taula th,
+.pis-mi-taula td {
+    border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+    padding: 0.25em 0.7em;
+}
+.pis-mi-taula th {
+    background: color-mix(in srgb, var(--pis-cat) 12%, transparent);
+    font-weight: 600;
+}
+.pis-mi-num {
+    min-width: 4.2em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.pis-mi-total td {
+    font-weight: 600;
+    border-top-width: 2px;
+}
+.pis-mi [data-marca='cami0'] {
+    background: rgba(59, 130, 246, 0.2);
+    border-radius: 2px;
+    padding: 0 2px;
+}
+.pis-mi [data-marca='cami1'] {
+    background: rgba(219, 39, 119, 0.16);
+    border-radius: 2px;
+    padding: 0 2px;
+}
+.pis-mi [data-marca='cami2'] {
+    background: rgba(6, 182, 212, 0.2);
+    border-radius: 2px;
+    padding: 0 2px;
+}

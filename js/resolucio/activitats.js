@@ -45,7 +45,9 @@
  *   Percentatges (decisió 33): nivells 1–5, un per tipus; s'exporta com a ResolucioPE.
  *   Teorema de Pitàgores (decisió 34): nivells 1–4 (hipotenusa, catet, arrel no exacta, context);
  *   &hipotenusa=c, c la hipotenusa i a, b els catets (també a l'activitat); s'exporta com a ResolucioTR.
- *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN, ResolucioPT, ResolucioEA, ResolucioIN, ResolucioPE i ResolucioTR: els tests carreguen tots els mòduls en un mateix àmbit,
+ *   Mitjana aritmètica (decisió 35): nivell 1 la nota mitjana del trimestre, 2 la nota final amb pesos; «Ara
+ *   fes-ho tu» porta a mitjana.html?tipus=simple|ponderada; s'exporta com a ResolucioMI.
+ *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN, ResolucioPT, ResolucioEA, ResolucioIN, ResolucioPE, ResolucioTR i ResolucioMI: els tests carreguen tots els mòduls en un mateix àmbit,
  *   tests/harness.js, i les inequacions hi tenen al costat el Resolucio de les equacions.)
  * - No hi ha cap altra llista: index.html només hi enllaça (el botó «Resolució pas a pas» obre
  *   resolucio.html), i tests/check-repo.js comprova que cada clau té la seva pàgina i el seu
@@ -319,6 +321,19 @@ export const ACTIVITATS = Object.freeze({
             [2, 'Altres fulls'],
         ]),
         carrega: () => import('../cilindres/resolucio.js').then(m => m.ResolucioCF),
+    }),
+    'mitjana': Object.freeze({
+        tema: 'estadistica',
+        nom: 'Mitjana aritmètica',
+        frase: 'La nota mitjana del trimestre i la nota final amb pesos: la taula s’omple, se suma i es divideix.',
+        exemple: '\\text{Mitjana} = \\dfrac{7 + 5{,}5 + 8}{3}',
+        pagina: 'mitjana.html',
+        nivells: Object.freeze([
+            [1, 'La nota mitjana del trimestre'],
+            [2, 'La nota final amb pesos'],
+        ]),
+        enllac: nivell => `mitjana.html?tipus=${nivell === 2 ? 'ponderada' : 'simple'}`,
+        carrega: () => import('../mitjana/resolucio.js').then(m => m.ResolucioMI),
     }),
     'triangle-rectangle': Object.freeze({
         tema: 'geometria',

@@ -675,6 +675,16 @@ function engegaServidor() {
                 /^Quant val (la hipotenusa c|el catet [ab])\?$/.test(await tr.textContent('#step-instruction'))
             );
             await tr.close();
+            // Mitjana aritmètica (decisió 35): ?tipus=ponderada → «Mira com es resol» del nivell 2
+            const mi = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
+            await mi.goto(BASE + '/mitjana.html?totaloperations=3&tipus=ponderada');
+            await mi.waitForFunction(() => /nivell=\d/.test(document.getElementById('mira-com').href));
+            eq(
+                'mitjana, ponderada → «Mira com es resol» del nivell 2',
+                await mi.getAttribute('#mira-com', 'href'),
+                'resolucio.html?activitat=mitjana&nivell=2'
+            );
+            await mi.close();
             // El número de l'exercici (decisió 29): a l'adreça; el mateix número, el mateix exercici (també en una
             // pàgina nova, després d'haver fet altres exercicis); «Copia l'enllaç d'aquest exercici» el copia
             for (const [act, nv] of [
@@ -820,6 +830,9 @@ function engegaServidor() {
                 // amb context, sense detall (mòbil)
                 ['triangle-rectangle', 'portàtil', { width: 1366, height: 768 }, '3&exercici=1007'],
                 ['triangle-rectangle', 'mòbil', { width: 375, height: 740 }, 4, false],
+                // Mitjana aritmètica: la nota final amb pesos i la comparació (portàtil) i la del trimestre (mòbil)
+                ['mitjana', 'portàtil', { width: 1366, height: 768 }, 2, false],
+                ['mitjana', 'mòbil', { width: 375, height: 740 }, 1, false],
             ]) {
                 const nom = `${act}, ${lloc}`;
                 const p = await navegador.newPage({ viewport });
@@ -968,7 +981,7 @@ function engegaServidor() {
             eq(
                 'sense activitat, el portal té una targeta per activitat',
                 await p.$$eval('.targeta', ts => ts.length),
-                14
+                15
             );
             ok(
                 'cada targeta té la fórmula d’exemple dibuixada amb KaTeX (o l’esquema, a cilindres), els nivells, «Mira com es resol» i «Copia l’enllaç»',
@@ -1009,7 +1022,8 @@ function engegaServidor() {
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=expressions-algebraiques"]')) &&
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=identitats-notables"]')) &&
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=percentatges"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=triangle-rectangle"]'))
+                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=triangle-rectangle"]')) &&
+                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=mitjana"]'))
             );
             await p.close();
         }

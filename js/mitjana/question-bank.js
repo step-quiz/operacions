@@ -6,8 +6,12 @@
  * ARQUITECTURA:
  * - Qualificacions de 0 a 10: meitat enters, meitat amb .25, .5 o .75.
  * - Nombre de qualificacions: entre 2 i 6.
- * - Tipus: 'simple' (mitjana aritmètica) o 'weighted' (ponderada amb pesos
- *   raonables que sumen 100%).
+ * - Tipus: 'simple' (mitjana aritmètica: la nota mitjana del trimestre) o
+ *   'weighted' (ponderada amb pesos raonables que sumen 100%: la nota final d'una
+ *   matèria). generateChallenge(tipus): 'simple', 'ponderada' o res (a l'atzar);
+ *   ?tipus= de l'activitat i la resolució pas a pas (decisió 35) en fan servir un.
+ * - Cada pregunta porta «dades» per a la resolució pas a pas: { n, trimestre?,
+ *   matèria? } (js/mitjana/resolucio.js).
  * - Cada generador retorna:
  *     { type, context, values, weights?, correctAnswer, helpLines[] }
  * DEPENDÈNCIES: utils.js, math-engine.js, strings.js.
@@ -62,8 +66,9 @@ export const QuestionBank = (() => {
             [20, 30, 50],
             [25, 25, 50],
             [20, 40, 40],
-            [33, 33, 34],
             [10, 40, 50],
+            [40, 40, 20],
+            [50, 30, 20],
         ],
         4: [
             [10, 20, 30, 40],
@@ -72,6 +77,8 @@ export const QuestionBank = (() => {
             [10, 30, 30, 30],
             [25, 25, 25, 25],
             [10, 20, 20, 50],
+            [30, 30, 30, 10],
+            [40, 20, 20, 20],
         ],
         5: [
             [10, 10, 20, 30, 30],
@@ -119,7 +126,7 @@ export const QuestionBank = (() => {
 
         const subjs = shuffle([...S.Subjects]);
         const subjectList = subjs.slice(0, n);
-        const evaluation = pick(S.Evaluations);
+        const trimestre = pick(S.Trimestres);
 
         const rows = subjectList.map((s, i) => ({ label: s, value: grades[i] }));
 
@@ -137,7 +144,8 @@ export const QuestionBank = (() => {
 
         return {
             type: 'simple',
-            context: S.Context.simple(evaluation),
+            context: S.Context.simple(trimestre),
+            dades: { n, trimestre },
             rows,
             values: grades,
             weights: null,
@@ -180,6 +188,7 @@ export const QuestionBank = (() => {
         return {
             type: 'weighted',
             context: S.Context.weighted(subject),
+            dades: { n, materia: subject },
             rows,
             values: grades,
             weights,
@@ -192,7 +201,9 @@ export const QuestionBank = (() => {
     // SELECTOR
     // =====================================================================
 
-    function generateChallenge() {
+    function generateChallenge(tipus) {
+        if (tipus === 'simple') return generateSimpleMean();
+        if (tipus === 'ponderada') return generateWeightedMean();
         return Math.random() < 0.5 ? generateSimpleMean() : generateWeightedMean();
     }
 
@@ -200,5 +211,5 @@ export const QuestionBank = (() => {
         /* no-op */
     }
 
-    return { generateChallenge, resetSession };
+    return { generateChallenge, generateSimpleMean, generateWeightedMean, resetSession };
 })();

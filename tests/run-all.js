@@ -57,6 +57,7 @@ const TESTS = [
         'Teorema de Pitàgores (resolució pas a pas, del triangle a la fórmula)',
         'tests/triangle-rectangle-pissarra.test.js',
     ],
+    ['Mitjana aritmètica (resolució pas a pas, la taula de notes)', 'tests/mitjana-pissarra.test.js'],
     ['El número de l’exercici (el mateix número, el mateix exercici a totes les pissarres)', 'tests/llavor.test.js'],
     ['Inequacions de 2n grau i racionals (taula de signes, recta amb trams)', 'tests/inequacions-no-lineals.test.js'],
     ["Estudi d'una funció (derivades, taula de signes, gràfica i errors)", 'tests/estudi-funcio.test.js'],

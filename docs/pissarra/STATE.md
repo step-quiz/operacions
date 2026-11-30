@@ -946,6 +946,34 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
       every TeX row evaluated with the letters replaced by the side lengths, «=» exact, «≈» within 0,005; level-3
       radicands; detail only with a root datum; the triangle's words → letters → result), browser suites (14 cards,
       the activity link with `&hipotenusa=c`). Next in the queue: A7 `mitjana`.
+35. **A7 done: «Resolució pas a pas» for `mitjana`** (2026-11-30; review artifact «Pissarra A7 · Mitjana aritmètica»,
+    https://claude.ai/artifact/BWKSQtkBndo3GuUeduMATN, 16 points; N2 (a level 3 «quina nota necessito?»), P5 (x̄ and a
+    words formula) and P7 (detail) rejected; P5 and P6 settled in one dialog). `js/mitjana/resolucio.js`, exported as
+    **`ResolucioMI`**.
+    - **Levels (N1):** 1 the term's mean mark (arithmetic mean of the subjects), 2 the final mark of a subject (each
+      exam or work has a weight in %). Questions from the activity's generators. **Contexts (N3):** the simple one is
+      always a term («Aquestes són les notes del primer/segon/tercer trimestre d'un alumne», «Calcula la nota mitjana
+      del trimestre»); the weighted one «Calcula la nota final, on cada examen o treball té un pes diferent en %».
+    - **Weights (N4):** 33-33-34 removed (board and activity); David: «pot haver-hi perfectament 30, 30, 30, 10», so
+      40-40-20, 50-30-20, 30-30-30-10 and 40-20-20-20 added. **Rounding (N5):** exact if ≤ 2 decimals, else ≈ with 2.
+    - **Table (P1–P3, F1):** the activity's table is the first history line; every cell exists from step 1 (R4: no
+      resizing) and is filled by `H.canvia` with `extra.fusiona` (sources in the same line, so `mou` cannot be used):
+      weighted, one product per step (`7,25 · 30 = 217,5`), then the sum of the products and the sum of the weights in
+      a «Suma» row; simple, the sum of the notes and, in its own step, the count. Notes `cami0`, weights `cami1`,
+      products `cami2`.
+    - **Division (P4, P5 + dialog):** no x̄, words: `Mitjana = 645/100` (the numbers fly from the table; the formula is
+      said in the caption), then `Mitjana = 6,45` («divideix entre 100: la coma salta dues xifres a l'esquerra»).
+    - **Comparison (P6 + dialog: «ha de quedar MOLT clara»):** weighted only, two steps after the result: «Sense
+      pesos = (7 + 5,5 + 8)/3 ≈ 6,83» (the notes fly from the table, row class `destacat`) and `6,45 < 6,83` (marks
+      `solucio` and `tria`, `final`), with the sentence «Amb els pesos, la nota baixa de 6,83 a 6,45: les notes que
+      pesen més tiren la mitjana cap a elles», plus the heaviest item when it alone explains the direction; equal
+      results say why (all weights equal, or they balance).
+    - Activity (A2, A3): `?tipus=simple|ponderada` (`index.html`, «Tipus»; «Ara fes-ho tu» uses it), «Mira com es
+      resol» (`#mira-com`, level by type), `generateChallenge(tipus)`.
+    - Arithmetic in integer hundredths (grades are quarters). CSS: `.pis-mi*` in `css/pissarra-figures.css`.
+    - Tests: `tests/mitjana-pissarra.test.js` (2 000 exercises; both means computed independently; table cells,
+      every TeX row, the comparison; the table never changes its number of cells), browser suites (15 cards, the
+      activity link). Next in the queue: A8 `recta` and `parabola` (two boards).
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 
