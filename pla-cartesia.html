@@ -170,7 +170,7 @@
                 <span class="diff-info"><span class="diff-name">Nivell C</span><span class="diff-detail">Quadrants, eixos i origen</span></span>
             </button>
         </div>
-        <button class="btn-back" onclick="goToSections()">← Tornar al menú</button>
+        <button class="btn-back" id="btn-back-seccio" onclick="goToSections()">← Tornar al menú</button>
     </div>
 
     <div id="game-screen">
@@ -220,9 +220,9 @@
         <div class="trophy-icon">👍</div>
         <h2 id="session-end-title">Secció completada!</h2>
         <div class="session-score-text" id="session-score-text">0 PUNTS</div>
-        <button class="btn-green" onclick="showFinalScreen()">Veure resultats finals</button>
+        <button class="btn-green" id="btn-resultats" onclick="showFinalScreen()">Veure resultats finals</button>
         <br>
-        <button class="btn-menu" onclick="goToSections()">↩ Triar una altra secció</button>
+        <button class="btn-menu" id="btn-menu-seccio" onclick="tornaOSegueix()">↩ Triar una altra secció</button>
     </div>
 
     <div id="final-screen">

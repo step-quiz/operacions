@@ -257,6 +257,9 @@ Un alumne pot fer la mateixa prova més d'un cop i enviar cada codi pel formular
 | `maxintents` | 1-10 | Definit per cada joc | Intents per pregunta |
 | `maxenllocmitjana` | 0-1 | Definit per cada joc | 0=nota mitjana, 1=nota màxima |
 | `nivell` | 1-3 | 0 | Dificultat (jocs amb nivells) |
+| `seccio` | `3a`, `3b` | — | Pla cartesià: fixa la secció (3a Els 4 quadrants, 3b Situa el punt); sense, l'alumne tria. Amb `nivell` (1 = A, 2 = B, 3 = C) l'alumne entra directament a l'exercici; amb `totalsessions` repeteix la secció |
+| `seccio` | `3a`, `3b` | l'alumne tria | Pla cartesià: fixa la secció (amb `nivell`, l'alumne comença directament) |
+| `seccio` | `3a`, `3b` | l'alumne tria | Pla cartesià: fixa la secció (3a Els 4 quadrants, 3b Situa el punt); amb `nivell` (1 = A, 2 = B, 3 = C) l'alumne comença directament l'exercici. Amb la secció fixada, `totalsessions` la repeteix |
 | `fixed` | A, B, C | — | Sessió fixa: tots els alumnes reben els mateixos exercicis (sense codi) |
 | `families` | ids separats per `,` | totes | Famílies actives (derivades, integrals) |
 | `tipus` | `calcat`, `germans`, `nota`, `son`, `minuts`, `alcada`, `pes`, `pulsacions` | aleatori | Tipus de dades (estadística) |

@@ -8,7 +8,7 @@
  */
 
 import { FixedSessions } from '../fixed-sessions.js';
-import { MAX_ENLLOC_MITJANA, MAX_INTENTS, TOTAL_OPERATIONS } from '../config.js';
+import { MAX_ENLLOC_MITJANA, MAX_INTENTS, TOTAL_OPERATIONS, TOTAL_SESSIONS, urlParams } from '../config.js';
 import { parseStrictInt, randInt } from '../utils.js';
 import {
     state,
@@ -28,6 +28,7 @@ Object.assign(window, {
     selectSection,
     selectDifficulty,
     goToSections,
+    tornaOSegueix,
     checkCoordInput,
     checkQuadrant,
     showFinalScreen,
@@ -120,13 +121,31 @@ function showScreen(id) {
     document.getElementById(id).style.display = 'block';
 }
 
+// ---- CONFIGURACIÓ DES DE L'ENLLAÇ (index.html) ----
+// ?seccio=3a|3b  fixa la secció (sense seccio, l'alumne tria entre 3a i 3b);
+// ?nivell=1|2|3  fixa el nivell A|B|C (sense nivell, l'alumne el tria).
+// Amb la secció fixada, ?totalsessions=N repeteix aquella secció N vegades.
+const SECCIO_URL = ['3a', '3b'].includes(urlParams.get('seccio')) ? urlParams.get('seccio') : null;
+const NIVELL_URL = ['1', '2', '3'].includes(urlParams.get('nivell')) ? Number(urlParams.get('nivell')) : null;
+
 // ---- SECCIÓ I DIFICULTAT ----
 function goToSections() {
     showScreen('section-screen');
 }
 
+// Botó de la pantalla de fi de sessió: tria una altra secció o, amb la secció fixada, comença la sessió següent
+function tornaOSegueix() {
+    if (SECCIO_URL) selectDifficulty(difficultyLevel);
+    else goToSections();
+}
+
 function selectSection(s) {
     currentSection = s;
+    // Nivell fixat a l'enllaç: no cal la pantalla de dificultat
+    if (NIVELL_URL) {
+        selectDifficulty(NIVELL_URL);
+        return;
+    }
     const diffBtns = document.querySelectorAll('.diff-btn');
     if (s === '3a') {
         els.diffTitle.innerText = '🧭 3a · Els 4 quadrants';
@@ -336,7 +355,9 @@ function quadrantPrep(q) {
 
 function buildExercise() {
     // Sessions fixes: llavor pròpia per a cada exercici (secció, nivell, número)
-    FixedSessions?.seed(`${currentSection}-n${difficultyLevel}-q${state.currentOperation}`);
+    // (a partir de la 2a sessió de la mateixa secció, el número de sessió: que no repeteixi la 1a)
+    const sessio = allResults.length > 0 && SECCIO_URL ? `-s${allResults.length}` : '';
+    FixedSessions?.seed(`${currentSection}-n${difficultyLevel}-q${state.currentOperation}${sessio}`);
     if (currentSection === '3a') buildExerciseQuadrants();
     else if (currentSection === '3b') buildExerciseSitua();
 }
@@ -709,6 +730,14 @@ function endSection() {
         maxScore: TOTAL_OPERATIONS * 10,
     });
     showScreen('session-end-screen');
+    // Secció fixada a l'enllaç: o bé queden sessions per fer, o bé només es poden veure els resultats
+    if (SECCIO_URL) {
+        const queden = allResults.length < TOTAL_SESSIONS;
+        const btnMenu = document.getElementById('btn-menu-seccio');
+        btnMenu.textContent = '▶ Sessió següent';
+        btnMenu.style.display = queden ? '' : 'none';
+        document.getElementById('btn-resultats').style.display = queden ? 'none' : '';
+    }
     els.sessionEndTitle.innerText = sectionLabels[currentSection] + ' completada! (' + dn[difficultyLevel] + ')';
     els.sessionScoreText.innerText = state.sessionScore + ' / ' + TOTAL_OPERATIONS * 10 + ' PUNTS';
     state.isTransitioning = false;
@@ -880,5 +909,10 @@ initCustomKeyboard({ allowNegative: true }); // [CANVI 1] Activa listeners del t
 if (!FixedSessions) posaIconaCodi(estatCodiPla);
 else document.getElementById('btn-copiar').style.display = 'none';
 
-// Comencem directament al selector de seccions
-goToSections();
+// Comencem on diu l'enllaç: directament a la secció (i al nivell, si hi és) o, si no, al selector de seccions
+if (SECCIO_URL) {
+    document.getElementById('btn-back-seccio').style.display = 'none'; // no hi ha menú on tornar
+    selectSection(SECCIO_URL);
+} else {
+    goToSections();
+}
