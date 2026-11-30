@@ -46,7 +46,7 @@
       { file: 'equacions-segon-grau.html', label: 'Equacions de 2n grau', yt: '', difficulty: true, fixed: true },
       { separator: true },
       { file: 'radicals.html', label: 'Simplificació de radicals', yt: '', fixed: true },
-      { file: 'pla-cartesia.html', label: 'Pla cartesià', yt: '', difficulty: true, fixed: true },
+      { file: 'pla-cartesia.html', label: 'Pla cartesià', yt: '', difficulty: true, nivellsLletres: true, fixed: true },
       { file: 'recta.html', label: 'La recta', yt: '', difficulty: true, fixed: true },
       { file: 'parabola.html', label: 'La paràbola', yt: '', difficulty: true, fixed: true },
       { file: 'grafiques-context.html', label: 'Gràfiques en context', yt: '', difficulty: true, fixed: true },
@@ -112,7 +112,7 @@
         { param: 'tipus', label: 'Tipus', valors: [['', 'Dibuixar i després llegir'], ['dibuixar', "De l'expressió a la gràfica"], ['llegir', "De la gràfica a l'expressió"]] }
       ],
       'pla-cartesia.html': [
-        { param: 'seccio', label: 'Secció', title: 'El nivell és la fila «Dificultat»: 1 = nivell A (quadrants 1 i 2), 2 = nivell B (quadrants 1, 2, 3 i 4), 3 = nivell C (quadrants, eixos i origen)', valors: [['', "L'alumne tria la secció"], ['3a', '3a · Els 4 quadrants'], ['3b', '3b · Situa el punt']] }
+        { param: 'seccio', label: 'Secció', title: 'El nivell és la fila «Dificultat»: A (quadrants 1 i 2), B (quadrants 1, 2, 3 i 4), C (quadrants, eixos i origen)', valors: [['', "L'alumne tria la secció"], ['3a', '3a · Els 4 quadrants'], ['3b', '3b · Situa el punt']] }
       ],
       'recta.html': [
         { param: 'tipus', label: 'Tipus', valors: [['', "Tots, un rere l'altre"], ['llegir', 'Llegir m i n a la gràfica'], ['dibuixar', "Dibuixar-la a partir de l'equació"], ['dos-punts', 'Recta per dos punts'], ['classificar', 'Classificar']] }
@@ -768,6 +768,11 @@
         if (!els.rowD) return;
         const selected = activities.find(a => a.file === dropdown.getValue());
         els.rowD.style.display = (selected && selected.difficulty) ? '' : 'none';
+        // nivellsLletres: el desplegable mostra A, B, C; el valor de l'enllaç continua sent 1, 2, 3
+        if (els.d) {
+          const lletres = !!(selected && selected.nivellsLletres);
+          Array.from(els.d.options).forEach((opt, k) => { opt.textContent = lletres ? 'ABC'[k] : String(k + 1); });
+        }
       }
 
       function manageFixedRow() {
