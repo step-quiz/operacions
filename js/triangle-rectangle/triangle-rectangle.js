@@ -8,12 +8,14 @@
  *               recordResult, sessionScore, currentSession, currentOperation,
  *               attemptsLeft, isTransitioning)
  *
- * CONVENCIÓ DEL TRIANGLE:
- *   A (baix-esquerra) = angle recte  ·  B (baix-dreta)  ·  C (dalt-esquerra)
- *   a = hipotenusa (BC)
- *   b = catet vertical (AC)
- *   c = catet horitzontal (AB)
- *   Pitàgores:  b² + c² = a²
+ * CONVENCIÓ DEL TRIANGLE (les claus internes dels problemes):
+ *   a = hipotenusa  ·  b = catet vertical  ·  c = catet horitzontal  ·  Pitàgores: b² + c² = a²
+ *   L'angle recte, a baix a l'esquerra. Les LLETRES que veu l'alumne depenen de ?hipotenusa= (decisió 34, la
+ *   mateixa opció que la resolució pas a pas): per defecte a, b, c com les claus; amb hipotenusa=c, la
+ *   hipotenusa es diu c i els catets a (vertical) i b (horitzontal). Cada vèrtex porta la majúscula del costat
+ *   oposat (l'angle recte, la de la hipotenusa).
+ * ENLLAÇ: «Mira com es resol» (#mira-com) porta a resolucio.html?activitat=triangle-rectangle amb el nivell del
+ *   problema (1 la hipotenusa, 2 un catet, 3 si hi ha alguna arrel) i la mateixa opció de les lletres.
  * ============================================================================
  */
 
@@ -120,7 +122,7 @@ const PROBLEMS = [
         find: 'a',
         given: { b: '7', c: '24' },
         answer: '25',
-        distractors: ['31', '√527', '√625'],
+        distractors: ['31', '√527', '24'],
         hint: 'a = √(7² + 24²) = √(49 + 576) = √625 = 25',
     },
 
@@ -204,7 +206,7 @@ const PROBLEMS = [
         find: 'c',
         given: { a: '25', b: '7' },
         answer: '24',
-        distractors: ['18', '26', '√576'],
+        distractors: ['18', '26', '23'],
         hint: 'c = √(a² − b²) = √(625 − 49) = √576 = 24',
     },
     {
@@ -216,6 +218,11 @@ const PROBLEMS = [
         hint: 'c = √(a² − b²) = √(8 − 4) = √4 = 2',
     },
 ];
+
+/* ── LES LLETRES DELS COSTATS (?hipotenusa=c, decisió 34) ───────────────── */
+// clau interna → lletra que veu l'alumne (a hipotenusa, b vertical, c horitzontal)
+const HIPOTENUSA_C = new URLSearchParams(location.search).get('hipotenusa') === 'c';
+const LLETRA = HIPOTENUSA_C ? { a: 'c', b: 'a', c: 'b' } : { a: 'a', b: 'b', c: 'c' };
 
 /* ── ESTAT ESPECÍFIC D'AQUEST JOC ───────────────────────────────────────── */
 let deck = [];
@@ -238,6 +245,7 @@ const els = {
     helpPanel: document.getElementById('help-panel'),
     stepValue: document.getElementById('step-value'),
     valueButtons: document.getElementById('value-buttons'),
+    miraCom: document.getElementById('mira-com'), // «Mira com es resol» (resolucio.html)
 };
 
 /* ── UTILITATS NUMÈRIQUES ───────────────────────────────────────────────── */
@@ -396,13 +404,12 @@ function selectProblem() {
 
 /* ── DIBUIX DEL TRIANGLE RECTANGLE SVG ─────────────────────────────────── */
 /*
- * Convenció visual:
- *   A (baix-esquerra) = angle recte  →  marcador quadrat
- *   C (dalt-esquerra) = vèrtex superior
- *   B (baix-dreta)   = vèrtex de la dreta
- *   a (costat AC)    = catet vertical   (esquerra)
- *   b (costat AB)    = catet horitzontal (baix)
- *   c (costat BC)    = hipotenusa
+ * Convenció visual (claus internes; les lletres que es veuen, LLETRA):
+ *   baix-esquerra = angle recte (marcador quadrat), vèrtex oposat a la hipotenusa a
+ *   baix-dreta    = vèrtex oposat al catet vertical b
+ *   dalt-esquerra = vèrtex oposat al catet horitzontal c
+ *   Els noms locals de les variables (aN, bN, colA, colB, colC…) són els dels tres costats
+ *   dibuixats: A el vertical, B l'horitzontal, C la hipotenusa.
  * El costat desconegut es mostra en color primari i amb línia discontínua.
  */
 function drawRightTriangle(p) {
@@ -501,11 +508,11 @@ function drawRightTriangle(p) {
 
         <!-- Noms de vèrtexs (subtils) -->
         <text x="${AX - 13}" y="${AY + 14}" fill="#94a3b8" font-size="10"
-              font-family="sans-serif" text-anchor="middle">A</text>
+              font-family="sans-serif" text-anchor="middle">${LLETRA.a.toUpperCase()}</text>
         <text x="${BX + 10}" y="${AY + 6}" fill="#94a3b8" font-size="10"
-              font-family="sans-serif" text-anchor="middle">B</text>
+              font-family="sans-serif" text-anchor="middle">${LLETRA.b.toUpperCase()}</text>
         <text x="${CX - 12}" y="${CY - 4}" fill="#94a3b8" font-size="10"
-              font-family="sans-serif" text-anchor="middle">C</text>
+              font-family="sans-serif" text-anchor="middle">${LLETRA.c.toUpperCase()}</text>
     `;
 }
 
@@ -526,11 +533,19 @@ function buildLevel() {
     els.attemptsDisplay.className = 'attempts-counter';
 
     const findLabel = {
-        a: 'la hipotenusa <strong>a</strong>',
-        b: 'el catet <strong>b</strong>',
-        c: 'el catet <strong>c</strong>',
+        a: `la hipotenusa <strong>${LLETRA.a}</strong>`,
+        b: `el catet <strong>${LLETRA.b}</strong>`,
+        c: `el catet <strong>${LLETRA.c}</strong>`,
     }[currentProblem.find];
     els.stepInstruction.innerHTML = `Quant val ${findLabel}?`;
+
+    // «Mira com es resol»: el nivell de la resolució pas a pas (1 la hipotenusa, 2 un catet, 3 amb arrels)
+    if (els.miraCom) {
+        const p = currentProblem;
+        const ambArrel = [p.answer, ...Object.values(p.given)].some(v => String(v).includes('√'));
+        const nivell = ambArrel ? 3 : p.find === 'a' ? 1 : 2;
+        els.miraCom.href = `resolucio.html?activitat=triangle-rectangle&nivell=${nivell}${HIPOTENUSA_C ? '&hipotenusa=c' : ''}`;
+    }
 
     // Tanca l'ajuda
     els.helpPanel.innerHTML = '';
@@ -608,12 +623,13 @@ function penalize(btn) {
 function _finishOp(points) {
     const p = currentProblem;
 
-    const labelMap = { a: 'hipotenusa a', b: 'catet b', c: 'catet c' };
-    recordAnswerToHistory(
-        `${labelMap[p.find]} del triangle (a=${p.given.a ?? '?'}, b=${p.given.b ?? '?'}, c=${p.given.c ?? '?'})`,
-        p.answer,
-        points > 0
-    );
+    const labelMap = { a: `hipotenusa ${LLETRA.a}`, b: `catet ${LLETRA.b}`, c: `catet ${LLETRA.c}` };
+    const dades = ['a', 'b', 'c']
+        .map(k => [LLETRA[k], p.given[k] ?? '?'])
+        .sort(([x], [y]) => x.localeCompare(y))
+        .map(([l, v]) => `${l}=${v}`)
+        .join(', ');
+    recordAnswerToHistory(`${labelMap[p.find]} del triangle (${dades})`, p.answer, points > 0);
     recordResult(points > 0 ? Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3) : 4);
 
     acabaPregunta(points);
@@ -635,10 +651,11 @@ function toggleHelp() {
 }
 
 function buildHints(p) {
+    const [A, B, C] = [LLETRA.a, LLETRA.b, LLETRA.c];
     const formulaMap = {
-        a: 'a = √(b² + c²)',
-        b: 'b = √(a² − c²)',
-        c: 'c = √(a² − b²)',
+        a: `${A} = √(${B}² + ${C}²)`,
+        b: `${B} = √(${A}² − ${C}²)`,
+        c: `${C} = √(${A}² − ${B}²)`,
     };
     const reasonMap = {
         a: 'Coneixes els dos catets: troba la hipotenusa.',

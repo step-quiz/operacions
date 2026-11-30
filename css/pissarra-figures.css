@@ -347,3 +347,49 @@ DEPENDÈNCIES: css/tokens.css, css/pissarra.css (--pis-cat, --pis-cat-fons).
     font-family: inherit;
     fill: var(--pis-cat);
 }
+
+/* El triangle del teorema de Pitàgores (js/triangle-rectangle/resolucio.js, decisió 34): la hipotenusa en el
+   blau de la marca cami0 de la fórmula; el costat desconegut, discontinu */
+.pis-escenari svg.pis-tr {
+    max-width: 100%;
+    height: auto;
+    overflow: visible;
+}
+.pis-tr-fons {
+    fill: color-mix(in srgb, var(--pis-cat) 10%, transparent);
+    stroke: none;
+}
+.pis-tr-costat {
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+}
+.pis-tr-costat.pis-tr-hip {
+    stroke: #2563eb;
+}
+.pis-tr-desconegut {
+    stroke-dasharray: 7 5;
+}
+.pis-tr-recte {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+}
+.pis-tr-lletra {
+    font-family: KaTeX_Math, 'Times New Roman', serif;
+    font-style: italic;
+    font-size: 20px;
+    fill: currentColor;
+}
+.pis-tr-paraula {
+    font-size: 14px;
+    fill: currentColor;
+}
+.pis-tr-nombre {
+    font-family: KaTeX_Main, 'Times New Roman', serif;
+    font-size: 19px;
+    fill: currentColor;
+}
+.pis-tr .pis-tr-hip:is(text) {
+    fill: #2563eb;
+}

@@ -660,6 +660,21 @@ function engegaServidor() {
                 'resolucio.html?activitat=percentatges&nivell=5'
             );
             await pe.close();
+            // Teorema de Pitàgores (decisió 34): «Mira com es resol» amb el nivell i la mateixa opció de les lletres
+            const tr = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
+            await tr.goto(BASE + '/triangle-rectangle.html?totaloperations=3&hipotenusa=c');
+            await tr.waitForFunction(() => /nivell=\d/.test(document.getElementById('mira-com').href));
+            ok(
+                'triangle-rectangle amb c hipotenusa → «Mira com es resol» amb &hipotenusa=c',
+                /^resolucio\.html\?activitat=triangle-rectangle&nivell=[123]&hipotenusa=c$/.test(
+                    await tr.getAttribute('#mira-com', 'href')
+                )
+            );
+            ok(
+                'triangle-rectangle amb c hipotenusa: la pregunta fa servir les lletres a, b, c d’aquesta opció',
+                /^Quant val (la hipotenusa c|el catet [ab])\?$/.test(await tr.textContent('#step-instruction'))
+            );
+            await tr.close();
             // El número de l'exercici (decisió 29): a l'adreça; el mateix número, el mateix exercici (també en una
             // pàgina nova, després d'haver fet altres exercicis); «Copia l'enllaç d'aquest exercici» el copia
             for (const [act, nv] of [
@@ -801,6 +816,10 @@ function engegaServidor() {
                 // Percentatges: el percentatge amb el detall de la coma (portàtil) i un augment (mòbil)
                 ['percentatges', 'portàtil', { width: 1366, height: 768 }, '1&exercici=1000'],
                 ['percentatges', 'mòbil', { width: 375, height: 740 }, 2, false],
+                // Teorema de Pitàgores: la hipotenusa √7 donada, amb el detall de (√7)² (portàtil), i un problema
+                // amb context, sense detall (mòbil)
+                ['triangle-rectangle', 'portàtil', { width: 1366, height: 768 }, '3&exercici=1007'],
+                ['triangle-rectangle', 'mòbil', { width: 375, height: 740 }, 4, false],
             ]) {
                 const nom = `${act}, ${lloc}`;
                 const p = await navegador.newPage({ viewport });
@@ -949,7 +968,7 @@ function engegaServidor() {
             eq(
                 'sense activitat, el portal té una targeta per activitat',
                 await p.$$eval('.targeta', ts => ts.length),
-                13
+                14
             );
             ok(
                 'cada targeta té la fórmula d’exemple dibuixada amb KaTeX (o l’esquema, a cilindres), els nivells, «Mira com es resol» i «Copia l’enllaç»',
@@ -989,7 +1008,8 @@ function engegaServidor() {
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=potencies"]')) &&
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=expressions-algebraiques"]')) &&
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=identitats-notables"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=percentatges"]'))
+                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=percentatges"]')) &&
+                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=triangle-rectangle"]'))
             );
             await p.close();
         }

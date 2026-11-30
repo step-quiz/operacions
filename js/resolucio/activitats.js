@@ -43,7 +43,9 @@
  *   Identitats notables (decisió 32): nivells 1–3 desenvolupar, 4–6 factoritzar; &lletres=2 i &fraccions=1;
  *   s'exporta com a ResolucioIN.
  *   Percentatges (decisió 33): nivells 1–5, un per tipus; s'exporta com a ResolucioPE.
- *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN, ResolucioPT, ResolucioEA, ResolucioIN i ResolucioPE: els tests carreguen tots els mòduls en un mateix àmbit,
+ *   Teorema de Pitàgores (decisió 34): nivells 1–4 (hipotenusa, catet, arrel no exacta, context);
+ *   &hipotenusa=c, c la hipotenusa i a, b els catets (també a l'activitat); s'exporta com a ResolucioTR.
+ *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN, ResolucioPT, ResolucioEA, ResolucioIN, ResolucioPE i ResolucioTR: els tests carreguen tots els mòduls en un mateix àmbit,
  *   tests/harness.js, i les inequacions hi tenen al costat el Resolucio de les equacions.)
  * - No hi ha cap altra llista: index.html només hi enllaça (el botó «Resolució pas a pas» obre
  *   resolucio.html), i tests/check-repo.js comprova que cada clau té la seva pàgina i el seu
@@ -317,5 +319,22 @@ export const ACTIVITATS = Object.freeze({
             [2, 'Altres fulls'],
         ]),
         carrega: () => import('../cilindres/resolucio.js').then(m => m.ResolucioCF),
+    }),
+    'triangle-rectangle': Object.freeze({
+        tema: 'geometria',
+        nom: 'Teorema de Pitàgores',
+        frase: 'Les dades volen del triangle a la fórmula; després s’aïlla el costat que falta.',
+        exemple: 'a^2 = b^2 + c^2',
+        pagina: 'triangle-rectangle.html',
+        nivells: Object.freeze([
+            [1, 'Troba la hipotenusa'],
+            [2, 'Troba un catet'],
+            [3, 'L’arrel no és exacta'],
+            [4, 'Problemes amb context'],
+        ]),
+        opcions: Object.freeze(['hipotenusa']),
+        enllac: (nivell, grup, opcions = {}) =>
+            `triangle-rectangle.html${opcions.hipotenusa === 'c' ? '?hipotenusa=c' : ''}`,
+        carrega: () => import('../triangle-rectangle/resolucio.js').then(m => m.ResolucioTR),
     }),
 });
