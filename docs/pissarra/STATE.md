@@ -910,6 +910,42 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     - Tests: `tests/percentatges-pissarra.test.js` (1 500 problems; the unknown computed independently with BigInt
       rationals; every «=» row true with that x; «±p % ⇒ × i» and «× t ⇒ puja/baixa un v %» rows checked; marked
       data, bar and proportion with x; one mutation caught), browser suites 6, 7 (13 cards). Next in the queue: A5 `triangle-rectangle`.
+34. **A5 done: «Resolució pas a pas» for `triangle-rectangle` (Pythagoras)** (2026-11-30; review artifact «Pissarra A5 ·
+    Teorema de Pitàgores», https://claude.ai/artifact/4tyLYdVGABLx29tf3rBQQU, 17 points; P6 (check button) rejected;
+    N3, N4/F1 and A3 settled in one dialog). `js/triangle-rectangle/resolucio.js`, exported as **`ResolucioTR`**.
+    - **Levels (N1):** 1 find the hypotenuse, 2 find a leg (Pythagorean triples 3-4-5, 5-12-13, 8-15-17, 7-24-25,
+      20-21-29, 12-35-37, 9-40-41 and multiples: exact roots), 3 the root is not exact, 4 problems with context.
+      **Own seeded generator (N2)**: the activity's 20 fixed problems are too few for the exercise number; the
+      activity is unchanged in that respect.
+    - **Level 3 (N3 + dialog):** David: «directament √8 ≈ 2,83», no simplification of radicals; to keep the board
+      coherent with the activity (which answers 2√2), the generator only picks **square-free radicands** (√5, √13,
+      √29…) and ends with `a = √29 ≈ 5,39` (2 decimals, calculator). Data with a root (a hypotenuse √m given) only at
+      level 3 (P7), with «Vull més detall» on the squares step: `(√5)² = √5 · √5`, then `= 5`. A3 (a «3r-4t ESO»
+      tag) dropped in the dialog: every level is 2n ESO now.
+    - **Side names (N4/F1 + dialog):** first the triangle with the words «hipotenusa», «catet», «catet» (the
+      hypotenuse is the side opposite the right angle), then the letters (`H.canvia`, words renamed into letters).
+      Letters configurable from `index.html` (own option `hipotenusa`, `OPCIONS_ACTIVITAT`): default `a` hypotenuse,
+      `b` vertical leg, `c` horizontal leg; `?hipotenusa=c` → `c` hypotenuse, `a` vertical, `b` horizontal. **The
+      same parameter drives the activity** (`triangle-rectangle.js`: the question, the hint formulas, the history
+      line and the vertex names, each vertex the capital of the opposite side) and the board (registry `opcions:
+      ['hipotenusa']`; «Ara fes-ho tu» and «Mira com es resol» carry it).
+    - **Steps (P1–P5):** always the theorem first (`a² = b² + c²`, the letters fly from the triangle), substitute (the
+      numbers fly from the triangle), both squares in one step (no detail), then the sum or, for a leg, isolate as an
+      equation (`169 = b² + 144 → b² = 169 − 144 → b² = 25`), the square root without ± («una longitud sempre és
+      positiva»), and a last step where the result flies to the place of the «?» in the triangle (the side turns
+      solid). Level 4: the statement (HTML, keyed data in `cami1`), the data fly to the triangle, the answer as a
+      sentence with units.
+    - **Figure (F2, F3):** to scale with minimum leg sizes (80/110 px) so the labels fit; the hypotenuse, its letter
+      and number in blue, and its pieces in the formula marked `cami0`; the unknown side dashed with «?».
+    - Engine: the triangle is a **mutable history line** (the last step changes its state and repaints it through
+      `H.canvia` of the last line with `extra.copia`); `pintaTex` now treats `\approx` as a relation (`RELACIONS`).
+      CSS: `.pis-tr*` in `css/pissarra-figures.css`.
+    - Activity (A2): contradictory code comments fixed; the distractors `√625` and `√576` (equal to the answer,
+      already filtered) replaced; new «Mira com es resol» link (`#mira-com`, level 1/2/3 from the problem).
+    - Tests: `tests/triangle-rectangle-pissarra.test.js` (2 000 exercises, both letter options; h² = v² + o² exact;
+      every TeX row evaluated with the letters replaced by the side lengths, «=» exact, «≈» within 0,005; level-3
+      radicands; detail only with a root datum; the triangle's words → letters → result), browser suites (14 cards,
+      the activity link with `&hipotenusa=c`). Next in the queue: A7 `mitjana`.
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 

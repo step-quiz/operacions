@@ -64,7 +64,7 @@ export const rel = (k, tex) => `\\mathrel{${clau(k, tex)}}`;
 /** Un tros tatxat en vermell (una solució que no serveix, un factor que se simplifica). */
 export const tatxa = tex => `\\textcolor{#b91c1c}{\\cancel{${tex}}}`;
 
-const RELACIONS = new Set(['=', '<', '>']);
+const RELACIONS = new Set(['=', '<', '>', '\\approx']);
 const OPERADORS = new Set(['+', '-', '\\cdot']);
 
 /**
