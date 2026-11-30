@@ -28,12 +28,8 @@ export const Strings = (() => {
         'Plàstica',
     ];
 
-    const Evaluations = [
-        'les notes del primer trimestre',
-        'les qualificacions dels exàmens parcials',
-        'les notes de les activitats avaluades',
-        'les qualificacions de les proves del curs',
-    ];
+    // La mitjana aritmètica és sempre la nota mitjana d'un trimestre (el David, decisió 35)
+    const Trimestres = ['primer', 'segon', 'tercer'];
 
     // =========================================================================
     // CONTEXTOS PONDERADA — etiquetes d'activitats per nombre de components
@@ -70,7 +66,7 @@ export const Strings = (() => {
     // =========================================================================
 
     const Context = {
-        simple: evaluation => `Un alumne ha obtingut ${evaluation}:`,
+        simple: trimestre => `Aquestes són les notes del ${trimestre} trimestre d'un alumne:`,
         weighted: subject => `La nota final de <strong>${subject}</strong> es calcula amb aquesta ponderació:`,
     };
 
@@ -134,8 +130,8 @@ export const Strings = (() => {
     // =========================================================================
 
     const Ask = {
-        simple: 'Calcula la <strong>mitjana aritmètica</strong>.',
-        weighted: 'Calcula la <strong>mitjana aritmètica ponderada</strong>.',
+        simple: 'Calcula la <strong>nota mitjana del trimestre</strong>.',
+        weighted: 'Calcula la <strong>nota final</strong>, on cada examen o treball té un pes diferent en %.',
     };
 
     // =========================================================================
@@ -152,10 +148,12 @@ export const Strings = (() => {
     // HISTORIAL DE RESPOSTES
     // =========================================================================
 
+    // L'enllaç a la resolució pas a pas (resolucio.html), sota la pregunta
+    const Enllac = 'Mira com es resol un problema com aquest ↗';
     const History = {
         simple: 'Mitjana aritmètica',
         weighted: 'Mitjana ponderada',
     };
 
-    return { Subjects, Evaluations, WeightedLabels, Context, Help, Feedback, Btn, Table, Ask, Input, History };
+    return { Subjects, Trimestres, WeightedLabels, Context, Help, Feedback, Btn, Table, Ask, Input, History, Enllac };
 })();

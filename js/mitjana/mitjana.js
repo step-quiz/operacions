@@ -8,6 +8,9 @@
  *   la resposta → validació amb feedback → botó ajuda desplegable amb
  *   resolució pas a pas.
  * - Puntuació: 10 = 1r intent, 8 = 2n, 6 = 3r, 0 = esgotats.
+ * - ?tipus=simple|ponderada: només un dels dos tipus (index.html, «Tipus»); sense, a l'atzar.
+ * - «Mira com es resol» (#mira-com): la resolució pas a pas del mateix tipus (nivell 1 la
+ *   mitjana aritmètica, 2 la ponderada; decisió 35).
  * DEPENDÈNCIES: utils, config, game-core, math-engine, strings, question-bank.
  * ============================================================================
  */
@@ -40,6 +43,9 @@ import { Strings } from './strings.js';
 Object.assign(window, { buildLevel, checkCurrentCell });
 
 let challengeData = null;
+const TIPUS = ['simple', 'ponderada'].includes(new URLSearchParams(location.search).get('tipus'))
+    ? new URLSearchParams(location.search).get('tipus')
+    : null;
 let helpExpanded = false;
 
 const ME = MathEngine;
@@ -55,6 +61,7 @@ const els = {
     helpPanel: document.getElementById('help-panel'),
     helpContent: document.getElementById('help-content'),
     btnHelp: document.getElementById('btn-help'),
+    miraCom: document.getElementById('mira-com'),
 };
 
 // =========================================================================
@@ -74,8 +81,12 @@ function buildLevel() {
     els.helpContent.innerHTML = '';
     els.btnHelp.textContent = S.Btn.helpShow;
 
-    challengeData = QuestionBank.generateChallenge();
+    challengeData = QuestionBank.generateChallenge(TIPUS);
     renderProblem(challengeData);
+    if (els.miraCom) {
+        els.miraCom.textContent = S.Enllac;
+        els.miraCom.href = `resolucio.html?activitat=mitjana&nivell=${challengeData.type === 'weighted' ? 2 : 1}`;
+    }
     renderInput();
 }
 
