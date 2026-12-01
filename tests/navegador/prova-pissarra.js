@@ -25,7 +25,8 @@
  *      teclat), «Un altre exercici» i «Ara fes-ho tu»; el peu flotant a la vista; a la
  *      tauleta, el botó «Pas següent» no es mou d'un pas a l'altre; sense activitat,
  *      el portal (decisió 39: una línia per activitat, per blocs i per ordre alfabètic; els nivells
- *      amb el seu exercici de mostra; les bombolles dels blocs; els filtres, les últimes resolucions i el mode
+ *      amb el seu exercici de mostra; les bombolles dels blocs, en columnes; ESO i Batxillerat (porten a la
+ *      seva secció); les últimes resolucions i el mode
  *      professor, amb la taula i «Copia l'enllaç»);
  *   8. si una animació falla, la cua del motor (encua) mostra el pas i continua;
  *   9. a l'inici del moviment, cada fantasma es dibuixa exactament damunt del seu
@@ -1089,7 +1090,7 @@ function engegaServidor() {
                 ok('i l’adreça diu el nivell 3', new URL(r.url()).searchParams.get('nivell') === '3');
                 await r.close();
             }
-            // El portal (decisions 39, 43 i 44): els filtres, l'índex (una línia per activitat, per blocs i per ordre
+            // El portal (decisions 39, 43, 44 i 45): ESO i Batxillerat, l'índex (una línia per activitat, per blocs i per ordre
             // alfabètic), els nivells amb el seu exercici de mostra, les últimes resolucions i el mode professor
             const p = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
             await p.goto(BASE + '/resolucio.html');
@@ -1112,18 +1113,18 @@ function engegaServidor() {
                     as.every(a => a.href.startsWith('https://pau.step-quiz.net/procediments/') && a.target === '_blank')
                 )
             );
-            await p.click('.filtre-curs[data-curs="eso"]');
+            // ESO i Batxillerat (decisió 45): dues etiquetes que porten a la seva secció, sense filtrar res
+            ok('sense filtres de bloc', !(await p.$('.filtre')));
+            await p.click('.curs[data-curs="batx"]');
+            await p.waitForFunction(
+                () => Math.abs(document.getElementById('seccio-batx').getBoundingClientRect().top - 64) < 80
+            );
             ok(
-                'el filtre «ESO» amaga la PAU i els Logaritmes',
-                (await p.isHidden('.index-seccio')) && (await p.isHidden('.fila-nom[href*="logaritmes"]'))
+                '«Batxillerat» porta a la secció de la PAU i queda marcat',
+                (await p.getAttribute('.curs[data-curs="batx"]', 'aria-current')) === 'true'
             );
-            await p.click('.filtre-curs[data-curs="batx"]');
-            eq(
-                'el filtre «Batxillerat» deixa la PAU i els Logaritmes',
-                await p.$$eval('.fila', fs => fs.filter(f => !f.hidden).length),
-                37
-            );
-            await p.click('.filtre-curs[data-curs="tots"]');
+            await p.click('.curs[data-curs="eso"]');
+            await p.waitForFunction(() => scrollY < 200);
             ok(
                 'la línia dels logaritmes porta la marca «Batxillerat»',
                 await p.isVisible('.fila:has(a[href="resolucio.html?activitat=logaritmes"]) .marca-batx')
@@ -1184,20 +1185,6 @@ function engegaServidor() {
                     )
                 )
             );
-            // Els filtres
-            await p.click('.filtre[data-tema="funcions"]');
-            eq(
-                'el filtre «Funcions» només deixa les seves línies (també l’Anàlisi de la PAU)',
-                await p.$$eval('.fila', fs => {
-                    const visibles = fs.filter(f => !f.hidden && !f.closest('.bloc').hidden);
-                    return (
-                        visibles.every(f => f.dataset.tema === 'funcions') &&
-                        visibles.some(f => f.classList.contains('fila-pau'))
-                    );
-                }),
-                true
-            );
-            await p.click('.filtre[data-tema="totes"]');
             // Les últimes resolucions: les desa la pàgina de cada resolució
             await p.goto(BASE + '/resolucio.html?activitat=mcd-mcm&nivell=2');
             await p.waitForFunction(() => window.resolucio);
@@ -1221,6 +1208,11 @@ function engegaServidor() {
             ok(
                 'cada número de la taula obre aquell nivell',
                 await p.isVisible('#taula a[href="resolucio.html?activitat=prioritat&nivell=8"]')
+            );
+            eq(
+                'en passar el ratolí per un número, el nom del nivell en una bafarada',
+                await p.$eval('#taula a[href="resolucio.html?activitat=factoritzar&nivell=1"]', a => a.dataset.nom),
+                'Primers 2, 3 i 5'
             );
             await p.reload();
             ok('el navegador recorda el mode professor', await p.isVisible('#taula .taula'));

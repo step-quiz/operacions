@@ -709,50 +709,53 @@ body.portal .peu {
     white-space: nowrap;
 }
 
-/* Els filtres */
-.portal-eines {
+/* ESO i Batxillerat (decisió 45): dues etiquetes al lateral esquerre que porten a la seva secció. Si al costat del
+   contingut no hi ha prou espai, una fila enganxada a dalt */
+.cursos {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 4;
     display: flex;
-    flex-direction: column;
-    gap: 10px;
+    gap: 8px;
+    padding-block: 8px;
+    background: var(--rpp-fons);
 }
-.filtres {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-.filtre {
-    padding: 4px 12px;
+.curs {
+    padding: 6px 14px;
     border: 1px solid var(--border-heavy);
-    border-radius: 999px;
+    border-radius: 10px;
     background: var(--panel-bg);
     color: var(--text-soft);
     font: inherit;
-    font-size: 14px;
+    font-size: 15px;
+    font-weight: 600;
     cursor: pointer;
 }
-.filtre:hover {
+.curs:hover {
     border-color: var(--rpp);
     color: var(--rpp);
 }
-.filtre[aria-pressed='true'] {
+.curs[aria-current='true'] {
     border-color: var(--rpp);
     background: var(--rpp);
     color: #fff;
-    font-weight: 600;
 }
-.filtre:focus-visible {
+.curs:focus-visible {
     outline-color: var(--rpp);
 }
-
-/* Dos grups de filtres: el curs i el bloc (decisió 43) */
-.filtres-grup {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-.filtres-grup + .filtres-grup {
-    padding-left: 12px;
-    border-left: 1px solid var(--border-heavy);
+@media (min-width: 1400px) {
+    .cursos {
+        position: fixed;
+        top: 140px;
+        left: calc(50% - 560px - 150px);
+        width: 128px;
+        flex-direction: column;
+        padding: 0;
+        background: none;
+    }
+    .curs {
+        text-align: left;
+    }
 }
 
 /* La secció «Batxillerat · PAU» de l'índex (decisió 43). Els blocs porten els colors dels blocs de Step Quiz
@@ -826,12 +829,24 @@ body.portal .peu {
     background: var(--primary-light);
 }
 
-/* L'índex: tres columnes a l'ordinador, dues a la tauleta, una al mòbil */
+/* L'índex: cada secció en columnes (tres a l'ordinador, dues a la tauleta, una al mòbil); resolucio.js hi reparteix els
+   blocs, cadascun a la columna més curta, sense forats (decisió 45) */
 .index {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-    gap: 22px 26px;
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+.seccio-blocs {
+    display: flex;
+    gap: 22px;
+    align-items: flex-start;
+}
+.columna {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
 }
 /* Cada bloc, en una bombolla (decisió 44): fons blanc, vora i el color del bloc a dalt */
 .bloc {
@@ -873,7 +888,6 @@ body.portal .peu {
 }
 .fila-nom:hover {
     color: var(--primary-dark);
-    text-decoration: underline;
 }
 /* La marca «Batxillerat» al costat del nom (la decisió dels logaritmes) */
 .marca-batx {
@@ -1010,7 +1024,6 @@ body.portal .peu {
 }
 .taula tbody th a:hover {
     color: var(--primary-dark);
-    text-decoration: underline;
 }
 .taula-cel {
     width: 34px;
@@ -1036,12 +1049,6 @@ body.portal .peu {
 .taula-copia {
     text-align: right;
     white-space: nowrap;
-}
-.taula-peu {
-    min-height: 1.5em;
-    margin: 6px 2px 0;
-    color: var(--text-soft);
-    font-size: 14px;
 }
 .copia {
     display: inline-flex;
@@ -1096,4 +1103,131 @@ body.portal #mode-professor[aria-pressed='true'] {
     .nivell-boto > svg {
         transition: none;
     }
+}
+
+/* El nom del nivell, en una bafarada ben clara a sobre del número (mode professor; decisió 45) */
+.taula-cel a {
+    position: relative;
+}
+.taula-cel a[data-nom]:hover::after,
+.taula-cel a[data-nom]:focus-visible::after {
+    content: attr(data-nom);
+    position: absolute;
+    z-index: 6;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: var(--text-main);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.5);
+    pointer-events: none;
+}
+.taula-cel a[data-nom]:hover::before,
+.taula-cel a[data-nom]:focus-visible::before {
+    content: '';
+    position: absolute;
+    z-index: 6;
+    bottom: calc(100% + 4px);
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: var(--text-main);
+    border-bottom: 0;
+    pointer-events: none;
+}
+@media (min-width: 700px) {
+    /* perquè la bafarada de la primera fila no quedi tallada */
+    .taula-embolcall {
+        overflow: visible;
+    }
+}
+
+/* L'escala animada del títol del portal (decisió 45): els esglaons s'encenen d'un en un i el punt hi puja */
+.titol-escala {
+    display: none;
+}
+body.portal .cap h1 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+body.portal .titol-escala {
+    display: block;
+    flex: none;
+    width: 68px;
+    height: 46px;
+    overflow: visible;
+}
+.titol-escala .esglao {
+    fill: color-mix(in srgb, var(--rpp) 22%, var(--rpp-suau));
+    animation: esglao 3.6s infinite;
+}
+.titol-escala .num {
+    fill: #fff;
+    font:
+        700 9px/1 'Segoe UI',
+        system-ui,
+        sans-serif;
+    text-anchor: middle;
+}
+.titol-escala .pas {
+    fill: var(--rpp);
+    animation: puja 3.6s infinite;
+}
+.titol-escala .e2 {
+    animation-delay: 0.9s;
+}
+.titol-escala .e3 {
+    animation-delay: 1.8s;
+}
+@keyframes esglao {
+    0%,
+    20% {
+        fill: color-mix(in srgb, var(--rpp) 22%, var(--rpp-suau));
+    }
+    25%,
+    85% {
+        fill: var(--rpp);
+    }
+    100% {
+        fill: color-mix(in srgb, var(--rpp) 22%, var(--rpp-suau));
+    }
+}
+@keyframes puja {
+    0%,
+    20% {
+        transform: translate(0, 0);
+    }
+    25%,
+    45% {
+        transform: translate(19px, -10px);
+    }
+    50%,
+    85% {
+        transform: translate(38px, -20px);
+    }
+    100% {
+        transform: translate(0, 0);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .titol-escala .esglao,
+    .titol-escala .pas {
+        animation: none;
+    }
+}
+@media (max-width: 699px) {
+    body.portal .titol-escala {
+        display: none;
+    }
+}
+/* En portar-hi amb ESO o Batxillerat, la secció no queda tapada per la fila enganxada de les etiquetes */
+#seccio-eso,
+#seccio-batx {
+    scroll-margin-top: 64px;
 }
