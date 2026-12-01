@@ -1157,6 +1157,12 @@ body.portal .cap h1 {
     display: flex;
     align-items: center;
     gap: 12px;
+    overflow: visible; /* la pilota rebota per sobre de l'escala: no l'ha de retallar (decisió 47) */
+}
+body.portal .cap h1 > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 body.portal .titol-escala {
     display: block;

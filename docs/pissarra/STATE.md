@@ -1163,6 +1163,9 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     (`encen` with delays 0.43 s, 1.01 s, 1.58 s; literal purple, since `var()` inside the keyframes painted the steps
     green in Chrome). Reduced motion: ball already on step 3, all steps lit. `logaritmes` loses `batxillerat: true`:
     it lives in ESO, without the badge (the field stays supported).
+47. **The ball was clipped at the top** (2026-12-01; David, with a screen recording). `.cap h1` has `overflow: hidden`
+    (ellipsis for long titles), which cut the ball above the staircase. On the portal the `h1` is `overflow: visible`
+    and the ellipsis moves to its text `span`.
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 
