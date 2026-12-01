@@ -29,7 +29,17 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
             <span id="torna-text">Step Quiz</span>
         </a>
-        <h1 id="titol">Resolució pas a pas</h1>
+        <!-- Al portal, una escala animada al costat del títol: tres esglaons que s'encenen d'un en un i un punt que
+             hi puja (decisió 45; css/resolucio.css). A una resolució, resolucio.js canvia tot el títol -->
+        <h1 id="titol"><svg class="titol-escala" viewBox="0 0 64 44" aria-hidden="true">
+                <path class="esglao e1" d="M4 40h18v-10H4z"/>
+                <path class="esglao e2" d="M23 40h18V20H23z"/>
+                <path class="esglao e3" d="M42 40h18V10H42z"/>
+                <text class="num n1" x="13" y="37.5">1</text>
+                <text class="num n2" x="32" y="37.5">2</text>
+                <text class="num n3" x="51" y="37.5">3</text>
+                <circle class="pas" cx="13" cy="24" r="4"/>
+            </svg><span>Resolució pas a pas</span></h1>
         <nav class="cap-accions" aria-label="Accions">
             <a id="fes-ho-tu" href="index.html" hidden>Ara fes-ho tu</a>
             <button type="button" id="professor" aria-pressed="false" hidden>Projectar</button>
@@ -39,13 +49,12 @@
         </nav>
     </header>
 
-    <!-- El portal (sense activitat; decisions 39, 43 i 44, el David, 01/12/2026): els filtres de curs i de bloc, les
+    <!-- El portal (sense activitat; decisions 39, 43, 44 i 45, el David, 01/12/2026): les etiquetes ESO i Batxillerat, les
          últimes resolucions obertes i l'índex (una bombolla per bloc, una línia per activitat, per ordre alfabètic, i
          la secció de la PAU); en mode professor, la taula activitat × nivell en lloc de l'índex -->
     <main class="portal" id="portal" hidden>
-        <div class="portal-eines">
-            <div class="filtres" id="filtres" role="group" aria-label="Bloc"></div>
-        </div>
+        <!-- ESO i Batxillerat: dues etiquetes al lateral esquerre que porten a la seva secció (decisió 45) -->
+        <nav class="cursos" id="filtres" aria-label="Curs"></nav>
         <section class="recents" id="recents" aria-labelledby="recents-titol" hidden>
             <h2 id="recents-titol">Continua on ho vas deixar</h2>
             <div class="recents-llista" id="recents-llista"></div>

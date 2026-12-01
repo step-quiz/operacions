@@ -1147,6 +1147,16 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     rows keep the name and the ▶ (PAU rows: the name and «↗»); every `.bloc` (ESO and PAU) is a white card with a
     border, the block colour as a 4 px top border and a rounded corner. Tests: §6 without the search, browser
     suite 7 (no `#cerca`, no «N nivells», bubbles).
+45. **Portal polish** (2026-12-01; David, six points on the published portal). (1) The title gets an inline SVG
+    staircase: three steps light up in turn and a dot climbs them (`.titol-escala`, CSS keyframes, static with reduced
+    motion, hidden under 700 px). (2) The block filters are gone (the bubbles already separate the blocks). (3) ESO
+    and Batxillerat are two tags on the left rail (fixed from 1400 px, a sticky row otherwise) that scroll to
+    `#seccio-eso` / `#seccio-batx` (in teacher mode, to the first ESO / PAU `tbody`) and mark the visible one
+    (`aria-current`); they no longer filter. (4) The sections lay their bubbles out in 1–3 flex columns, each block
+    going to the shortest column (`reparteixColumnes`, re-run on resize), so the PAU blocks no longer leave holes.
+    (5) No underline on hover. (6) Teacher table: the level name in a dark, large tooltip above the number
+    (`data-nom` + `::after`; the table wrapper is `overflow: visible` from 700 px so the first row is not clipped);
+    the line under the table is gone.
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 

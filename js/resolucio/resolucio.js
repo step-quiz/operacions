@@ -8,17 +8,19 @@
  *      pas que en té pot demanar «Vull més detall». «Ara fes-ho tu» porta a
  *      l'activitat (l'escenari A), amb el mateix nivell.
  * ARQUITECTURA:
- * - resolucio.html (sense activitat) és el PORTAL (decisions 39, 43 i 44, el David, 01/12/2026), a partir
- *   de js/resolucio/activitats.js i js/resolucio/pau.js. A dalt, els filtres de curs (Tots · ESO ·
- *   Batxillerat) i de bloc (Totes · Nombres · …). A sota, «Continua on ho vas deixar» (les 3 últimes
- *   resolucions obertes, que desa al localStorage la pàgina de cada resolució) i l'índex: un bloc per
- *   tema, cadascun en una bombolla, i una línia per activitat (per ordre alfabètic): el nom (l'enllaç,
- *   al nivell 1) i la fletxa ▶ que desplega els nivells, cadascun amb el seu exercici de mostra
+ * - resolucio.html (sense activitat) és el PORTAL (decisions 39, 43, 44 i 45, el David, 01/12/2026), a
+ *   partir de js/resolucio/activitats.js i js/resolucio/pau.js. Al títol, una escala animada (els passos).
+ *   Al lateral esquerre, dues etiquetes, ESO i Batxillerat, que porten (amb scroll) a la seva secció i
+ *   marquen la que es veu. «Continua on ho vas deixar» (les 3 últimes resolucions obertes, que desa al
+ *   localStorage la pàgina de cada resolució) i l'índex: un bloc per tema, cadascun en una bombolla,
+ *   en columnes (sense forats), i una línia per activitat (per ordre alfabètic): el nom (l'enllaç, al
+ *   nivell 1) i la fletxa ▶ que desplega els nivells, cadascun amb el seu exercici de mostra
  *   (js/resolucio/mostra.js). A sota, la secció «Batxillerat · PAU» (els procediments de
  *   pau.step-quiz.net, en una pestanya nova). En mode professor (el botó de la capçalera, que el
- *   navegador recorda, o ?professor=1), la taula activitat × nivell, amb «Copia l'enllaç» a cada fila.
- *   El peu, al final de la pàgina (no flota). Sense cercador ni «N nivells» (decisió 44). L'obre el
- *   botó «Resolució pas a pas» d'index.html, en una pestanya nova (el David, 24/11/2026).
+ *   navegador recorda, o ?professor=1), la taula activitat × nivell (el nom del nivell en una bafarada)
+ *   amb «Copia l'enllaç» a cada fila. El peu, al final de la pàgina (no flota). Sense cercador, sense
+ *   «N nivells» (decisió 44) i sense filtres de bloc (decisió 45). L'obre el botó «Resolució pas a pas»
+ *   d'index.html, en una pestanya nova (el David, 24/11/2026).
  * - resolucio.html?activitat=equacions&nivell=2: la resolució d'una activitat; el
  *   nivell, un dels seus (per defecte, el primer). Cada exercici és nou (el
  *   procediment de l'activitat el genera); el nivell queda a l'adreça per poder-la
@@ -197,10 +199,10 @@ function filaActivitat(k, a) {
     ]);
 }
 
-/** El curs d'una activitat (el filtre «ESO · Batxillerat»): les que porten la marca, Batxillerat. */
+/** El curs d'una activitat: les que porten la marca, Batxillerat. */
 const cursDe = a => (a.batxillerat ? 'batx' : 'eso');
 
-/** El tema de Step Quiz d'un bloc de la PAU (el filtre de bloc que el mostra). */
+/** El tema de Step Quiz d'un bloc de la PAU (en dona el color). */
 const temaPau = bloc => TEMES_PAU.find(([b]) => b === bloc)[2];
 /** Els procediments de la PAU d'un bloc, per ordre alfabètic. */
 const procedimentsDe = bloc =>
@@ -241,14 +243,34 @@ function fesIndex() {
             ),
         ])
     );
+    // Cada secció, en columnes sense forats (reparteixColumnes, decisió 45)
     return [
-        ...indexEso(),
-        element('div', { class: 'index-seccio' }, [
+        element('div', { class: 'seccio-blocs', id: 'seccio-eso' }, indexEso()),
+        element('div', { class: 'index-seccio', id: 'seccio-batx' }, [
             element('h2', { text: 'Batxillerat · PAU' }),
             element('p', { text: 'Els procediments pas a pas de pau.step-quiz.net (s’obren en una pestanya nova).' }),
         ]),
-        ...pau,
+        element('div', { class: 'seccio-blocs' }, pau),
     ];
+}
+
+/**
+ * Reparteix els blocs de cada secció de l'índex en columnes (3 a l'ordinador, 2 a la tauleta, 1 al mòbil): cada bloc,
+ * en l'ordre de la llista, va a la columna més curta (decisió 45: amb una graella, sota un bloc curt quedava un forat).
+ */
+function reparteixColumnes(index) {
+    for (const seccio of index.querySelectorAll('.seccio-blocs')) {
+        const n = seccio.clientWidth >= 960 ? 3 : seccio.clientWidth >= 620 ? 2 : 1;
+        if (Number(seccio.dataset.columnes) === n) continue;
+        seccio.dataset.columnes = String(n);
+        const blocs = [...seccio.querySelectorAll('.bloc')];
+        const columnes = Array.from({ length: n }, () => element('div', { class: 'columna' }));
+        seccio.replaceChildren(...columnes);
+        for (const bloc of blocs) {
+            const curta = columnes.reduce((a, b) => (b.offsetHeight < a.offsetHeight ? b : a));
+            curta.append(bloc);
+        }
+    }
 }
 
 function indexEso() {
@@ -285,14 +307,11 @@ function botoCopia(k) {
 
 /**
  * La taula del mode professor (decisió 39, P5): una fila per activitat i una casella numerada per nivell (un
- * enllaç); el nom del nivell surt a sota en passar-hi el ratolí o amb el focus. Al final, «Copia l'enllaç».
+ * enllaç); el nom del nivell surt en una bafarada en passar-hi el ratolí o amb el focus (decisió 45). Al final,
+ * «Copia l'enllaç».
  */
 function fesTaula() {
     const max = Math.max(...Object.values(ACTIVITATS).map(a => (a.grups || a.nivells).length));
-    const peu = element('p', {
-        class: 'taula-peu',
-        text: 'Passa el ratolí per un número per veure el nom del nivell. Cada número obre aquell nivell.',
-    });
     const taula = element('table', { class: 'taula' }, [
         element('caption', { class: 'visualment-amagat', text: 'Les resolucions i els seus nivells' }),
         element('thead', {}, [
@@ -319,13 +338,11 @@ function fesTaula() {
                 if (i < noms.length) {
                     const enllac = element('a', {
                         'href': enllacNivell(k, a, i),
-                        'title': noms[i],
+                        // el nom del nivell, en una bafarada ben clara en passar-hi el ratolí (decisió 45; css)
+                        'data-nom': noms[i],
                         'aria-label': `${a.nom}, ${a.grups ? 'matèria' : 'nivell'} ${i + 1}: ${noms[i]}`,
                         'text': String(i + 1),
                     });
-                    const mostra = () => peu.replaceChildren(element('b', { text: a.nom }), ` · ${i + 1} · ${noms[i]}`);
-                    enllac.addEventListener('mouseenter', mostra);
-                    enllac.addEventListener('focus', mostra);
                     cel.append(enllac);
                 }
                 fila.append(cel);
@@ -337,7 +354,7 @@ function fesTaula() {
     }
     // Els procediments de la PAU (decisió 43): sense nivells, amb «Copia l'enllaç»
     for (const [bloc, nom] of TEMES_PAU) {
-        const cos = element('tbody', { class: `tema-${temaPau(bloc)}` }, [
+        const cos = element('tbody', { class: `pau-taula tema-${temaPau(bloc)}` }, [
             element('tr', { class: 'taula-bloc' }, [element('th', { colspan: String(max + 2), text: `PAU · ${nom}` })]),
         ]);
         for (const [f] of procedimentsDe(bloc))
@@ -350,11 +367,11 @@ function fesTaula() {
             );
         taula.append(cos);
     }
-    return [element('div', { class: 'taula-embolcall' }, [taula]), peu];
+    return [element('div', { class: 'taula-embolcall' }, [taula])];
 }
 
 /**
- * El portal (decisions 39, 43 i 44). A dalt, els filtres de curs i de bloc; a sota, les últimes resolucions obertes
+ * El portal (decisions 39, 43, 44 i 45). Al lateral, ESO i Batxillerat (porten a la seva secció); les últimes resolucions obertes
  * en aquest navegador i l'índex. En mode professor (el botó de la capçalera, que el navegador recorda, o
  * ?professor=1), la taula activitat × nivell en lloc de l'índex, amb «Copia l'enllaç».
  */
@@ -365,10 +382,13 @@ function portal() {
     const taula = $('taula');
     const recents = $('recents');
     const botoMode = $('mode-professor');
-    let filtre = 'totes';
-    let curs = 'tots';
     index.replaceChildren(...fesIndex());
-    const passa = el => (filtre === 'totes' || el.tema === filtre) && (curs === 'tots' || el.curs === curs);
+    reparteixColumnes(index);
+    let espera = 0;
+    addEventListener('resize', () => {
+        clearTimeout(espera);
+        espera = setTimeout(() => reparteixColumnes(index), 150);
+    });
 
     // Les últimes resolucions (les desa la pàgina de cada resolució)
     const ultimes = llegeixRecents();
@@ -382,51 +402,36 @@ function portal() {
         })
     );
 
-    // Els filtres: «Totes» i un per bloc (decisió 39, C5)
-    const filtres = [
-        ['totes', 'Totes'],
-        ...TEMES.filter(([t]) => activitatsDe(t).length).map(([t, , curt]) => [t, curt]),
-    ];
-    const botonsFiltre = filtres.map(([t, nom]) => {
-        const b = element('button', { 'type': 'button', 'class': 'filtre', 'data-tema': t, 'text': nom });
-        b.addEventListener('click', () => {
-            filtre = t;
-            pinta();
-        });
-        return b;
-    });
-    // El curs (decisió 43): Tots · ESO · Batxillerat
+    // ESO i Batxillerat (decisió 45): dues etiquetes al lateral esquerre que porten a la seva secció; la que es veu,
+    // marcada. En mode professor, a la primera fila de la taula de cada curs
+    const destiDe = c =>
+        document.body.classList.contains('mode-professor')
+            ? taula.querySelector(c === 'batx' ? 'tbody.pau-taula' : 'tbody')
+            : $(c === 'batx' ? 'seccio-batx' : 'seccio-eso');
+    const suau = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     const botonsCurs = [
-        ['tots', 'Tots els cursos'],
         ['eso', 'ESO'],
         ['batx', 'Batxillerat'],
     ].map(([c, nom]) => {
-        const b = element('button', { 'type': 'button', 'class': 'filtre filtre-curs', 'data-curs': c, 'text': nom });
-        b.addEventListener('click', () => {
-            curs = c;
-            pinta();
-        });
+        const b = element('button', { 'type': 'button', 'class': 'curs', 'data-curs': c, 'text': nom });
+        b.addEventListener('click', () => destiDe(c).scrollIntoView({ behavior: suau, block: 'start' }));
         return b;
     });
-    $('filtres').replaceChildren(
-        element('div', { 'class': 'filtres-grup', 'role': 'group', 'aria-label': 'Curs' }, botonsCurs),
-        element('div', { 'class': 'filtres-grup', 'role': 'group', 'aria-label': 'Bloc' }, botonsFiltre)
-    );
+    $('filtres').replaceChildren(...botonsCurs);
+    const marcaCurs = () => {
+        const batx = destiDe('batx');
+        const c = batx && batx.getBoundingClientRect().top < innerHeight / 2 ? 'batx' : 'eso';
+        botonsCurs.forEach(b => b.setAttribute('aria-current', String(b.dataset.curs === c)));
+    };
+    addEventListener('scroll', marcaCurs, { passive: true });
 
     function pinta() {
         const professor = document.body.classList.contains('mode-professor');
-        botonsFiltre.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tema === filtre)));
-        botonsCurs.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.curs === curs)));
         if (professor && !taula.childElementCount) taula.replaceChildren(...fesTaula());
         recents.hidden = !ultimes.length;
         index.hidden = professor;
         taula.hidden = !professor;
-        // Els filtres de curs i de bloc, línia a línia; un bloc sense cap línia visible s'amaga
-        for (const fila of [...index.querySelectorAll('.fila'), ...taula.querySelectorAll('tr[data-tema]')])
-            fila.hidden = !passa(fila.dataset);
-        for (const bloc of [...index.querySelectorAll('.bloc'), ...taula.querySelectorAll('tbody')])
-            bloc.hidden = ![...bloc.querySelectorAll('.fila, tr[data-tema]')].some(f => !f.hidden);
-        index.querySelector('.index-seccio').hidden = ![...index.querySelectorAll('.bloc-pau')].some(b => !b.hidden);
+        marcaCurs();
     }
 
     // El mode professor: ?professor=1 o el que recorda el navegador
