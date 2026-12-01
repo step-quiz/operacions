@@ -734,6 +734,26 @@ function engegaServidor() {
                 'resolucio.html?activitat=equacions-segon-grau&nivell=3'
             );
             await sg.close();
+            // Sistemes d'equacions (decisió 41): ?metode=substitucio → «Mira com es resol» del nivell 1
+            const se = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
+            await se.goto(BASE + '/sistemes-equacions.html?totaloperations=3&metode=substitucio');
+            await se.waitForFunction(() => /nivell=\d/.test(document.getElementById('mira-com').href));
+            eq(
+                'sistemes, substitució → «Mira com es resol» del nivell 1',
+                await se.getAttribute('#mira-com', 'href'),
+                'resolucio.html?activitat=sistemes-equacions&nivell=1'
+            );
+            await se.close();
+            // Radicals (decisió 42): ?repte=extreure → directament al repte, i «Mira com es resol» del nivell 1
+            const ra = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
+            await ra.goto(BASE + '/radicals.html?totaloperations=3&repte=extreure');
+            await ra.waitForFunction(() => /nivell=\d/.test(document.getElementById('mira-com').href));
+            eq(
+                'radicals, ?repte=extreure → «Mira com es resol» del nivell 1',
+                await ra.getAttribute('#mira-com', 'href'),
+                'resolucio.html?activitat=radicals&nivell=1'
+            );
+            await ra.close();
             // El número de l'exercici (decisió 29): a l'adreça; el mateix número, el mateix exercici (també en una
             // pàgina nova, després d'haver fet altres exercicis); «Copia l'enllaç d'aquest exercici» el copia
             for (const [act, nv] of [
@@ -894,6 +914,12 @@ function engegaServidor() {
                 // Equacions de 2n grau: una completa amb el detall del càlcul (portàtil) i una incompleta (mòbil)
                 ['equacions-segon-grau', 'portàtil', { width: 1366, height: 768 }, 3],
                 ['equacions-segon-grau', 'mòbil', { width: 375, height: 740 }, 2, false],
+                // Sistemes d'equacions: substitució amb el detall del parèntesi (portàtil) i reducció (mòbil)
+                ['sistemes-equacions', 'portàtil', { width: 1366, height: 768 }, 1],
+                ['sistemes-equacions', 'mòbil', { width: 375, height: 740 }, 2, false],
+                // Radicals: extreure factors amb l'arbre del detall (portàtil) i amb coeficients (mòbil)
+                ['radicals', 'portàtil', { width: 1366, height: 768 }, 1],
+                ['radicals', 'mòbil', { width: 375, height: 740 }, 4, false],
             ]) {
                 const nom = `${act}, ${lloc}`;
                 const p = await navegador.newPage({ viewport });
@@ -1061,7 +1087,7 @@ function engegaServidor() {
             await p.goto(BASE + '/resolucio.html');
             await p.evaluate(() => localStorage.removeItem('resolucio-mode-professor'));
             await p.goto(BASE + '/resolucio.html');
-            eq('sense activitat, el portal té una línia per activitat', await p.$$eval('.fila', fs => fs.length), 19);
+            eq('sense activitat, el portal té una línia per activitat', await p.$$eval('.fila', fs => fs.length), 21);
             ok(
                 'la línia dels logaritmes porta la marca «Batxillerat»',
                 await p.isVisible('.fila:has(a[href="resolucio.html?activitat=logaritmes"]) .marca-batx')
@@ -1069,7 +1095,7 @@ function engegaServidor() {
             eq('al portal, la fletxa torna a l’índex', await p.getAttribute('#torna', 'href'), 'index.html');
             ok(
                 'cada activitat hi és, amb l’enllaç a la seva resolució',
-                await p.$$eval('a.fila-nom', (as, n) => as.length === n, 18)
+                await p.$$eval('a.fila-nom', (as, n) => as.length === n, 21)
             );
             ok(
                 'cap xip de nivell ni cap «Copia l’enllaç» a la vista de l’alumne',
@@ -1151,7 +1177,7 @@ function engegaServidor() {
             eq(
                 'una fila per activitat, amb «Copia l’enllaç»',
                 await p.$$eval('#taula tbody tr .copia', bs => bs.length),
-                18
+                21
             );
             ok(
                 'cada número de la taula obre aquell nivell',

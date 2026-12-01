@@ -1094,6 +1094,42 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     - Tests: `tests/equacions-segon-grau-pissarra.test.js` (2 250 exercises, with detail; solutions computed
       independently; ± rows give both solutions; no Δ row; the incomplete ones do the short path first; letters
       80/10/10), browser suites (19 cards, the activity link). Next: E2 `sistemes-equacions` and E3 `radicals`.
+41. **E2 done: «Resolució pas a pas» for `sistemes-equacions`** (stage 6; 2026-12-01; review artifact «Pissarra E2 ·
+    Sistemes d'equacions», https://claude.ai/artifact/6N8iFeSgrmXfRFFVrSXswF, 11 points; P6 rejected). `js/sistemes-equacions/resolucio.js`,
+    exported as **`ResolucioSE`**.
+    - **Levels (N1):** 1 substitution, 2 reduction (opposite coefficients), 3 reduction multiplying one equation; no
+      igualació. **Generators (N2):** moved unchanged from the page controller to `js/sistemes-equacions/math-engine.js`
+      (pure; `genRepte1/2/3`), shared by the activity and the board.
+    - **Writing (P1):** the system with a brace, equations numbered (1), (2) on the right (a TeX array; each equation
+      one key). **Substitution (P2):** isolate the variable with coefficient ±1 (the caption says why), the expression
+      flies in brackets into the other equation, expand (detail P7: each product), group, isolate, back into the
+      isolated expression, the solution. **Reduction (P3, P4):** if needed, multiply one equation (detail P7: every
+      term, also the right-hand side), both equations in columns with a rule line and the sum (the eliminated variable
+      shows as 0x), then the other variable by substituting into an original equation — the caption says that either
+      would do and the simplest is chosen (David).
+    - **Graph (P5, David: «cal justificar com hem aconseguit representar les dues rectes»):** after the solution, y
+      isolated from each equation, a table of three values per line (the middle one is x₀), the points to the grid,
+      both lines and the intersection; the grid grows to fit the points (up to ±20).
+    - **No check button (P6):** this overrides what decision 30 said for systems.
+    - Activity (A2): «Mira com es resol» (`#mira-com`; hidden for igualació, which has no board).
+    - Engine: long-range moves with absolute keys (`lluny()`), since `id@k` counts only lines of the same level and a
+      detail opened in between would shorten it.
+    - Tests: `tests/sistemes-equacions-pissarra.test.js` (2 100 exercises, with detail).
+42. **E3 done: «Resolució pas a pas» for `radicals`** (stage 6; 2026-12-01; review artifact «Pissarra E3 · Radicals»,
+    https://claude.ai/artifact/M79kmX7deGLSeWg8Rpzc1K, 11 points, all approved). `js/radicals/resolucio.js`, exported as **`ResolucioRA`**.
+    - **Levels (N1):** 1 extract factors, 2 product, 3 quotient, 4 with coefficients (product or quotient). An own
+      generator with the activity's ranges (the activity keeps them inside its DOM controller, with state).
+      **`?repte=extreure|producte` (N2)** added to `radicals.html` and `index.html` («Repte»).
+    - **Extracting (E1, E2, E3, decision 28):** the prime factorisation of the radicand (`72 = 2³ · 3²`), squares apart
+      (`2³ = 2² · 2`, only for odd exponents ≥ 3), each square out of the root without the exponent, then multiply
+      (outside and inside). Factors that come out in `cami0`, the rest in `cami1`. **The factor tree (E4, David: «com a
+      detall, sempre que l'alumne demani d'on surt la factorització»):** «Vull més detall» on every factorisation
+      step, drawn with `ResolucioFA.eines` (the «Descompondre en factors primers» board).
+    - **Product, quotient (P1, P2):** the property in the caption (√a · √b = √(a · b), √a / √b = √(a/b)), compute,
+      extract. **Coefficients (P3):** coefficients and radicands apart, then extract.
+    - Activity (A2): «Mira com es resol» (`#mira-com`).
+    - Tests: `tests/radicals-pissarra.test.js` (2 000 exercises, with detail; the tree's leaves are prime and multiply to
+      the radicand; the last row is c√b with b square-free). Next in stage 6: E4 `raons-trigonometria`.
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 

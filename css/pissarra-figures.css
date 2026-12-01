@@ -512,3 +512,61 @@ DEPENDÈNCIES: css/tokens.css, css/pissarra.css (--pis-cat, --pis-cat-fons).
 .jp-q-punt.pis-pa-v {
     fill: var(--accent, #d97706);
 }
+
+/* Sistemes d'equacions (js/sistemes-equacions/resolucio.js, decisió 41): les taules de valors de les dues rectes i
+   la quadrícula, amb el punt de tall */
+.pis-se-taules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2em;
+    font-size: 0.75em;
+}
+.pis-se-taula {
+    border-collapse: collapse;
+}
+.pis-se-taula caption {
+    padding-bottom: 0.2em;
+    font-weight: 600;
+}
+.pis-se-taula th,
+.pis-se-taula td {
+    border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+    min-width: 2.4em;
+    padding: 0.15em 0.45em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.pis-se-taula th {
+    background: color-mix(in srgb, var(--pis-cat) 12%, transparent);
+}
+.pis-escenari svg.pis-se-q-svg {
+    width: min(100%, 20em);
+    height: auto;
+}
+.jp-q-punt.pis-se-p2 {
+    fill: var(--accent, #d97706);
+}
+.jp-q-punt.pis-se-tall {
+    fill: none;
+    stroke: var(--primary-dark, #1e293b);
+    stroke-width: 3;
+}
+
+/* Radicals (js/radicals/resolucio.js, decisió 42): l'arbre de factors del «Vull més detall» */
+.pis-escenari svg.pis-ra-arbre {
+    max-width: 100%;
+    height: auto;
+}
+.pis-ra-branca {
+    stroke: currentColor;
+    stroke-width: 1.5;
+}
+.pis-ra-primer {
+    fill: none;
+    stroke: var(--pis-cat);
+    stroke-width: 2;
+}
+.pis-ra-node {
+    font-size: 18px;
+    fill: currentColor;
+}

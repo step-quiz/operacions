@@ -192,6 +192,10 @@
     .result-final .katex { color: var(--primary-dark); font-weight: 500; }
 
     /* ── Workspace (resolution panel reformat) ────────── */
+    /* «Mira com es resol»: la resolució pas a pas d'un sistema semblant (resolucio.html, decisió 41) */
+    .mira-com { display: block; width: fit-content; margin: 14px auto 4px; font-size: 0.9em; font-weight: 600; color: var(--primary); text-decoration: none; border-bottom: 1px dashed currentColor; }
+    .mira-com:hover { color: var(--primary-dark); border-bottom-style: solid; }
+    .mira-com[hidden] { display: none; }
     #resolution-panel {
         display: none;
         flex-direction: column;
@@ -671,6 +675,7 @@
                 </div>
             </div>
         </div>
+        <a class="mira-com" id="mira-com" href="resolucio.html?activitat=sistemes-equacions" target="_blank" rel="noopener">Mira com es resol un sistema com aquest ↗</a>
     </div>
 
 </div>
