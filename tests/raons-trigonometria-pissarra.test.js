@@ -2,7 +2,7 @@
  * ============================================================================
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: tests/raons-trigonometria-pissarra.test.js
- * ROL: La «Resolució pas a pas» de «Trigonometria: valors exactes» (js/trigonometria/resolucio.js, decisió 49):
+ * ROL: La «Resolució pas a pas» de «Trigonometria: valors exactes» (js/raons-trigonometria/resolucio.js, decisió 49):
  *      la bateria comuna (tests/pissarra-activitat.js) amb un model independent, les figures (els triangles i el
  *      cercle unitat), les frases que demana el David i l'activitat («no existeix», «Mira com es resol»).
  * ARQUITECTURA:
@@ -19,7 +19,7 @@ const path = require('path');
 const { ROOT, suite, ok, eq, finish, loadModule } = require('./harness');
 
 const w = loadModule(
-    ['js/utils.js', 'js/pissarra/formules.js', 'js/pissarra/comprova.js', 'js/trigonometria/resolucio.js'],
+    ['js/utils.js', 'js/pissarra/formules.js', 'js/pissarra/comprova.js', 'js/raons-trigonometria/resolucio.js'],
     { seed: 20261201 }
 );
 const { ResolucioRT: R, textPla } = w;

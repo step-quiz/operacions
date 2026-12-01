@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
- * FITXER: js/trigonometria/resolucio.js
+ * FITXER: js/raons-trigonometria/resolucio.js
  * ROL: «Resolució pas a pas» de «Trigonometria: valors exactes» (escenari B,
  *      resolucio.html?activitat=raons-trigonometria). Decisions del David (01/12/2026, revisió «Pissarra E4 ·
  *      Trigonometria: valors exactes» i un diàleg; docs/pissarra/STATE.md decisió 49).

@@ -446,7 +446,7 @@ export const ACTIVITATS = Object.freeze({
             [2, 'Els angles dels eixos'],
             [3, 'Els altres quadrants'],
         ]),
-        carrega: () => import('../trigonometria/resolucio.js').then(m => m.ResolucioRT),
+        carrega: () => import('../raons-trigonometria/resolucio.js').then(m => m.ResolucioRT),
     }),
     'triangle-rectangle': Object.freeze({
         tema: 'geometria',

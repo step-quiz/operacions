@@ -1174,7 +1174,7 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     (8 up, 18 down), final bounces of 5 and 2. Landings at 18.6 %, 45.4 % and 72.3 % of 2.4 s, so the steps light at
     0.446 s, 1.09 s and 1.735 s. Checked by sampling the ball's centre every 25 ms.
 49. **E4 done: «Resolució pas a pas» for `raons-trigonometria`** (stage 6; 2026-12-01; review artifact «Pissarra E4 ·
-    Trigonometria: valors exactes», 11 points, plus a dialog). `js/trigonometria/resolucio.js`, exported as
+    Trigonometria: valors exactes», 11 points, plus a dialog). `js/raons-trigonometria/resolucio.js`, exported as
     **`ResolucioRT`**; portal row «Trigonometria: valors exactes» (tema geometria).
     - **Levels (N1, David: 3 levels, always comparing with the 1st quadrant):** 1 the first quadrant (30°, 45°, 60°),
       2 the axes (0°, 90°, 180°, 270°), 3 the other quadrants (120° … 330°, 2nd, 3rd and 4th together). sin, cos,
