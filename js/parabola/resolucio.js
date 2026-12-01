@@ -86,6 +86,8 @@ export const ResolucioPA = (() => {
         return l.pinta(clauDe);
     }
 
+    /** Un enter a la taula, amb el signe menys tipogràfic (−5, no «- 5»). */
+    const menys = n => (n < 0 ? `−${-n}` : String(n));
     /** La taula de valors: estat { fets (quantes y hi ha, per ordre: [índexs]), simetria }. */
     function taula(ex, estat) {
         return {
@@ -94,11 +96,11 @@ export const ResolucioPA = (() => {
                     estat.simetria ? ['cami1', 'cami0', 'solucio', 'cami0', 'cami1'][i] : i === 2 ? 'solucio' : '';
                 const cel = i =>
                     estat.fets.includes(i)
-                        ? `<td><span data-k="${clauDe('y' + i)}"${marca(i) ? ` data-marca="${marca(i)}"` : ''}>${ex.ys[i]}</span></td>`
+                        ? `<td><span data-k="${clauDe('y' + i)}"${marca(i) ? ` data-marca="${marca(i)}"` : ''}>${menys(ex.ys[i])}</span></td>`
                         : '<td></td>';
                 return (
                     '<table class="pis-pa-taula"><tbody>' +
-                    `<tr><th>x</th>${ex.xs.map((x, i) => `<td${i === 2 ? ' class="pis-pa-vertex"' : ''}>${x}</td>`).join('')}</tr>` +
+                    `<tr><th>x</th>${ex.xs.map((x, i) => `<td${i === 2 ? ' class="pis-pa-vertex"' : ''}>${menys(x)}</td>`).join('')}</tr>` +
                     `<tr><th>y</th>${ex.xs.map((_, i) => cel(i)).join('')}</tr>` +
                     '</tbody></table>'
                 );

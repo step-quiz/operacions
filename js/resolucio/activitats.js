@@ -49,7 +49,9 @@
  *   fes-ho tu» porta a mitjana.html?tipus=simple|ponderada; s'exporta com a ResolucioMI.
  *   La recta (decisió 36): nivells 1–2 per dos punts (pendent enter, fraccionari), 3 llegir la gràfica, 4 dibuixar;
  *   «Ara fes-ho tu» porta al tipus de l'activitat; s'exporta com a ResolucioRC.
- *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN, ResolucioPT, ResolucioEA, ResolucioIN, ResolucioPE, ResolucioTR, ResolucioMI i ResolucioRC: els tests carreguen tots els mòduls en un mateix àmbit,
+ *   La paràbola (decisió 37): nivells 1–3 com el tipus «dibuixar» de l'activitat; «Ara fes-ho tu» porta a
+ *   parabola.html?tipus=dibuixar&nivell=…; s'exporta com a ResolucioPA.
+ *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN, ResolucioPT, ResolucioEA, ResolucioIN, ResolucioPE, ResolucioTR, ResolucioMI, ResolucioRC i ResolucioPA: els tests carreguen tots els mòduls en un mateix àmbit,
  *   tests/harness.js, i les inequacions hi tenen al costat el Resolucio de les equacions.)
  * - No hi ha cap altra llista: index.html només hi enllaça (el botó «Resolució pas a pas» obre
  *   resolucio.html), i tests/check-repo.js comprova que cada clau té la seva pàgina i el seu
@@ -344,6 +346,20 @@ export const ACTIVITATS = Object.freeze({
                 4: 'recta.html?tipus=dibuixar',
             })[nivell] || 'recta.html',
         carrega: () => import('../recta/resolucio.js').then(m => m.ResolucioRC),
+    }),
+    'parabola': Object.freeze({
+        tema: 'funcions',
+        nom: 'La paràbola',
+        frase: 'L’obertura, el vèrtex, la taula de valors al voltant del vèrtex i la simetria.',
+        exemple: 'x_v = \\dfrac{-b}{2a}',
+        pagina: 'parabola.html',
+        nivells: Object.freeze([
+            [1, 'a = ±1, dos talls'],
+            [2, 'a = ±1 o ±2'],
+            [3, 'Totes'],
+        ]),
+        enllac: nivell => `parabola.html?tipus=dibuixar&nivell=${nivell}`,
+        carrega: () => import('../parabola/resolucio.js').then(m => m.ResolucioPA),
     }),
     'mitjana': Object.freeze({
         tema: 'estadistica',
