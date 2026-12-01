@@ -361,7 +361,11 @@ async function provaDetall(pagina, on, nom) {
         await espera();
         e = await estat();
         await revisa(`pas ${id} obert`);
-        if (!new RegExp(`^Pas ${id}a de `).test(e.num) || !e.detall || e.objectiu !== 1 || e.boto !== 'Menys detall')
+        // Un detall dins del detall (la trigonometria: Pitàgores dins del triangle, decisió 52): el primer subpas
+        // ofereix el seu propi «Vull més detall» en lloc de «Menys detall»
+        const niat = await pagina.evaluate(o => !!window[o].pissarra.passos[window[o].pissarra.pas]?.teDetall, on);
+        const botoObert = niat ? 'Vull més detall' : 'Menys detall';
+        if (!new RegExp(`^Pas ${id}a de `).test(e.num) || !e.detall || e.objectiu !== 1 || e.boto !== botoObert)
             malament.push(`pas ${id} obert: ${JSON.stringify(e)}`);
         let subpassos = 1;
         while (subpassos < 8) {
