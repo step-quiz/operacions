@@ -22,7 +22,11 @@ const OPCIO = Object.prototype.hasOwnProperty.call(TIPUS_RC, tipusUrl) ? tipusUr
 iniciaJocPassos({
     element: TEXTOS_RC.element,
     generaPregunta({ nivell, index, total }) {
-        return generaPreguntaRC(tipusRC(OPCIO, index, total), nivell);
+        const pregunta = generaPreguntaRC(tipusRC(OPCIO, index, total), nivell);
+        // «Mira com es resol»: la pissarra del mateix tipus (decisió 36; «classificar» no en té)
+        const n = { dosPunts: nivell === 1 ? 1 : 2, llegir: 3, dibuixar: 4 }[pregunta.tipus];
+        if (n) pregunta.enllac = { href: `resolucio.html?activitat=recta&nivell=${n}`, text: TEXTOS_RC.enllac };
+        return pregunta;
     },
     diagnostica: diagnosticaRC,
 });

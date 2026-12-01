@@ -47,7 +47,9 @@
  *   &hipotenusa=c, c la hipotenusa i a, b els catets (també a l'activitat); s'exporta com a ResolucioTR.
  *   Mitjana aritmètica (decisió 35): nivell 1 la nota mitjana del trimestre, 2 la nota final amb pesos; «Ara
  *   fes-ho tu» porta a mitjana.html?tipus=simple|ponderada; s'exporta com a ResolucioMI.
- *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN, ResolucioPT, ResolucioEA, ResolucioIN, ResolucioPE, ResolucioTR i ResolucioMI: els tests carreguen tots els mòduls en un mateix àmbit,
+ *   La recta (decisió 36): nivells 1–2 per dos punts (pendent enter, fraccionari), 3 llegir la gràfica, 4 dibuixar;
+ *   «Ara fes-ho tu» porta al tipus de l'activitat; s'exporta com a ResolucioRC.
+ *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN, ResolucioPT, ResolucioEA, ResolucioIN, ResolucioPE, ResolucioTR, ResolucioMI i ResolucioRC: els tests carreguen tots els mòduls en un mateix àmbit,
  *   tests/harness.js, i les inequacions hi tenen al costat el Resolucio de les equacions.)
  * - No hi ha cap altra llista: index.html només hi enllaça (el botó «Resolució pas a pas» obre
  *   resolucio.html), i tests/check-repo.js comprova que cada clau té la seva pàgina i el seu
@@ -321,6 +323,27 @@ export const ACTIVITATS = Object.freeze({
             [2, 'Altres fulls'],
         ]),
         carrega: () => import('../cilindres/resolucio.js').then(m => m.ResolucioCF),
+    }),
+    'recta': Object.freeze({
+        tema: 'funcions',
+        nom: 'La recta',
+        frase: 'Per dos punts: el pendent com a quocient d’increments, m = Δy/Δx, i l’ordenada a l’origen.',
+        exemple: 'm = \\dfrac{\\Delta y}{\\Delta x} = \\dfrac{y_B - y_A}{x_B - x_A}',
+        pagina: 'recta.html',
+        nivells: Object.freeze([
+            [1, 'Per dos punts (pendent enter)'],
+            [2, 'Per dos punts (pendent fraccionari)'],
+            [3, 'Llegir la recta de la gràfica'],
+            [4, 'Dibuixar y = mx + n'],
+        ]),
+        enllac: nivell =>
+            ({
+                1: 'recta.html?tipus=dos-punts&nivell=1',
+                2: 'recta.html?tipus=dos-punts&nivell=2',
+                3: 'recta.html?tipus=llegir',
+                4: 'recta.html?tipus=dibuixar',
+            })[nivell] || 'recta.html',
+        carrega: () => import('../recta/resolucio.js').then(m => m.ResolucioRC),
     }),
     'mitjana': Object.freeze({
         tema: 'estadistica',

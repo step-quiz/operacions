@@ -444,3 +444,29 @@ DEPENDÈNCIES: css/tokens.css, css/pissarra.css (--pis-cat, --pis-cat-fons).
     border-radius: 2px;
     padding: 0 2px;
 }
+
+/* La recta (js/recta/resolucio.js, decisió 36): la quadrícula comuna (css/quadricula.css) a la pissarra, amb les
+   fletxes dels increments Δx i Δy i el punt Q(0, n) */
+.pis-escenari svg.pis-rc-q-svg {
+    width: min(100%, 18em);
+    height: auto;
+}
+.pis-rc-fletxa {
+    stroke: var(--accent, #d97706);
+    stroke-width: 2.5;
+}
+.pis-rc-cap {
+    fill: var(--accent, #d97706);
+}
+.pis-rc-increment {
+    font-size: 14px;
+    font-weight: bold;
+    fill: var(--accent, #d97706);
+    paint-order: stroke;
+    stroke: white;
+    stroke-width: 4px;
+    stroke-linejoin: round;
+}
+.jp-q-punt.pis-rc-q {
+    fill: var(--accent, #d97706);
+}
