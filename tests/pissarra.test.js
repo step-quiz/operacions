@@ -895,6 +895,24 @@ function solucioLineal(text) {
                 /hipotenusa/.test((await mostraDe('triangle-rectangle', 1)).text)
         );
 
+        // Els procediments de la PAU (js/resolucio/pau.js, decisió 40): blocs vàlids, noms i sinònims, cap repetit
+        const { PROCEDIMENTS_PAU, TEMES_PAU, WEB_PAU } = await importa('js/resolucio/pau.js');
+        const blocsPau = TEMES_PAU.map(([b]) => b);
+        const pauMal = Object.entries(PROCEDIMENTS_PAU).filter(
+            ([f, pr]) => !/^[a-z0-9-]+$/.test(f) || !blocsPau.includes(pr.bloc) || !pr.nom || !pr.mots
+        );
+        ok(
+            'cada procediment de la PAU té un bloc de TEMES_PAU, un nom i sinònims',
+            !pauMal.length,
+            pauMal.map(([f]) => f).join(', ')
+        );
+        eq('hi ha els 36 procediments de la PAU', Object.keys(PROCEDIMENTS_PAU).length, 36);
+        ok(
+            'cada bloc de la PAU mostra un tema de Step Quiz (el filtre de bloc)',
+            TEMES_PAU.every(([, , t]) => TEMES.some(([x]) => x === t))
+        );
+        eq('els enllaços porten a pau.step-quiz.net/procediments/', WEB_PAU, 'https://pau.step-quiz.net/procediments/');
+
         // El cercador del portal (js/resolucio/cerca.js, decisió 39, P4): el de la PAU
         const { cercaResolucions, ressalta } = await importa('js/resolucio/cerca.js');
         const troba = q => cercaResolucions(q, ACTIVITATS, TEMES).resultats;

@@ -51,6 +51,7 @@ import { ambLlavor, llegeixLlavor, novaLlavor } from './llavor.js';
 import { ACTIVITATS, TEMES } from './activitats.js';
 import { mostraNivell } from './mostra.js';
 import { cercaResolucions, ressalta } from './cerca.js';
+import { PROCEDIMENTS_PAU, TEMES_PAU, WEB_PAU } from './pau.js';
 
 const $ = id => document.getElementById(id);
 const zona = $('pissarra');
@@ -190,7 +191,7 @@ function filaActivitat(k, a) {
             /* sense mostres: els noms ja hi són */
         }
     });
-    return element('li', { class: 'fila', title: a.frase }, [
+    return element('li', { 'class': 'fila', 'title': a.frase, 'data-tema': a.tema, 'data-curs': cursDe(a) }, [
         element('a', { class: 'fila-nom', href: enllacActivitat(k) }, [
             a.nom,
             // Les pissarres de Batxillerat porten una marca al costat del nom (la decisió dels logaritmes)
@@ -202,8 +203,62 @@ function filaActivitat(k, a) {
     ]);
 }
 
-/** L'índex: un bloc per tema (amb el seu color), en l'ordre de TEMES, i una línia per activitat. */
+/** El curs d'una activitat (el filtre «ESO · Batxillerat»): les que porten la marca, Batxillerat. */
+const cursDe = a => (a.batxillerat ? 'batx' : 'eso');
+
+/** El tema de Step Quiz d'un bloc de la PAU (el filtre de bloc que el mostra) i el nom del bloc. */
+const temaPau = bloc => TEMES_PAU.find(([b]) => b === bloc)[2];
+const nomBlocPau = bloc => TEMES_PAU.find(([b]) => b === bloc)[1];
+/** Els procediments de la PAU d'un bloc, per ordre alfabètic. */
+const procedimentsDe = bloc =>
+    Object.entries(PROCEDIMENTS_PAU)
+        .filter(([, pr]) => pr.bloc === bloc)
+        .sort(([, a], [, b]) => a.nom.localeCompare(b.nom, 'ca'));
+/** L'enllaç a un procediment de la PAU: un altre web, en una pestanya nova (decisió 40). */
+const enllacPau = (f, attrs = {}) =>
+    element('a', { ...attrs, href: WEB_PAU + f, target: '_blank', rel: 'noopener' }, [
+        PROCEDIMENTS_PAU[f].nom,
+        element('span', { class: 'visualment-amagat', text: " (s'obre en una pestanya nova)" }),
+    ]);
+
+/** Una línia d'un procediment de la PAU: només l'enllaç (els problemes es trien a la pàgina de la PAU). */
+function filaPau(f) {
+    return element(
+        'li',
+        { 'class': 'fila fila-pau', 'data-tema': temaPau(PROCEDIMENTS_PAU[f].bloc), 'data-curs': 'batx' },
+        [
+            enllacPau(f, { class: 'fila-nom' }),
+            element('span', { 'class': 'fila-quants', 'aria-hidden': 'true', 'text': 'PAU ↗' }),
+        ]
+    );
+}
+
+/**
+ * L'índex: un bloc per tema (amb el seu color), en l'ordre de TEMES, i una línia per activitat; a sota, la secció
+ * «Batxillerat · PAU» (decisió 40), amb els quatre blocs de la PAU i els seus colors.
+ */
 function fesIndex() {
+    const pau = TEMES_PAU.map(([bloc, nom]) =>
+        element('section', { 'class': `bloc bloc-pau tema-${temaPau(bloc)}`, 'aria-label': `PAU: ${nom}` }, [
+            element('h2', { class: 'bloc-titol', text: nom }),
+            element(
+                'ul',
+                { class: 'bloc-llista' },
+                procedimentsDe(bloc).map(([f]) => filaPau(f))
+            ),
+        ])
+    );
+    return [
+        ...indexEso(),
+        element('div', { class: 'index-seccio' }, [
+            element('h2', { text: 'Batxillerat · PAU' }),
+            element('p', { text: 'Els procediments pas a pas de pau.step-quiz.net (s’obren en una pestanya nova).' }),
+        ]),
+        ...pau,
+    ];
+}
+
+function indexEso() {
     return TEMES.map(([tema, nom]) => {
         const activitats = activitatsDe(tema);
         if (!activitats.length) return null;
@@ -218,7 +273,7 @@ function fesIndex() {
     }).filter(Boolean);
 }
 
-/** El botó «Copia l'enllaç» d'una resolució (mode professor): copia l'adreça sencera. */
+/** El botó «Copia l'enllaç» d'una resolució (mode professor): copia l'adreça sencera (k: la clau o una adreça). */
 function botoCopia(k) {
     const b = element('button', {
         type: 'button',
@@ -227,7 +282,7 @@ function botoCopia(k) {
         title: "Copia l'enllaç d'aquesta resolució per passar-lo als alumnes",
     });
     b.addEventListener('click', async () => {
-        const url = new URL(enllacActivitat(k), location.href).href;
+        const url = /^https:/.test(k) ? k : new URL(enllacActivitat(k), location.href).href;
         const text = b.querySelector('span');
         text.textContent = (await copia(url)) ? 'Copiat ✓' : url;
         setTimeout(() => (text.textContent = "Copia l'enllaç"), 2500);
@@ -263,7 +318,7 @@ function fesTaula() {
         ]);
         for (const [k, a] of activitats) {
             const noms = nomsNivells(a);
-            const fila = element('tr', {}, [
+            const fila = element('tr', { 'data-tema': a.tema, 'data-curs': cursDe(a) }, [
                 element('th', { scope: 'row' }, [element('a', { href: enllacActivitat(k), text: a.nom })]),
             ]);
             for (let i = 0; i < max; i++) {
@@ -287,6 +342,21 @@ function fesTaula() {
         }
         taula.append(cos);
     }
+    // Els procediments de la PAU (decisió 40): sense nivells, amb «Copia l'enllaç»
+    for (const [bloc, nom] of TEMES_PAU) {
+        const cos = element('tbody', { class: `tema-${temaPau(bloc)}` }, [
+            element('tr', { class: 'taula-bloc' }, [element('th', { colspan: String(max + 2), text: `PAU · ${nom}` })]),
+        ]);
+        for (const [f] of procedimentsDe(bloc))
+            cos.append(
+                element('tr', { 'data-tema': temaPau(bloc), 'data-curs': 'batx' }, [
+                    element('th', { scope: 'row' }, [enllacPau(f)]),
+                    element('td', { colspan: String(max), class: 'taula-pau', text: 'PAU ↗' }),
+                    element('td', { class: 'taula-copia' }, [botoCopia(WEB_PAU + f)]),
+                ])
+            );
+        taula.append(cos);
+    }
     return [element('div', { class: 'taula-embolcall' }, [taula]), peu];
 }
 
@@ -306,7 +376,21 @@ function portal() {
     const cerca = $('cerca');
     const botoMode = $('mode-professor');
     let filtre = 'totes';
+    let curs = 'tots';
     index.replaceChildren(...fesIndex());
+    // Per al cercador: les activitats i, amb la clau «pau:<fitxer>», els procediments de la PAU (sense nivells)
+    const cercables = { ...ACTIVITATS };
+    for (const [f, pr] of Object.entries(PROCEDIMENTS_PAU))
+        cercables[`pau:${f}`] = {
+            nom: pr.nom,
+            frase: `PAU ${nomBlocPau(pr.bloc)}`,
+            mots: pr.mots,
+            tema: temaPau(pr.bloc),
+            nivells: [],
+            batxillerat: true,
+            pau: f,
+        };
+    const passa = el => (filtre === 'totes' || el.tema === filtre) && (curs === 'tots' || el.curs === curs);
 
     // Les últimes resolucions (les desa la pàgina de cada resolució)
     const ultimes = llegeixRecents();
@@ -333,11 +417,27 @@ function portal() {
         });
         return b;
     });
-    $('filtres').replaceChildren(...botonsFiltre);
+    // El curs (decisió 40): Tots · ESO · Batxillerat
+    const botonsCurs = [
+        ['tots', 'Tots els cursos'],
+        ['eso', 'ESO'],
+        ['batx', 'Batxillerat'],
+    ].map(([c, nom]) => {
+        const b = element('button', { 'type': 'button', 'class': 'filtre filtre-curs', 'data-curs': c, 'text': nom });
+        b.addEventListener('click', () => {
+            curs = c;
+            pinta();
+        });
+        return b;
+    });
+    $('filtres').replaceChildren(
+        element('div', { 'class': 'filtres-grup', 'role': 'group', 'aria-label': 'Curs' }, botonsCurs),
+        element('div', { 'class': 'filtres-grup', 'role': 'group', 'aria-label': 'Bloc' }, botonsFiltre)
+    );
 
     function pintaResultats(q) {
-        const { termes, resultats: trobats } = cercaResolucions(q, ACTIVITATS, TEMES);
-        const visibles = trobats.filter(r => filtre === 'totes' || r.activitat.tema === filtre);
+        const { termes, resultats: trobats } = cercaResolucions(q, cercables, TEMES);
+        const visibles = trobats.filter(r => passa({ tema: r.activitat.tema, curs: cursDe(r.activitat) }));
         resultats.replaceChildren(
             element('p', {
                 class: 'resultats-resum',
@@ -348,6 +448,23 @@ function portal() {
         );
         for (const { clau: k, activitat: a, nivells } of visibles) {
             const nom = element('span', { html: ressalta(a.nom, termes) });
+            if (a.pau) {
+                resultats.append(
+                    element('div', { class: `resultat tema-${a.tema}` }, [
+                        element(
+                            'a',
+                            { class: 'resultat-nom', href: WEB_PAU + a.pau, target: '_blank', rel: 'noopener' },
+                            [
+                                nom,
+                                element('small', {
+                                    text: `Batxillerat · PAU · ${nomBlocPau(PROCEDIMENTS_PAU[a.pau].bloc)} ↗`,
+                                }),
+                            ]
+                        ),
+                    ])
+                );
+                continue;
+            }
             const noms = nomsNivells(a);
             resultats.append(
                 element('div', { class: `resultat tema-${a.tema}` }, [
@@ -378,13 +495,18 @@ function portal() {
         const cercant = q.trim().length >= 2;
         const professor = document.body.classList.contains('mode-professor');
         botonsFiltre.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tema === filtre)));
+        botonsCurs.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.curs === curs)));
         if (professor && !taula.childElementCount) taula.replaceChildren(...fesTaula());
         resultats.hidden = !cercant;
         recents.hidden = cercant || !ultimes.length;
         index.hidden = cercant || professor;
         taula.hidden = cercant || !professor;
-        for (const el of [...index.children, ...taula.querySelectorAll('tbody')])
-            el.hidden = filtre !== 'totes' && el.dataset.tema !== filtre;
+        // Els filtres de curs i de bloc, línia a línia; un bloc sense cap línia visible s'amaga
+        for (const fila of [...index.querySelectorAll('.fila'), ...taula.querySelectorAll('tr[data-tema]')])
+            fila.hidden = !passa(fila.dataset);
+        for (const bloc of [...index.querySelectorAll('.bloc'), ...taula.querySelectorAll('tbody')])
+            bloc.hidden = ![...bloc.querySelectorAll('.fila, tr[data-tema]')].some(f => !f.hidden);
+        index.querySelector('.index-seccio').hidden = ![...index.querySelectorAll('.bloc-pau')].some(b => !b.hidden);
         if (cercant) pintaResultats(q);
     }
 

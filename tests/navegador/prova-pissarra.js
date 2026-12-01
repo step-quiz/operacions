@@ -1047,7 +1047,41 @@ function engegaServidor() {
             await p.goto(BASE + '/resolucio.html');
             await p.evaluate(() => localStorage.removeItem('resolucio-mode-professor'));
             await p.goto(BASE + '/resolucio.html');
-            eq('sense activitat, el portal té una línia per activitat', await p.$$eval('.fila', fs => fs.length), 18);
+            eq(
+                'sense activitat, el portal té una línia per activitat',
+                await p.$$eval('.fila:not(.fila-pau)', fs => fs.length),
+                18
+            );
+            // Els procediments de la PAU (decisió 40): una secció a part, enllaços en una pestanya nova
+            eq(
+                'la secció «Batxillerat · PAU» té els 36 procediments',
+                await p.$$eval('.fila-pau', fs => fs.length),
+                36
+            );
+            ok(
+                'cada procediment de la PAU obre pau.step-quiz.net en una pestanya nova',
+                await p.$$eval('.fila-pau a', as =>
+                    as.every(a => a.href.startsWith('https://pau.step-quiz.net/procediments/') && a.target === '_blank')
+                )
+            );
+            await p.click('.filtre-curs[data-curs="eso"]');
+            ok(
+                'el filtre «ESO» amaga la PAU i els Logaritmes',
+                (await p.isHidden('.index-seccio')) && (await p.isHidden('.fila-nom[href*="logaritmes"]'))
+            );
+            await p.click('.filtre-curs[data-curs="batx"]');
+            eq(
+                'el filtre «Batxillerat» deixa la PAU i els Logaritmes',
+                await p.$$eval('.fila', fs => fs.filter(f => !f.hidden).length),
+                37
+            );
+            await p.click('.filtre-curs[data-curs="tots"]');
+            await p.fill('#cerca', 'bayes');
+            ok(
+                'el cercador també troba els procediments de la PAU («bayes»)',
+                await p.isVisible('#resultats a[href="https://pau.step-quiz.net/procediments/bayes"]')
+            );
+            await p.fill('#cerca', '');
             ok(
                 'la línia dels logaritmes porta la marca «Batxillerat»',
                 await p.isVisible('.fila:has(a[href="resolucio.html?activitat=logaritmes"]) .marca-batx')
@@ -1055,7 +1089,7 @@ function engegaServidor() {
             eq('al portal, la fletxa torna a l’índex', await p.getAttribute('#torna', 'href'), 'index.html');
             ok(
                 'cada activitat hi és, amb l’enllaç a la seva resolució',
-                await p.$$eval('a.fila-nom', (as, n) => as.length === n, 18)
+                await p.$$eval('a.fila-nom:not([target])', (as, n) => as.length === n, 18)
             );
             ok(
                 'cap xip de nivell ni cap «Copia l’enllaç» a la vista de l’alumne',
@@ -1137,7 +1171,7 @@ function engegaServidor() {
             eq(
                 'una fila per activitat, amb «Copia l’enllaç»',
                 await p.$$eval('#taula tbody tr .copia', bs => bs.length),
-                18
+                18 + 36
             );
             ok(
                 'cada número de la taula obre aquell nivell',

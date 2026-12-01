@@ -759,6 +759,42 @@ body.portal .peu {
     outline-color: var(--rpp);
 }
 
+/* Dos grups de filtres: el curs i el bloc (decisió 40) */
+.filtres-grup {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.filtres-grup + .filtres-grup {
+    padding-left: 12px;
+    border-left: 1px solid var(--border-heavy);
+}
+
+/* La secció «Batxillerat · PAU» de l'índex (decisió 40). Els blocs porten els colors dels blocs de Step Quiz
+   (tema-…): el vermell i el marró de la PAU són tons d'estat, que només surten de css/tokens.css */
+.index-seccio {
+    grid-column: 1 / -1;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-heavy);
+}
+.index-seccio h2 {
+    margin: 0;
+    color: var(--text-main);
+    font-size: 1.05rem;
+}
+.index-seccio p {
+    margin: 2px 0 0;
+    color: var(--text-soft);
+    font-size: 14px;
+}
+.fila-pau .fila-nom {
+    font-weight: 500;
+}
+.taula-pau {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
 /* Continua on ho vas deixar */
 .recents {
     display: flex;

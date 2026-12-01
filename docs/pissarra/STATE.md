@@ -1072,6 +1072,17 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
       search), browser suite 7 (portal index, samples, search, filters, recents, teacher mode; next level and
       dropdown samples). The logarithms board of decision 38 (merged in parallel) keeps its «Batxillerat» chip,
       now `.marca-batx` next to the name in the index row; its registry entry gets `mots` instead of `exemple`.
+40. **The PAU procedures in the portal** (2026-12-01; David: «has d'enllaçar-les també des de l'índex»; dialog:
+    a separate section, links only, a course filter, new tab). `js/resolucio/pau.js` lists the 36 procedures of
+    `step-quiz/pau/procediments` (a copy of `DEMOS` in `pau/index.html`, with `mots` for the search) in their four
+    PAU blocks; the portal adds a «Batxillerat · PAU» section under the ESO index (one row per procedure,
+    alphabetical, «PAU ↗», `target="_blank"` to `https://pau.step-quiz.net/procediments/<file>`), a course filter
+    «Tots els cursos · ESO · Batxillerat» (Batxillerat = the PAU + `batxillerat: true` boards, i.e. Logaritmes),
+    PAU results in the search and PAU rows (copy button, no level cells) in the teacher table. The PAU colours (red,
+    brown) are status hues the repo reserves for `css/tokens.css`, so the blocks use the Step Quiz `tema-…`
+    colours of the matching filter (Àlgebra → algebra, Geometria → geometria, Anàlisi → funcions, Probabilitat →
+    estadistica). Tests: `tests/pissarra.test.js` §6 (registry), browser suite 7 (36 rows, links, filters, search,
+    teacher table).
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 
