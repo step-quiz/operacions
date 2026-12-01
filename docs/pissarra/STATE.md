@@ -1043,6 +1043,28 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     - Tests: `tests/logaritmes-pissarra.test.js` (2 000 exercises, with detail; an own evaluator with Math.log; the
       solution computed independently; check rows and the two roots), browser suites (18 cards, the «Batxillerat»
       chip, the activity link). Next in the queue: B4 «Troba l'error» (pilot `equacions`).
+39. **E1 done: «Resolució pas a pas» for `equacions-segon-grau`** (stage 6; 2026-12-01; review artifact «Pissarra E1 ·
+    Equacions de 2n grau», https://claude.ai/artifact/Ha1TWyFm1WVCsLzD1YtHt9, 14 points; C2 (Δ apart) and D2 (check
+    button) rejected; C2 and N1 settled in one dialog). `js/equacions-segon-grau/resolucio.js`, exported as
+    **`ResolucioSG`**. David asked to do E1, E2 and E3 before B4 (the decision-23 queue item B4 waits).
+    - **Levels (N1):** 1 without b, 2 without c, 3 complete, 4 to order, 5 biquadratic; numbers from activity levels 1
+      and 2 mixed (N2). **The unknown (David):** x in 80 % of the exercises, k in 10 %, m in 10 %.
+    - **Complete (C1, C3, C4 + dialog C2: «tot dins la fórmula»):** coefficients `a = 1, b = −5, c = −6` (each flies
+      from its term, colours cami0/cami1/cami2 kept on every later row), the formula with letters, the substitution
+      with **the discriminant inside the root** (no Δ row, no «Δ > 0: dues solucions» row), the computation
+      (`(5 ± √49)/2`; detail D1: −b, b², 4ac, then the subtraction), the root, x₁ and x₂ in two rows (both `final`).
+      Negative inside the root: «No té solució real» (David's wording); zero: one double solution.
+    - **Incomplete (N1 + dialog: «camí curt i després fórmula»; I1, I2):** without b: `ax² = −c`, `x² = k`, then
+      directly `x₁ = 3, x₂ = −3` (David: no `x = ±√9` row); without c: common factor, «un producte és zero si algun
+      factor és zero» (no warning about dividing by x), `x₁ = 0, x₂ = 4`; then the same equation with the formula (b = 0
+      or c = 0, coefficients flying from the statement): the same result.
+    - **To order (I3):** expand (distributive, square of a sum or product of two brackets: one row), move everything
+      left and group, then the formula. **Biquadratic (I4):** `t = x² ⇒ t² + bt + c = 0`, the formula in t, then each
+      t undone (`x² = 9 ⇒ x₁ = 3, x₂ = −3`; a negative t gives no real solution).
+    - Engine: `textPla` reads `\\pm`. Activity (A2): «Mira com es resol» by type.
+    - Tests: `tests/equacions-segon-grau-pissarra.test.js` (2 250 exercises, with detail; solutions computed
+      independently; ± rows give both solutions; no Δ row; the incomplete ones do the short path first; letters
+      80/10/10), browser suites (19 cards, the activity link). Next: E2 `sistemes-equacions` and E3 `radicals`.
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 

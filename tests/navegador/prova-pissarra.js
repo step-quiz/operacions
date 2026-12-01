@@ -715,6 +715,16 @@ function engegaServidor() {
                 'resolucio.html?activitat=logaritmes&nivell=1'
             );
             await lg.close();
+            // Equacions de 2n grau (decisió 39): ?tipus=completes → «Mira com es resol» del nivell 3
+            const sg = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
+            await sg.goto(BASE + '/equacions-segon-grau.html?totaloperations=3&tipus=completes');
+            await sg.waitForSelector('#jp-joc .jp-enllac');
+            eq(
+                'equacions de 2n grau, completes → «Mira com es resol» del nivell 3',
+                await sg.getAttribute('#jp-joc .jp-enllac', 'href'),
+                'resolucio.html?activitat=equacions-segon-grau&nivell=3'
+            );
+            await sg.close();
             // El número de l'exercici (decisió 29): a l'adreça; el mateix número, el mateix exercici (també en una
             // pàgina nova, després d'haver fet altres exercicis); «Copia l'enllaç d'aquest exercici» el copia
             for (const [act, nv] of [
@@ -872,6 +882,9 @@ function engegaServidor() {
                 // Logaritmes (Batxillerat): exponencials amb el detall de les potències (portàtil) i amb propietats (mòbil)
                 ['logaritmes', 'portàtil', { width: 1366, height: 768 }, 2],
                 ['logaritmes', 'mòbil', { width: 375, height: 740 }, 4, false],
+                // Equacions de 2n grau: una completa amb el detall del càlcul (portàtil) i una incompleta (mòbil)
+                ['equacions-segon-grau', 'portàtil', { width: 1366, height: 768 }, 3],
+                ['equacions-segon-grau', 'mòbil', { width: 375, height: 740 }, 2, false],
             ]) {
                 const nom = `${act}, ${lloc}`;
                 const p = await navegador.newPage({ viewport });
@@ -1020,7 +1033,7 @@ function engegaServidor() {
             eq(
                 'sense activitat, el portal té una targeta per activitat',
                 await p.$$eval('.targeta', ts => ts.length),
-                18
+                19
             );
             ok(
                 'la targeta dels logaritmes porta la marca «Batxillerat»',
@@ -1069,7 +1082,8 @@ function engegaServidor() {
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=mitjana"]')) &&
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=recta"]')) &&
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=parabola"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=logaritmes"]'))
+                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=logaritmes"]')) &&
+                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=equacions-segon-grau"]'))
             );
             await p.close();
         }

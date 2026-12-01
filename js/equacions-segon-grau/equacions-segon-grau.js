@@ -28,7 +28,13 @@ iniciaJocPassos({
     element: TEXTOS_SG.element,
     generaPregunta({ nivell }) {
         const equacio = generaEquacioSG(pick(TIPUS_SG[OPCIO]), nivell);
-        return { ...equacio, passos: passosEquacioSG(equacio, { classifica: CLASSIFICA }) };
+        // «Mira com es resol»: la pissarra del mateix tipus (decisió 39)
+        const n = { senseB: 1, senseC: 2, completa: 3, ordenar: 4, biquadrada: 5 }[equacio.tipus];
+        return {
+            ...equacio,
+            passos: passosEquacioSG(equacio, { classifica: CLASSIFICA }),
+            enllac: { href: `resolucio.html?activitat=equacions-segon-grau&nivell=${n}`, text: TEXTOS_SG.enllac },
+        };
     },
     diagnostica: diagnosticaSG,
     // En ordenar val qualsevol equació equivalent: la resta de passos es fan amb la de l'alumne

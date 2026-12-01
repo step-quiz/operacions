@@ -54,7 +54,9 @@
  *   parabola.html?tipus=dibuixar&nivell=…; s'exporta com a ResolucioPA.
  *   Logaritmes (decisió 38, Batxillerat): nivells 1 la definició, 2 exponencials amb la mateixa base, 3 logarítmiques
  *   senzilles, 4 logarítmiques amb propietats; s'exporta com a ResolucioLG.
- *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN, ResolucioPT, ResolucioEA, ResolucioIN, ResolucioPE, ResolucioTR, ResolucioMI, ResolucioRC, ResolucioPA i ResolucioLG: els tests carreguen tots els mòduls en un mateix àmbit,
+ *   Equacions de 2n grau (decisió 39): nivells 1 sense b, 2 sense c, 3 completes, 4 per ordenar, 5 biquadrades;
+ *   s'exporta com a ResolucioSG.
+ *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN, ResolucioPT, ResolucioEA, ResolucioIN, ResolucioPE, ResolucioTR, ResolucioMI, ResolucioRC, ResolucioPA, ResolucioLG i ResolucioSG: els tests carreguen tots els mòduls en un mateix àmbit,
  *   tests/harness.js, i les inequacions hi tenen al costat el Resolucio de les equacions.)
  * - No hi ha cap altra llista: index.html només hi enllaça (el botó «Resolució pas a pas» obre
  *   resolucio.html), i tests/check-repo.js comprova que cada clau té la seva pàgina i el seu
@@ -349,6 +351,23 @@ export const ACTIVITATS = Object.freeze({
                 4: 'recta.html?tipus=dibuixar',
             })[nivell] || 'recta.html',
         carrega: () => import('../recta/resolucio.js').then(m => m.ResolucioRC),
+    }),
+    'equacions-segon-grau': Object.freeze({
+        tema: 'algebra',
+        nom: 'Equacions de 2n grau',
+        frase: 'Les incompletes pel camí curt i amb la fórmula; les completes, les per ordenar i les biquadrades, amb la fórmula.',
+        exemple: 'x = \\dfrac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}',
+        pagina: 'equacions-segon-grau.html',
+        nivells: Object.freeze([
+            [1, 'Incompletes sense b'],
+            [2, 'Incompletes sense c'],
+            [3, 'Completes'],
+            [4, 'Per ordenar'],
+            [5, 'Biquadrades'],
+        ]),
+        enllac: nivell =>
+            `equacions-segon-grau.html?tipus=${{ 1: 'incompletes', 2: 'incompletes', 3: 'completes', 4: 'ordenar', 5: 'biquadrades' }[nivell] || 'completes'}`,
+        carrega: () => import('../equacions-segon-grau/resolucio.js').then(m => m.ResolucioSG),
     }),
     'logaritmes': Object.freeze({
         tema: 'algebra',

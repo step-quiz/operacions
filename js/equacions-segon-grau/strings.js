@@ -15,6 +15,8 @@
 export const TEXTOS_SG = {
     // Capçalera del joc: «Equació 2 de 5»
     element: 'Equació',
+    // L'enllaç a la resolució pas a pas (resolucio.html), sota l'equació
+    enllac: 'Mira com es resol una equació com aquesta ↗',
 
     // Quantes solucions té l'equació, segons el signe del discriminant
     nombre: { 2: 'dues solucions', 1: 'una solució (doble)', 0: 'cap solució' },
