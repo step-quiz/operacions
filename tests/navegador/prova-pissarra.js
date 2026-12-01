@@ -709,8 +709,14 @@ function engegaServidor() {
             await pa.close();
             // Logaritmes (decisió 38): ?tipus=definicio → «Mira com es resol» del nivell 1
             const lg = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
-            await lg.goto(BASE + '/logaritmes.html?totaloperations=3&tipus=definicio');
-            await lg.waitForSelector('#jp-joc .jp-enllac');
+            // Al tipus «definicio» només algunes preguntes tenen pissarra (la resta, p. ex. «Forma logarítmica de…», no
+            // porten l'enllaç): es torna a carregar fins que en surt una
+            for (let i = 0; i < 25; i++) {
+                await lg.goto(BASE + '/logaritmes.html?totaloperations=3&tipus=definicio');
+                await lg.waitForSelector('#jp-joc');
+                if (await lg.isVisible('#jp-joc .jp-enllac')) break;
+            }
+            await lg.waitForSelector('#jp-joc .jp-enllac', { timeout: 5000 });
             eq(
                 'logaritmes, definició → «Mira com es resol» del nivell 1',
                 await lg.getAttribute('#jp-joc .jp-enllac', 'href'),
