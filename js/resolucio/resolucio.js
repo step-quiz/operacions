@@ -11,7 +11,7 @@
  * - resolucio.html (sense activitat) és el PORTAL (decisions 39, 43, 44 i 45, el David, 01/12/2026), a
  *   partir de js/resolucio/activitats.js i js/resolucio/pau.js. Al títol, una escala animada (els passos).
  *   Al lateral esquerre, dues etiquetes, ESO i Batxillerat, que porten (amb scroll) a la seva secció i
- *   marquen la que es veu. «Continua on ho vas deixar» (les 3 últimes resolucions obertes, que desa al
+ *   marquen la que es veu. «Continua:» (en una línia, les 3 últimes resolucions obertes, que desa al
  *   localStorage la pàgina de cada resolució) i l'índex: un bloc per tema, cadascun en una bombolla,
  *   en columnes (sense forats), i una línia per activitat (per ordre alfabètic): el nom (l'enllaç, al
  *   nivell 1) i la fletxa ▶ que desplega els nivells, cadascun amb el seu exercici de mostra
@@ -394,10 +394,13 @@ function portal() {
     $('recents-llista').replaceChildren(
         ...ultimes.map(r => {
             const a = ACTIVITATS[r.clau];
-            return element('a', { class: `recent tema-${a.tema}`, href: enllacActivitat(r.clau, r.nivell) }, [
-                element('b', { text: a.nom }),
-                element('span', { text: String(r.nom || '') }),
-            ]);
+            // Només el nom (decisió 51); el nivell, a l'enllaç i al títol
+            return element('a', {
+                class: `recent tema-${a.tema}`,
+                href: enllacActivitat(r.clau, r.nivell),
+                title: r.nom ? `${a.nom} · ${r.nom}` : a.nom,
+                text: a.nom,
+            });
         })
     );
 
@@ -687,7 +690,7 @@ async function inicia() {
         triaNivell.posa(nivell);
         if (triaGrup) triaGrup.posa(grupDe(nivell));
         if (botoSeguent) botoSeguent.hidden = posicio() >= nivells.length - 1;
-        // Per a «Continua on ho vas deixar» del portal
+        // Per a «Continua:» del portal
         desaRecent(clau, nivell, (nivells[posicio()] || [])[1]);
         fesHoTu.href = activitat.enllac
             ? activitat.enllac(nivell, grupDe(nivell), opcions)

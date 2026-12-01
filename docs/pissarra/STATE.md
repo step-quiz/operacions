@@ -1188,6 +1188,9 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     always visible. Checked on Chromebook 1366 × 768, Lenovo 1536 × 864, Android tablet 800 × 1280 / 1280 × 800,
     iPad 810 × 1080 / 1080 × 810 and Pixel 5: no horizontal overflow, the level on top, the button only at the last
     step, the board back at the top after a new exercise.
+51. **«Continua:» in one line** (2026-12-01; David). The recents become «Continua: A | B | C»: only the activity names
+    (the level stays in the link and the `title`), 40 px tall, each link with a 40 px tap target, «|» separators; on
+    phones the line scrolls sideways instead of wrapping.
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 
