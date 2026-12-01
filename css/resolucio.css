@@ -1147,7 +1147,9 @@ body.portal #mode-professor[aria-pressed='true'] {
     }
 }
 
-/* L'escala animada del títol del portal (decisió 45): els esglaons s'encenen d'un en un i el punt hi puja */
+/* L'escala del títol del portal (decisions 45 i 46): una escala que baixa (1 a dalt, 3 a baix). Una pilota negra hi cau
+   des d'un nivell 0 invisible, rebota de l'1 al 2 i al 3 i s'atura; cada esglaó s'encén just quan la pilota hi cau. Una
+   sola vegada (2,4 s), i amb «reduir el moviment», ja quieta a l'esglaó 3 amb tots encesos */
 .titol-escala {
     display: none;
 }
@@ -1164,8 +1166,17 @@ body.portal .titol-escala {
     overflow: visible;
 }
 .titol-escala .esglao {
-    fill: color-mix(in srgb, var(--rpp) 22%, var(--rpp-suau));
-    animation: esglao 3.6s infinite;
+    fill: #d6c8f5;
+    animation: encen 0.15s linear forwards;
+}
+.titol-escala .e1 {
+    animation-delay: 0.43s;
+}
+.titol-escala .e2 {
+    animation-delay: 1.01s;
+}
+.titol-escala .e3 {
+    animation-delay: 1.58s;
 }
 .titol-escala .num {
     fill: #fff;
@@ -1176,49 +1187,71 @@ body.portal .titol-escala {
     text-anchor: middle;
 }
 .titol-escala .pas {
-    fill: var(--rpp);
-    animation: puja 3.6s infinite;
+    fill: #111;
+    animation: rebota 2.4s forwards;
 }
-.titol-escala .e2 {
-    animation-delay: 0.9s;
-}
-.titol-escala .e3 {
-    animation-delay: 1.8s;
-}
-@keyframes esglao {
-    0%,
-    20% {
-        fill: color-mix(in srgb, var(--rpp) 22%, var(--rpp-suau));
-    }
-    25%,
-    85% {
-        fill: var(--rpp);
-    }
-    100% {
-        fill: color-mix(in srgb, var(--rpp) 22%, var(--rpp-suau));
+/* el lila de --rpp, escrit aquí: amb var() dins de l'animació, Chrome pintava els esglaons de verd */
+@keyframes encen {
+    to {
+        fill: #6d28d9;
     }
 }
-@keyframes puja {
-    0%,
-    20% {
+/* La pilota: caigudes amb acceleració (ease-in) i pujades que es frenen (ease-out); a l'esglaó 3, dos botets petits */
+@keyframes rebota {
+    0% {
+        transform: translate(0, -24px);
+        opacity: 0;
+        animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    6% {
+        opacity: 1;
+    }
+    18% {
         transform: translate(0, 0);
+        animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
     }
-    25%,
-    45% {
-        transform: translate(19px, -10px);
+    30% {
+        transform: translate(9.5px, -8px);
+        animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
     }
-    50%,
-    85% {
-        transform: translate(38px, -20px);
+    42% {
+        transform: translate(19px, 10px);
+        animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
     }
+    54% {
+        transform: translate(28.5px, 3px);
+        animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    66% {
+        transform: translate(38px, 20px);
+        animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+    }
+    74% {
+        transform: translate(38px, 15px);
+        animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    82% {
+        transform: translate(38px, 20px);
+        animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+    }
+    88% {
+        transform: translate(38px, 18px);
+        animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    94%,
     100% {
-        transform: translate(0, 0);
+        transform: translate(38px, 20px);
+        opacity: 1;
     }
 }
 @media (prefers-reduced-motion: reduce) {
-    .titol-escala .esglao,
+    .titol-escala .esglao {
+        animation: none;
+        fill: #6d28d9;
+    }
     .titol-escala .pas {
         animation: none;
+        transform: translate(38px, 20px);
     }
 }
 @media (max-width: 699px) {

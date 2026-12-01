@@ -3,7 +3,7 @@
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: tests/logaritmes-pissarra.test.js
  * ROL: La «Resolució pas a pas» de «Logaritmes» (js/logaritmes/resolucio.js, decisió 38): la bateria comuna
- *      (tests/pissarra-activitat.js) amb un model independent, l'enllaç de l'activitat i la marca «Batxillerat».
+ *      (tests/pissarra-activitat.js) amb un model independent, l'enllaç de l'activitat i que viu a l'ESO, sense la marca «Batxillerat».
  * ARQUITECTURA:
  * - Model: cada fila TeX (text pla de comprova.js textPla) s'avalua aquí, amb un analitzador propi: els logaritmes
  *   (log_b, log, ln) es calculen amb Math.log, les potències amb **, i la x és la solució de l'exercici (calculada
@@ -112,8 +112,8 @@ suite('1. Els nivells, l’activitat i la targeta');
     );
     const reg = fs.readFileSync(path.join(ROOT, 'js/resolucio/activitats.js'), 'utf8');
     ok(
-        'al portal, la seva línia porta la marca «Batxillerat»',
-        /'logaritmes': Object\.freeze\(\{[^}]*batxillerat: true/.test(reg)
+        'al portal, viu a l’ESO, sense la marca «Batxillerat» (decisió 46)',
+        !/'logaritmes': Object\.freeze\(\{[^}]*batxillerat: true/.test(reg)
     );
 }
 

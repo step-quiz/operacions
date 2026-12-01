@@ -1126,8 +1126,8 @@ function engegaServidor() {
             await p.click('.curs[data-curs="eso"]');
             await p.waitForFunction(() => scrollY < 200);
             ok(
-                'la línia dels logaritmes porta la marca «Batxillerat»',
-                await p.isVisible('.fila:has(a[href="resolucio.html?activitat=logaritmes"]) .marca-batx')
+                'els logaritmes viuen a l’ESO, sense la marca «Batxillerat» (decisió 46)',
+                !(await p.$('.fila:has(a[href="resolucio.html?activitat=logaritmes"]) .marca-batx'))
             );
             eq('al portal, la fletxa torna a l’índex', await p.getAttribute('#torna', 'href'), 'index.html');
             ok(

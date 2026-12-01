@@ -29,16 +29,17 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
             <span id="torna-text">Step Quiz</span>
         </a>
-        <!-- Al portal, una escala animada al costat del títol: tres esglaons que s'encenen d'un en un i un punt que
-             hi puja (decisió 45; css/resolucio.css). A una resolució, resolucio.js canvia tot el títol -->
+        <!-- Al portal, una escala que baixa al costat del títol: una pilota negra hi cau des de dalt i rebota de
+             l'esglaó 1 al 2 i al 3, una sola vegada; cada esglaó s'encén quan la pilota hi cau (decisions 45 i 46;
+             css/resolucio.css). A una resolució, resolucio.js canvia tot el títol -->
         <h1 id="titol"><svg class="titol-escala" viewBox="0 0 64 44" aria-hidden="true">
-                <path class="esglao e1" d="M4 40h18v-10H4z"/>
+                <path class="esglao e1" d="M4 40h18V10H4z"/>
                 <path class="esglao e2" d="M23 40h18V20H23z"/>
-                <path class="esglao e3" d="M42 40h18V10H42z"/>
+                <path class="esglao e3" d="M42 40h18V30H42z"/>
                 <text class="num n1" x="13" y="37.5">1</text>
                 <text class="num n2" x="32" y="37.5">2</text>
                 <text class="num n3" x="51" y="37.5">3</text>
-                <circle class="pas" cx="13" cy="24" r="4"/>
+                <circle class="pas" cx="13" cy="6" r="4"/>
             </svg><span>Resolució pas a pas</span></h1>
         <nav class="cap-accions" aria-label="Accions">
             <a id="fes-ho-tu" href="index.html" hidden>Ara fes-ho tu</a>

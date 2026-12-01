@@ -385,7 +385,6 @@ export const ACTIVITATS = Object.freeze({
     'logaritmes': Object.freeze({
         tema: 'algebra',
         nom: 'Logaritmes',
-        batxillerat: true,
         frase: 'La definició, les exponencials amb la mateixa base i les equacions logarítmiques.',
         pagina: 'logaritmes.html',
         nivells: Object.freeze([

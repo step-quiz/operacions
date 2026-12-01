@@ -1157,6 +1157,12 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     (5) No underline on hover. (6) Teacher table: the level name in a dark, large tooltip above the number
     (`data-nom` + `::after`; the table wrapper is `overflow: visible` from 700 px so the first row is not clipped);
     the line under the table is gone.
+46. **Title animation and Logaritmes in ESO** (2026-12-01; David). The staircase now goes down (step 1 highest): a
+    black ball falls from an invisible level 0 onto step 1 and bounces to 2 and 3 (ease-in falls, ease-out rises, two
+    small bounces at the end), **once** (2.4 s, `forwards`); each step lights up exactly when the ball lands
+    (`encen` with delays 0.43 s, 1.01 s, 1.58 s; literal purple, since `var()` inside the keyframes painted the steps
+    green in Chrome). Reduced motion: ball already on step 3, all steps lit. `logaritmes` loses `batxillerat: true`:
+    it lives in ESO, without the badge (the field stays supported).
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 
