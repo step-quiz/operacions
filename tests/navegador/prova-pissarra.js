@@ -705,14 +705,16 @@ function engegaServidor() {
                 'resolucio.html?activitat=parabola&nivell=2'
             );
             await pa.close();
-            // Logaritmes (decisió 38): ?tipus=definicio → «Mira com es resol» del nivell 1
+            // Logaritmes (decisió 38): ?tipus=basiques (mateixa base o logarítmica senzilla, totes dues amb pissarra)
+            // → «Mira com es resol» del nivell 2 o 3 (?tipus=definicio també fa preguntes de forma, sense pissarra)
             const lg = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
-            await lg.goto(BASE + '/logaritmes.html?totaloperations=3&tipus=definicio');
+            await lg.goto(BASE + '/logaritmes.html?totaloperations=3&tipus=basiques');
             await lg.waitForSelector('#jp-joc .jp-enllac');
-            eq(
-                'logaritmes, definició → «Mira com es resol» del nivell 1',
-                await lg.getAttribute('#jp-joc .jp-enllac', 'href'),
-                'resolucio.html?activitat=logaritmes&nivell=1'
+            ok(
+                'logaritmes, equacions bàsiques → «Mira com es resol» del nivell 2 o 3',
+                /^resolucio\.html\?activitat=logaritmes&nivell=[23]$/.test(
+                    await lg.getAttribute('#jp-joc .jp-enllac', 'href')
+                )
             );
             await lg.close();
             // Equacions de 2n grau (decisió 39): ?tipus=completes → «Mira com es resol» del nivell 3
