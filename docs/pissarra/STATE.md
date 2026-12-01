@@ -1191,6 +1191,10 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
 51. **«Continua:» in one line** (2026-12-01; David). The recents become «Continua: A | B | C»: only the activity names
     (the level stays in the link and the `title`), 40 px tall, each link with a 40 px tap target, «|» separators; on
     phones the line scrolls sideways instead of wrapping.
+52. **No footer blink; «Continua:» like a button** (2026-12-01; David, with a screen recording). On the portal the
+    footer is static at the end of the page, so for the first ~200 ms (before the module draws the index) it sat right
+    under the header and then jumped down. It stays `visibility: hidden` until `portal()` adds `body.llest`. The
+    «Continua:» label gets the look of the «Mode professor» button (white, border, rounded).
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 

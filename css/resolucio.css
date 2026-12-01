@@ -739,6 +739,11 @@ body.portal .peu {
     align-self: center;
     margin: 12px 12px calc(14px + env(safe-area-inset-bottom, 0px));
 }
+/* Fins que resolucio.js no ha dibuixat l'índex (classe «llest»), el peu no es veu: si no, sortia un moment just a
+   sota de la capçalera i després baixava (decisió 52) */
+body.portal:not(.llest) .peu {
+    visibility: hidden;
+}
 .visualment-amagat {
     position: absolute;
     width: 1px;
@@ -834,9 +839,14 @@ body.portal .peu {
 .recents h2 {
     flex: none;
     margin: 0 4px 0 0;
+    /* com el botó «Mode professor» (decisió 52) */
+    padding: 6px 12px;
+    border: 1px solid var(--border-heavy);
+    border-radius: 8px;
+    background: var(--panel-bg);
     color: var(--text-soft);
-    font-size: 15px;
-    font-weight: 600;
+    font-size: 14px;
+    font-weight: 400;
 }
 .recents-llista {
     display: flex;

@@ -450,6 +450,8 @@ function portal() {
         posaMode(actiu);
     });
     posaMode(parametres.get('professor') === '1' || llegeixLocal(CLAU_PROFESSOR) === '1');
+    // L'índex ja és dibuixat: ara es pot veure el peu, al final (decisió 52)
+    document.body.classList.add('llest');
 }
 
 /**
