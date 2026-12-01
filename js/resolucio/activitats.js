@@ -57,6 +57,8 @@
  *   senzilles, 4 logarítmiques amb propietats; s'exporta com a ResolucioLG.
  *   Equacions de 2n grau (decisió 40): nivells 1 sense b, 2 sense c, 3 completes, 4 per ordenar, 5 biquadrades;
  *   s'exporta com a ResolucioSG.
+ *   Trigonometria: valors exactes (decisió 47): nivells 1 el primer quadrant, 2 els eixos, 3 els altres quadrants;
+ *   s'exporta com a ResolucioRT.
  *   Sistemes d'equacions (decisió 41): nivells 1 substitució, 2 reducció directa, 3 reducció multiplicant; «Ara
  *   fes-ho tu» porta a sistemes-equacions.html?metode=…; s'exporta com a ResolucioSE.
  *   Radicals (decisió 42): nivells 1 extreure factors, 2 producte, 3 quocient, 4 amb coeficients; «Ara fes-ho tu»
@@ -433,6 +435,18 @@ export const ACTIVITATS = Object.freeze({
             text: 'Notes: ' + ex.files.map(f => coma(f.nota) + (ex.ponderada ? ` (${f.pes} %)` : '')).join(' · '),
         }),
         carrega: () => import('../mitjana/resolucio.js').then(m => m.ResolucioMI),
+    }),
+    'raons-trigonometria': Object.freeze({
+        tema: 'geometria',
+        nom: 'Trigonometria: valors exactes',
+        frase: 'Els triangles de 30°–60° i 45°, el cercle unitat i el signe segons el quadrant.',
+        pagina: 'raons-trigonometria.html',
+        nivells: Object.freeze([
+            [1, 'El primer quadrant'],
+            [2, 'Els angles dels eixos'],
+            [3, 'Els altres quadrants'],
+        ]),
+        carrega: () => import('../trigonometria/resolucio.js').then(m => m.ResolucioRT),
     }),
     'triangle-rectangle': Object.freeze({
         tema: 'geometria',

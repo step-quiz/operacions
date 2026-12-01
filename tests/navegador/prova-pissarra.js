@@ -763,6 +763,20 @@ function engegaServidor() {
                 'resolucio.html?activitat=radicals&nivell=1'
             );
             await ra.close();
+            // Trigonometria (decisió 47): «Mira com es resol» del nivell de l'angle de la pregunta
+            const rt = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
+            await rt.goto(BASE + '/raons-trigonometria.html?totaloperations=3');
+            await rt.waitForFunction(() => /nivell=\d/.test(document.getElementById('mira-com').href));
+            {
+                const angle = Number((await rt.textContent('.trig-angle')).replace('°', ''));
+                const n = [30, 45, 60].includes(angle) ? 1 : [0, 90, 180, 270].includes(angle) ? 2 : 3;
+                eq(
+                    `trigonometria, ${angle}° → «Mira com es resol» del nivell ${n}`,
+                    await rt.getAttribute('#mira-com', 'href'),
+                    `resolucio.html?activitat=raons-trigonometria&nivell=${n}`
+                );
+            }
+            await rt.close();
             // El número de l'exercici (decisió 29): a l'adreça; el mateix número, el mateix exercici (també en una
             // pàgina nova, després d'haver fet altres exercicis); «Copia l'enllaç d'aquest exercici» el copia
             for (const [act, nv] of [
@@ -929,6 +943,9 @@ function engegaServidor() {
                 // Radicals: extreure factors amb l'arbre del detall (portàtil) i amb coeficients (mòbil)
                 ['radicals', 'portàtil', { width: 1366, height: 768 }, 1],
                 ['radicals', 'mòbil', { width: 375, height: 740 }, 4, false],
+                // Trigonometria: el primer quadrant amb el triangle del detall (portàtil) i un altre quadrant (mòbil)
+                ['raons-trigonometria', 'portàtil', { width: 1366, height: 768 }, 1],
+                ['raons-trigonometria', 'mòbil', { width: 375, height: 740 }, 3, false],
             ]) {
                 const nom = `${act}, ${lloc}`;
                 const p = await navegador.newPage({ viewport });
@@ -1099,7 +1116,7 @@ function engegaServidor() {
             eq(
                 'sense activitat, el portal té una línia per activitat',
                 await p.$$eval('.fila:not(.fila-pau)', fs => fs.length),
-                21
+                22
             );
             // Els procediments de la PAU (decisió 43): una secció a part, enllaços en una pestanya nova
             eq(
@@ -1132,7 +1149,7 @@ function engegaServidor() {
             eq('al portal, la fletxa torna a l’índex', await p.getAttribute('#torna', 'href'), 'index.html');
             ok(
                 'cada activitat hi és, amb l’enllaç a la seva resolució',
-                await p.$$eval('a.fila-nom:not([target])', (as, n) => as.length === n, 21)
+                await p.$$eval('a.fila-nom:not([target])', (as, n) => as.length === n, 22)
             );
             ok(
                 'cap xip de nivell ni cap «Copia l’enllaç» a la vista de l’alumne',
@@ -1203,7 +1220,7 @@ function engegaServidor() {
             eq(
                 'una fila per activitat, amb «Copia l’enllaç»',
                 await p.$$eval('#taula tbody tr .copia', bs => bs.length),
-                21 + 36
+                22 + 36
             );
             ok(
                 'cada número de la taula obre aquell nivell',

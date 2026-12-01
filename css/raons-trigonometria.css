@@ -201,3 +201,19 @@ ARQUITECTURA:
         font-size: 1em;
     }
 }
+
+/* «Mira com es resol»: la resolució pas a pas d'un exercici semblant (resolucio.html, decisió 47) */
+.mira-com {
+    display: block;
+    width: fit-content;
+    margin: 14px auto 4px;
+    font-size: 0.9em;
+    font-weight: 600;
+    color: var(--primary);
+    text-decoration: none;
+    border-bottom: 1px dashed currentColor;
+}
+.mira-com:hover {
+    color: var(--primary-dark);
+    border-bottom-style: solid;
+}

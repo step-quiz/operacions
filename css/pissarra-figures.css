@@ -570,3 +570,91 @@ DEPENDÈNCIES: css/tokens.css, css/pissarra.css (--pis-cat, --pis-cat-fons).
     font-size: 18px;
     fill: currentColor;
 }
+
+/* Trigonometria (js/trigonometria/resolucio.js, decisió 47): els triangles del primer quadrant i el cercle unitat */
+.pis-escenari svg.pis-rt-fig {
+    max-width: 100%;
+    height: auto;
+}
+.pis-rt-quadrat {
+    fill: none;
+    stroke: color-mix(in srgb, currentColor 35%, transparent);
+    stroke-width: 1.5;
+}
+.pis-rt-tri {
+    fill: color-mix(in srgb, var(--pis-cat) 12%, transparent);
+    stroke: currentColor;
+    stroke-width: 2.2;
+}
+.pis-rt-altura {
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+}
+.pis-rt-recte {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
+}
+.pis-rt-num {
+    font-size: 17px;
+    fill: currentColor;
+}
+.pis-rt-hip {
+    fill: #2563eb;
+}
+.pis-rt-angle {
+    font-size: 14px;
+    font-weight: 700;
+    fill: var(--accent, #d97706);
+}
+.pis-rt-fluix {
+    opacity: 0.45;
+}
+.pis-rt-cercle {
+    fill: none;
+    stroke: color-mix(in srgb, var(--pis-cat) 45%, transparent);
+    stroke-width: 1.8;
+}
+.pis-rt-eix {
+    stroke: color-mix(in srgb, currentColor 30%, transparent);
+    stroke-width: 1;
+}
+.pis-rt-arc {
+    fill: none;
+    stroke: var(--accent, #d97706);
+    stroke-width: 2.2;
+}
+.pis-rt-arc-ref {
+    fill: none;
+    stroke: #2563eb;
+    stroke-width: 2.2;
+    stroke-dasharray: 4 3;
+}
+.pis-rt-proj {
+    stroke: var(--pis-cat);
+    stroke-width: 1.4;
+    stroke-dasharray: 4 3;
+    opacity: 0.6;
+}
+.pis-rt-radi {
+    stroke: var(--pis-cat);
+    stroke-width: 2.5;
+}
+.pis-rt-punt {
+    fill: var(--pis-cat);
+    stroke: white;
+    stroke-width: 2;
+}
+.pis-rt-etiqueta {
+    font-size: 15px;
+    font-weight: 700;
+    fill: currentColor;
+    paint-order: stroke;
+    stroke: white;
+    stroke-width: 4px;
+}
+.pis-rt-signe {
+    font-size: 10.5px;
+    fill: color-mix(in srgb, currentColor 65%, transparent);
+}

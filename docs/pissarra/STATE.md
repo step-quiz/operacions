@@ -1129,7 +1129,7 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
       extract. **Coefficients (P3):** coefficients and radicands apart, then extract.
     - Activity (A2): «Mira com es resol» (`#mira-com`).
     - Tests: `tests/radicals-pissarra.test.js` (2 000 exercises, with detail; the tree's leaves are prime and multiply to
-      the radicand; the last row is c√b with b square-free). Next in stage 6: E4 `raons-trigonometria`.
+      the radicand; the last row is c√b with b square-free). Next in stage 6: E4 `raons-trigonometria` (decision 47).
 43. **The PAU procedures in the portal** (2026-12-01; David: «has d'enllaçar-les també des de l'índex»; dialog:
     a separate section, links only, a course filter, new tab). `js/resolucio/pau.js` lists the 36 procedures of
     `step-quiz/pau/procediments` (a copy of `DEMOS` in `pau/index.html`, with `mots` for the search) in their four
@@ -1163,6 +1163,34 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     (`encen` with delays 0.43 s, 1.01 s, 1.58 s; literal purple, since `var()` inside the keyframes painted the steps
     green in Chrome). Reduced motion: ball already on step 3, all steps lit. `logaritmes` loses `batxillerat: true`:
     it lives in ESO, without the badge (the field stays supported).
+47. **E4 done: «Resolució pas a pas» for `raons-trigonometria`** (stage 6; 2026-12-01; review artifact «Pissarra E4 ·
+    Trigonometria: valors exactes», 11 points, plus a dialog). `js/trigonometria/resolucio.js`, exported as
+    **`ResolucioRT`**; portal row «Trigonometria: valors exactes» (tema geometria).
+    - **Levels (N1, David: 3 levels, always comparing with the 1st quadrant):** 1 the first quadrant (30°, 45°, 60°),
+      2 the axes (0°, 90°, 180°, 270°), 3 the other quadrants (120° … 330°, 2nd, 3rd and 4th together). sin, cos,
+      tan; **tan always as sin / cos (N2)**. An own generator (the activity keeps its angles inside the controller).
+    - **First quadrant (T1–T3, dialog «El valor directament»):** the closed step gives the value directly
+      (`sin 30° = 1/2`). «Vull més detall» draws the triangle (the equilateral triangle of side 2 split by its
+      height for 30°/60°; the unit square split by its diagonal for 45°), writes `sin = catet oposat / hipotenusa`
+      (or `cos = catet contigu / hipotenusa`) with the numbers flying from the figure, with **David's remark (D1): a
+      leg is shorter than the hypotenuse, so sin and cos never exceed 1**, and, for 45°, rationalises
+      (`1/√2 = √2/2`). Inside it, **Pitàgores as a nested detail** (`h² = 2² − 1² = 3 ⇒ h = √3`,
+      `d² = 1² + 1² = 2 ⇒ d = √2`), and the result flies back onto the triangle. tan: the sin and cos values in the
+      caption, the quotient, then divide/rationalise (no triangle).
+    - **Axes (C1):** the unit circle with P = (cos α, sin α) on an axis; the value read from P.
+      **tan 90° and tan 270°: «no existeix»** (1/0, C4).
+    - **Other quadrants (C2, C3, dialog «Al detall i al cercle»):** the unit circle with the angle, the dashed
+      reference arc and the sign scheme of the four quadrants; the reference angle (`180° − 120° = 60°`,
+      `α − 180°`, `360° − α`); the first-quadrant value (its own detail, as in level 1); the sign from the quadrant
+      (sin = y, cos = x), with **«amb el signe, sin i cos sempre estan entre −1 i 1» (D1) once per exercise**; tan as
+      the quotient of the signed values.
+    - Activity: **∞ replaced by «no existeix» (C4)** in `raons-trigonometria.js` (`VAL_HTML`/`VAL_TEXT.undef`);
+      «Mira com es resol» (`#mira-com`, A2) at the level of the question's angle.
+    - `comprova.js` `textPla` reads `\sin`, `\cos`, `\tan`. CSS: `.pis-rt-*` in `css/pissarra-figures.css`.
+    - Tests: `tests/raons-trigonometria-pissarra.test.js` (1 200 exercises, with every detail open; Math.sin/cos in
+      degrees, tan = sin/cos with ±Infinity; Pitàgores and reference-angle rows checked apart; the 48 final values;
+      the triangle only in the level-1 detail, the circle on the closed steps of levels 2–3). Next in stage 6:
+      B1 `ruffini`.
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 

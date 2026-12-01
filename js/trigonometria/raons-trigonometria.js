@@ -68,7 +68,7 @@ const VAL_HTML = {
     neg_sqrt3: '−√3',
     sqrt3_3: '<span class="frac"><span class="num">√3</span><span class="den">3</span></span>',
     neg_sqrt3_3: '−<span class="frac"><span class="num">√3</span><span class="den">3</span></span>',
-    undef: '<span style="font-size:2em;line-height:1">∞</span>',
+    undef: '<span style="font-size:0.8em">no existeix</span>', // (abans, el símbol d'infinit; decisió 47)
 };
 
 /* Text pla per l'informe */
@@ -86,7 +86,7 @@ const VAL_TEXT = {
     neg_sqrt3: '−√3',
     sqrt3_3: '√3/3',
     neg_sqrt3_3: '−√3/3',
-    undef: '∞',
+    undef: 'no existeix',
 };
 
 /* Pool de tots els valors possibles per generar distractors */
@@ -159,6 +159,7 @@ const els = {
     stepValue: document.getElementById('step-value'),
     valueButtons: document.getElementById('value-buttons'),
     unitCircleSvg: document.getElementById('unit-circle-svg'),
+    miraCom: document.getElementById('mira-com'), // «Mira com es resol» (resolucio.html, decisió 47)
 };
 
 /* ================================================================
@@ -253,6 +254,11 @@ function buildLevel() {
     correctValue = problem.val;
 
     drawCircle(currentAngle);
+    // «Mira com es resol»: 30°, 45°, 60° → nivell 1; els eixos → 2; la resta → 3
+    if (els.miraCom) {
+        const n = [30, 45, 60].includes(currentAngle) ? 1 : [0, 90, 180, 270].includes(currentAngle) ? 2 : 3;
+        els.miraCom.href = `resolucio.html?activitat=raons-trigonometria&nivell=${n}`;
+    }
 
     const fnLabel = { sin: 'sin', cos: 'cos', tan: 'tan' };
     els.trigExpression.innerHTML =
