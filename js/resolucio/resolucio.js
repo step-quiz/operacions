@@ -11,7 +11,7 @@
  * - resolucio.html (sense activitat) és el PORTAL (decisions 39, 43, 44 i 45, el David, 01/12/2026), a
  *   partir de js/resolucio/activitats.js i js/resolucio/pau.js. Al títol, una escala animada (els passos).
  *   Al lateral esquerre, dues etiquetes, ESO i Batxillerat, que porten (amb scroll) a la seva secció i
- *   marquen la que es veu. «Continua on ho vas deixar» (les 3 últimes resolucions obertes, que desa al
+ *   marquen la que es veu. «Continua:» (en una línia, les 3 últimes resolucions obertes, que desa al
  *   localStorage la pàgina de cada resolució) i l'índex: un bloc per tema, cadascun en una bombolla,
  *   en columnes (sense forats), i una línia per activitat (per ordre alfabètic): el nom (l'enllaç, al
  *   nivell 1) i la fletxa ▶ que desplega els nivells, cadascun amb el seu exercici de mostra
@@ -56,7 +56,6 @@ import { PROCEDIMENTS_PAU, TEMES_PAU, WEB_PAU } from './pau.js';
 
 const $ = id => document.getElementById(id);
 const zona = $('pissarra');
-const lateral = $('lateral');
 const unAltre = $('un-altre');
 const fesHoTu = $('fes-ho-tu');
 const botoProfessor = $('professor');
@@ -395,10 +394,13 @@ function portal() {
     $('recents-llista').replaceChildren(
         ...ultimes.map(r => {
             const a = ACTIVITATS[r.clau];
-            return element('a', { class: `recent tema-${a.tema}`, href: enllacActivitat(r.clau, r.nivell) }, [
-                element('b', { text: a.nom }),
-                element('span', { text: String(r.nom || '') }),
-            ]);
+            // Només el nom (decisió 51); el nivell, a l'enllaç i al títol
+            return element('a', {
+                class: `recent tema-${a.tema}`,
+                href: enllacActivitat(r.clau, r.nivell),
+                title: r.nom ? `${a.nom} · ${r.nom}` : a.nom,
+                text: a.nom,
+            });
         })
     );
 
@@ -626,8 +628,16 @@ async function inicia() {
     botoProfessor.hidden = false;
     const pissarra = creaPissarra(zona, { files: 40 });
     const reproductor = creaReproductor(zona, pissarra, { teclat: true, dalt: true });
-    // El pas i els botons van a la columna de l'esquerra, a sobre del nivell (resolucio.html)
-    lateral.prepend(zona.querySelector('.pis-explicacio-fila'), reproductor.element);
+    // A la columna de l'esquerra (decisió 50): el nivell a dalt, i a sota el pas i els botons del reproductor; a la
+    // pissarra, a la cantonada de dalt a la dreta, «Vull més detall» i «Vull comprovar la solució» (els mateixos
+    // botons del reproductor, que conserven el que fan)
+    const filaPas = zona.querySelector('.pis-explicacio-fila');
+    $('barra').after(filaPas, reproductor.element);
+    zona.append(element('div', { class: 'detall-pissarra' }, [...filaPas.querySelectorAll('.pis-detall-boto')]));
+    // «Un altre exercici», només a l'últim pas (decisió 50)
+    pissarra.escolta(() => {
+        unAltre.hidden = !pissarra.passos.length || pissarra.pas < pissarra.passos.length - 1;
+    });
 
     const triaNivell = creaNivells(nivells, valor => {
         if (pissarra.ocupat) return;
@@ -643,22 +653,31 @@ async function inicia() {
           })
         : null;
     if (activitat.grups) $('nivell-etiqueta').textContent = 'Fórmula';
-    // «Nivell següent →» (decisió 39, C1): el portal ja no mostra els nivells; a l'últim, s'amaga
+    // «Nivell següent» (decisions 39 i 49): tret de la pàgina per la decisió 50 (el botó és comentat a resolucio.html);
+    // si el botó no hi és, aquest codi no fa res
     const botoSeguent = $('nivell-seguent');
-    if (activitat.grups) $('nivell-seguent-text').textContent = 'Fórmula següent';
     const posicio = () => nivells.findIndex(([v]) => v === nivell);
-    botoSeguent.addEventListener('click', () => {
-        const i = posicio();
-        if (pissarra.ocupat || i < 0 || i >= nivells.length - 1) return;
-        nivell = nivells[i + 1][0];
-        nouExercici();
-    });
+    if (botoSeguent) {
+        if (activitat.grups) $('nivell-seguent-text').textContent = 'Fórmula següent';
+        botoSeguent.addEventListener('click', () => {
+            const i = posicio();
+            if (pissarra.ocupat || i < 0 || i >= nivells.length - 1) return;
+            nivell = nivells[i + 1][0];
+            nouExercici();
+        });
+    }
 
     // El número de l'exercici: el de l'adreça (el primer cop) o un de nou
     let llavor = llegeixLlavor(parametres.get('exercici'));
     /** Un exercici nou del nivell, amb el detall tancat; el nivell i el número queden a l'adreça. */
     function nouExercici() {
         reproductor.atura();
+        // Un exercici nou comença amb la pissarra a dalt (al mòbil, si la pàgina era avall, el càlcul inicial quedava
+        // fora de la vista; decisió 50)
+        const escenari = zona.querySelector('.pis-escenari');
+        if (escenari) escenari.scrollTop = 0;
+        if (numero !== null && zona.getBoundingClientRect().top < 0)
+            $('barra').scrollIntoView({ block: 'start', behavior: 'auto' });
         const n = llavor ?? novaLlavor();
         llavor = null;
         numero = n;
@@ -670,8 +689,8 @@ async function inicia() {
         reproductor.carrega(oberts => ambLlavor(n, () => procediment.passos(exercici, { oberts })));
         triaNivell.posa(nivell);
         if (triaGrup) triaGrup.posa(grupDe(nivell));
-        botoSeguent.hidden = posicio() >= nivells.length - 1;
-        // Per a «Continua on ho vas deixar» del portal
+        if (botoSeguent) botoSeguent.hidden = posicio() >= nivells.length - 1;
+        // Per a «Continua:» del portal
         desaRecent(clau, nivell, (nivells[posicio()] || [])[1]);
         fesHoTu.href = activitat.enllac
             ? activitat.enllac(nivell, grupDe(nivell), opcions)

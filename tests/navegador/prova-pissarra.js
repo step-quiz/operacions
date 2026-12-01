@@ -777,8 +777,8 @@ function engegaServidor() {
                 const pa = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
                 await pa.goto(BASE + `/resolucio.html?activitat=${act}` + (nv ? `&nivell=${nv}` : ''));
                 await pa.waitForFunction(() => window.resolucio && window.resolucio.pissarra);
-                await pa.click('#un-altre');
-                await pa.click('#un-altre');
+                await pa.evaluate(() => window.resolucio.nouExercici());
+                await pa.evaluate(() => window.resolucio.nouExercici());
                 await pa.waitForFunction(() => !window.resolucio.pissarra.ocupat);
                 const estat = () =>
                     pa.evaluate(() => [
@@ -997,8 +997,16 @@ function engegaServidor() {
                     (await p.textContent('#nivell-nom')).trim(),
                     nom1.replace(/^\d+/, '')
                 );
+                // «Un altre exercici» només surt a l'últim pas (decisió 50)
+                ok(`${nom}: «Un altre exercici» no surt al primer pas`, await p.isHidden('#un-altre'));
+                await p.evaluate(() => window.resolucio.pissarra.salta(window.resolucio.pissarra.passos.length - 1));
+                await p.waitForFunction(() => !window.resolucio.pissarra.ocupat);
                 await p.click('#un-altre');
-                eq(`${nom}: «Un altre exercici» també`, await p.evaluate(() => window.resolucio.pissarra.pas), 0);
+                eq(
+                    `${nom}: a l'últim pas, «Un altre exercici» en fa un de nou`,
+                    await p.evaluate(() => window.resolucio.pissarra.pas),
+                    0
+                );
                 // El nivell amb el teclat: ↓ obre, ↓ baixa, Retorn tria
                 await p.focus('#nivell-boto');
                 await p.keyboard.press('ArrowDown');
@@ -1061,7 +1069,7 @@ function engegaServidor() {
                 );
                 await t.close();
             }
-            // «Nivell següent →» i l'exercici de mostra de cada nivell al desplegable (decisió 39, C1 i C2)
+            // L'exercici de mostra de cada nivell al desplegable (decisió 39, C2) i la disposició de la decisió 50
             {
                 const r = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
                 await r.goto(BASE + '/resolucio.html?activitat=equacions&nivell=1');
@@ -1069,13 +1077,23 @@ function engegaServidor() {
                     () => window.resolucio && document.querySelectorAll('.nivell-mostra .katex').length === 3
                 );
                 ok('el desplegable del nivell porta un exercici de mostra a cada nivell', true);
-                await r.click('#nivell-seguent');
-                await r.waitForFunction(() => !window.resolucio.pissarra.ocupat);
-                eq('«Nivell següent» passa al nivell 2', await r.textContent('#nivell-nom'), 'La x als dos costats');
-                await r.click('#nivell-seguent');
-                await r.waitForFunction(() => !window.resolucio.pissarra.ocupat);
-                ok('a l’últim nivell, «Nivell següent →» s’amaga', await r.isHidden('#nivell-seguent'));
-                ok('i l’adreça diu el nivell 3', new URL(r.url()).searchParams.get('nivell') === '3');
+                // Decisió 50: sense «Nivell següent» (comentat), la velocitat amb un símbol, el nivell a dalt i
+                // «Vull més detall» a la pissarra
+                ok('sense «Nivell següent»', !(await r.$('#nivell-seguent')));
+                ok(
+                    'la velocitat, amb un símbol en lloc de la paraula',
+                    !(await r.textContent('.pis-velocitat')).includes('Velocitat') &&
+                        !!(await r.$('.pis-velocitat-icona svg'))
+                );
+                ok(
+                    'el nivell, a sobre del pas',
+                    await r.evaluate(
+                        () =>
+                            document.getElementById('barra').getBoundingClientRect().bottom <=
+                            document.querySelector('.pis-explicacio-fila').getBoundingClientRect().top
+                    )
+                );
+                ok('«Vull més detall» és a la pissarra', !!(await r.$('#pissarra .detall-pissarra .pis-detall-boto')));
                 await r.close();
             }
             // El portal (decisions 39, 43, 44 i 45): ESO i Batxillerat, l'índex (una línia per activitat, per blocs i per ordre
@@ -1396,7 +1414,7 @@ function engegaServidor() {
             for (let k = 0; k < 40; k++) {
                 const ambPotencia = await p.evaluate(() => /[²³] =/.test(window.resolucio.pissarra.passos[1].text));
                 if (ambPotencia) break;
-                await p.click('#un-altre');
+                await p.evaluate(() => window.resolucio.nouExercici());
                 await p.waitForFunction(() => !window.resolucio.pissarra.ocupat);
             }
             ok(
