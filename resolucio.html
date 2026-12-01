@@ -57,14 +57,16 @@
         <!-- ESO i Batxillerat: dues etiquetes al lateral esquerre que porten a la seva secció (decisió 45) -->
         <nav class="cursos" id="filtres" aria-label="Curs"></nav>
         <section class="recents" id="recents" aria-labelledby="recents-titol" hidden>
-            <h2 id="recents-titol">Continua on ho vas deixar</h2>
+            <!-- En una sola línia (decisió 51): «Continua: Fraccions | Fórmules STEAM | …» -->
+            <h2 id="recents-titol">Continua:</h2>
             <div class="recents-llista" id="recents-llista"></div>
         </section>
         <div class="index" id="index"></div>
         <div class="taula-professor" id="taula" hidden></div>
     </main>
 
-    <!-- Una resolució: a l'esquerra (pantalles grans) el pas, els botons i el nivell; a la dreta, la pissarra -->
+    <!-- Una resolució: a l'esquerra (pantalles grans) el nivell, el pas, els botons i, a l'últim pas, «Un altre exercici»;
+         a la dreta, la pissarra, amb «Vull més detall» (decisió 50) -->
     <main class="resolucio" id="resolucio" hidden>
         <div class="lateral" id="lateral">
             <div class="barra" id="barra">
@@ -81,18 +83,21 @@
                         <div class="nivell-llista" id="nivells" role="listbox" tabindex="-1" aria-labelledby="nivell-etiqueta" hidden></div>
                     </div>
                 </div>
-                <button type="button" class="accio" id="un-altre">
+            </div>
+            <!-- «Un altre exercici»: només a l'últim pas d'un exercici (decisió 50; resolucio.js) -->
+            <div class="final" id="final">
+                <button type="button" class="accio" id="un-altre" hidden>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
                     Un altre exercici
                 </button>
-                <!-- El nivell següent (decisió 39, C1): al portal ja no hi ha els nivells; s'amaga a l'últim -->
-                <button type="button" class="accio accio-secundaria" id="nivell-seguent" hidden>Nivell següent →</button>
-                <!-- El número de l'exercici a l'adreça (js/resolucio/llavor.js): el mateix enllaç, el mateix exercici -->
-                <button type="button" class="accio accio-secundaria" id="copia-exercici" title="Copia l'enllaç d'aquest mateix exercici, per passar-lo als alumnes">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
-                    <span id="copia-exercici-text">Copia l'enllaç d'aquest exercici</span>
-                </button>
             </div>
+            <!-- «Nivell següent» (decisions 39 i 49), tret de la pàgina per la decisió 50: el codi es queda comentat
+                 (resolucio.js no fa res si el botó no hi és). Per tornar-lo a posar, traieu aquest comentari.
+            <button type="button" class="accio accio-secundaria" id="nivell-seguent" hidden>
+                <span id="nivell-seguent-text">Nivell següent</span>
+                <svg class="fletxa-seguent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg>
+            </button>
+            -->
         </div>
         <div id="pissarra"></div>
     </main>

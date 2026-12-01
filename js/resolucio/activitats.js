@@ -24,7 +24,7 @@
  *   · batxillerat (opcional): true a les pissarres de Batxillerat (una marca al costat del nom, a l'índex del portal);
  *   · enllac(nivell, grup, opcions) (opcional): l'adreça d'«Ara fes-ho tu» (si no n'hi ha, pagina?nivell=…);
  *   · opcions (opcional): paràmetres de l'adreça que passen al procediment, exercici(nivell, opcions), i que
- *     es queden a l'adreça i a «Copia l'enllaç d'aquest exercici» (Expressions algebraiques: lletres=2).
+ *     es queden a l'adreça (Expressions algebraiques: lletres=2).
  *   Prioritat: els nivells 6–8 són d'enters, i «Ara fes-ho tu» hi afegeix ?nombres=enters.
  *   Fórmules STEAM: la matèria (física, química, tecnologia) i la fórmula (el David, 24/11/2026); «Ara
  *   fes-ho tu» porta a formules-steam.html?materia=….
@@ -57,7 +57,7 @@
  *   senzilles, 4 logarítmiques amb propietats; s'exporta com a ResolucioLG.
  *   Equacions de 2n grau (decisió 40): nivells 1 sense b, 2 sense c, 3 completes, 4 per ordenar, 5 biquadrades;
  *   s'exporta com a ResolucioSG.
- *   Trigonometria: valors exactes (decisió 49): nivells 1 el primer quadrant, 2 els eixos, 3 els altres quadrants;
+ *   Trigonometria: valors exactes (decisió 52): nivells 1 el primer quadrant, 2 els eixos, 3 els altres quadrants;
  *   s'exporta com a ResolucioRT.
  *   Sistemes d'equacions (decisió 41): nivells 1 substitució, 2 reducció directa, 3 reducció multiplicant; «Ara
  *   fes-ho tu» porta a sistemes-equacions.html?metode=…; s'exporta com a ResolucioSE.

@@ -1129,7 +1129,7 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
       extract. **Coefficients (P3):** coefficients and radicands apart, then extract.
     - Activity (A2): «Mira com es resol» (`#mira-com`).
     - Tests: `tests/radicals-pissarra.test.js` (2 000 exercises, with detail; the tree's leaves are prime and multiply to
-      the radicand; the last row is c√b with b square-free). Next in stage 6: E4 `raons-trigonometria` (decision 49).
+      the radicand; the last row is c√b with b square-free). Next in stage 6: E4 `raons-trigonometria` (decision 52).
 43. **The PAU procedures in the portal** (2026-12-01; David: «has d'enllaçar-les també des de l'índex»; dialog:
     a separate section, links only, a course filter, new tab). `js/resolucio/pau.js` lists the 36 procedures of
     `step-quiz/pau/procediments` (a copy of `DEMOS` in `pau/index.html`, with `mots` for the search) in their four
@@ -1173,7 +1173,25 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     `cubic-bezier(0.333, 0, 0.667, 0.333)`); segment times ∝ √(height): a 24-unit initial fall, jumps 8 above the step
     (8 up, 18 down), final bounces of 5 and 2. Landings at 18.6 %, 45.4 % and 72.3 % of 2.4 s, so the steps light at
     0.446 s, 1.09 s and 1.735 s. Checked by sampling the ball's centre every 25 ms.
-49. **E4 done: «Resolució pas a pas» for `raons-trigonometria`** (stage 6; 2026-12-01; review artifact «Pissarra E4 ·
+49. **No «Copia l'enllaç d'aquest exercici»; a nicer «Nivell següent» arrow** (2026-12-01; David). The button and its
+    handler are removed everywhere (the exercise number stays in the address, `&exercici=…`, so copying the address
+    is enough; decision 29 otherwise unchanged). «Nivell següent» / «Fórmula següent» now has an SVG arrow (shaft and
+    head, stroke 2.4, round caps) that moves 3 px right on hover/focus.
+50. **A simpler resolution page** (2026-12-01; David). «Un altre exercici» moves out of the level bar into `.final`
+    under the player and only shows at the last step (`pissarra.escolta`); «Nivell següent» is commented out in
+    `resolucio.html` (the JS is kept, guarded by `if (botoSeguent)`); the speed label «Velocitat» becomes a ▶▶ SVG
+    (`.pis-velocitat-icona`, the radiogroup gets `aria-label`; engine change in `reproductor.js`, so the demo page
+    too); the level bar goes above the step box (desktop: DOM order, the old `order: 5` rule replaced); «Vull més
+    detall» / «Vull comprovar la solució» move onto the board, top right (`.detall-pissarra`, absolute in
+    `#pissarra`, the same buttons and listeners). A new exercise scrolls the board to the top and, if the page was
+    scrolled past the board (phones), brings the level bar back into view, so the first line of the calculation is
+    always visible. Checked on Chromebook 1366 × 768, Lenovo 1536 × 864, Android tablet 800 × 1280 / 1280 × 800,
+    iPad 810 × 1080 / 1080 × 810 and Pixel 5: no horizontal overflow, the level on top, the button only at the last
+    step, the board back at the top after a new exercise.
+51. **«Continua:» in one line** (2026-12-01; David). The recents become «Continua: A | B | C»: only the activity names
+    (the level stays in the link and the `title`), 40 px tall, each link with a 40 px tap target, «|» separators; on
+    phones the line scrolls sideways instead of wrapping.
+52. **E4 done: «Resolució pas a pas» for `raons-trigonometria`** (stage 6; 2026-12-01; review artifact «Pissarra E4 ·
     Trigonometria: valors exactes», 11 points, plus a dialog). `js/raons-trigonometria/resolucio.js`, exported as
     **`ResolucioRT`**; portal row «Trigonometria: valors exactes» (tema geometria).
     - **Levels (N1, David: 3 levels, always comparing with the 1st quadrant):** 1 the first quadrant (30°, 45°, 60°),

@@ -68,7 +68,7 @@ const VAL_HTML = {
     neg_sqrt3: '−√3',
     sqrt3_3: '<span class="frac"><span class="num">√3</span><span class="den">3</span></span>',
     neg_sqrt3_3: '−<span class="frac"><span class="num">√3</span><span class="den">3</span></span>',
-    undef: '<span style="font-size:0.8em">no existeix</span>', // (abans, el símbol d'infinit; decisió 49)
+    undef: '<span style="font-size:0.8em">no existeix</span>', // (abans, el símbol d'infinit; decisió 52)
 };
 
 /* Text pla per l'informe */
@@ -159,7 +159,7 @@ const els = {
     stepValue: document.getElementById('step-value'),
     valueButtons: document.getElementById('value-buttons'),
     unitCircleSvg: document.getElementById('unit-circle-svg'),
-    miraCom: document.getElementById('mira-com'), // «Mira com es resol» (resolucio.html, decisió 49)
+    miraCom: document.getElementById('mira-com'), // «Mira com es resol» (resolucio.html, decisió 52)
 };
 
 /* ================================================================

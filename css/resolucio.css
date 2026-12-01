@@ -238,13 +238,53 @@ body.activitat {
 .lateral > .pis-controls {
     order: 4;
 }
+.final {
+    order: 5;
+}
+/* «Un altre exercici» només surt a l'últim pas (decisió 50): sense ell, la caixa no ocupa lloc */
+.final:not(:has(> :not([hidden]))) {
+    display: none;
+}
 /* La pissarra: tota l'alçada que queda; la barra només surt quan el que hi ha escrit no hi cap, i el seu espai
    queda reservat perquè el text no balli quan apareix (no al mòbil, on les barres no ocupen lloc) */
 #pissarra {
+    position: relative;
     flex: 1 1 0;
     min-height: 150px;
     display: flex;
     flex-direction: column;
+}
+/* «Vull més detall» (i «Vull comprovar la solució»), a la pissarra, a la cantonada de dalt a la dreta (decisió 50) */
+.detall-pissarra {
+    position: absolute;
+    z-index: 3;
+    top: 10px;
+    right: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    pointer-events: none;
+}
+.detall-pissarra .pis-detall-boto {
+    pointer-events: auto;
+    margin: 0;
+    font-size: 16px;
+    padding: 6px 16px;
+    box-shadow: 0 4px 14px -6px rgba(15, 23, 42, 0.35);
+}
+.detall-pissarra .pis-detall-boto[hidden] {
+    display: none;
+}
+/* El símbol de la velocitat (decisió 50), en lloc de la paraula */
+.pis-velocitat-icona {
+    display: inline-grid;
+    place-items: center;
+    color: var(--text-muted);
+}
+.pis-velocitat-icona svg {
+    width: 20px;
+    height: 20px;
 }
 #pissarra .pis-escenari {
     flex: 1 1 auto;
@@ -330,14 +370,13 @@ body.activitat {
     .lateral .pis-reproductor {
         gap: 6px 10px;
     }
-    /* «Velocitat» no hi cap: el diu el títol del grup (els lectors de pantalla el llegeixen) */
-    .lateral .pis-velocitat > span {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
+    .detall-pissarra {
+        top: 6px;
+        right: 8px;
+    }
+    .detall-pissarra .pis-detall-boto {
+        font-size: 14px;
+        padding: 4px 12px;
     }
     .lateral .pis-velocitat-boto {
         min-width: 34px;
@@ -550,7 +589,7 @@ body.activitat {
     border-color: var(--primary-hover);
     box-shadow: 0 0 0 3px var(--primary-light);
 }
-/* «Copia l'enllaç d'aquest exercici» (decisió 29): la segona acció, només amb el contorn */
+/* «Nivell següent» (decisió 39): la segona acció, només amb el contorn */
 .accio-secundaria {
     background: transparent;
     color: var(--primary);
@@ -608,8 +647,8 @@ body.activitat {
     body.activitat:not(.professor) .lateral > * {
         order: 0;
     }
-    body.activitat:not(.professor) .lateral > .barra {
-        order: 5;
+    body.activitat:not(.professor) .lateral > .final {
+        order: 6;
     }
     body.activitat:not(.professor) #pissarra {
         grid-column: 2;
@@ -783,50 +822,54 @@ body.portal .peu {
     font-size: 12px;
 }
 
-/* Continua on ho vas deixar */
+/* «Continua: A | B | C», en una sola línia (decisió 51); cada nom, amb prou espai per clicar-lo còmodament. Si no hi
+   cap (mòbil), la línia es desplaça de costat */
 .recents {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: thin;
 }
-.recents h2,
+.recents h2 {
+    flex: none;
+    margin: 0 4px 0 0;
+    color: var(--text-soft);
+    font-size: 15px;
+    font-weight: 600;
+}
+.recents-llista {
+    display: flex;
+    align-items: center;
+}
+.recent {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    color: var(--primary-dark);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.recent:hover {
+    background: var(--primary-light);
+}
+.recent + .recent::before {
+    content: '|';
+    margin: 0 10px 0 -10px;
+    padding-right: 10px;
+    color: var(--border-heavy);
+    font-weight: 400;
+}
 .bloc-titol {
     margin: 0;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-}
-.recents h2 {
-    color: var(--text-soft);
-}
-.recents-llista {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-.recent {
-    display: inline-flex;
-    flex-direction: column;
-    min-width: 0;
-    max-width: 100%;
-    padding: 7px 12px;
-    border: 1px solid var(--border-light);
-    border-left: 4px solid var(--primary);
-    border-radius: 8px;
-    background: var(--panel-bg);
-    color: var(--text-main);
-    text-decoration: none;
-    font-size: 14px;
-    line-height: 1.3;
-}
-.recent span {
-    color: var(--text-soft);
-    font-size: 13px;
-}
-.recent:hover {
-    border-color: var(--primary);
-    background: var(--primary-light);
 }
 
 /* L'índex: cada secció en columnes (tres a l'ordinador, dues a la tauleta, una al mòbil); resolucio.js hi reparteix els
@@ -1293,4 +1336,21 @@ body.portal .titol-escala {
 #seccio-eso,
 #seccio-batx {
     scroll-margin-top: 64px;
+}
+
+/* La fletxa de «Nivell següent» (decisió 49): un SVG, que s'avança una mica en passar-hi el ratolí */
+.fletxa-seguent {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    transition: transform 0.2s;
+}
+#nivell-seguent:hover .fletxa-seguent,
+#nivell-seguent:focus-visible .fletxa-seguent {
+    transform: translateX(3px);
+}
+@media (prefers-reduced-motion: reduce) {
+    .fletxa-seguent {
+        transition: none;
+    }
 }
