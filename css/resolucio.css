@@ -240,8 +240,16 @@ body.activitat {
 }
 .final {
     order: 5;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
 }
-/* «Un altre exercici» només surt a l'últim pas (decisió 50): sense ell, la caixa no ocupa lloc */
+/* «Ara busca l'errada» (decisió 53, P1) és un enllaç amb l'aspecte d'una acció */
+a.accio {
+    text-decoration: none;
+}
+/* «Un altre exercici» (i «Ara busca l'errada») només surten a l'últim pas (decisió 50): sense ells, la caixa no
+   ocupa lloc */
 .final:not(:has(> :not([hidden]))) {
     display: none;
 }

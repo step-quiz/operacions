@@ -23,6 +23,11 @@
  *     { oberts }), files(exercici) }), carregat només quan cal;
  *   · batxillerat (opcional): true a les pissarres de Batxillerat (una marca al costat del nom, a l'índex del portal);
  *   · enllac(nivell, grup, opcions) (opcional): l'adreça d'«Ara fes-ho tu» (si no n'hi ha, pagina?nivell=…);
+ *   · errada(nivell) (opcional): la pàgina de Localitza l'errada (WEB_ERRADES, step-quiz/errades) amb un exercici
+ *     com aquest resolt amb una errada; a l'últim pas, el botó «Ara busca l'errada» hi porta, en una pestanya nova
+ *     (decisió 53, P1: substitueix la pissarra «Troba l'error», B4). Nivells d'errades: 1 una errada anunciada,
+ *     sense parèntesis; 2 una errada anunciada, exercicis més llargs (equacions), amb parèntesis o potències
+ *     (prioritat), amb parèntesis o enters (fraccions);
  *   · opcions (opcional): paràmetres de l'adreça que passen al procediment, exercici(nivell, opcions), i que
  *     es queden a l'adreça (Expressions algebraiques: lletres=2).
  *   Prioritat: els nivells 6–8 són d'enters, i «Ara fes-ho tu» hi afegeix ?nombres=enters.
@@ -78,6 +83,9 @@ export const TEMES = Object.freeze([
     ['estadistica', 'Estadística i probabilitat', 'Estadística'],
     ['funcions', 'Funcions i gràfiques', 'Funcions'],
 ]);
+
+/** Localitza l'errada (step-quiz/errades): equacions, prioritat i fraccions (decisió 53, P1). */
+export const WEB_ERRADES = 'https://errades.step-quiz.net/';
 
 /** Un nombre amb coma decimal (7.25 → «7,25»). */
 const coma = x => String(x).replace('.', ',');
@@ -176,6 +184,8 @@ export const ACTIVITATS = Object.freeze({
             [2, 'La x als dos costats'],
             [3, 'Amb parèntesis'],
         ]),
+        // Localitza l'errada: el nivell 1 hi és sense parèntesis; el 2, amb equacions més llargues
+        errada: nivell => `equacions.html?nivell=${nivell === 1 ? 1 : 2}`,
         carrega: () => import('../equacions/resolucio.js').then(m => m.Resolucio),
     }),
     'fraccions': Object.freeze({
@@ -189,6 +199,8 @@ export const ACTIVITATS = Object.freeze({
             [3, 'Denominadors diferents'],
             [4, 'Producte i divisió'],
         ]),
+        // Localitza l'errada: el nivell 1 (sense parèntesis ni enters), com les operacions d'aquesta pissarra
+        errada: () => 'fraccions.html?nivell=1',
         carrega: () => import('../fraccions/resolucio.js').then(m => m.Resolucio),
     }),
     'prioritat': Object.freeze({
@@ -207,6 +219,8 @@ export const ACTIVITATS = Object.freeze({
             [8, 'Enters: potències i tot'],
         ]),
         enllac: nivell => (nivell >= 6 ? 'prioritat.html?nombres=enters' : `prioritat.html?nivell=${nivell}`),
+        // Localitza l'errada: el nivell 1 no té parèntesis, potències ni negatius; el 2 sí
+        errada: nivell => `prioritat.html?nivell=${nivell <= 2 ? 1 : 2}`,
         carrega: () => import('../prioritat/resolucio.js').then(m => m.Resolucio),
     }),
     'factoritzar': Object.freeze({

@@ -11,7 +11,7 @@
  * - La revisió dels guions i la del detall es proven amb guions bons i amb
  *   guions dolents fets a mà: cada error ha de sortir.
  * - REGLES DE TOTS ELS GUIONS (secció 5): cada guió registrat a GUIONS (avui,
- *   els de mostra de demo.js; després, els de cada activitat) passa la revisió,
+ *   els de mostra de tests/pissarra-demos.js; després, els de cada activitat) passa la revisió,
  *   KaTeX dibuixa totes les fórmules sense errors, el text és en segona persona
  *   i l'últim pas té el resultat ressaltat.
  * - VERITAT DE CADA LÍNIA: cada fila que veu l'alumne es llegeix (textPla) i es
@@ -180,7 +180,7 @@ function solucioLineal(text) {
     const F = await importa('js/pissarra/formules.js');
     const C = await importa('js/pissarra/comprova.js');
     const PL = await importa('js/pissarra/pla.js');
-    const { DEMOS } = await importa('js/pissarra/demo.js');
+    const { DEMOS } = await importa('tests/pissarra-demos.js');
 
     // ─────────────────────────────────────────────────────────────────────────
     suite('1. Claus (formules.js)');
@@ -911,6 +911,28 @@ function solucioLineal(text) {
             TEMES_PAU.every(([, , t]) => TEMES.some(([x]) => x === t))
         );
         eq('els enllaços porten a pau.step-quiz.net/procediments/', WEB_PAU, 'https://pau.step-quiz.net/procediments/');
+
+        // «Ara busca l'errada» (decisió 53, P1): equacions, prioritat i fraccions porten a la mateixa activitat de
+        // Localitza l'errada, al nivell 1 o 2 (una errada anunciada), per a tots els nivells de la pissarra
+        const { WEB_ERRADES } = await importa('js/resolucio/activitats.js');
+        eq("«Ara busca l'errada» porta a errades.step-quiz.net", WEB_ERRADES, 'https://errades.step-quiz.net/');
+        const ambErrada = Object.keys(ACTIVITATS).filter(k => ACTIVITATS[k].errada);
+        eq(
+            "tenen «Ara busca l'errada» equacions, fraccions i prioritat",
+            ambErrada.sort().join(),
+            'equacions,fraccions,prioritat'
+        );
+        const erradaMal = ambErrada.flatMap(k =>
+            ACTIVITATS[k].nivells
+                .map(([v]) => [v, ACTIVITATS[k].errada(v)])
+                .filter(([, u]) => !new RegExp(`^${k}\\.html\\?nivell=[12]$`).test(u))
+                .map(([v, u]) => `${k} ${v}: ${u}`)
+        );
+        ok(
+            "cada nivell porta a la seva activitat de Localitza l'errada, al nivell 1 o 2",
+            !erradaMal.length,
+            erradaMal.join(', ')
+        );
 
         for (const [nom, a] of Object.entries(ACTIVITATS)) {
             const procediment = await a.carrega();

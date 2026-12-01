@@ -50,13 +50,14 @@
 import { creaPissarra, element } from '../pissarra/pissarra.js';
 import { creaReproductor } from '../pissarra/reproductor.js';
 import { ambLlavor, llegeixLlavor, novaLlavor } from './llavor.js';
-import { ACTIVITATS, TEMES } from './activitats.js';
+import { ACTIVITATS, TEMES, WEB_ERRADES } from './activitats.js';
 import { mostraNivell } from './mostra.js';
 import { PROCEDIMENTS_PAU, TEMES_PAU, WEB_PAU } from './pau.js';
 
 const $ = id => document.getElementById(id);
 const zona = $('pissarra');
 const unAltre = $('un-altre');
+const buscaErrada = $('busca-errada');
 const fesHoTu = $('fes-ho-tu');
 const botoProfessor = $('professor');
 const botoPantalla = $('pantalla');
@@ -639,6 +640,8 @@ async function inicia() {
     // «Un altre exercici», només a l'últim pas (decisió 50)
     pissarra.escolta(() => {
         unAltre.hidden = !pissarra.passos.length || pissarra.pas < pissarra.passos.length - 1;
+        // «Ara busca l'errada» (decisió 53, P1): també a l'últim pas, si l'activitat és a Localitza l'errada
+        if (buscaErrada) buscaErrada.hidden = unAltre.hidden || !activitat.errada;
     });
 
     const triaNivell = creaNivells(nivells, valor => {
@@ -697,6 +700,7 @@ async function inicia() {
         fesHoTu.href = activitat.enllac
             ? activitat.enllac(nivell, grupDe(nivell), opcions)
             : `${activitat.pagina}?nivell=${nivell}`;
+        if (buscaErrada && activitat.errada) buscaErrada.href = WEB_ERRADES + activitat.errada(nivell);
         posaAdreca();
     }
     let numero = null;

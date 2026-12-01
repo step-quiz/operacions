@@ -2,22 +2,16 @@
 
 Agent-facing memory between sessions. English. Update it in the same commit as any change to the feature.
 How the engine works: [`MOTOR.md`](MOTOR.md). Where they disagree, this file wins (it records later decisions).
+Superseded plans and sections (the waves of October 2026, the board inside the activities, the first layout of
+`resolucio.html`) are in [`HISTORY.md`](HISTORY.md): history only, they do not describe the code (decision 53, O4).
 
-## Status (2026-11-28: two scenarios; B for `equacions`, `fraccions`, `prioritat`, `formules-steam`, `inequacions`, `cilindres`, `factoritzar` (X1), `mcd-mcm` (P8), `enters` (P2) and `potencies` (P1, built, waiting for David; stage 4 complete) published or delivered; a portal at `resolucio.html` opened from the index)
+## Status (2026-12-01: 21 ESO boards on the portal, plus the 36 PAU procedures; next, the decision-53 queue)
 
-| Wave | Part | Status |
-|---|---|---|
-| 0 | Engine ported (`js/pissarra/`, `css/pissarra.css`), demo page `pissarra-demo.html`, tests (`tests/pissarra.test.js`, `tests/navegador/prova-pissarra.js`, `check-repo.js` §9), index button | DONE |
-| 1 | Pilot `prioritat` (1r–2n ESO), with the fading mode that is already there | DONE (2026-10-27) as a board inside the activity; REMOVED 2026-11-15 (decision 14); its scenario B DONE 2026-11-16 (decision 19) |
-| 2 | `equacions` (1r grau) | DONE (2026-10-27) inside the activity; since 2026-11-15 scenario B (`resolucio.html`) instead. Its fading mode is still pending (see «Wave 2») |
-| 3 | `fraccions`: addition/subtraction and product/division | DONE (2026-10-27) inside the activity; REMOVED 2026-11-15 (decision 14); its scenario B DONE 2026-11-15 (decision 18) |
-| 4 | `potencies` and `enters` (reuse the pilot) | PENDING |
-| 5 | `sistemes-equacions` and `radicals` (3r–4t ESO) | PENDING |
-| 6 | Batxillerat: `esglaonar-matriu` → `ruffini` → `complexos` (port `pau`'s `matrius.js` as needed) | PENDING |
-| 7 | Optional: `mcd-mcm`, `inversa-matriu`, `derivades`/`integrals` («Mira com es fa») | PENDING |
-
-After wave 1, David tests it with a 1r ESO group before the next waves. Waves 2 and 3 done at his request
-(27/10/2026).
+Boards (scenario B, `resolucio.html?activitat=…`; the list is `js/resolucio/activitats.js`): Nombres — `factoritzar`,
+`mcd-mcm`, `enters`, `fraccions`, `percentatges`, `potencies`, `prioritat`, `radicals`; Àlgebra — `equacions`,
+`equacions-segon-grau`, `expressions-algebraiques`, `formules-steam`, `identitats-notables`, `inequacions`,
+`logaritmes`, `sistemes-equacions`; Geometria — `cilindres`, `triangle-rectangle`; Estadística — `mitjana`;
+Funcions — `recta`, `parabola`. **Next: the queue of decision 53** (below).
 
 **Since 14/11/2026 the plan goes by the stages of the engine review** (David answered 42 points in the review
 artifact; decisions below). David asked to go **step by step and human-in-the-loop**: before each stage the agent
@@ -31,7 +25,9 @@ says what it will do, after it shows how it turned out, and David tries it befor
 | 3 | «Vull més detall»: D6 pilot `equacions`, then `fraccions` and `prioritat`; D2 accordion, D3, D4 | REFRAMED 2026-11-15 (decisions 14–16): scenario B for `equacions` with the player's «Vull més detall» DONE and published (PR #20). Scenario B for `fraccions` DONE on the branch (decision 18). B for `fraccions` published (PR #21). Scenario B for `prioritat` DONE on the branch (decision 19): stage 3 complete |
 | 4 | 1r–2n ESO: P8 `mcd-mcm`, X1 factor tree, P2 `enters`, P1 `potencies` | X1 DONE 2026-11-28 (decision 24, `factoritzar`); P8 DONE 2026-11-28 (decision 25, `mcd-mcm`); P2 DONE 2026-11-28 (decision 26, `enters`); P1 DONE 2026-11-28 (decision 27, `potencies`); **stage 4 complete**, waiting for David to try the boards |
 | 5 | Class use: U1 tap to finish + ↺ replay, U3 teacher mode (projector) | DONE 2026-11-16 on the branch (decision 20) |
-| 6 | 3r–4t ESO and Batxillerat, **redefined by decision 28** (the old codes N1, N2, N4, N5, P3, P6, X3 were lost): E1 `equacions-segon-grau`, E2 `sistemes-equacions` (reduction and substitution), E3 `radicals`, E4 `raons-trigonometria`, B1 `ruffini`, B4 `complexos`; after the decision-23 queue | PENDING |
+| 6 | 3r–4t ESO and Batxillerat, **redefined by decision 28** (the old codes N1, N2, N4, N5, P3, P6, X3 were lost): E1 `equacions-segon-grau`, E2 `sistemes-equacions` (reduction and substitution), E3 `radicals`, E4 `raons-trigonometria`, B1 `ruffini`, B4 `complexos`; after the decision-23 queue | E1 DONE (decision 40), E2 DONE (41), E3 DONE (42). **Decision 53:** E4 goes into the G4 «Trigonometria» card; B1 is replaced by A3 (ESO card: division, Ruffini, remainder theorem); B4 `complexos` comes last, after the decision-53 queue |
+| 7 | **Decision 53 queue** (2026-12-01): ~~O1, O3, O4 cleanup~~ DONE; ~~P1 «Ara busca l'errada»~~ DONE; then A1 equations with denominators; G1 plane areas; G2 solids; G4 «Trigonometria» (with E4); N1 proportionality; then G5, G6, A2, A3, A6, N2, E1, E2, P2–P4 (and G7 sine and cosine rules, to discuss) | IN PROGRESS: next A1 (design questions first) |
+
 
 ## Decisions approved by the user
 
@@ -240,544 +236,6 @@ C new capabilities, P planned activities, X existing activities, N new activitie
     the final step. D2 mantissas, powers of 10, adjust (three steps). E1 7⁰ = 1 (detail 7³ : 7³), 2⁻³ = 1/2³ = 1/8,
     (2/3)⁻² = (3/2)² = 9/4, properties with negative exponents. F1 captions only the computation, the rule in the
     detail. F2 link per challenge and shared generators. Section «Scenario B for `potencies`» below.
-
-## Technical decisions (agent)
-
-- **ES modules, not the `pau` IIFEs.** This repository forbids shared globals (`tests/check-repo.js` §7) and
-  Prettier formats `js/`, so the files cannot be byte-identical to `pau` anyway. Origin commit noted in
-  `MOTOR.md` §7 for future syncs.
-- **Board as a component.** `Motor.inicia` (page builder, editor, address) is not ported; activities embed
-  `creaPissarra` in their own panel. The player (`creaReproductor`) is optional (the demo uses it; an
-  activity may drive `seguent()` itself).
-- **Width-only font fit**; the activity decides the board's height (CSS `max-height` → own scroll bar).
-- **KaTeX lazily** (`carregaKatex()`), so a page without `?pissarra=1` loads nothing new; `css/pissarra.css`
-  is linked always (all classes are `pis-` scoped: no visual change).
-- **URL parameter `pissarra=1`** (not `modalitat`, which already means «Pas a pas» in `prioritat`; not
-  `esvaiment`). The code (`EE`, results) does not record the mode: it is only visual.
-- **Tests without dependencies in CI.** The Node test loads the vendored KaTeX to check every formula
-  renders; the Playwright test runs locally / in the cloud sandbox and exits 0 when Playwright is missing
-  (GitHub Actions only has Node).
-
-## Wave 1: how `prioritat` uses the board (2026-10-27)
-
-- `?pissarra=1` forces «Pas a pas» (like `?esvaiment=1`); the index hides the «Modalitat» row when the
-  button is on. The student's interaction is unchanged (tap the operation, choose the result).
-- The board has `marc: false` and **one HTML row**: the same «centrat» table as always
-  (`Renderer.tableHtml(rows, { claus: true })`), so the student sees exactly the notation they know. Keys:
-  token of line r = `r<r>c<c0>x<c1>`; once merged into line r + 1, its copy in line r becomes `s<r>…`; «=» of
-  line r = `e<r>`, note = `n<r>`. `Renderer.fusioUltimaLinia(rows)` gives the fusion of the new line
-  (the operation's tokens, plus the parentheses that fall, fly into the result; a power is one token).
-  Every visible symbol is keyed, so the rows above stay still (no flicker).
-- The controller (`pintaPissarra`) animates when the table has exactly one line more than the last one sent to
-  the board (a correct step, a worked-example step, the correct step after an error); otherwise it shows the
-  table at once (op chosen, red/green marks, the automatic completion after the last attempt). Renders are
-  queued so an animation always finishes before the next one; taps on the operations are ignored while the
-  board is animating. Speed: 1.6 (≈1.5 s) for the student's own step, 1 for worked/help steps.
-- With the keys off (no `?pissarra=1`) the table HTML is byte-identical to before (tested on 2,400 tables).
-
-## Wave 2: how `equacions` uses the board (2026-10-27)
-
-- Refactor first, with a characterisation test: the generators and `determineSteps` moved from the controller
-  to the pure `js/equacions/math-engine.js` (`generateEquation(opIndex, {nivell, leftToRight,
-  totalOperations})`), the term HTML to `js/equacions/renderer.js`. The fingerprint of 7,200 seeded equations
-  (steps and HTML included) was identical to the old code (`e12f22f1`).
-- **Bug fixed in the old generator** (no `?nivell=`, the last equation of a session and those from the 7th on):
-  the second retry loop of `genLegacy` could end with rC = lA, i.e. «3x + 4 = 3x + 4» (no single solution; the
-  activity then asked for «the solution» after «4 = 4» and «0 = 0»). It happened in 0.56 % of the questions;
-  comparing 60,000 questions seeded one by one (as fixed sessions do), only those 335 changed. New fingerprint
-  `98bae53`; `tests/equacions.test.js` also checks that no equation lacks a single integer solution.
-- The history is one HTML row of a frameless board, written since stage 2 with `formules.js` `historial()`
-  (`Renderer.historiaNova(eq)`, `Renderer.escriuPas(H, pas, final)`, painter `Renderer.liniaHtml`): every
-  correct step appends a line and animates (speed 1.6); the work line (with the input) hides during the
-  animation and the next step appears when it ends. Piece ids: `<side><i><piece>` (canonical side even when the
-  first line of «b = ax» is shown swapped; pieces s c x n a t m b z), «=» `q`; keys `e<r>k<id>`, copies
-  `ec<r>k<id>`. What moves (`Renderer.moviments`, in the `historial()` format):
-  distributive → the outer coefficient and the x travel to the x term, the inner number merges into the new
-  constant; simplify / group → the joined terms merge into the new one (the first x travels when the new term
-  has a coefficient); solve → the x travels, the coefficient and the right number merge into the solution.
-  At most 6 pieces per step (≤ 3 terms).
-- The fading mode for `equacions` (planned in `docs/esvaiment/STATE.md`) is NOT done: with the index button
-  on there are no options (decision 5), so it is a separate feature for the normal links. The pure
-  `math-engine.js` it needed now exists.
-
-## Wave 3: how `fraccions` uses the board (2026-10-27)
-
-- No refactor of the generator: the lines depend on the student's answers (the common denominator they chose,
-  a simplification in several goes), so the controller builds each line from the values it has just checked
-  and the pure `js/fraccions/renderer.js` turns the lines into HTML with keys and says what moves. Without
-  `?pissarra=1` the controller writes the lines exactly as before (old code path untouched); fixed sessions
-  cannot change (no new `Math.random`, generator untouched).
-- The expression is one HTML row of a frameless board, written since stage 2 with `formules.js` `historial()`
-  (`Renderer.historiaNova(termes)`, `Renderer.escriuPas(H, termes, pas)`), speed 1.6; while a line
-  animates the step panel hides (`quanAcabi`) and the next step (or the «Correcte!» overlay) appears when it
-  ends; the first step of an operation also waits until its expression is drawn. Browser-test lesson: the
-  activity focuses the first input 50 ms after a step appears, so a test that types at once can put a digit
-  in the wrong box (`prova-pissarra.js` §8 waits 100 ms). A line is `{ termes, pas }`: fractions `{n, d}` (`fr: true` writes «n/1» as a fraction, as the old
-  inverse did) and signs; the first line ends with «=», the others start with it. Piece ids `<i><piece>`
-  (pieces n, d, o), «=» `q`; keys `e<r>k<id>`, copies `ec<r>k<id>`. What moves (`Renderer.moviments`, in the
-  `historial()` format: one old piece → `mou`, several → `fusiona`): `amplia` → each fraction
-  travels and changes into its equivalent; `inverteix` → the first fraction travels, «:» becomes «·», the
-  numerator and denominator of the second cross; `opera` (sum, difference or product) → numerators and sign
-  merge into the new numerator, denominators into the new denominator; `simplifica` → the fraction travels and
-  changes. When the result is an integer, everything merges into it. At most 5 pieces per step.
-- `tests/fraccions.test.js`: 6,000 operations solved along random paths (equal or different denominators, any
-  common multiple, product, division, simplification in one or two goes, integer results, the irreducible
-  result at once): about 14,800 animations pass the script check, every line shown has the value of the
-  operation, without keys the HTML of each line is the old one (since stage 2 with the common battery
-  `tests/pissarra-activitat.js`).
-- The fading mode for `fraccions` (planned in `docs/esvaiment/STATE.md`) is NOT done, for the same reason as
-  `equacions` (decision 5).
-
-## Accumulating lines (2026-10-27, after decision 6)
-
-- `linies(g, primeraFila)` (since stage 2 an alias of `historial(g, {fila})`) writes line r in row
-  `primeraFila + r`. Pieces `P(id, tex, marca)`,
-  `grup(peces, marca)`, `fraccio(num, den)`. A new line declares what comes from the previous one:
-  `mou` (travels, may change, e.g. «+3» → «−3»), `fusiona` (several fly into one). Keys:
-  `L<r>k<id>`; once a piece has gone down, its copy in line r is `Lc<r>k<id>`.
-- Engine support: `pas.copia = {new: old}` (the copy is shown in place the whole time while the original
-  flies; a copy pairs with its original without using it up); rows whose HTML is equal except for the keys
-  stay still (no cross-fade, no flicker of fraction bars); other rows cross-fade without the mid-way dip
-  (the new one appears before the old one leaves). `prioritat` uses `copia` too
-  (`Renderer.copiesUltimaLinia`).
-- Rows have a little more vertical padding (`.pis-fila` 0.3em) so stacked fractions do not touch.
-- The board reserves the height of all the lines of a script from the first step (rows used later keep
-  their height, as in `pau`): nothing jumps while lines are added.
-
-## Stage 1 and C4: how they were done (2026-11-14)
-
-- **R1** `encua(pas, {anima, velocitat})` + `enAcabar()` in `pissarra.js`; the controllers of `prioritat`,
-  `equacions` and `fraccions` lost their own `cuaPissarra`. Before, one rejected promise blocked the chain for
-  good (verified: one injected exception left `equacions` with the work line hidden forever).
-- **R2** `fantasma()` copies `ESTILS_CAIXA` from the computed style; a box that is not `inline` and whose size
-  comes from its place gets the original's width and height (inline boxes are left alone: making them
-  inline-block would move them off the baseline).
-- **R3** `trossosDeFusio()`: the sources of a fusion go into one box only if the union (with its 4 px margin)
-  covers no other keyed symbol.
-- **R4** `prioritat`: every operator and power sits in a box the size of a button (`span.tok-lloc` vs
-  `button.tok-btn`, same min-width/padding/border; note `font: inherit` resets `line-height`, so it is set again
-  after it) and the last line has an invisible «=» cell (`td.igual.reserva`), so the table width never changes
-  (it went 155 → 114 → 167 px in one step). `equacions` and `fraccions` keep the work panel's height while the
-  line animates (`min-height`, released when the next step shows).
-- **R5** reduced motion → `fonAlLloc()` (no ghosts; changed rows fade in over the old ones); `pas.anunci` →
-  `.pis-anunci` (aria-live, visually hidden); the three controllers send «Línia nova: …» (`Strings.toText`,
-  `Renderer.textLinia`).
-- **C4** an element of an SVG row with `data-k` gets a ghost that carries its own `<svg>` (viewBox = its bbox,
-  same size as its screen rect, no `katex` class); sizes compare by `midaVisual()` (font size × screen CTM scale).
-  `linies()` gained `extra` and `L.clau(r, id)` for symbols from outside the lines; demo `pitagores`.
-
-## Stage 2: how it was done (2026-11-14)
-
-- **A2** `js/pissarra/pla.js` `planifica(keysA, keysB, pas)` (pure): the pairing that used to live inside
-  `transicio()`. `transicio()` only measures and draws the plan; no visible change. Unit tests in Node
-  (`pissarra.test.js` §4b).
-- **C1** `pas.reparteix = {old: [news]}`: each new key pairs with the old one, so `transicio()` makes one
-  ghost per destination with no other change (the loop over `parelles` already cloned the old element per
-  pair). The old symbol is used up (it cannot also merge or be renamed) but a copy of it (`copia`) can stay.
-  Rules in `comprovaGuio`. A destination may also be a fusion target (in the demo the 2 flies to the 6 while
-  the 3 merges into it).
-- **A1** `formules.js` `historial(g, {fila, prefix, pinta, envolta, oberts})`: one engine for the lines that stay
-  written. `pintaTex` is the default painter (what `linies()` did); an activity passes its own HTML painter
-  `(line, clauDe, classe) → html` and `envolta` (all lines in one row). Line classes belong to the history
-  (`classe`, `classeAnterior`, `final`). `escriu` returns the step, so the controllers of `equacions` and
-  `fraccions` only queue it (`pintaPas`). Their renderers lost `baixades`, `historiaHtml` and
-  `animacioUltimaLinia` (≈60 lines each); `moviments` now returns `{mou, fusiona}`. Without keys the HTML is
-  byte-identical (tested on 2,000 equations and 6,000 operations). Keys changed from `e<r>L0x`/`f<r>…` to
-  `e<r>kL0x`/`ec<r>k…` (nothing outside the renderers depends on them).
-- **D1** detail on demand in `historial()` (MOTOR.md §3b): `detall: D => {…}` on a step, `D.acaba()` writes the
-  closed line (so the invariant holds by construction), ids numbered as in the closed view, metadata `id`,
-  `pare`, `pares`, `tanca`, `teDetall`, `estat`. `comprovaDetall` (comprova.js) opens each step (nested ones
-  inside their parent) and all at once and compares the boards level by level. Demo `parentesis`
-  (2(x + 3) = 14): 6 steps closed, 10 with details on steps 2 (distributive, the 2 spread to both terms),
-  3 (subtract 6 from both sides, 6 − 6 = 0, adding 0 changes nothing) and 5 (divide both sides by 2, simplify);
-  provisional checkbox «Mostra'l amb tot el detall» (`?detall=1`) on the demo page until stage 3.
-- **A3** `tests/pissarra-activitat.js` `provaActivitat`: the common battery (script check, at least one and at
-  most `maxPeces` moved pieces per step, truth of every line of every step, classic HTML without keys, every
-  detail view). `equacions.test.js` §2 and `fraccions.test.js` use it; `pissarra.test.js` §4c runs it on the
-  demo with detail.
-- Lesson: the first nested-detail test failed because a sub-step both merged and moved the same piece —
-  `comprovaGuio` caught the script error, as intended; and «a detail adds a step» has to count all
-  descendants (`pares`), not only direct children, when nested details are open.
-
-## Stage 3, part 1: «Vull més detall» in `equacions` (2026-11-15) — SUPERSEDED the same day
-
-Kept for the record: it was never published (commit `3a56563` on the branch). Decision 14 removed the board from
-the activity; the engine pieces (`obre()`, the drawer) and the detail generators moved to scenario B (next section).
-
-
-- Engine: `H.obre(line, op)` opens a step now and returns `{ escriu, canvia, obre, acaba }` (`acaba` when the
-  student answers; the step numbering is settled there); the drawer of an opened step (D2: grey, sunken,
-  activity colour on the left edge, 3D tilt on `::before` when it first appears and the layer becomes
-  visible, class `pis-vista`); the caption of each sub-step under its line. TeX rows: class `detall`.
-- `js/equacions/renderer.js` `detallPas(pas)` (pure): distributive → `c·x + c·n` with negative factors in
-  parentheses, `(−2)·x + (−2)·3` (the outer number is spread to both products, its «−» goes with the first);
-  joining x terms → `(3 + 2)x`; moving the x terms → «Resta 2x als dos membres» (the 2x spread to its place
-  and both new terms), `2x − 2x = 0`, «Sumar 0 no canvia res» (only if something else is on that side);
-  moving the numbers → the same with the left number; isolating x → `3x : 3 = 6 : 3` (the divisor spread from
-  the coefficient; with −x, from the «−»), `3x : 3 = x`. Joining numbers has no detail. Each generator also
-  gives the closing moves (from the last sub-line to the step's line). As in the closed steps, only the
-  symbols that do the change fly; the rest of the new line appears. Titles «Detall: …» (the step
-  instructions of `group_x`, `group_num`, `solve` are questions, so the drawer gets its own title).
-- `escriuPas` carries the detail (`teDetall`; opened when the id is in `oberts`, which only the tests use),
-  `obreDetall(H, pas, final)` is what the controller calls when the student asks: all sub-steps are written
-  to the history at once and the controller shows them one per click (speed 1); if the student answers
-  before seeing them all, the last sub-step is shown without animation and the closing line animates from it.
-- Controller: the button «Vull més detall» (then «Continua el detall», hidden when none are left) under the
-  step instruction, only with `?pissarra=1` and when the step has detail. With the board on, the button
-  always keeps its place (`visibility: hidden` when not available), so the step panel never changes size
-  (the first browser run caught it shrinking 37 px during the line animation); free (no attempt or point lost);
-  the session history records «Pas k de l'equació (amb detall)»; the verification code is unchanged.
-  `.eq-linies > .pis-calaix:last-child` lines read like the work line; once the step is answered, the drawer
-  lines turn grey like the rest of the history.
-- Tests: `equacions.test.js` §2 gives the common battery a `vista` (`historiaNova(eq, { oberts })`), so it
-  checks every detail view with `comprovaDetall` and the all-opened view's lines (2,000 equations, ≈181,000
-  true lines, at most 7 moved pieces per step); the evaluator reads `·` and `:`. `pissarra.test.js` §4c tests
-  `obre()` and the drawer. Browser §7: «Vull més detall» on every step of two level-3 equations at mobile size
-  (one sub-line per click inside the drawer, the button hides, the answer adds one top-level line, full points).
-
-## Two scenarios: how B was built (2026-11-15)
-
-- **A, the activities**: `prioritat.js`, `equacions.js` and `fraccions.js` no longer import `js/pissarra/`
-  (check-repo §9 forbids it); `?pissarra=1` is ignored (prioritat no longer forces «Pas a pas» with it). The pages
-  no longer link `css/pissarra.css`. `equacions.html` has «Mira com es resol una equació com aquesta ↗»
-  (`#mira-com`, `target="_blank"`): level = `?nivell=` if 1–3, otherwise the one that fits the session progress
-  (1 + ⌊3 · operation / total⌋). Kept, unused, for the future B of those activities: `js/prioritat/renderer.js`
-  keyed table (`claus`, `fusioUltimaLinia`, `copiesUltimaLinia`) and `js/fraccions/renderer.js` (HTML history),
-  with their tests. `js/equacions/renderer.js` is back to `renderOneToken`/`renderTerms`. (The fractions HTML
-  renderer was deleted when B for `fraccions` chose TeX, decision 18.)
-- **B, `resolucio.html?activitat=equacions&nivell=n`** (`js/resolucio/resolucio.js`): lilac page (the index's
-  palette with the button on), level buttons (the URL keeps the level), «Un altre exercici», «Ara fes-ho tu»
-  (`equacions.html?nivell=n`), board `files: 40` with its own scroll bar (`max-height: min(64vh, 620px)`), player
-  with keyboard. Without an activity: the list. Registry `js/resolucio/activitats.js` = `SUPORTA_PISSARRA` =
-  `pissarra: true` in the index (only `equacions`); index links `resolucio.html?activitat=<page>`.
-- **The procedure** `js/equacions/resolucio.js` (pure): `exercici(nivell)` = `MathEngine.generateEquation(0,
-  { nivell })`; `passos(eq, { oberts })` = `historial(g, { prefix: 'E', pinta: pintaTex, oberts, objectiu: true })`
-  with one TeX line per row; captions «Resol l'equació …», the activity's instructions for distributive and
-  simplify steps, «Passa els termes amb x a l'esquerra», «Passa els nombres a la dreta», «Aïlla la x: divideix b
-  entre a», and «La solució és x = …» on the last step; the closing sub-step of a detail says the computation
-  («Fes la multiplicació: (−2) · 3 = −6», «Fes la suma…», «Fes el càlcul…», «Fes la divisió…»). `files(eq)` = all
-  lines with every step opened (at most 22 seen).
-- **Engine**: permanent line keys `<prefix><ID>k<piece>` (no more copy keys `…c<r>k…`); `planifica` treats a
-  source that stays as a copy flight and gives merge ghosts (`volades`) for fusions from sources that stay and for
-  moves into a key that was already there; `transicio` animates `volades` (and includes them in the warning
-  boxes); `comprovaGuio` rules relaxed accordingly (sources in A, targets in B; a disappearing source used once);
-  `historial({ objectiu })`: the grey target; `pissarra.canviaGuio(nous, i, { senseVols })`; the player's
-  `detall` option and `carrega()`; CSS `.pis-fila.objectiu`, `.pis-detall-boto`, smaller dots for sub-steps,
-  TeX drawer rows with square inner corners (`.pis-fila` has a 10 px radius).
-- **Tests**: `equacions.test.js` §2 = scenario B (1,800 equations, ≈200,000 true rows with every detail view,
-  KaTeX, second person, `final`); `pissarra.test.js` (permanent keys, copies of sources that stay, merge ghosts,
-  the grey target, registry); browser suites rewritten (6 A, 7 B, 8 queue failure on the demo, 9 faithful ghosts
-  in B and when a detail opens, 10 prioritat table, 11 reduced motion in B).
-
-## Scenario B for `fraccions`: how it was built (2026-11-15, decision 18)
-
-- `js/fraccions/resolucio.js` (pure): its own generator copying the activity's levels (irreducible fractions
-  a/b, 1 ≤ a ≤ 9, 2 ≤ b ≤ 9; level 2 re-checks irreducibility after multiplying a denominator; a subtraction
-  with equal fractions becomes a sum, so the result is never 0). `etapes(ex)` = the compact steps
-  (`comu`, `opera`, `divideix`, `simplifica`) with their moves and detail; `passos(ex, { oberts })` writes them
-  with `historial(g, { prefix: 'F', pinta: pintaTex, oberts, objectiu: true })`.
-- Lines are lists of `{ id, t }` and `{ fr: [num, den] }`; chain ids `an ad o bn bd` (operation), `rn rd`
-  (operated), `sn sd` (simplified), `q` (the leading «=»). The activity's `fraccions.js` is untouched apart
-  from the «Mira com es resol» link (level = the add/sub level 1–3, or 4 for product/division).
-- Detail lines that are side computations (`mcm(6, 9) = 18`, `5/6 = (5·3)/(6·3) = 15/18`, `mcd(24, 36) = 12`)
-  take numbers from the statement 2–3 lines above: engine extension `'id@k'` in `historial()` (only the
-  mapping of old ids changed; `comprovaGuio` already accepted any visible source).
-- The inverse in the division detail is always a fraction (1/5 → 5/1), so its denominator has a key to fly to.
-- Captions use `\frac` (a `\dfrac` made the caption line too tall); the board uses `\dfrac`. «mcm»/«mcd» are
-  `\text{…}` (`textPla` reads them; `\operatorname` is not in its list).
-- Tests: `tests/fraccions.test.js` rewritten (levels; 2,400 exercises with every detail view; an exact-rational
-  model checks every visible row; a hand-made 5/6 + 7/9 example). Browser: suite 6 checks the link levels,
-  suite 7 runs B for both activities on laptop and phone, suite 9 checks faithful ghosts for `id@k` flights.
-
-## Scenario B for `prioritat`: how it was built (2026-11-16, decision 19)
-
-- `js/prioritat/resolucio.js` (pure): `etapes(ex)` from `MathEngine.solve(startLine(toks))`, one per operation;
-  `passos()` uses `historial(g, { prefix: 'P', pinta, envolta, calaix, oberts, objectiu: true })` with one board
-  row (`files() = 1`): `pinta` draws a `<tr>` (keys `c<c0>x<c1>` per cell, `e` for «=»), `envolta` the
-  `<table class="centrat">`. Each step writes the next row and, with `anterior`, gives the previous row its «=»
-  and highlights (`dest`) the operation done. The tokens of the operation (and dropped parentheses) fuse into
-  the result; the rest of the row appears.
-- Detail: `D.canvia(anterior, perQue(...))` (no new row; the grey target row appears below) then `D.acaba` with
-  the same fusion. The last operation («Només queda una operació») has no detail. `tests/pissarra-activitat.js`
-  exempts such mark-only steps (same `estat` length as the previous step) from «every step moves a piece».
-- The old keyed-table helpers of `renderer.js` were deleted (B uses `historial` keys); the activity's
-  `tableHtml` is unchanged apart from that. Table CSS for the board: `css/pissarra.css` (`.pis-fila
-  table.centrat`, `tr.final`, `tr.pis-objectiu`). Browser: suites 6 (link), 7 (B, laptop and phone, `provaDetall`
-  counts the marked operation above the grey row as the detail), 9 (faithful ghosts in the table).
-- Fixed 2026-11-16: the ghost of a power (3²) started 1.9 px too high, because the board rule for `<sup>` was
-  scoped to `.pis-fila table.centrat` and the ghost flies outside the table; `.pis-fantasma sup` now shares it.
-  Suite 9 picks an exercise whose first step is a power, so the check no longer depends on chance.
-
-## Scenario B for `formules-steam`: how stage 1 was built (2026-11-17, decision 21)
-
-- `js/formules-steam/resolucio.js` (pure): `etapes(ex)` → one line per step, except step 1: **step 1 is only the
-  problem statement** (`tipus: 'enunciat'`, `linia: null`, caption = the activity's context, no «Aïlla x…», empty
-  board; `passos()` emits it with `g.afegeix(text, { id: '1', estat: [] })` and `files()` does not count it;
-  David, 2026-11-25), the formula with the data (caption names the formula; nothing flies, the board was empty), one line per
-  `aillaPassos` step (caption says what is on the letter's member and what is done to both), `gira` as its own
-  step, the value (the numbers fuse into `r`), the unit line (`\text{unitat de } x:` + the last numeric expression
-  with each data number turned into its unit, flying from two lines up, `= u`), the result with the unit (class
-  `final`), the formula with letters (the data numbers share their letter's id, so each one flies back from the data line, line 0, with `id@k`, and turns into its letter) and the letters steps (last line `final`).
-  `exercici(nivell, cas)` reuses `generaPreguntaFS` (same cases, values and levels as the activity).
-- Piece ids: every expression node gets a permanent number in a `WeakMap`; `aillaPassos` reuses nodes from one
-  step to the next, so the same piece keeps its id on every line; data numbers and units are given their letter's
-  number. `a<n>` leaf (letter, number, unit), `s<n>` sign of a term, `p<n>` «·» before a factor, `h<n>` the «·» of
-  «½ ·», `e<n>` the exponent, `l<n>`/`r<n>` parentheses (`\Bigl(` when a fraction is inside), `q` «=», `r` result,
-  `u` unit. Only the pieces that make the change fly: the leaves (and term signs) that pass to the other member,
-  the letter that loses its square, all leaves when flipping, the numbers fused into the value. Max 7 per step.
-- No unit line when the expression has a sum with a bare formula number (T = t + 273) or a data value has no
-  units (η): the result caption then names the magnitude («La temperatura … es mesura en °C»).
-- Algebra changes for this (they also change the activity): `substitueix` marks data numbers with `dada: true`;
-  `multiplica` only puts **formula** numbers first, so numbers and letters keep the same order (80000 · 0,02 like
-  p · S, 2 · 6 like a · t); `esMeitat` (now exported) ignores a data value 2 (W / 2 is no longer drawn «½ · W»).
-- `textPla` learned `\Delta`, `\Omega`, `\eta`, `\circ` (also as a bare exponent, `{}^\circ`), `\Bigl`, `\Bigr`.
-  `tests/check-repo.js` §9 reads quoted registry keys (`'formules-steam'`).
-- `tests/pissarra-activitat.js` rule 2 («every step moves a piece») skips the step written on an empty board (the one
-  after a statement-only step 1).
-- Tests: `tests/formules-steam.test.js` suite 3 (30 exercises per case, the shared battery with an own float
-  evaluator of both sides with the problem's values, KaTeX, second person, context, `final` rows, same operations
-  with numbers and letters, which cases skip the unit line, a hand-made v = Δx / Δt example). Browser: suite 6
-  (the link carries the question's level), suite 7 (B at level 4, laptop and phone; `provaDetall` skipped).
-
-## Scenario B for `formules-steam`: stage 2, detail on demand (2026-11-22, decision 22)
-
-- `js/formules-steam/resolucio.js`: every `etapes()` entry may carry `detall: { titol, subpassos, textAcaba, acaba }`
-  (same shape as `equacions`); `passos()` writes it with `H.escriu(…, { detall: D => … })`; `files()` counts the
-  rows with every step opened. Lines learnt `{ cancel: elements }` (`\cancel{…}`, `textPla` already read it).
-- `detallOperacio(p, x, L, R)`: copies of the operated expression get the piece ids with a prefix, `D` on the
-  letter's member and `E` on the other one (where it stays): sub-step 1 `reparteix` each leaf to both copies;
-  sub-step 2 rewrites the line with the cancelling pieces struck (`mou` id → id); `D.acaba` moves the `E` copies
-  to the real ids of the step line. `multiplica` (S = n/d; not for ½ ·), `divideix` (the factors without the letter
-  struck in the numerator), `resta`/`suma` (the term and its opposite struck), `arrel` (one sub-step). No detail if
-  the operation would move more than 7 pieces (3 leaves), e.g. x₀ with three terms or R of a parallel circuit.
-- `detallValor`: `unaOperacio(e)` does the first operation with only numbers (calculator order); every partial
-  result must be a short decimal (≤ 4 decimals, ≥ 0), otherwise no detail; one sub-step per operation, the last
-  one is `D.acaba` (fuses into `r`).
-- **Engine** (`js/pissarra/formules.js`): a reference `id@k` with k ≥ 2 now counts only lines of the same level or
-  outside, plus the lines of the detail being closed — not the lines of another opened detail in between (the
-  unit line takes its units from `@2`, which must be the same line whether the value step is open or not).
-- `tests/pissarra-activitat.js` rule 2 («every step moves a piece») skips the step written on an empty board (the one
-  after a statement-only step 1).
-- Tests: `tests/formules-steam.test.js` suite 3 gives the battery a `vista` (every view, every row true), a
-  hand-made opened example (80 · Δt = (240/Δt) · Δt, struck, 80 · Δt = 240; the division likewise), which step types
-  have detail, and detail in the letters part. Browser: suite 7 now runs `provaDetall` for `formules-steam` too.
-
-## Scenario B for `inequacions` (first degree, 2026-11-23, decision 22 C1–C7)
-
-- `js/inequacions/resolucio.js`, exported as **`ResolucioIQ`** (the registry loads `m.ResolucioIQ`): in the test
-  harness every module shares one global scope and `Resolucio` is already the `equacions` one, which this module
-  imports and reuses (DRY, C2).
-- `planteja(ex)` turns the activity's question (`generaPreguntaIQ`, its `dades`) into an `equacions` equation
-  (canonical `lA·x + lB = rC·x + rD`, display terms) plus the canonical sign: levels 1–2 `a·x + b ⊙ c` (or
-  `b − a·x` when `davant`, now recorded in `dades`), level 3 `p(x + q) ⊙ r·x + t`, level 4 after removing the
-  denominators `k1(x + a) ± k2·x ⊙ c·L`. Steps = `MathEngine.determineSteps`; lines = `Resolucio.pecesDe`; moves =
-  `moviments`; detail = `detallPas`. Only changes: piece `q` shows the sign; «la igualtat es manté» → «la
-  desigualtat es manté»; the solve detail says why the sign keeps or changes; `textAcaba` of the division gives
-  the fraction.
-- Dividing by a negative (C3): caption «Com que divideixes per un nombre negatiu, el signe de desigualtat canvia»
-  (never «es gira»), `mou.q = 'q'` (the sign flies down and changes) and mark `tria` on it; also in the first
-  detail sub-step.
-- x on the right (levels 1–2, `dreta`): the lines are drawn mirrored (members swapped, sign flipped), so x stays on
-  the right as in the activity; captions say «Passa els nombres a l'esquerra»; then «4 > x → x < 4» is a step of
-  its own (C4) with the sign marked.
-- Level 4: own first step «Treu els denominadors» (numerators and x fly, c → c·L) with a detail (L · each member,
-  then `D.acaba` fuses L and the denominator into k1, k2). `maxPeces` 12 because of that `acaba` (11 pieces).
-- Fractional solutions (levels 3–4): the number piece of the last line is drawn `\dfrac` (`frac`). A member equal to
-  0 (solution 0 at levels 1–2) is piece `R0z` in `equacions`: `ambZero` renames the moves that land on `R0n`.
-- Final rows (C5): the number line (`svgRecta` from the activity's `recta` step data, new option `clau` → the
-  solution label carries `data-k`, the number flies in) and the interval (the activity's pieces; x and the number
-  come from the «x ⊙ s» line with `@2`), `final`. Board number-line styles: `css/pissarra.css` (`.pis-escenari
-  .jp-r-*`, `svg.jp-recta-svg` wider).
-- Registry entry `inequacions` (levels «Coeficient positiu», «Coeficient negatiu», «Parèntesis», «Denominadors»),
-  `SUPORTA_PISSARRA`, `pissarra: true`; the activity links «Mira com es resol una inequació com aquesta» only for
-  first degree (not `?tipus=` 2nd degree / rational). `textPla` reads `\in` and `\infty`.
-- Tests: `tests/inequacions.test.js` suite 4: the shared battery over 1,600 inequalities with every view; `veritat`
-  evaluates both members exactly (BigInt fractions) at s − 1, s, s + 1 against the final `x ⊙ s`, and checks the
-  interval; captions, sign mark, mirrored flip, number line, final row, level-4 first step, the activity link.
-  Browser: suite 6 (link with level) and suite 7 (level 4 laptop, level 2 phone, every detail).
-
-## `resolucio.html` layout (David, 2026-11-24; revised the same day after the UI review)
-
-- Header in the colour of the activity's content block (`tema` in `js/resolucio/activitats.js` → class `tema-…` on
-  `<html>`, `css/temes.css`; the lilac `--primary` is now scoped to `<main>`). Buttons: «Ara fes-ho tu»
-  highlighted (white background), «← Step Quiz», and «Projectar» last and smaller («Deixa de projectar» while
-  active; «Pantalla completa» next to it when needed).
-- ≥ 1000 px: two columns as in `pau`'s DEMO pages. Left (sticky): the step caption (↺ / «Pas n de m» · caption /
-  «Vull més detall», always 3 lines tall), the player (smaller buttons, speed on the same line, dots full width),
-  then the levels and «Un altre exercici». Right: the board with the full window height (`ajustaAlcada` in
-  `resolucio.js`). Below 1000 px: levels, caption, board, player (sticky at the bottom, shadow when stuck).
-- The board no longer reserves the height of the whole script (trailing empty rows collapse, MOTOR.md §3b), so
-  there is no scrollbar until what is written does not fit; `scrollbar-gutter: stable` above 520 px; font ×0.8 in
-  windows lower than 750 px.
-- Every open detail drawer has «▴ Plega» (fold it from any step; it stays folded). No «fold all» button (David
-  said no).
-- Footer: the same content as `index.html`, at the end of the page, **not fixed** (as in `pau`).
-- Level hover: thick black border drawn as an inset shadow, grey #b3b3b3 background. «Vull més detall» not bold,
-  hover = filled purple with a black ring. Projecting: one column, no title, levels, caption or footer; big board.
-  `pissarra-demo.html` keeps the old layout (no `dalt`).
-
-## Audit of 2026-11-24 (David approved all 19 points of the review artifact) — SUPERSEDES the layout section above where they disagree
-
-- **Index (P1):** the toggle «Activar la resolució pas a pas» is gone (it tinted the index lilac, hid the options,
-  filtered the menus and left Batxillerat empty). Instead, a lilac link button «Resolució pas a pas»
-  (`#btn-resolucio`, `target="_blank"`: David chose a new tab) opens the portal. No `pissarra: true` flags.
-- **Portal (P2, P3):** `resolucio.html` without parameters. One card per activity, grouped by block (`TEMES` in
-  `js/resolucio/activitats.js`; each section carries `tema-…` so the card uses the block colour): example formula
-  (KaTeX, `exemple`), a sentence (`frase`), level chips linking straight to `&nivell=n`, and «Copia l'enllaç»
-  (activity link; on failure the button shows the URL). Lilac header (`--rpp` in `css/resolucio.css`).
-- **Back arrow (P4):** on a resolution page, «← Resolucions» goes to the portal; the portal's goes to the index.
-- **Single list (C1):** `js/resolucio/activitats.js` is the only list; `js/pissarra/mode.js` deleted.
-- **Footer (U1):** `css/peu.css`, a floating pill always in view, shared by `index.html` and `resolucio.html`
-  (`--peu-reserva` = the space pages leave free at the bottom). Hidden while projecting (David's choice).
-- **Level (U2, U3):** a dropdown (listbox) as in the index menus, number badge + name; equations levels got names
-  (la x en un costat / als dos costats / amb parèntesis). «Un altre exercici» is a filled action button next to it.
-- **Header on phones (U4):** one line: back icon, activity name, «Ara fes-ho tu»; «Projectar» hidden below 700 px.
-- **One accent (U5):** the whole resolution page uses the block colour (the lilac `--primary` override in `<main>`
-  was removed). **Speed (U6):** three joined buttons 0,6× · 1× · 1,6× (radiogroup) in `reproductor.js`.
-  **Hover (U7):** one state everywhere on light surfaces: soft theme background + theme border (+ inset ring).
-- **Layout (C4, B1, B2):** CSS only (`css/resolucio.css`, C3): a `100dvh` shell where only the board shrinks, so the
-  player never moves between steps (B2: on a tablet the «next» button used to drop 66 px per step); no
-  `ajustaAlcada`, no sticky player, no IntersectionObserver. Projecting fills width and height (B1: at ≥ 1000 px
-  the board used to shrink to its content, 218 px for a sum of fractions, because the grid's `align-items: start`
-  stayed active). Very low windows (≤ 520 px high, < 1000 px wide) scroll with a fixed-height board.
-- **Code (C2, C6):** equations export `ajudants` (`pc`, `IGUAL`, `tex`, `ambSigne`, `factor`) used by inequacions;
-  `gcd` from `js/utils.js` replaces three local `mcd`. Activity figures/tables moved to `css/pissarra-figures.css`.
-- **Not done (C5):** unifying the export names (`Resolucio`, `ResolucioIQ`, `ResolucioCF`) would make two
-  `Resolucio` clash in the test loader (`tests/harness.js` runs every module in one scope, and inequacions loads
-  equations next to it). Kept as is; documented in `activitats.js`.
-
-## `formules-steam`: subjects instead of difficulty (David, 2026-11-24, after the audit)
-
-- **Reverses the 17/11 decision** «never say which subject a formula belongs to». Every formula in
-  `js/formules-steam/cataleg.js` has `materia` (`MATERIES`: `fisica`, `quimica`, `tecnologia`); electricity and
-  machines are technology. Four new chemistry formulas (there was none): `concentracio` (c = m/V, g/L), `mols`
-  (n = m/M, with a substance per molar mass), `molaritat` (M = n/V, mol/L), `boyle` (p₁·V₁ = p₂·V₂, atm, L).
-- **Activity:** `?materia=` filters the cases (`casosFS` in `math-engine.js`); a subject without cases of the level
-  falls back to the nearest level. Index: row «Matèria» (`OPCIONS_ACTIVITAT`). «Mira com es resol» opens the same
-  formula (`&nivell=<formula id>`).
-- **Board page:** the registry entry has `grups` (the subjects) instead of `nivells`; the procedure's `NIVELLS` are
-  `[id, nom, materia]` tuples ordered by subject; `exercici(id)` gives that formula with any isolatable letter
-  (numbers 1–4 still give a difficulty level, for the tests). `resolucio.js` shows three subject buttons (`.grup`,
-  a radiogroup) before the dropdown, which only lists that subject's formulas («Fórmula» label, no number badge);
-  URL `&nivell=<id>` or `&grup=<subject>` (portal chips). «Ara fes-ho tu» → `formules-steam.html?materia=…`.
-- **Cache (`_headers`):** `Cache-Control: no-cache` for every file (revalidate with ETag; 304 when unchanged) and
-  `immutable` for `vendor/` — David's browser kept a mix of old and new files after the deploy.
-
-## Scenario B for `cilindres` (2026-11-24, PENDING §2b)
-
-- `js/cilindres/resolucio.js`, exported as **`ResolucioCF`** (registry loads `m.ResolucioCF`). Levels: 1 the A4
-  sheet (21 × 29,7 since 2026-11-24; it was 21 × 30), 2 other sheets, as the activity (`generaPreguntaCF`).
-- Row 0: the activity's figure (`svgCilindres(a, b, cil, claus)`: new `claus` option puts `data-k` on the «a cm» and
-  «b cm» labels). First caption: the problem (context + question). Per cylinder k: folding line «Cilindre k: 2πr_k
-  = c cm   h_k = h cm» (c and h fly from the sheet labels, `@1` for cylinder 1, `@5` for cylinder 2: David's «the
-  side flies to the base circumference», like the Pythagoras demo); radius «r_k = c / 2π ≈ r cm» with the only
-  detail (decided: «Vull més detall» on the radius): divide both members by 2π (`reparteix` 2 and π to both
-  denominators), 2π/2π simplifies, `D.acaba` «Fes la divisió amb la calculadora»; area «A_k = π · r² ≈ A cm²» (r
-  flies); volume «V_k = A · h ≈ V cm³» (A flies, h from `hv@3`). Values: the activity's 2-decimal chain.
-- Then «V_big cm³ > V_small cm³» (the volumes fly; caption: the one rolled along the longer side holds more) and
-  one capacity line per cylinder in mL (David: volume in cm³, capacity in mL), the last `final`.
-- **David's corrections (2026-11-24)**, which supersede the two items above where they differ: the figure no longer
-  writes «2πr = 21 · h = 30» under each cylinder (also in the activity: it gave the folding answer away); the
-  folding line is only «Cilindre k: 2πr_k = c» (no units, no h); «h_k = h» is a line of its own just before the
-  volume (h flies from the sheet label); before A₁ and V₁ the general formulas A_base = πr² and V = A_base · h (not
-  for cylinder 2); capacities in **litres** (V/1000, all decimals: 1,04098 L and 1,47609 L for the real A4) and a final line
-  «L_big / L_small ≈ 1,43» with the percentage (the caption says «gairebé la meitat més» only between 40 % and
-  60 %; for A4 it is 42 %, David had guessed «pràcticament un 50 %»); at level 1 the first caption says it is a
-  DIN A4. Then (same day) level 1 became the **real DIN A4, 21 × 29,7** (activity and board): with 21 × 30 the
-  results had too many 5s (1,0515 L vs 1,50108 L) and could be confused; sizes with a decimal are written with a
-  comma (`textCm`, `texCm` in `strings.js`). David chose not to mention √2 (the ratio of the capacities equals the
-  ratio of the sides, 29,7/21 ≈ √2). 21 rows with both details open. The activity still asks capacity in mL.
-- 16 rows with both details open; `maxPeces` 8. Board styles: `css/pissarra.css` `.pis-escenari .jp-cf-*`;
-  cylinder 1 blue (#0369a1) on the board because the board page's theme colour is the purple of cylinder 2.
-- Tests: `tests/cilindres.test.js` suite 3 (shared battery over 305 sheets, every view; a float model with r exact,
-  A = π·round(r)², V = round(A)·h checks every «=», «≈» (≤ 0.0051) and «>»; verified to catch a wrong area or
-  height); browser suites 6 and 7.
-
-## Scenario B for `factoritzar` (X1, 2026-11-28, decision 24)
-
-- `js/factoritzar/resolucio.js`, exported as **`ResolucioFA`**. The activity's maths moved to a pure module,
-  `js/factoritzar/math-engine.js` (`isPrime`, `primeFactorization`, `generateNumber`), imported by the game and the
-  board (same numbers). `exercici(nivell)`: `generateNumber(nivell − 1)`, retried until level 2 has a 7 and level 3
-  an 11; level 4 (column) any of the three pools.
-- **One HTML row** (`historial` with `pinta` + `envolta`, like `prioritat`). Tree levels: each line is a piece of
-  the tree (the root, or one split into two children); `envolta` draws every `<g>` piece inside one `<svg>` whose
-  viewBox is the **whole final tree from step 1** (R4), width in `em` (`w/20 em`, so teacher mode scales it);
-  drawers and the result line go below the SVG. Numbers are `<text data-k>`: the parent's number spreads
-  (`reparteix`) to both children; primes are circled (`.jp-fa-cercle`) in the split that writes them, and the
-  caption says so. While a split is detailed, its piece of the tree is the grey target (`pis-objectiu`).
-- **Natural split** (`parteix`): a times-table product with both factors ≤ 10 (the most equal pair: 60 = 6 · 10,
-  56 = 7 · 8), the 11 table up to 11 · 12, ends in 0 (n/10 · 10), ends in 5 (5 · n/5), else the smallest prime.
-  Children ordered small to large. Order: depth-first, left branch first.
-- **Detail** (B2): per split, the reason and the computation in the drawer: «El 60 és a la taula del 6: 6 · 10 =
-  60», «acaba en 0 / en 5 / en xifra parella … 98 : 2 = 49», for 3 two sub-steps (the number spreads into its digits
-  and their sum, then the division), for 7 and 11 «Prova de dividir … la divisió és exacta»; `D.acaba` flies the
-  two factors from the sub-line into the tree. Last step (C2, only if n has another first split): a small second
-  tree in the drawer (`unAltre`), and the result's powers are fused from its leaves.
-- **Drawer titles and sub-step captions are plain text** (Unicode «·», no `$…$`): the drawer of an HTML row is
-  escaped, not rendered by KaTeX (the side caption of a top-level step still uses `$…$`). Titles: «Per què es pot
-  partir el 60», «Per què es pot dividir el 60 entre 2», «Un altre arbre del 60».
-- **Result** (C1): `n = 2² · 3 · 5`, pieces `p<prime>` fused directly from the leaves with that prime
-  (`maxPeces` 8: 128 has 7 leaves), class `final`.
-- **Column** (level 4, B5): CSS grid rows `n | p` with fixed column widths (rows above and below a drawer stay
-  aligned); each step writes the quotient below and adds the divisor to the row above with `anterior` (always the
-  smallest prime; a prime divides by itself down to 1); detail as above; the result is fused from the divisors.
-- Moves between lines that are not consecutive use **absolute keys** through `extra` (`L<step id>k<piece>`), because
-  `id@k` inside a sub-step counts the lines of other open details too.
-- Every line carries `data-eq` (the equality it states, plain text) and the tree pieces `data-primers`, the column
-  rows `data-menor`: `tests/factoritzar.test.js` checks them with its own model (sieve, divisions) over 1 328
-  exercises (300 per level plus every activity number ≤ 150 as tree and column), closed and with every detail open;
-  verified to catch a wrong factor and a wrong circled prime. Styles: `css/pissarra-figures.css` `.jp-fa-*`.
-- Browser test fix (2026-11-28): `resolucio.html` has `<main id="resolucio">`, so `window.resolucio` is that element
-  before the module sets the controller; the browser tests now wait for `window.resolucio && window.resolucio.pissarra`
-  (on a slow machine suite 7 read `pissarra` of the element and stopped).
-  The checks of suite 7 for HTML rows were generalised: the final result is any `.pis-fila .final` and the grey target
-  any `.pis-capa .pis-objectiu` (they only knew table rows); the portal has 7 cards, and a card may show an SVG
-  scheme instead of KaTeX (cylinders, 25/11: that check had failed since then).
-- Activity link: `factoritzar.html` «Mira com es descompon un nombre com aquest ↗» (`#mira-com`), level =
-  min(question index, 2) + 1 (the same pool as `generateNumber`). «Ara fes-ho tu» → `factoritzar.html` (no levels).
-
-## Scenario B for `mcd-mcm` (P8, 2026-11-28, decision 25)
-
-- `js/mcd-mcm/resolucio.js`, exported as **`ResolucioMM`**. The activity's maths moved to a pure module,
-  `js/mcd-mcm/math-engine.js` (`computeMCD`, `computeMCM`, `generatePair(opIndex, { coprimers })`, `POOLS`,
-  `PROB_COPRIMERS` 0.2), imported by the game and the board; factorisation comes from `js/factoritzar/math-engine.js`.
-  `exercici(nivell)`: `generatePair(nivell − 1)`, retried until level 2 has a 7 and level 3 an 11 or a 13.
-- Trees: built with **`ResolucioFA.eines`** (the factor board's natural split, tree and layout), drawn side by side.
-- **Three HTML rows** (trees and drawers; the Venn diagram; the results). `historial` writes one row, so `envolta`
-  joins the three with U+E004 and `passos` splits every step's row (`tresFiles`): with one tall row the board stayed
-  scrolled at the top and the new Venn factors and results fell below the fold (seen on a 375 × 740 phone).
-- Every history line is a piece of a drawing or a result. Drawing pieces are wrapped in private-use sentinels
-  (U+E001 kind U+E002 svg U+E003, `marca`), so `envolta` finds them anywhere — also inside a drawer, where `ambNota`
-  wraps sub-lines — and moves them into their `<svg>`: `arbres` (roots, a whole tree, or in the detail one split) and
-  `venn` (a common factor, the 1, or what is left of a number). A whole tree hides its detail's split pieces (same
-  place), except while it is the grey target of the open detail. Both SVGs have their final viewBox from step 1 (R4);
-  the circles and labels appear with the first Venn step.
-- B2: the Venn pieces carry `data-usa` (keys of the leaves they used); `envolta` adds `jp-mm-usat` (opacity 0.3, grey)
-  to `<g data-fulla="key">`. Venn slots (`casella`): intersection 2 columns × 4 rows, outside 3 × 4, rows centred.
-- Results: `MCD(n, m) = 2 · 3 · 5 =` / `= 30` as a 2-column inline grid (the second «=» under the trailing one); one
-  line when the product is a single prime (`MCD(10, 15) = 5`) or 1. The powers are fused from the Venn pieces; the mcm
-  line is `final`. Font 0.72em of the row (0.58em under 600 px).
-- Tests: `tests/mcd-mcm.test.js` (912 exercises, closed and every detail open; own model: Euclid, the common factors
-  one by one and the remainders; verified to catch a wrong remainder and a wrong MCD value); browser suites 6–7.
-
-## Scenario B for `enters` (P2, 2026-11-28, decision 26)
-
-- `js/enters/resolucio.js`, exported as **`ResolucioEN`**. The activity's generator moved to a pure module,
-  `js/enters/math-engine.js` (`generateExpression`, `getTerm`, `getNum`, `calculate`), imported by the game and the
-  board; the powers (`generatePowerExpression`, `getPower`, `valorPotencia`; token `{ type: 'pow', base, exp, fora }`,
-  `fora` = −3²) are board-only for now. Level → activity question: 1→0, 2→1, 3→2, 4→5, 5→8.
-- **One TeX line per row** (historial without envolta, default `pintaTex`); `files(ex)` = the rows of the view with
-  every detail open (a dry run with 200 rows, cached per exercise). Order: powers, then · and : (leftmost), then + and −
-  (leftmost); before a + or − whose right operand is a negative in parentheses, a «Treu el parèntesi» step flips the
-  operator and the number (`mou`). Each step marks the operation on the line above (`anterior`, one `grup` with marca
-  `actual`) and fuses its pieces into the result.
-- **Detail** (`detallOperacio`, `detallPotencia`): sign line (`(−) · (+) → −`, `(−)(−) → −`, `12 > 4 → −`,
-  `(−)^{3} → −`, `−(+)^{2} → −`) and value line (`3 · 4 = 12`, `12 − 4 = 8`, `2^{3} = 2 · 2 · 2 = 8`); zeros and
-  opposites in one sub-step; level 1 starts with the number line (an SVG line in a TeX row, fixed 360-unit width,
-  `data-eq`). `D.acaba` fuses the sign and the value into the result.
-- Tests: `tests/enters.test.js` (1 762 exercises; an own TeX parser checks every expression line equals the
-  statement's value, every detail equality and sign rule, and that sign captions match their sign line; verified to
-  catch a wrong result and swapped parity captions); browser suites 6–7.
 
 28. **Stage 6 redefined** (review artifact «Pissarra: etapa 6, la llista», https://claude.ai/artifact/GrKK9L6bVTDMp3nrvi7NaR,
     2026-11-28). The meaning of the old stage-6 codes (N1, N2, N4, N5, P3, P6, X3, from a lost review artifact of
@@ -1195,6 +653,472 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     footer is static at the end of the page, so for the first ~200 ms (before the module draws the index) it sat right
     under the header and then jumped down. It stays `visibility: hidden` until `portal()` adds `body.llest`. The
     «Continua:» label gets the look of the «Mode professor» button (white, border, rounded).
+
+53. **Review artifact «Resolució pas a pas: propostes»** (https://claude.ai/artifact/44Q1caqVjZtBM6A7yLUwpY, slug
+    `18c4d3fb-e484-4799-9a15-67e84af2f6c5`, 2026-12-01; all 29 points answered; answers in its db collection
+    `respostes`, the agent's replies in `notes`). David: «falta molt de material de geometria i de mesura, i potser
+    també d'àlgebra»; the engine and the UI are fine, focus on pedagogy. **Approved:**
+    - X1 the work order: (1) cleanup O1, O3, O4; (2) P1; (3) A1; (4) G1 and G2; (5) G4 with E4; (6) N1; then the other
+      approved items (G5, G6, A2, A3, A6, N2, E1, E2, P2–P4) and, last, B4 `complexos` of stage 6.
+    - G1 plane areas board (from `arees-volums` levels 1–2, **no composite figures**): segments with letters, the
+      dashed height, letters fly to the formula, the unit; levels 1 triangle, parallelogram, rhombus; 2 trapezium and
+      regular polygon (apothem; not in the activity); 3 circle, arc and sector (α/360).
+    - G2 solids board: the solid unfolds into its net, each face's area joins the sum, then the volume; in pyramid and
+      cone the hidden right triangle lights up and flies to Pythagoras; levels 1 cuboid and prism, 2 pyramid and cone,
+      3 sphere and solids that need Pythagoras.
+    - G4 one «Trigonometria» card that **includes E4** (exact values) and solving right triangles: which ratio from the
+      known sides (opposite/adjacent relative to the angle), a side, an angle (sin⁻¹), an angle-of-elevation problem;
+      calculator values are given.
+    - G5 angles: triangle sum (torn corners), polygon sum by triangulating, regular polygon angle, parallel lines,
+      central and inscribed angle (new; no activity).
+    - G6 two new Pythagoras levels: 5 inside a figure (height of an equilateral triangle, diagonal, hexagon apothem),
+      6 in space (cuboid diagonal).
+    - A1 equations with denominators, level 4 of the `equacions` board (reuse the inequalities' level 4); ask whether
+      the activity gets it too.
+    - A2 word problems → equation with the PAU reading phase (mark data and goal, «x = …», translate each phrase,
+      solve briefly, answer with a sentence and units); levels 1 phrases, 2 ages and numbers, 3 geometry, 4 systems.
+      This lifts decision 1's exclusion of «translating word problems» for this board.
+    - A3 one ESO Àlgebra card: long division of polynomials, Ruffini (one column per step, P5), remainder theorem.
+      **Replaces stage-6 B1 (Ruffini in Batxillerat).**
+    - A6 sequences and progressions (general term, a₁ or d from two terms, the sum with Gauss's pairing).
+    - N1 proportionality: X2 of decision 7 (both methods) plus inverse proportionality and proportional sharing.
+    - N2 the generating fraction of a repeating decimal (exact, pure, mixed).
+    - E1 median, mode and quartiles; E2 standard deviation (ask: level 3 of `mitjana` or a new card).
+    - **P1 done the same day:** instead of the B4 «Troba l'error» board (decision 23), the last step of the
+      `equacions`, `prioritat` and `fraccions` boards links to the same activity of «Localitza l'errada»
+      (`step-quiz/errades`): button «Ara busca l'errada», new tab, `WEB_ERRADES + errada(nivell)` in the registry;
+      errades level 1 (one announced error, no brackets) or 2 (longer equations; brackets or powers; brackets or
+      integers). Equacions 1 → 1, 2–3 → 2; prioritat 1–2 → 1, 3–8 → 2; fraccions → 1. Sequence: watch → find the error
+      → do it.
+    - P2 «D'on surt la fórmula?» as detail on demand in the geometry boards (visual proofs: Pythagoras by
+      rearrangement, parallelogram → rectangle, circle from sectors, cone = ⅓ cylinder, 180°, Gauss); P3 the last
+      level of each geometry board is a context problem with the reading phase; P4 an optional «Té sentit el
+      resultat?» button in the measure boards (like decision 30).
+    - **O1 done:** `pissarra-demo.html` left the site root: it is the engine test bench
+      `tests/navegador/pissarra-demo.html` (`tests/navegador/pissarra-demo.js`, scripts `tests/pissarra-demos.js`),
+      still driven by `tests/navegador/prova-pissarra.js` and read by `tests/pissarra.test.js`. **O3 done:**
+      `js/resolucio/pau.js` lost the leftover search words of `sistema-sci` (the reported repeated key
+      `equacio-matricial` was the agent's misreading: there was none); `check-repo.js` §9 checks for repeated keys in
+      `activitats.js` and `pau.js` and that each PAU entry is `p('bloc', 'nom')`. **O4 done:** this split.
+    **Rejected:** G3 Thales and similarity (also scales), A4 factorising polynomials, A5 algebraic fractions, N3
+    decimals, P5 resuming the fading pilots (stay stopped), P6 course tags on the portal, O2 deleting the commented
+    «Nivell següent» code (it stays commented). **To discuss (G7, «En parlem»):** David wants back A10, the sine and
+    cosine rules (rejected on 25/11); the agent proposed in the artifact a card from `teorema-sin-cos.html` (which rule
+    from the known data, letters fly to the formula, isolate, the third angle by 180°, detail: the cosine rule as a
+    corrected Pythagoras), queued after G4; design questions pending. Every board still gets its own design review
+    (levels, steps, errors, UI) before it is built.
+
+## Technical decisions (agent)
+
+- **ES modules, not the `pau` IIFEs.** This repository forbids shared globals (`tests/check-repo.js` §7) and
+  Prettier formats `js/`, so the files cannot be byte-identical to `pau` anyway. Origin commit noted in
+  `MOTOR.md` §7 for future syncs.
+- **Board as a component.** `Motor.inicia` (page builder, editor, address) is not ported; activities embed
+  `creaPissarra` in their own panel. The player (`creaReproductor`) is optional (the demo uses it; an
+  activity may drive `seguent()` itself).
+- **Width-only font fit**; the activity decides the board's height (CSS `max-height` → own scroll bar).
+- **KaTeX lazily** (`carregaKatex()`), so a page without `?pissarra=1` loads nothing new; `css/pissarra.css`
+  is linked always (all classes are `pis-` scoped: no visual change).
+- **URL parameter `pissarra=1`** (not `modalitat`, which already means «Pas a pas» in `prioritat`; not
+  `esvaiment`). The code (`EE`, results) does not record the mode: it is only visual.
+- **Tests without dependencies in CI.** The Node test loads the vendored KaTeX to check every formula
+  renders; the Playwright test runs locally / in the cloud sandbox and exits 0 when Playwright is missing
+  (GitHub Actions only has Node).
+
+## Accumulating lines (2026-10-27, after decision 6)
+
+- `linies(g, primeraFila)` (since stage 2 an alias of `historial(g, {fila})`) writes line r in row
+  `primeraFila + r`. Pieces `P(id, tex, marca)`,
+  `grup(peces, marca)`, `fraccio(num, den)`. A new line declares what comes from the previous one:
+  `mou` (travels, may change, e.g. «+3» → «−3»), `fusiona` (several fly into one). Keys:
+  `L<r>k<id>`; once a piece has gone down, its copy in line r is `Lc<r>k<id>`.
+- Engine support: `pas.copia = {new: old}` (the copy is shown in place the whole time while the original
+  flies; a copy pairs with its original without using it up); rows whose HTML is equal except for the keys
+  stay still (no cross-fade, no flicker of fraction bars); other rows cross-fade without the mid-way dip
+  (the new one appears before the old one leaves). `prioritat` uses `copia` too
+  (`Renderer.copiesUltimaLinia`).
+- Rows have a little more vertical padding (`.pis-fila` 0.3em) so stacked fractions do not touch.
+- The board reserves the height of all the lines of a script from the first step (rows used later keep
+  their height, as in `pau`): nothing jumps while lines are added.
+
+## Stage 1 and C4: how they were done (2026-11-14)
+
+- **R1** `encua(pas, {anima, velocitat})` + `enAcabar()` in `pissarra.js`; the controllers of `prioritat`,
+  `equacions` and `fraccions` lost their own `cuaPissarra`. Before, one rejected promise blocked the chain for
+  good (verified: one injected exception left `equacions` with the work line hidden forever).
+- **R2** `fantasma()` copies `ESTILS_CAIXA` from the computed style; a box that is not `inline` and whose size
+  comes from its place gets the original's width and height (inline boxes are left alone: making them
+  inline-block would move them off the baseline).
+- **R3** `trossosDeFusio()`: the sources of a fusion go into one box only if the union (with its 4 px margin)
+  covers no other keyed symbol.
+- **R4** `prioritat`: every operator and power sits in a box the size of a button (`span.tok-lloc` vs
+  `button.tok-btn`, same min-width/padding/border; note `font: inherit` resets `line-height`, so it is set again
+  after it) and the last line has an invisible «=» cell (`td.igual.reserva`), so the table width never changes
+  (it went 155 → 114 → 167 px in one step). `equacions` and `fraccions` keep the work panel's height while the
+  line animates (`min-height`, released when the next step shows).
+- **R5** reduced motion → `fonAlLloc()` (no ghosts; changed rows fade in over the old ones); `pas.anunci` →
+  `.pis-anunci` (aria-live, visually hidden); the three controllers send «Línia nova: …» (`Strings.toText`,
+  `Renderer.textLinia`).
+- **C4** an element of an SVG row with `data-k` gets a ghost that carries its own `<svg>` (viewBox = its bbox,
+  same size as its screen rect, no `katex` class); sizes compare by `midaVisual()` (font size × screen CTM scale).
+  `linies()` gained `extra` and `L.clau(r, id)` for symbols from outside the lines; demo `pitagores`.
+
+## Stage 2: how it was done (2026-11-14)
+
+- **A2** `js/pissarra/pla.js` `planifica(keysA, keysB, pas)` (pure): the pairing that used to live inside
+  `transicio()`. `transicio()` only measures and draws the plan; no visible change. Unit tests in Node
+  (`pissarra.test.js` §4b).
+- **C1** `pas.reparteix = {old: [news]}`: each new key pairs with the old one, so `transicio()` makes one
+  ghost per destination with no other change (the loop over `parelles` already cloned the old element per
+  pair). The old symbol is used up (it cannot also merge or be renamed) but a copy of it (`copia`) can stay.
+  Rules in `comprovaGuio`. A destination may also be a fusion target (in the demo the 2 flies to the 6 while
+  the 3 merges into it).
+- **A1** `formules.js` `historial(g, {fila, prefix, pinta, envolta, oberts})`: one engine for the lines that stay
+  written. `pintaTex` is the default painter (what `linies()` did); an activity passes its own HTML painter
+  `(line, clauDe, classe) → html` and `envolta` (all lines in one row). Line classes belong to the history
+  (`classe`, `classeAnterior`, `final`). `escriu` returns the step, so the controllers of `equacions` and
+  `fraccions` only queue it (`pintaPas`). Their renderers lost `baixades`, `historiaHtml` and
+  `animacioUltimaLinia` (≈60 lines each); `moviments` now returns `{mou, fusiona}`. Without keys the HTML is
+  byte-identical (tested on 2,000 equations and 6,000 operations). Keys changed from `e<r>L0x`/`f<r>…` to
+  `e<r>kL0x`/`ec<r>k…` (nothing outside the renderers depends on them).
+- **D1** detail on demand in `historial()` (MOTOR.md §3b): `detall: D => {…}` on a step, `D.acaba()` writes the
+  closed line (so the invariant holds by construction), ids numbered as in the closed view, metadata `id`,
+  `pare`, `pares`, `tanca`, `teDetall`, `estat`. `comprovaDetall` (comprova.js) opens each step (nested ones
+  inside their parent) and all at once and compares the boards level by level. Demo `parentesis`
+  (2(x + 3) = 14): 6 steps closed, 10 with details on steps 2 (distributive, the 2 spread to both terms),
+  3 (subtract 6 from both sides, 6 − 6 = 0, adding 0 changes nothing) and 5 (divide both sides by 2, simplify);
+  provisional checkbox «Mostra'l amb tot el detall» (`?detall=1`) on the demo page until stage 3.
+- **A3** `tests/pissarra-activitat.js` `provaActivitat`: the common battery (script check, at least one and at
+  most `maxPeces` moved pieces per step, truth of every line of every step, classic HTML without keys, every
+  detail view). `equacions.test.js` §2 and `fraccions.test.js` use it; `pissarra.test.js` §4c runs it on the
+  demo with detail.
+- Lesson: the first nested-detail test failed because a sub-step both merged and moved the same piece —
+  `comprovaGuio` caught the script error, as intended; and «a detail adds a step» has to count all
+  descendants (`pares`), not only direct children, when nested details are open.
+
+## Two scenarios: how B was built (2026-11-15)
+
+- **A, the activities**: `prioritat.js`, `equacions.js` and `fraccions.js` no longer import `js/pissarra/`
+  (check-repo §9 forbids it); `?pissarra=1` is ignored (prioritat no longer forces «Pas a pas» with it). The pages
+  no longer link `css/pissarra.css`. `equacions.html` has «Mira com es resol una equació com aquesta ↗»
+  (`#mira-com`, `target="_blank"`): level = `?nivell=` if 1–3, otherwise the one that fits the session progress
+  (1 + ⌊3 · operation / total⌋). Kept, unused, for the future B of those activities: `js/prioritat/renderer.js`
+  keyed table (`claus`, `fusioUltimaLinia`, `copiesUltimaLinia`) and `js/fraccions/renderer.js` (HTML history),
+  with their tests. `js/equacions/renderer.js` is back to `renderOneToken`/`renderTerms`. (The fractions HTML
+  renderer was deleted when B for `fraccions` chose TeX, decision 18.)
+- **B, `resolucio.html?activitat=equacions&nivell=n`** (`js/resolucio/resolucio.js`): lilac page (the index's
+  palette with the button on), level buttons (the URL keeps the level), «Un altre exercici», «Ara fes-ho tu»
+  (`equacions.html?nivell=n`), board `files: 40` with its own scroll bar (`max-height: min(64vh, 620px)`), player
+  with keyboard. Without an activity: the list. Registry `js/resolucio/activitats.js` = `SUPORTA_PISSARRA` =
+  `pissarra: true` in the index (only `equacions`); index links `resolucio.html?activitat=<page>`.
+- **The procedure** `js/equacions/resolucio.js` (pure): `exercici(nivell)` = `MathEngine.generateEquation(0,
+  { nivell })`; `passos(eq, { oberts })` = `historial(g, { prefix: 'E', pinta: pintaTex, oberts, objectiu: true })`
+  with one TeX line per row; captions «Resol l'equació …», the activity's instructions for distributive and
+  simplify steps, «Passa els termes amb x a l'esquerra», «Passa els nombres a la dreta», «Aïlla la x: divideix b
+  entre a», and «La solució és x = …» on the last step; the closing sub-step of a detail says the computation
+  («Fes la multiplicació: (−2) · 3 = −6», «Fes la suma…», «Fes el càlcul…», «Fes la divisió…»). `files(eq)` = all
+  lines with every step opened (at most 22 seen).
+- **Engine**: permanent line keys `<prefix><ID>k<piece>` (no more copy keys `…c<r>k…`); `planifica` treats a
+  source that stays as a copy flight and gives merge ghosts (`volades`) for fusions from sources that stay and for
+  moves into a key that was already there; `transicio` animates `volades` (and includes them in the warning
+  boxes); `comprovaGuio` rules relaxed accordingly (sources in A, targets in B; a disappearing source used once);
+  `historial({ objectiu })`: the grey target; `pissarra.canviaGuio(nous, i, { senseVols })`; the player's
+  `detall` option and `carrega()`; CSS `.pis-fila.objectiu`, `.pis-detall-boto`, smaller dots for sub-steps,
+  TeX drawer rows with square inner corners (`.pis-fila` has a 10 px radius).
+- **Tests**: `equacions.test.js` §2 = scenario B (1,800 equations, ≈200,000 true rows with every detail view,
+  KaTeX, second person, `final`); `pissarra.test.js` (permanent keys, copies of sources that stay, merge ghosts,
+  the grey target, registry); browser suites rewritten (6 A, 7 B, 8 queue failure on the demo, 9 faithful ghosts
+  in B and when a detail opens, 10 prioritat table, 11 reduced motion in B).
+
+## Scenario B for `fraccions`: how it was built (2026-11-15, decision 18)
+
+- `js/fraccions/resolucio.js` (pure): its own generator copying the activity's levels (irreducible fractions
+  a/b, 1 ≤ a ≤ 9, 2 ≤ b ≤ 9; level 2 re-checks irreducibility after multiplying a denominator; a subtraction
+  with equal fractions becomes a sum, so the result is never 0). `etapes(ex)` = the compact steps
+  (`comu`, `opera`, `divideix`, `simplifica`) with their moves and detail; `passos(ex, { oberts })` writes them
+  with `historial(g, { prefix: 'F', pinta: pintaTex, oberts, objectiu: true })`.
+- Lines are lists of `{ id, t }` and `{ fr: [num, den] }`; chain ids `an ad o bn bd` (operation), `rn rd`
+  (operated), `sn sd` (simplified), `q` (the leading «=»). The activity's `fraccions.js` is untouched apart
+  from the «Mira com es resol» link (level = the add/sub level 1–3, or 4 for product/division).
+- Detail lines that are side computations (`mcm(6, 9) = 18`, `5/6 = (5·3)/(6·3) = 15/18`, `mcd(24, 36) = 12`)
+  take numbers from the statement 2–3 lines above: engine extension `'id@k'` in `historial()` (only the
+  mapping of old ids changed; `comprovaGuio` already accepted any visible source).
+- The inverse in the division detail is always a fraction (1/5 → 5/1), so its denominator has a key to fly to.
+- Captions use `\frac` (a `\dfrac` made the caption line too tall); the board uses `\dfrac`. «mcm»/«mcd» are
+  `\text{…}` (`textPla` reads them; `\operatorname` is not in its list).
+- Tests: `tests/fraccions.test.js` rewritten (levels; 2,400 exercises with every detail view; an exact-rational
+  model checks every visible row; a hand-made 5/6 + 7/9 example). Browser: suite 6 checks the link levels,
+  suite 7 runs B for both activities on laptop and phone, suite 9 checks faithful ghosts for `id@k` flights.
+
+## Scenario B for `prioritat`: how it was built (2026-11-16, decision 19)
+
+- `js/prioritat/resolucio.js` (pure): `etapes(ex)` from `MathEngine.solve(startLine(toks))`, one per operation;
+  `passos()` uses `historial(g, { prefix: 'P', pinta, envolta, calaix, oberts, objectiu: true })` with one board
+  row (`files() = 1`): `pinta` draws a `<tr>` (keys `c<c0>x<c1>` per cell, `e` for «=»), `envolta` the
+  `<table class="centrat">`. Each step writes the next row and, with `anterior`, gives the previous row its «=»
+  and highlights (`dest`) the operation done. The tokens of the operation (and dropped parentheses) fuse into
+  the result; the rest of the row appears.
+- Detail: `D.canvia(anterior, perQue(...))` (no new row; the grey target row appears below) then `D.acaba` with
+  the same fusion. The last operation («Només queda una operació») has no detail. `tests/pissarra-activitat.js`
+  exempts such mark-only steps (same `estat` length as the previous step) from «every step moves a piece».
+- The old keyed-table helpers of `renderer.js` were deleted (B uses `historial` keys); the activity's
+  `tableHtml` is unchanged apart from that. Table CSS for the board: `css/pissarra.css` (`.pis-fila
+  table.centrat`, `tr.final`, `tr.pis-objectiu`). Browser: suites 6 (link), 7 (B, laptop and phone, `provaDetall`
+  counts the marked operation above the grey row as the detail), 9 (faithful ghosts in the table).
+- Fixed 2026-11-16: the ghost of a power (3²) started 1.9 px too high, because the board rule for `<sup>` was
+  scoped to `.pis-fila table.centrat` and the ghost flies outside the table; `.pis-fantasma sup` now shares it.
+  Suite 9 picks an exercise whose first step is a power, so the check no longer depends on chance.
+
+## Scenario B for `formules-steam`: how stage 1 was built (2026-11-17, decision 21)
+
+- `js/formules-steam/resolucio.js` (pure): `etapes(ex)` → one line per step, except step 1: **step 1 is only the
+  problem statement** (`tipus: 'enunciat'`, `linia: null`, caption = the activity's context, no «Aïlla x…», empty
+  board; `passos()` emits it with `g.afegeix(text, { id: '1', estat: [] })` and `files()` does not count it;
+  David, 2026-11-25), the formula with the data (caption names the formula; nothing flies, the board was empty), one line per
+  `aillaPassos` step (caption says what is on the letter's member and what is done to both), `gira` as its own
+  step, the value (the numbers fuse into `r`), the unit line (`\text{unitat de } x:` + the last numeric expression
+  with each data number turned into its unit, flying from two lines up, `= u`), the result with the unit (class
+  `final`), the formula with letters (the data numbers share their letter's id, so each one flies back from the data line, line 0, with `id@k`, and turns into its letter) and the letters steps (last line `final`).
+  `exercici(nivell, cas)` reuses `generaPreguntaFS` (same cases, values and levels as the activity).
+- Piece ids: every expression node gets a permanent number in a `WeakMap`; `aillaPassos` reuses nodes from one
+  step to the next, so the same piece keeps its id on every line; data numbers and units are given their letter's
+  number. `a<n>` leaf (letter, number, unit), `s<n>` sign of a term, `p<n>` «·» before a factor, `h<n>` the «·» of
+  «½ ·», `e<n>` the exponent, `l<n>`/`r<n>` parentheses (`\Bigl(` when a fraction is inside), `q` «=», `r` result,
+  `u` unit. Only the pieces that make the change fly: the leaves (and term signs) that pass to the other member,
+  the letter that loses its square, all leaves when flipping, the numbers fused into the value. Max 7 per step.
+- No unit line when the expression has a sum with a bare formula number (T = t + 273) or a data value has no
+  units (η): the result caption then names the magnitude («La temperatura … es mesura en °C»).
+- Algebra changes for this (they also change the activity): `substitueix` marks data numbers with `dada: true`;
+  `multiplica` only puts **formula** numbers first, so numbers and letters keep the same order (80000 · 0,02 like
+  p · S, 2 · 6 like a · t); `esMeitat` (now exported) ignores a data value 2 (W / 2 is no longer drawn «½ · W»).
+- `textPla` learned `\Delta`, `\Omega`, `\eta`, `\circ` (also as a bare exponent, `{}^\circ`), `\Bigl`, `\Bigr`.
+  `tests/check-repo.js` §9 reads quoted registry keys (`'formules-steam'`).
+- `tests/pissarra-activitat.js` rule 2 («every step moves a piece») skips the step written on an empty board (the one
+  after a statement-only step 1).
+- Tests: `tests/formules-steam.test.js` suite 3 (30 exercises per case, the shared battery with an own float
+  evaluator of both sides with the problem's values, KaTeX, second person, context, `final` rows, same operations
+  with numbers and letters, which cases skip the unit line, a hand-made v = Δx / Δt example). Browser: suite 6
+  (the link carries the question's level), suite 7 (B at level 4, laptop and phone; `provaDetall` skipped).
+
+## Scenario B for `formules-steam`: stage 2, detail on demand (2026-11-22, decision 22)
+
+- `js/formules-steam/resolucio.js`: every `etapes()` entry may carry `detall: { titol, subpassos, textAcaba, acaba }`
+  (same shape as `equacions`); `passos()` writes it with `H.escriu(…, { detall: D => … })`; `files()` counts the
+  rows with every step opened. Lines learnt `{ cancel: elements }` (`\cancel{…}`, `textPla` already read it).
+- `detallOperacio(p, x, L, R)`: copies of the operated expression get the piece ids with a prefix, `D` on the
+  letter's member and `E` on the other one (where it stays): sub-step 1 `reparteix` each leaf to both copies;
+  sub-step 2 rewrites the line with the cancelling pieces struck (`mou` id → id); `D.acaba` moves the `E` copies
+  to the real ids of the step line. `multiplica` (S = n/d; not for ½ ·), `divideix` (the factors without the letter
+  struck in the numerator), `resta`/`suma` (the term and its opposite struck), `arrel` (one sub-step). No detail if
+  the operation would move more than 7 pieces (3 leaves), e.g. x₀ with three terms or R of a parallel circuit.
+- `detallValor`: `unaOperacio(e)` does the first operation with only numbers (calculator order); every partial
+  result must be a short decimal (≤ 4 decimals, ≥ 0), otherwise no detail; one sub-step per operation, the last
+  one is `D.acaba` (fuses into `r`).
+- **Engine** (`js/pissarra/formules.js`): a reference `id@k` with k ≥ 2 now counts only lines of the same level or
+  outside, plus the lines of the detail being closed — not the lines of another opened detail in between (the
+  unit line takes its units from `@2`, which must be the same line whether the value step is open or not).
+- `tests/pissarra-activitat.js` rule 2 («every step moves a piece») skips the step written on an empty board (the one
+  after a statement-only step 1).
+- Tests: `tests/formules-steam.test.js` suite 3 gives the battery a `vista` (every view, every row true), a
+  hand-made opened example (80 · Δt = (240/Δt) · Δt, struck, 80 · Δt = 240; the division likewise), which step types
+  have detail, and detail in the letters part. Browser: suite 7 now runs `provaDetall` for `formules-steam` too.
+
+## Scenario B for `inequacions` (first degree, 2026-11-23, decision 22 C1–C7)
+
+- `js/inequacions/resolucio.js`, exported as **`ResolucioIQ`** (the registry loads `m.ResolucioIQ`): in the test
+  harness every module shares one global scope and `Resolucio` is already the `equacions` one, which this module
+  imports and reuses (DRY, C2).
+- `planteja(ex)` turns the activity's question (`generaPreguntaIQ`, its `dades`) into an `equacions` equation
+  (canonical `lA·x + lB = rC·x + rD`, display terms) plus the canonical sign: levels 1–2 `a·x + b ⊙ c` (or
+  `b − a·x` when `davant`, now recorded in `dades`), level 3 `p(x + q) ⊙ r·x + t`, level 4 after removing the
+  denominators `k1(x + a) ± k2·x ⊙ c·L`. Steps = `MathEngine.determineSteps`; lines = `Resolucio.pecesDe`; moves =
+  `moviments`; detail = `detallPas`. Only changes: piece `q` shows the sign; «la igualtat es manté» → «la
+  desigualtat es manté»; the solve detail says why the sign keeps or changes; `textAcaba` of the division gives
+  the fraction.
+- Dividing by a negative (C3): caption «Com que divideixes per un nombre negatiu, el signe de desigualtat canvia»
+  (never «es gira»), `mou.q = 'q'` (the sign flies down and changes) and mark `tria` on it; also in the first
+  detail sub-step.
+- x on the right (levels 1–2, `dreta`): the lines are drawn mirrored (members swapped, sign flipped), so x stays on
+  the right as in the activity; captions say «Passa els nombres a l'esquerra»; then «4 > x → x < 4» is a step of
+  its own (C4) with the sign marked.
+- Level 4: own first step «Treu els denominadors» (numerators and x fly, c → c·L) with a detail (L · each member,
+  then `D.acaba` fuses L and the denominator into k1, k2). `maxPeces` 12 because of that `acaba` (11 pieces).
+- Fractional solutions (levels 3–4): the number piece of the last line is drawn `\dfrac` (`frac`). A member equal to
+  0 (solution 0 at levels 1–2) is piece `R0z` in `equacions`: `ambZero` renames the moves that land on `R0n`.
+- Final rows (C5): the number line (`svgRecta` from the activity's `recta` step data, new option `clau` → the
+  solution label carries `data-k`, the number flies in) and the interval (the activity's pieces; x and the number
+  come from the «x ⊙ s» line with `@2`), `final`. Board number-line styles: `css/pissarra.css` (`.pis-escenari
+  .jp-r-*`, `svg.jp-recta-svg` wider).
+- Registry entry `inequacions` (levels «Coeficient positiu», «Coeficient negatiu», «Parèntesis», «Denominadors»),
+  `SUPORTA_PISSARRA`, `pissarra: true`; the activity links «Mira com es resol una inequació com aquesta» only for
+  first degree (not `?tipus=` 2nd degree / rational). `textPla` reads `\in` and `\infty`.
+- Tests: `tests/inequacions.test.js` suite 4: the shared battery over 1,600 inequalities with every view; `veritat`
+  evaluates both members exactly (BigInt fractions) at s − 1, s, s + 1 against the final `x ⊙ s`, and checks the
+  interval; captions, sign mark, mirrored flip, number line, final row, level-4 first step, the activity link.
+  Browser: suite 6 (link with level) and suite 7 (level 4 laptop, level 2 phone, every detail).
+
+## Audit of 2026-11-24 (David approved all 19 points of the review artifact) — SUPERSEDES the layout section above where they disagree
+
+- **Index (P1):** the toggle «Activar la resolució pas a pas» is gone (it tinted the index lilac, hid the options,
+  filtered the menus and left Batxillerat empty). Instead, a lilac link button «Resolució pas a pas»
+  (`#btn-resolucio`, `target="_blank"`: David chose a new tab) opens the portal. No `pissarra: true` flags.
+- **Portal (P2, P3):** `resolucio.html` without parameters. One card per activity, grouped by block (`TEMES` in
+  `js/resolucio/activitats.js`; each section carries `tema-…` so the card uses the block colour): example formula
+  (KaTeX, `exemple`), a sentence (`frase`), level chips linking straight to `&nivell=n`, and «Copia l'enllaç»
+  (activity link; on failure the button shows the URL). Lilac header (`--rpp` in `css/resolucio.css`).
+- **Back arrow (P4):** on a resolution page, «← Resolucions» goes to the portal; the portal's goes to the index.
+- **Single list (C1):** `js/resolucio/activitats.js` is the only list; `js/pissarra/mode.js` deleted.
+- **Footer (U1):** `css/peu.css`, a floating pill always in view, shared by `index.html` and `resolucio.html`
+  (`--peu-reserva` = the space pages leave free at the bottom). Hidden while projecting (David's choice).
+- **Level (U2, U3):** a dropdown (listbox) as in the index menus, number badge + name; equations levels got names
+  (la x en un costat / als dos costats / amb parèntesis). «Un altre exercici» is a filled action button next to it.
+- **Header on phones (U4):** one line: back icon, activity name, «Ara fes-ho tu»; «Projectar» hidden below 700 px.
+- **One accent (U5):** the whole resolution page uses the block colour (the lilac `--primary` override in `<main>`
+  was removed). **Speed (U6):** three joined buttons 0,6× · 1× · 1,6× (radiogroup) in `reproductor.js`.
+  **Hover (U7):** one state everywhere on light surfaces: soft theme background + theme border (+ inset ring).
+- **Layout (C4, B1, B2):** CSS only (`css/resolucio.css`, C3): a `100dvh` shell where only the board shrinks, so the
+  player never moves between steps (B2: on a tablet the «next» button used to drop 66 px per step); no
+  `ajustaAlcada`, no sticky player, no IntersectionObserver. Projecting fills width and height (B1: at ≥ 1000 px
+  the board used to shrink to its content, 218 px for a sum of fractions, because the grid's `align-items: start`
+  stayed active). Very low windows (≤ 520 px high, < 1000 px wide) scroll with a fixed-height board.
+- **Code (C2, C6):** equations export `ajudants` (`pc`, `IGUAL`, `tex`, `ambSigne`, `factor`) used by inequacions;
+  `gcd` from `js/utils.js` replaces three local `mcd`. Activity figures/tables moved to `css/pissarra-figures.css`.
+- **Not done (C5):** unifying the export names (`Resolucio`, `ResolucioIQ`, `ResolucioCF`) would make two
+  `Resolucio` clash in the test loader (`tests/harness.js` runs every module in one scope, and inequacions loads
+  equations next to it). Kept as is; documented in `activitats.js`.
+
+## `formules-steam`: subjects instead of difficulty (David, 2026-11-24, after the audit)
+
+- **Reverses the 17/11 decision** «never say which subject a formula belongs to». Every formula in
+  `js/formules-steam/cataleg.js` has `materia` (`MATERIES`: `fisica`, `quimica`, `tecnologia`); electricity and
+  machines are technology. Four new chemistry formulas (there was none): `concentracio` (c = m/V, g/L), `mols`
+  (n = m/M, with a substance per molar mass), `molaritat` (M = n/V, mol/L), `boyle` (p₁·V₁ = p₂·V₂, atm, L).
+- **Activity:** `?materia=` filters the cases (`casosFS` in `math-engine.js`); a subject without cases of the level
+  falls back to the nearest level. Index: row «Matèria» (`OPCIONS_ACTIVITAT`). «Mira com es resol» opens the same
+  formula (`&nivell=<formula id>`).
+- **Board page:** the registry entry has `grups` (the subjects) instead of `nivells`; the procedure's `NIVELLS` are
+  `[id, nom, materia]` tuples ordered by subject; `exercici(id)` gives that formula with any isolatable letter
+  (numbers 1–4 still give a difficulty level, for the tests). `resolucio.js` shows three subject buttons (`.grup`,
+  a radiogroup) before the dropdown, which only lists that subject's formulas («Fórmula» label, no number badge);
+  URL `&nivell=<id>` or `&grup=<subject>` (portal chips). «Ara fes-ho tu» → `formules-steam.html?materia=…`.
+- **Cache (`_headers`):** `Cache-Control: no-cache` for every file (revalidate with ETag; 304 when unchanged) and
+  `immutable` for `vendor/` — David's browser kept a mix of old and new files after the deploy.
+
+## Scenario B for `cilindres` (2026-11-24, PENDING §2b)
+
+- `js/cilindres/resolucio.js`, exported as **`ResolucioCF`** (registry loads `m.ResolucioCF`). Levels: 1 the A4
+  sheet (21 × 29,7 since 2026-11-24; it was 21 × 30), 2 other sheets, as the activity (`generaPreguntaCF`).
+- Row 0: the activity's figure (`svgCilindres(a, b, cil, claus)`: new `claus` option puts `data-k` on the «a cm» and
+  «b cm» labels). First caption: the problem (context + question). Per cylinder k: folding line «Cilindre k: 2πr_k
+  = c cm   h_k = h cm» (c and h fly from the sheet labels, `@1` for cylinder 1, `@5` for cylinder 2: David's «the
+  side flies to the base circumference», like the Pythagoras demo); radius «r_k = c / 2π ≈ r cm» with the only
+  detail (decided: «Vull més detall» on the radius): divide both members by 2π (`reparteix` 2 and π to both
+  denominators), 2π/2π simplifies, `D.acaba` «Fes la divisió amb la calculadora»; area «A_k = π · r² ≈ A cm²» (r
+  flies); volume «V_k = A · h ≈ V cm³» (A flies, h from `hv@3`). Values: the activity's 2-decimal chain.
+- Then «V_big cm³ > V_small cm³» (the volumes fly; caption: the one rolled along the longer side holds more) and
+  one capacity line per cylinder in mL (David: volume in cm³, capacity in mL), the last `final`.
+- **David's corrections (2026-11-24)**, which supersede the two items above where they differ: the figure no longer
+  writes «2πr = 21 · h = 30» under each cylinder (also in the activity: it gave the folding answer away); the
+  folding line is only «Cilindre k: 2πr_k = c» (no units, no h); «h_k = h» is a line of its own just before the
+  volume (h flies from the sheet label); before A₁ and V₁ the general formulas A_base = πr² and V = A_base · h (not
+  for cylinder 2); capacities in **litres** (V/1000, all decimals: 1,04098 L and 1,47609 L for the real A4) and a final line
+  «L_big / L_small ≈ 1,43» with the percentage (the caption says «gairebé la meitat més» only between 40 % and
+  60 %; for A4 it is 42 %, David had guessed «pràcticament un 50 %»); at level 1 the first caption says it is a
+  DIN A4. Then (same day) level 1 became the **real DIN A4, 21 × 29,7** (activity and board): with 21 × 30 the
+  results had too many 5s (1,0515 L vs 1,50108 L) and could be confused; sizes with a decimal are written with a
+  comma (`textCm`, `texCm` in `strings.js`). David chose not to mention √2 (the ratio of the capacities equals the
+  ratio of the sides, 29,7/21 ≈ √2). 21 rows with both details open. The activity still asks capacity in mL.
+- 16 rows with both details open; `maxPeces` 8. Board styles: `css/pissarra.css` `.pis-escenari .jp-cf-*`;
+  cylinder 1 blue (#0369a1) on the board because the board page's theme colour is the purple of cylinder 2.
+- Tests: `tests/cilindres.test.js` suite 3 (shared battery over 305 sheets, every view; a float model with r exact,
+  A = π·round(r)², V = round(A)·h checks every «=», «≈» (≤ 0.0051) and «>»; verified to catch a wrong area or
+  height); browser suites 6 and 7.
+
+## Scenario B for `factoritzar` (X1, 2026-11-28, decision 24)
+
+- `js/factoritzar/resolucio.js`, exported as **`ResolucioFA`**. The activity's maths moved to a pure module,
+  `js/factoritzar/math-engine.js` (`isPrime`, `primeFactorization`, `generateNumber`), imported by the game and the
+  board (same numbers). `exercici(nivell)`: `generateNumber(nivell − 1)`, retried until level 2 has a 7 and level 3
+  an 11; level 4 (column) any of the three pools.
+- **One HTML row** (`historial` with `pinta` + `envolta`, like `prioritat`). Tree levels: each line is a piece of
+  the tree (the root, or one split into two children); `envolta` draws every `<g>` piece inside one `<svg>` whose
+  viewBox is the **whole final tree from step 1** (R4), width in `em` (`w/20 em`, so teacher mode scales it);
+  drawers and the result line go below the SVG. Numbers are `<text data-k>`: the parent's number spreads
+  (`reparteix`) to both children; primes are circled (`.jp-fa-cercle`) in the split that writes them, and the
+  caption says so. While a split is detailed, its piece of the tree is the grey target (`pis-objectiu`).
+- **Natural split** (`parteix`): a times-table product with both factors ≤ 10 (the most equal pair: 60 = 6 · 10,
+  56 = 7 · 8), the 11 table up to 11 · 12, ends in 0 (n/10 · 10), ends in 5 (5 · n/5), else the smallest prime.
+  Children ordered small to large. Order: depth-first, left branch first.
+- **Detail** (B2): per split, the reason and the computation in the drawer: «El 60 és a la taula del 6: 6 · 10 =
+  60», «acaba en 0 / en 5 / en xifra parella … 98 : 2 = 49», for 3 two sub-steps (the number spreads into its digits
+  and their sum, then the division), for 7 and 11 «Prova de dividir … la divisió és exacta»; `D.acaba` flies the
+  two factors from the sub-line into the tree. Last step (C2, only if n has another first split): a small second
+  tree in the drawer (`unAltre`), and the result's powers are fused from its leaves.
+- **Drawer titles and sub-step captions are plain text** (Unicode «·», no `$…$`): the drawer of an HTML row is
+  escaped, not rendered by KaTeX (the side caption of a top-level step still uses `$…$`). Titles: «Per què es pot
+  partir el 60», «Per què es pot dividir el 60 entre 2», «Un altre arbre del 60».
+- **Result** (C1): `n = 2² · 3 · 5`, pieces `p<prime>` fused directly from the leaves with that prime
+  (`maxPeces` 8: 128 has 7 leaves), class `final`.
+- **Column** (level 4, B5): CSS grid rows `n | p` with fixed column widths (rows above and below a drawer stay
+  aligned); each step writes the quotient below and adds the divisor to the row above with `anterior` (always the
+  smallest prime; a prime divides by itself down to 1); detail as above; the result is fused from the divisors.
+- Moves between lines that are not consecutive use **absolute keys** through `extra` (`L<step id>k<piece>`), because
+  `id@k` inside a sub-step counts the lines of other open details too.
+- Every line carries `data-eq` (the equality it states, plain text) and the tree pieces `data-primers`, the column
+  rows `data-menor`: `tests/factoritzar.test.js` checks them with its own model (sieve, divisions) over 1 328
+  exercises (300 per level plus every activity number ≤ 150 as tree and column), closed and with every detail open;
+  verified to catch a wrong factor and a wrong circled prime. Styles: `css/pissarra-figures.css` `.jp-fa-*`.
+- Browser test fix (2026-11-28): `resolucio.html` has `<main id="resolucio">`, so `window.resolucio` is that element
+  before the module sets the controller; the browser tests now wait for `window.resolucio && window.resolucio.pissarra`
+  (on a slow machine suite 7 read `pissarra` of the element and stopped).
+  The checks of suite 7 for HTML rows were generalised: the final result is any `.pis-fila .final` and the grey target
+  any `.pis-capa .pis-objectiu` (they only knew table rows); the portal has 7 cards, and a card may show an SVG
+  scheme instead of KaTeX (cylinders, 25/11: that check had failed since then).
+- Activity link: `factoritzar.html` «Mira com es descompon un nombre com aquest ↗» (`#mira-com`), level =
+  min(question index, 2) + 1 (the same pool as `generateNumber`). «Ara fes-ho tu» → `factoritzar.html` (no levels).
+
+## Scenario B for `mcd-mcm` (P8, 2026-11-28, decision 25)
+
+- `js/mcd-mcm/resolucio.js`, exported as **`ResolucioMM`**. The activity's maths moved to a pure module,
+  `js/mcd-mcm/math-engine.js` (`computeMCD`, `computeMCM`, `generatePair(opIndex, { coprimers })`, `POOLS`,
+  `PROB_COPRIMERS` 0.2), imported by the game and the board; factorisation comes from `js/factoritzar/math-engine.js`.
+  `exercici(nivell)`: `generatePair(nivell − 1)`, retried until level 2 has a 7 and level 3 an 11 or a 13.
+- Trees: built with **`ResolucioFA.eines`** (the factor board's natural split, tree and layout), drawn side by side.
+- **Three HTML rows** (trees and drawers; the Venn diagram; the results). `historial` writes one row, so `envolta`
+  joins the three with U+E004 and `passos` splits every step's row (`tresFiles`): with one tall row the board stayed
+  scrolled at the top and the new Venn factors and results fell below the fold (seen on a 375 × 740 phone).
+- Every history line is a piece of a drawing or a result. Drawing pieces are wrapped in private-use sentinels
+  (U+E001 kind U+E002 svg U+E003, `marca`), so `envolta` finds them anywhere — also inside a drawer, where `ambNota`
+  wraps sub-lines — and moves them into their `<svg>`: `arbres` (roots, a whole tree, or in the detail one split) and
+  `venn` (a common factor, the 1, or what is left of a number). A whole tree hides its detail's split pieces (same
+  place), except while it is the grey target of the open detail. Both SVGs have their final viewBox from step 1 (R4);
+  the circles and labels appear with the first Venn step.
+- B2: the Venn pieces carry `data-usa` (keys of the leaves they used); `envolta` adds `jp-mm-usat` (opacity 0.3, grey)
+  to `<g data-fulla="key">`. Venn slots (`casella`): intersection 2 columns × 4 rows, outside 3 × 4, rows centred.
+- Results: `MCD(n, m) = 2 · 3 · 5 =` / `= 30` as a 2-column inline grid (the second «=» under the trailing one); one
+  line when the product is a single prime (`MCD(10, 15) = 5`) or 1. The powers are fused from the Venn pieces; the mcm
+  line is `final`. Font 0.72em of the row (0.58em under 600 px).
+- Tests: `tests/mcd-mcm.test.js` (912 exercises, closed and every detail open; own model: Euclid, the common factors
+  one by one and the remainders; verified to catch a wrong remainder and a wrong MCD value); browser suites 6–7.
+
+## Scenario B for `enters` (P2, 2026-11-28, decision 26)
+
+- `js/enters/resolucio.js`, exported as **`ResolucioEN`**. The activity's generator moved to a pure module,
+  `js/enters/math-engine.js` (`generateExpression`, `getTerm`, `getNum`, `calculate`), imported by the game and the
+  board; the powers (`generatePowerExpression`, `getPower`, `valorPotencia`; token `{ type: 'pow', base, exp, fora }`,
+  `fora` = −3²) are board-only for now. Level → activity question: 1→0, 2→1, 3→2, 4→5, 5→8.
+- **One TeX line per row** (historial without envolta, default `pintaTex`); `files(ex)` = the rows of the view with
+  every detail open (a dry run with 200 rows, cached per exercise). Order: powers, then · and : (leftmost), then + and −
+  (leftmost); before a + or − whose right operand is a negative in parentheses, a «Treu el parèntesi» step flips the
+  operator and the number (`mou`). Each step marks the operation on the line above (`anterior`, one `grup` with marca
+  `actual`) and fuses its pieces into the result.
+- **Detail** (`detallOperacio`, `detallPotencia`): sign line (`(−) · (+) → −`, `(−)(−) → −`, `12 > 4 → −`,
+  `(−)^{3} → −`, `−(+)^{2} → −`) and value line (`3 · 4 = 12`, `12 − 4 = 8`, `2^{3} = 2 · 2 · 2 = 8`); zeros and
+  opposites in one sub-step; level 1 starts with the number line (an SVG line in a TeX row, fixed 360-unit width,
+  `data-eq`). `D.acaba` fuses the sign and the value into the result.
+- Tests: `tests/enters.test.js` (1 762 exercises; an own TeX parser checks every expression line equals the
+  statement's value, every detail equality and sign rule, and that sign captions match their sign line; verified to
+  catch a wrong result and swapped parity captions); browser suites 6–7.
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 
