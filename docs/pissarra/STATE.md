@@ -1043,6 +1043,35 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     - Tests: `tests/logaritmes-pissarra.test.js` (2 000 exercises, with detail; an own evaluator with Math.log; the
       solution computed independently; check rows and the two roots), browser suites (18 cards, the «Batxillerat»
       chip, the activity link). Next in the queue: B4 «Troba l'error» (pilot `equacions`).
+39. **The portal redesign** (2026-12-01; review artifact «Portal de resolucions»,
+    https://claude.ai/artifact/SWzNw1TuS1v4inimPsNNh5, 15 points: David said yes to P1, P4, P5, C1–C4, O1, O3, O4;
+    no to P2; later P3; P6 dropped; C5 = filters on top; O2 = always alphabetical). Diagnosis: the card grid had
+    127 clickable elements (76 level chips), ~970 words, 3.1 laptop screens and 8.4 phone screens, while all 17
+    activities already link to their board («Mira com es resol», with the level).
+    - **Index (P1):** one block per `TEMES` entry (name + colour), one row per activity, **alphabetical** within
+      the block (O2): the name (link to level 1, the only link: C3), «N nivells», and a ▶ that expands the levels.
+      `frase` is the row tooltip. The example formulas, the cylinder schema (`exemple`, `esquema`), the level
+      chips and «Mira com es resol →» are gone. Fits one laptop screen (≈ 900 px); ≈ 1.5 phone screens.
+    - **Search (P4):** `js/resolucio/cerca.js`, PAU's typo-tolerant search over name, sentence, block, level names
+      and the new registry field **`mots`** (synonyms). Results carry the matching levels as direct links.
+    - **Filters (C5):** Totes + the short block names (`TEMES[i][2]`), applied to index, table and results.
+    - **Samples (C2):** `js/resolucio/mostra.js`, a sample exercise per level with a fixed seed (2026 + level),
+      under the level name in the ▶ list and in the resolution's «Nivell» dropdown (not for Fórmules STEAM).
+      Registry `mostra(exercici)` for percentatges, recta, paràbola, mitjana and Pitàgores.
+    - **Teacher mode (C4 + P5):** header button «Mode professor» (remembered in `localStorage`
+      `resolucio-mode-professor`, or `?professor=1`): the activity × level table instead of the index (each number
+      a link, the level name below on hover/focus) with «Copia l'enllaç» per row; students no longer see copy
+      buttons.
+    - **Recents (O3):** «Continua on ho vas deixar», the last 3 boards opened in this browser (`localStorage`
+      `resolucio-recents`, written by each resolution page; no personal data).
+    - **Resolution (C1):** «Nivell següent →» (or «Fórmula següent →») next to «Un altre exercici», hidden at the
+      last level.
+    - **Footer (O1):** static at the end of the portal; still floating on resolution pages.
+    - O4 (slimming the card grid) became moot with P1.
+    - Tests: `tests/pissarra.test.js` §6 (registry fields, a KaTeX-renderable deterministic sample per level, the
+      search), browser suite 7 (portal index, samples, search, filters, recents, teacher mode; next level and
+      dropdown samples). The logarithms board of decision 38 (merged in parallel) keeps its «Batxillerat» chip,
+      now `.marca-batx` next to the name in the index row; its registry entry gets `mots` instead of `exemple`.
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 
