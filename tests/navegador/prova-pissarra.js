@@ -335,6 +335,14 @@ async function provaDetall(pagina, on, nom) {
         const r = await pagina.evaluate(REVISA, on);
         if (r) malament.push(`${on2}: ${r}`);
     };
+    // Un exercici a l'atzar pot no tenir cap pas amb detall (p. ex. la paràbola amb x_v = 0): a les resolucions,
+    // se'n demana un altre (fins a 10 vegades)
+    for (let intent = 0; intent < 10; intent++) {
+        const n = await pagina.evaluate(o => window[o].pissarra.passos.filter(p => p.teDetall).length, on);
+        if (n || !(await pagina.evaluate(o => typeof window[o].nouExercici === 'function', on))) break;
+        await pagina.evaluate(o => window[o].nouExercici(), on);
+        await espera();
+    }
     const ambDetall = await pagina.evaluate(
         o =>
             window[o].pissarra.passos
@@ -1106,8 +1114,8 @@ function engegaServidor() {
                 true
             );
             ok(
-                'el portal cap en una pantalla de portàtil (1366 × 768) amb poc scroll',
-                (await p.evaluate(() => document.documentElement.scrollHeight)) < 1100
+                'l’índex de l’ESO cap en una pantalla de portàtil (1366 × 768): la secció de la PAU comença a sota',
+                (await p.evaluate(() => document.querySelector('.index-seccio').getBoundingClientRect().top)) < 800
             );
             await p.click('.fila-obre[aria-controls="nivells-equacions"]');
             await p.waitForFunction(
@@ -1143,14 +1151,15 @@ function engegaServidor() {
             // Els filtres
             await p.click('.filtre[data-tema="funcions"]');
             eq(
-                'el filtre «Funcions» només deixa el seu bloc',
-                await p.$$eval('.bloc', bs =>
-                    bs
-                        .filter(b => !b.hidden)
-                        .map(b => b.dataset.tema)
-                        .join()
-                ),
-                'funcions'
+                'el filtre «Funcions» només deixa les seves línies (també l’Anàlisi de la PAU)',
+                await p.$$eval('.fila', fs => {
+                    const visibles = fs.filter(f => !f.hidden && !f.closest('.bloc').hidden);
+                    return (
+                        visibles.every(f => f.dataset.tema === 'funcions') &&
+                        visibles.some(f => f.classList.contains('fila-pau'))
+                    );
+                }),
+                true
             );
             await p.click('.filtre[data-tema="totes"]');
             // Les últimes resolucions: les desa la pàgina de cada resolució
