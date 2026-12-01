@@ -10,7 +10,7 @@
  *   · clau: el nom del fitxer de l'activitat sense «.html» (el de resolucio.html?activitat=…);
  *   · tema: el bloc de continguts (la classe tema-… de css/temes.css): el color de la capçalera i
  *     dels botons; el portal agrupa les activitats per tema (TEMES: [clau, nom, nom curt del filtre]) i,
- *     dins de cada bloc, per ordre alfabètic del nom (decisió 38, el David, 01/12/2026);
+ *     dins de cada bloc, per ordre alfabètic del nom (decisió 39, el David, 01/12/2026);
  *   · frase: què s'hi veu (al portal, en passar el ratolí pel nom); mots: sinònims i paraules que l'enunciat
  *     no diu, per al cercador del portal (descompte → Percentatges; js/resolucio/cerca.js);
  *   · mostra(exercici) (opcional): l'exercici de mostra d'un nivell, { tex } o { text }, quan el primer pas
@@ -22,6 +22,7 @@
  *     (resolucio.html?activitat=…&grup=…);
  *   · carrega(): el procediment pur de l'activitat ({ NIVELLS, exercici(nivell), passos(exercici,
  *     { oberts }), files(exercici) }), carregat només quan cal;
+ *   · batxillerat (opcional): true a les pissarres de Batxillerat (una marca al costat del nom, a l'índex del portal);
  *   · enllac(nivell, grup, opcions) (opcional): l'adreça d'«Ara fes-ho tu» (si no n'hi ha, pagina?nivell=…);
  *   · opcions (opcional): paràmetres de l'adreça que passen al procediment, exercici(nivell, opcions), i que
  *     es queden a l'adreça i a «Copia l'enllaç d'aquest exercici» (Expressions algebraiques: lletres=2).
@@ -53,7 +54,9 @@
  *   «Ara fes-ho tu» porta al tipus de l'activitat; s'exporta com a ResolucioRC.
  *   La paràbola (decisió 37): nivells 1–3 com el tipus «dibuixar» de l'activitat; «Ara fes-ho tu» porta a
  *   parabola.html?tipus=dibuixar&nivell=…; s'exporta com a ResolucioPA.
- *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN, ResolucioPT, ResolucioEA, ResolucioIN, ResolucioPE, ResolucioTR, ResolucioMI, ResolucioRC i ResolucioPA: els tests carreguen tots els mòduls en un mateix àmbit,
+ *   Logaritmes (decisió 38, Batxillerat): nivells 1 la definició, 2 exponencials amb la mateixa base, 3 logarítmiques
+ *   senzilles, 4 logarítmiques amb propietats; s'exporta com a ResolucioLG.
+ *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN, ResolucioPT, ResolucioEA, ResolucioIN, ResolucioPE, ResolucioTR, ResolucioMI, ResolucioRC, ResolucioPA i ResolucioLG: els tests carreguen tots els mòduls en un mateix àmbit,
  *   tests/harness.js, i les inequacions hi tenen al costat el Resolucio de les equacions.)
  * - No hi ha cap altra llista: index.html només hi enllaça (el botó «Resolució pas a pas» obre
  *   resolucio.html), i tests/check-repo.js comprova que cada clau té la seva pàgina i el seu
@@ -344,6 +347,23 @@ export const ACTIVITATS = Object.freeze({
                   ? { text: 'Una recta dibuixada a la quadrícula' }
                   : null,
         carrega: () => import('../recta/resolucio.js').then(m => m.ResolucioRC),
+    }),
+    'logaritmes': Object.freeze({
+        tema: 'algebra',
+        nom: 'Logaritmes',
+        batxillerat: true,
+        frase: 'La definició, les exponencials amb la mateixa base i les equacions logarítmiques.',
+        mots: 'logaritme exponencial equació logarítmica base propietats Batxillerat',
+        pagina: 'logaritmes.html',
+        nivells: Object.freeze([
+            [1, 'La definició'],
+            [2, 'Exponencials amb la mateixa base'],
+            [3, 'Logarítmiques senzilles'],
+            [4, 'Logarítmiques amb propietats'],
+        ]),
+        enllac: nivell =>
+            `logaritmes.html?tipus=${{ 1: 'definicio', 2: 'basiques', 3: 'basiques', 4: 'mitjanes' }[nivell] || 'definicio'}`,
+        carrega: () => import('../logaritmes/resolucio.js').then(m => m.ResolucioLG),
     }),
     'parabola': Object.freeze({
         tema: 'funcions',

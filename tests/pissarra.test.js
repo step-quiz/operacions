@@ -858,7 +858,7 @@ function solucioLineal(text) {
             'cada bloc de TEMES té un nom curt (el filtre del portal)',
             TEMES.every(t => t.length === 3 && t[2])
         );
-        // L'exercici de mostra de cada nivell (js/resolucio/mostra.js, decisió 38, C2): n'hi ha, KaTeX el dibuixa i
+        // L'exercici de mostra de cada nivell (js/resolucio/mostra.js, decisió 39, C2): n'hi ha, KaTeX el dibuixa i
         // surt sempre el mateix
         const { mostraNivell } = await importa('js/resolucio/mostra.js');
         const sense = [];
@@ -895,7 +895,7 @@ function solucioLineal(text) {
                 /hipotenusa/.test((await mostraDe('triangle-rectangle', 1)).text)
         );
 
-        // El cercador del portal (js/resolucio/cerca.js, decisió 38, P4): el de la PAU
+        // El cercador del portal (js/resolucio/cerca.js, decisió 39, P4): el de la PAU
         const { cercaResolucions, ressalta } = await importa('js/resolucio/cerca.js');
         const troba = q => cercaResolucions(q, ACTIVITATS, TEMES).resultats;
         const claus = q => troba(q).map(r => r.clau);

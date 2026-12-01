@@ -239,7 +239,7 @@ function comparaVistes(tancada, oberta, ara, nivell, on) {
  * \cdot → *, : (dividir) es manté, ^{…} → ^(…), \frac{a}{b} → ((a)/(b)),
  * \sqrt{a} → sqrt(a), \text{…} → «…», \boxed{a} → a, \textcolor{c}{a} → a,
  * \cancel{a} → a, \Bigl( i \Bigr) → ( i ), les lletres gregues de les fórmules
- * (\Delta → Δ, \Omega → Ω, \eta → η), \circ → ° i \cup, \cap → ∪, ∩ (l'obertura d'una paràbola). Una ordre que no coneix fa fallar
+ * (\Delta → Δ, \Omega → Ω, \eta → η), \circ → °, \cup, \cap → ∪, ∩ (l'obertura d'una paràbola), \log, \ln → log, ln i \checkmark → ✓. Una ordre que no coneix fa fallar
  * la prova (així una ordre nova a la pissarra obliga a ensenyar-la aquí).
  */
 export function textPla(tex) {
@@ -291,6 +291,17 @@ export function textPla(tex) {
                     case '\\displaystyle':
                     case '\\Bigl':
                     case '\\Bigr':
+                    case '\\big':
+                    case '\\Big':
+                        break;
+                    case '\\log':
+                        s += 'log';
+                        break;
+                    case '\\ln':
+                        s += 'ln';
+                        break;
+                    case '\\checkmark':
+                        s += '✓';
                         break;
                     case '\\Delta':
                         s += 'Δ';

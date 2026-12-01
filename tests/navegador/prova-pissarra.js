@@ -24,7 +24,7 @@
  *      subpassos al calaix, «Menys detall»), el nivell (el desplegable, també amb el
  *      teclat), «Un altre exercici» i «Ara fes-ho tu»; el peu flotant a la vista; a la
  *      tauleta, el botó «Pas següent» no es mou d'un pas a l'altre; sense activitat,
- *      el portal (decisió 38: una línia per activitat, per blocs i per ordre alfabètic; els nivells
+ *      el portal (decisió 39: una línia per activitat, per blocs i per ordre alfabètic; els nivells
  *      amb el seu exercici de mostra; el cercador, els filtres, les últimes resolucions i el mode
  *      professor, amb la taula i «Copia l'enllaç»);
  *   8. si una animació falla, la cua del motor (encua) mostra el pas i continua;
@@ -707,6 +707,16 @@ function engegaServidor() {
                 'resolucio.html?activitat=parabola&nivell=2'
             );
             await pa.close();
+            // Logaritmes (decisió 38): ?tipus=definicio → «Mira com es resol» del nivell 1
+            const lg = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
+            await lg.goto(BASE + '/logaritmes.html?totaloperations=3&tipus=definicio');
+            await lg.waitForSelector('#jp-joc .jp-enllac');
+            eq(
+                'logaritmes, definició → «Mira com es resol» del nivell 1',
+                await lg.getAttribute('#jp-joc .jp-enllac', 'href'),
+                'resolucio.html?activitat=logaritmes&nivell=1'
+            );
+            await lg.close();
             // El número de l'exercici (decisió 29): a l'adreça; el mateix número, el mateix exercici (també en una
             // pàgina nova, després d'haver fet altres exercicis); «Copia l'enllaç d'aquest exercici» el copia
             for (const [act, nv] of [
@@ -861,6 +871,9 @@ function engegaServidor() {
                 // La paràbola: amb el detall de y_v (portàtil) i sense (mòbil)
                 ['parabola', 'portàtil', { width: 1366, height: 768 }, 1],
                 ['parabola', 'mòbil', { width: 375, height: 740 }, 2, false],
+                // Logaritmes (Batxillerat): exponencials amb el detall de les potències (portàtil) i amb propietats (mòbil)
+                ['logaritmes', 'portàtil', { width: 1366, height: 768 }, 2],
+                ['logaritmes', 'mòbil', { width: 375, height: 740 }, 4, false],
             ]) {
                 const nom = `${act}, ${lloc}`;
                 const p = await navegador.newPage({ viewport });
@@ -888,7 +901,8 @@ function engegaServidor() {
                 // l'activitat o, amb grups (Fórmules STEAM), les fórmules de la matèria triada
                 const visibles = () =>
                     p.$$eval('#nivells [role="option"]:not([hidden])', os =>
-                        os.map(o => [o.dataset.nivell, o.textContent.trim()])
+                        // el nom del nivell (sense el número ni l'exercici de mostra que porta a sota)
+                        os.map(o => [o.dataset.nivell, o.querySelector('.nivell-text > span').textContent.trim()])
                     );
                 // El que ha de fer el registre: quants nivells es veuen i on porta «Ara fes-ho tu»
                 const registre = (v, quants) =>
@@ -1004,7 +1018,7 @@ function engegaServidor() {
                 );
                 await t.close();
             }
-            // «Nivell següent →» i l'exercici de mostra de cada nivell al desplegable (decisió 38, C1 i C2)
+            // «Nivell següent →» i l'exercici de mostra de cada nivell al desplegable (decisió 39, C1 i C2)
             {
                 const r = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
                 await r.goto(BASE + '/resolucio.html?activitat=equacions&nivell=1');
@@ -1021,17 +1035,21 @@ function engegaServidor() {
                 ok('i l’adreça diu el nivell 3', new URL(r.url()).searchParams.get('nivell') === '3');
                 await r.close();
             }
-            // El portal (decisió 38): el cercador, els filtres, l'índex (una línia per activitat, per blocs i per ordre
+            // El portal (decisió 39): el cercador, els filtres, l'índex (una línia per activitat, per blocs i per ordre
             // alfabètic), els nivells amb el seu exercici de mostra, les últimes resolucions i el mode professor
             const p = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
             await p.goto(BASE + '/resolucio.html');
             await p.evaluate(() => localStorage.removeItem('resolucio-mode-professor'));
             await p.goto(BASE + '/resolucio.html');
-            eq('sense activitat, el portal té una línia per activitat', await p.$$eval('.fila', fs => fs.length), 17);
+            eq('sense activitat, el portal té una línia per activitat', await p.$$eval('.fila', fs => fs.length), 18);
+            ok(
+                'la línia dels logaritmes porta la marca «Batxillerat»',
+                await p.isVisible('.fila:has(a[href="resolucio.html?activitat=logaritmes"]) .marca-batx')
+            );
             eq('al portal, la fletxa torna a l’índex', await p.getAttribute('#torna', 'href'), 'index.html');
             ok(
                 'cada activitat hi és, amb l’enllaç a la seva resolució',
-                await p.$$eval('a.fila-nom', (as, n) => as.length === n, 17)
+                await p.$$eval('a.fila-nom', (as, n) => as.length === n, 18)
             );
             ok(
                 'cap xip de nivell ni cap «Copia l’enllaç» a la vista de l’alumne',
@@ -1113,7 +1131,7 @@ function engegaServidor() {
             eq(
                 'una fila per activitat, amb «Copia l’enllaç»',
                 await p.$$eval('#taula tbody tr .copia', bs => bs.length),
-                17
+                18
             );
             ok(
                 'cada número de la taula obre aquell nivell',

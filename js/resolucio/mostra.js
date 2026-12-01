@@ -2,7 +2,7 @@
  * ============================================================================
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: js/resolucio/mostra.js
- * ROL: L'exercici de mostra de cada nivell d'una «Resolució pas a pas» (decisió 38, C2 del David,
+ * ROL: L'exercici de mostra de cada nivell d'una «Resolució pas a pas» (decisió 39, C2 del David,
  *      01/12/2026): al costat del nom del nivell («També el 7»), un exercici d'aquell nivell
  *      («Descompon el 84 en factors primers»), perquè l'alumne reconegui el que té als deures. Surt
  *      al desplegable ▶ dels nivells del portal i al selector «Nivell» de cada resolució.

@@ -8,7 +8,7 @@
  *      pas que en té pot demanar «Vull més detall». «Ara fes-ho tu» porta a
  *      l'activitat (l'escenari A), amb el mateix nivell.
  * ARQUITECTURA:
- * - resolucio.html (sense activitat) és el PORTAL (decisió 38, el David, 01/12/2026), a partir de
+ * - resolucio.html (sense activitat) és el PORTAL (decisió 39, el David, 01/12/2026), a partir de
  *   js/resolucio/activitats.js. A dalt, el cercador «Què vols veure resolt?» (js/resolucio/cerca.js,
  *   el de la PAU) i els filtres dels blocs (Totes · Nombres · …). A sota, «Continua on ho vas
  *   deixar» (les 3 últimes resolucions obertes, que desa al localStorage la pàgina de cada
@@ -30,7 +30,7 @@
  *   tu» i «Projectar»; el peu, flotant.
  * - El nivell es tria amb un desplegable (un listbox: fletxes, Inici/Fi, Retorn, Esc), on cada
  *   nivell porta el seu exercici de mostra (no a Fórmules STEAM); «Un altre exercici», a la línia de
- *   sota, és una acció, i «Nivell següent →» passa al següent (s'amaga a l'últim; decisió 38). Una activitat amb grups (Fórmules STEAM: les
+ *   sota, és una acció, i «Nivell següent →» passa al següent (s'amaga a l'últim; decisió 39). Una activitat amb grups (Fórmules STEAM: les
  *   matèries) té abans uns botons per triar el grup, i el desplegable només mostra els nivells (les
  *   fórmules) d'aquell grup; a l'adreça, &nivell=<clau de la fórmula> (o &grup=<matèria>, el portal).
  * - Projectar (el mode professor, per al projector; el David, 16/11/2026): el botó
@@ -141,7 +141,7 @@ function pintaMostra(caixa, mostra) {
     else caixa.textContent = mostra.tex || mostra.text;
 }
 
-/** Les activitats d'un bloc, per ordre alfabètic (decisió 38, O2 del David: «sempre per ordre alfabètic»). */
+/** Les activitats d'un bloc, per ordre alfabètic (decisió 39, O2 del David: «sempre per ordre alfabètic»). */
 const activitatsDe = tema =>
     Object.entries(ACTIVITATS)
         .filter(([, a]) => a.tema === tema)
@@ -191,7 +191,11 @@ function filaActivitat(k, a) {
         }
     });
     return element('li', { class: 'fila', title: a.frase }, [
-        element('a', { class: 'fila-nom', href: enllacActivitat(k), text: a.nom }),
+        element('a', { class: 'fila-nom', href: enllacActivitat(k) }, [
+            a.nom,
+            // Les pissarres de Batxillerat porten una marca al costat del nom (la decisió dels logaritmes)
+            a.batxillerat ? element('span', { class: 'marca-batx', text: 'Batxillerat' }) : null,
+        ]),
         element('span', { class: 'fila-quants', text: quantsNivells(a) }),
         obre,
         llista,
@@ -232,7 +236,7 @@ function botoCopia(k) {
 }
 
 /**
- * La taula del mode professor (decisió 38, P5): una fila per activitat i una casella numerada per nivell (un
+ * La taula del mode professor (decisió 39, P5): una fila per activitat i una casella numerada per nivell (un
  * enllaç); el nom del nivell surt a sota en passar-hi el ratolí o amb el focus. Al final, «Copia l'enllaç».
  */
 function fesTaula() {
@@ -287,7 +291,7 @@ function fesTaula() {
 }
 
 /**
- * El portal (decisió 38, el David, 01/12/2026). A dalt, el cercador (js/resolucio/cerca.js) i els filtres dels
+ * El portal (decisió 39, el David, 01/12/2026). A dalt, el cercador (js/resolucio/cerca.js) i els filtres dels
  * blocs; a sota, les últimes resolucions obertes en aquest navegador i l'índex, o, mentre es cerca, els resultats
  * (cada un amb els nivells on surt la paraula). En mode professor (el botó de la capçalera, que el navegador
  * recorda, o ?professor=1), la taula activitat × nivell en lloc de l'índex, amb «Copia l'enllaç».
@@ -316,7 +320,7 @@ function portal() {
         })
     );
 
-    // Els filtres: «Totes» i un per bloc (decisió 38, C5)
+    // Els filtres: «Totes» i un per bloc (decisió 39, C5)
     const filtres = [
         ['totes', 'Totes'],
         ...TEMES.filter(([t]) => activitatsDe(t).length).map(([t, , curt]) => [t, curt]),
@@ -431,7 +435,7 @@ function creaNivells(nivells, tria) {
             'aria-selected': 'false',
         });
         if (ambNumero) o.append(element('span', { class: 'nivell-num', text: String(valor) }));
-        // El nom i, a sota, l'exercici de mostra (decisió 38, C2), que s'hi posa després (mostres())
+        // El nom i, a sota, l'exercici de mostra (decisió 39, C2), que s'hi posa després (mostres())
         o.append(element('span', { class: 'nivell-text' }, [element('span', { text: nom })]));
         o.insertAdjacentHTML('beforeend', SVG_CHECK);
         o.addEventListener('click', () => escull(i));
@@ -601,7 +605,7 @@ async function inicia() {
           })
         : null;
     if (activitat.grups) $('nivell-etiqueta').textContent = 'Fórmula';
-    // «Nivell següent →» (decisió 38, C1): el portal ja no mostra els nivells; a l'últim, s'amaga
+    // «Nivell següent →» (decisió 39, C1): el portal ja no mostra els nivells; a l'últim, s'amaga
     const botoSeguent = $('nivell-seguent');
     if (activitat.grups) botoSeguent.textContent = 'Fórmula següent →';
     const posicio = () => nivells.findIndex(([v]) => v === nivell);

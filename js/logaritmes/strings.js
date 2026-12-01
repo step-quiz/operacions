@@ -10,6 +10,8 @@
  */
 
 export const TEXTOS_LG = {
+    // L'enllaç a la resolució pas a pas (resolucio.html), sota el problema
+    enllac: 'Mira com es resol un problema com aquest ↗',
     element: 'Exercici',
     enunciat: {
         potencia: (b, x) => `Escriu $${x}$ com a potència de $${b}$.`,

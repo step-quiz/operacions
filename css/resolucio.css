@@ -2,7 +2,7 @@
 ============================================================================
 PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
 FITXER: css/resolucio.css
-ROL: L'estil de resolucio.html: el PORTAL (sense activitat; decisió 38, el
+ROL: L'estil de resolucio.html: el PORTAL (sense activitat; decisió 39, el
      David, 01/12/2026: el cercador, els filtres, les últimes resolucions, l'índex
      per blocs amb una línia per activitat i, en mode professor, la taula
      activitat × nivell; el peu, al final) i la pàgina de CADA RESOLUCIÓ (la
@@ -503,7 +503,7 @@ body.activitat {
     font-weight: 600;
     color: var(--primary-dark);
 }
-/* El nom del nivell i, a sota, l'exercici de mostra (decisió 38, C2) */
+/* El nom del nivell i, a sota, l'exercici de mostra (decisió 39, C2) */
 .nivell-text {
     display: flex;
     flex-direction: column;
@@ -674,7 +674,7 @@ body.professor #pissarra .pis-escenari {
     font-size: 1.8em;
 }
 
-/* ── EL PORTAL (resolucio.html sense activitat; decisió 38, el David, 01/12/2026) ─────────────────────────────
+/* ── EL PORTAL (resolucio.html sense activitat; decisió 39, el David, 01/12/2026) ─────────────────────────────
    El cercador i els filtres dels blocs, les últimes resolucions i l'índex: un bloc per tema (amb el seu color i
    el seu nom), una línia per activitat. En mode professor, la taula activitat × nivell. El peu, al final. */
 body.portal {
@@ -693,7 +693,7 @@ body.portal {
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-/* Al portal, el peu no flota: va al final de la pàgina (decisió 38, O1) */
+/* Al portal, el peu no flota: va al final de la pàgina (decisió 39, O1) */
 body.portal .peu {
     position: static;
     transform: none;
@@ -847,6 +847,18 @@ body.portal .peu {
     color: var(--primary-dark);
     text-decoration: underline;
 }
+/* La marca «Batxillerat» al costat del nom (la decisió dels logaritmes) */
+.marca-batx {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--primary-light, #ede9fe);
+    color: var(--primary-dark, #4c1d95);
+    font-size: 0.72rem;
+    font-weight: 600;
+    vertical-align: middle;
+}
 .fila-quants {
     color: var(--text-muted);
     font-size: 13px;
@@ -985,7 +997,7 @@ body.portal .peu {
     background: var(--primary-light);
 }
 .resultats mark {
-    background: #fde68a;
+    background: var(--warning-border);
     color: inherit;
     border-radius: 2px;
 }

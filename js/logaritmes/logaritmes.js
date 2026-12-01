@@ -34,11 +34,19 @@ if (EQUACIONS) {
     if (sub) sub.textContent = TEXTOS_EQ.subtitol;
 }
 
+// «Mira com es resol»: la pissarra dels tipus que en tenen (decisió 38)
+const NIVELL_PISSARRA = { definicio: 1, mateixaBase: 2, logSimple: 3, logSuma: 4 };
+function ambEnllac(pregunta) {
+    const n = NIVELL_PISSARRA[pregunta.tipus];
+    if (n) pregunta.enllac = { href: `resolucio.html?activitat=logaritmes&nivell=${n}`, text: TEXTOS_LG.enllac };
+    return pregunta;
+}
+
 iniciaJocPassos({
     element: TEXTOS_LG.element,
     generaPregunta: EQUACIONS
-        ? ({ nivell }) => generaPreguntaEQ({ nivell: NIVELL_EQ || nivell })
-        : ({ nivell }) => generaPreguntaLG({ nivell: NIVELL_LG || nivell }),
+        ? ({ nivell }) => ambEnllac(generaPreguntaEQ({ nivell: NIVELL_EQ || nivell }))
+        : ({ nivell }) => ambEnllac(generaPreguntaLG({ nivell: NIVELL_LG || nivell })),
     diagnostica: EQUACIONS ? diagnosticaEQ : diagnosticaLG,
     textResposta: textRespostaLG,
     // Enters amb signe (exponents, solucions) i, a les caselles de decimals, la coma (data-coma)

@@ -2,7 +2,7 @@
  * ============================================================================
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: js/resolucio/cerca.js
- * ROL: El cercador del portal de «Resolució pas a pas» (decisió 38, P4 del David, 01/12/2026):
+ * ROL: El cercador del portal de «Resolució pas a pas» (decisió 39, P4 del David, 01/12/2026):
  *      «Què vols veure resolt?». El mateix buscador tolerant que el de la PAU (pau.step-quiz.net).
  * ARQUITECTURA:
  * - Mòdul PUR (sense DOM). cercaResolucions(q, activitats, temes) torna { termes, resultats }:
