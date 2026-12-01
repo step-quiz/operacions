@@ -1177,6 +1177,17 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     handler are removed everywhere (the exercise number stays in the address, `&exercici=…`, so copying the address
     is enough; decision 29 otherwise unchanged). «Nivell següent» / «Fórmula següent» now has an SVG arrow (shaft and
     head, stroke 2.4, round caps) that moves 3 px right on hover/focus.
+50. **A simpler resolution page** (2026-12-01; David). «Un altre exercici» moves out of the level bar into `.final`
+    under the player and only shows at the last step (`pissarra.escolta`); «Nivell següent» is commented out in
+    `resolucio.html` (the JS is kept, guarded by `if (botoSeguent)`); the speed label «Velocitat» becomes a ▶▶ SVG
+    (`.pis-velocitat-icona`, the radiogroup gets `aria-label`; engine change in `reproductor.js`, so the demo page
+    too); the level bar goes above the step box (desktop: DOM order, the old `order: 5` rule replaced); «Vull més
+    detall» / «Vull comprovar la solució» move onto the board, top right (`.detall-pissarra`, absolute in
+    `#pissarra`, the same buttons and listeners). A new exercise scrolls the board to the top and, if the page was
+    scrolled past the board (phones), brings the level bar back into view, so the first line of the calculation is
+    always visible. Checked on Chromebook 1366 × 768, Lenovo 1536 × 864, Android tablet 800 × 1280 / 1280 × 800,
+    iPad 810 × 1080 / 1080 × 810 and Pixel 5: no horizontal overflow, the level on top, the button only at the last
+    step, the board back at the top after a new exercise.
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 

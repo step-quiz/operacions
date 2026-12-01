@@ -78,7 +78,7 @@ export function creaReproductor(contenidor, pissarra, opcions = {}) {
         seguent: boto(o.reprodueix ? '' : 'principal', 'Pas següent', ICONES.seguent),
         punts: o.punts ? element('div', { 'class': 'pis-punts', 'role': 'group', 'aria-label': 'Passos' }) : null,
         velocitat: o.velocitat
-            ? element('div', { 'class': 'pis-velocitat-tria', 'role': 'radiogroup', 'aria-labelledby': id })
+            ? element('div', { 'class': 'pis-velocitat-tria', 'role': 'radiogroup', 'aria-label': 'Velocitat' })
             : null,
         numPas: element('span', { class: 'pis-num-pas' }),
         // ↺ «Torna-ho a veure»: torna a animar el pas que es veu
@@ -128,7 +128,17 @@ export function creaReproductor(contenidor, pissarra, opcions = {}) {
             element('div', { class: 'pis-botons' }, [r.reinicia, r.anterior, r.reprodueix, r.seguent]),
             r.punts,
             r.velocitat
-                ? element('div', { class: 'pis-velocitat' }, [element('span', { id, text: 'Velocitat' }), r.velocitat])
+                ? element('div', { class: 'pis-velocitat' }, [
+                      // la paraula «Velocitat», un símbol d'avançar ràpid (decisió 50); els lectors llegeixen el grup
+                      element('span', {
+                          'id': id,
+                          'class': 'pis-velocitat-icona',
+                          'title': 'Velocitat',
+                          'aria-hidden': 'true',
+                          'html': '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5v11l8-5.5zM12.5 6.5v11l8-5.5z"/></svg>',
+                      }),
+                      r.velocitat,
+                  ])
                 : null,
         ]),
     ]);
