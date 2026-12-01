@@ -1166,6 +1166,13 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
 47. **The ball was clipped at the top** (2026-12-01; David, with a screen recording). `.cap h1` has `overflow: hidden`
     (ellipsis for long titles), which cut the ball above the staircase. On the portal the `h1` is `overflow: visible`
     and the ellipsis moves to its text `span`.
+48. **A real parabola** (2026-12-01; David: «la pilota no segueix la típica trajectòria parabòlica»). Moving x and y
+    with one timing curve did not give a parabola. The ball is now `<g class="pas-x"><circle class="pas">`: the group
+    moves x at constant speed during each jump (`pilota-x`, linear), the circle moves y under gravity (`pilota-y`:
+    rises with the exact quadratic ease-out `cubic-bezier(0.333, 0.667, 0.667, 1)`, falls with the quadratic ease-in
+    `cubic-bezier(0.333, 0, 0.667, 0.333)`); segment times ∝ √(height): a 24-unit initial fall, jumps 8 above the step
+    (8 up, 18 down), final bounces of 5 and 2. Landings at 18.6 %, 45.4 % and 72.3 % of 2.4 s, so the steps light at
+    0.446 s, 1.09 s and 1.735 s. Checked by sampling the ball's centre every 25 ms.
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 
