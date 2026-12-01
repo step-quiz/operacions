@@ -25,7 +25,7 @@
  *      teclat), «Un altre exercici» i «Ara fes-ho tu»; el peu flotant a la vista; a la
  *      tauleta, el botó «Pas següent» no es mou d'un pas a l'altre; sense activitat,
  *      el portal (decisió 39: una línia per activitat, per blocs i per ordre alfabètic; els nivells
- *      amb el seu exercici de mostra; el cercador, els filtres, les últimes resolucions i el mode
+ *      amb el seu exercici de mostra; les bombolles dels blocs; els filtres, les últimes resolucions i el mode
  *      professor, amb la taula i «Copia l'enllaç»);
  *   8. si una animació falla, la cua del motor (encua) mostra el pas i continua;
  *   9. a l'inici del moviment, cada fantasma es dibuixa exactament damunt del seu
@@ -715,7 +715,8 @@ function engegaServidor() {
                 'resolucio.html?activitat=parabola&nivell=2'
             );
             await pa.close();
-            // Logaritmes (decisió 38): ?tipus=definicio → «Mira com es resol» del nivell 1
+            // Logaritmes (decisió 38): ?tipus=basiques (mateixa base o logarítmica senzilla, totes dues amb pissarra)
+            // → «Mira com es resol» del nivell 2 o 3 (?tipus=definicio també fa preguntes de forma, sense pissarra)
             const lg = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
             // Al tipus «definicio» només algunes preguntes tenen pissarra (la resta, p. ex. «Forma logarítmica de…», no
             // porten l'enllaç): es torna a carregar fins que en surt una
@@ -731,6 +732,36 @@ function engegaServidor() {
                 'resolucio.html?activitat=logaritmes&nivell=1'
             );
             await lg.close();
+            // Equacions de 2n grau (decisió 39): ?tipus=completes → «Mira com es resol» del nivell 3
+            const sg = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
+            await sg.goto(BASE + '/equacions-segon-grau.html?totaloperations=3&tipus=completes');
+            await sg.waitForSelector('#jp-joc .jp-enllac');
+            eq(
+                'equacions de 2n grau, completes → «Mira com es resol» del nivell 3',
+                await sg.getAttribute('#jp-joc .jp-enllac', 'href'),
+                'resolucio.html?activitat=equacions-segon-grau&nivell=3'
+            );
+            await sg.close();
+            // Sistemes d'equacions (decisió 41): ?metode=substitucio → «Mira com es resol» del nivell 1
+            const se = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
+            await se.goto(BASE + '/sistemes-equacions.html?totaloperations=3&metode=substitucio');
+            await se.waitForFunction(() => /nivell=\d/.test(document.getElementById('mira-com').href));
+            eq(
+                'sistemes, substitució → «Mira com es resol» del nivell 1',
+                await se.getAttribute('#mira-com', 'href'),
+                'resolucio.html?activitat=sistemes-equacions&nivell=1'
+            );
+            await se.close();
+            // Radicals (decisió 42): ?repte=extreure → directament al repte, i «Mira com es resol» del nivell 1
+            const ra = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
+            await ra.goto(BASE + '/radicals.html?totaloperations=3&repte=extreure');
+            await ra.waitForFunction(() => /nivell=\d/.test(document.getElementById('mira-com').href));
+            eq(
+                'radicals, ?repte=extreure → «Mira com es resol» del nivell 1',
+                await ra.getAttribute('#mira-com', 'href'),
+                'resolucio.html?activitat=radicals&nivell=1'
+            );
+            await ra.close();
             // El número de l'exercici (decisió 29): a l'adreça; el mateix número, el mateix exercici (també en una
             // pàgina nova, després d'haver fet altres exercicis); «Copia l'enllaç d'aquest exercici» el copia
             for (const [act, nv] of [
@@ -888,6 +919,15 @@ function engegaServidor() {
                 // Logaritmes (Batxillerat): exponencials amb el detall de les potències (portàtil) i amb propietats (mòbil)
                 ['logaritmes', 'portàtil', { width: 1366, height: 768 }, 2],
                 ['logaritmes', 'mòbil', { width: 375, height: 740 }, 4, false],
+                // Equacions de 2n grau: una completa amb el detall del càlcul (portàtil) i una incompleta (mòbil)
+                ['equacions-segon-grau', 'portàtil', { width: 1366, height: 768 }, 3],
+                ['equacions-segon-grau', 'mòbil', { width: 375, height: 740 }, 2, false],
+                // Sistemes d'equacions: substitució amb el detall del parèntesi (portàtil) i reducció (mòbil)
+                ['sistemes-equacions', 'portàtil', { width: 1366, height: 768 }, 1],
+                ['sistemes-equacions', 'mòbil', { width: 375, height: 740 }, 2, false],
+                // Radicals: extreure factors amb l'arbre del detall (portàtil) i amb coeficients (mòbil)
+                ['radicals', 'portàtil', { width: 1366, height: 768 }, 1],
+                ['radicals', 'mòbil', { width: 375, height: 740 }, 4, false],
             ]) {
                 const nom = `${act}, ${lloc}`;
                 const p = await navegador.newPage({ viewport });
@@ -1049,7 +1089,7 @@ function engegaServidor() {
                 ok('i l’adreça diu el nivell 3', new URL(r.url()).searchParams.get('nivell') === '3');
                 await r.close();
             }
-            // El portal (decisió 39): el cercador, els filtres, l'índex (una línia per activitat, per blocs i per ordre
+            // El portal (decisions 39, 43 i 44): els filtres, l'índex (una línia per activitat, per blocs i per ordre
             // alfabètic), els nivells amb el seu exercici de mostra, les últimes resolucions i el mode professor
             const p = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
             await p.goto(BASE + '/resolucio.html');
@@ -1058,9 +1098,9 @@ function engegaServidor() {
             eq(
                 'sense activitat, el portal té una línia per activitat',
                 await p.$$eval('.fila:not(.fila-pau)', fs => fs.length),
-                18
+                21
             );
-            // Els procediments de la PAU (decisió 40): una secció a part, enllaços en una pestanya nova
+            // Els procediments de la PAU (decisió 43): una secció a part, enllaços en una pestanya nova
             eq(
                 'la secció «Batxillerat · PAU» té els 36 procediments',
                 await p.$$eval('.fila-pau', fs => fs.length),
@@ -1084,12 +1124,6 @@ function engegaServidor() {
                 37
             );
             await p.click('.filtre-curs[data-curs="tots"]');
-            await p.fill('#cerca', 'bayes');
-            ok(
-                'el cercador també troba els procediments de la PAU («bayes»)',
-                await p.isVisible('#resultats a[href="https://pau.step-quiz.net/procediments/bayes"]')
-            );
-            await p.fill('#cerca', '');
             ok(
                 'la línia dels logaritmes porta la marca «Batxillerat»',
                 await p.isVisible('.fila:has(a[href="resolucio.html?activitat=logaritmes"]) .marca-batx')
@@ -1097,7 +1131,7 @@ function engegaServidor() {
             eq('al portal, la fletxa torna a l’índex', await p.getAttribute('#torna', 'href'), 'index.html');
             ok(
                 'cada activitat hi és, amb l’enllaç a la seva resolució',
-                await p.$$eval('a.fila-nom:not([target])', (as, n) => as.length === n, 18)
+                await p.$$eval('a.fila-nom:not([target])', (as, n) => as.length === n, 21)
             );
             ok(
                 'cap xip de nivell ni cap «Copia l’enllaç» a la vista de l’alumne',
@@ -1134,20 +1168,22 @@ function engegaServidor() {
                     '#nivells-formules-steam a[href="resolucio.html?activitat=formules-steam&grup=quimica"]'
                 )
             );
-            // El cercador: sense accents, amb faltes, i els nivells on surt la paraula
-            await p.fill('#cerca', 'notacio cientifica');
-            ok('mentre es cerca, l’índex s’amaga', await p.isHidden('#index'));
             ok(
-                'cercar «notacio cientifica» troba Potències i el nivell 5',
-                await p.isVisible('#resultats a.resultat-nivell[href="resolucio.html?activitat=potencies&nivell=5"]')
+                'sense cercador ni «N nivells» (decisió 44)',
+                !(await p.$('#cerca')) &&
+                    !(await p.$('.fila-quants')) &&
+                    !/\d nivells/.test(await p.textContent('#index'))
             );
-            await p.fill('#cerca', 'hipotenussa');
             ok(
-                'amb una falta («hipotenussa»), troba Pitàgores',
-                await p.isVisible('#resultats a.resultat-nom[href="resolucio.html?activitat=triangle-rectangle"]')
+                'cada bloc és una bombolla (fons blanc i vora)',
+                await p.$$eval('.bloc', bs =>
+                    bs.every(
+                        b =>
+                            getComputedStyle(b).borderTopWidth !== '0px' &&
+                            getComputedStyle(b).backgroundColor !== 'rgba(0, 0, 0, 0)'
+                    )
+                )
             );
-            await p.press('#cerca', 'Escape');
-            ok('Esc buida el cercador i torna l’índex', await p.isVisible('#index'));
             // Els filtres
             await p.click('.filtre[data-tema="funcions"]');
             eq(
@@ -1180,7 +1216,7 @@ function engegaServidor() {
             eq(
                 'una fila per activitat, amb «Copia l’enllaç»',
                 await p.$$eval('#taula tbody tr .copia', bs => bs.length),
-                18 + 36
+                21 + 36
             );
             ok(
                 'cada número de la taula obre aquell nivell',

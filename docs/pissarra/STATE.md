@@ -1072,7 +1072,65 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
       search), browser suite 7 (portal index, samples, search, filters, recents, teacher mode; next level and
       dropdown samples). The logarithms board of decision 38 (merged in parallel) keeps its «Batxillerat» chip,
       now `.marca-batx` next to the name in the index row; its registry entry gets `mots` instead of `exemple`.
-40. **The PAU procedures in the portal** (2026-12-01; David: «has d'enllaçar-les també des de l'índex»; dialog:
+40. **E1 done: «Resolució pas a pas» for `equacions-segon-grau`** (stage 6; 2026-12-01; review artifact «Pissarra E1 ·
+    Equacions de 2n grau», https://claude.ai/artifact/Ha1TWyFm1WVCsLzD1YtHt9, 14 points; C2 (Δ apart) and D2 (check
+    button) rejected; C2 and N1 settled in one dialog). `js/equacions-segon-grau/resolucio.js`, exported as
+    **`ResolucioSG`**. David asked to do E1, E2 and E3 before B4 (the decision-23 queue item B4 waits).
+    - **Levels (N1):** 1 without b, 2 without c, 3 complete, 4 to order, 5 biquadratic; numbers from activity levels 1
+      and 2 mixed (N2). **The unknown (David):** x in 80 % of the exercises, k in 10 %, m in 10 %.
+    - **Complete (C1, C3, C4 + dialog C2: «tot dins la fórmula»):** coefficients `a = 1, b = −5, c = −6` (each flies
+      from its term, colours cami0/cami1/cami2 kept on every later row), the formula with letters, the substitution
+      with **the discriminant inside the root** (no Δ row, no «Δ > 0: dues solucions» row), the computation
+      (`(5 ± √49)/2`; detail D1: −b, b², 4ac, then the subtraction), the root, x₁ and x₂ in two rows (both `final`).
+      Negative inside the root: «No té solució real» (David's wording); zero: one double solution.
+    - **Incomplete (N1 + dialog: «camí curt i després fórmula»; I1, I2):** without b: `ax² = −c`, `x² = k`, then
+      directly `x₁ = 3, x₂ = −3` (David: no `x = ±√9` row); without c: common factor, «un producte és zero si algun
+      factor és zero» (no warning about dividing by x), `x₁ = 0, x₂ = 4`; then the same equation with the formula (b = 0
+      or c = 0, coefficients flying from the statement): the same result.
+    - **To order (I3):** expand (distributive, square of a sum or product of two brackets: one row), move everything
+      left and group, then the formula. **Biquadratic (I4):** `t = x² ⇒ t² + bt + c = 0`, the formula in t, then each
+      t undone (`x² = 9 ⇒ x₁ = 3, x₂ = −3`; a negative t gives no real solution).
+    - Engine: `textPla` reads `\\pm`. Activity (A2): «Mira com es resol» by type.
+    - Tests: `tests/equacions-segon-grau-pissarra.test.js` (2 250 exercises, with detail; solutions computed
+      independently; ± rows give both solutions; no Δ row; the incomplete ones do the short path first; letters
+      80/10/10), browser suites (19 cards, the activity link). Next: E2 `sistemes-equacions` and E3 `radicals`.
+41. **E2 done: «Resolució pas a pas» for `sistemes-equacions`** (stage 6; 2026-12-01; review artifact «Pissarra E2 ·
+    Sistemes d'equacions», https://claude.ai/artifact/6N8iFeSgrmXfRFFVrSXswF, 11 points; P6 rejected). `js/sistemes-equacions/resolucio.js`,
+    exported as **`ResolucioSE`**.
+    - **Levels (N1):** 1 substitution, 2 reduction (opposite coefficients), 3 reduction multiplying one equation; no
+      igualació. **Generators (N2):** moved unchanged from the page controller to `js/sistemes-equacions/math-engine.js`
+      (pure; `genRepte1/2/3`), shared by the activity and the board.
+    - **Writing (P1):** the system with a brace, equations numbered (1), (2) on the right (a TeX array; each equation
+      one key). **Substitution (P2):** isolate the variable with coefficient ±1 (the caption says why), the expression
+      flies in brackets into the other equation, expand (detail P7: each product), group, isolate, back into the
+      isolated expression, the solution. **Reduction (P3, P4):** if needed, multiply one equation (detail P7: every
+      term, also the right-hand side), both equations in columns with a rule line and the sum (the eliminated variable
+      shows as 0x), then the other variable by substituting into an original equation — the caption says that either
+      would do and the simplest is chosen (David).
+    - **Graph (P5, David: «cal justificar com hem aconseguit representar les dues rectes»):** after the solution, y
+      isolated from each equation, a table of three values per line (the middle one is x₀), the points to the grid,
+      both lines and the intersection; the grid grows to fit the points (up to ±20).
+    - **No check button (P6):** this overrides what decision 30 said for systems.
+    - Activity (A2): «Mira com es resol» (`#mira-com`; hidden for igualació, which has no board).
+    - Engine: long-range moves with absolute keys (`lluny()`), since `id@k` counts only lines of the same level and a
+      detail opened in between would shorten it.
+    - Tests: `tests/sistemes-equacions-pissarra.test.js` (2 100 exercises, with detail).
+42. **E3 done: «Resolució pas a pas» for `radicals`** (stage 6; 2026-12-01; review artifact «Pissarra E3 · Radicals»,
+    https://claude.ai/artifact/M79kmX7deGLSeWg8Rpzc1K, 11 points, all approved). `js/radicals/resolucio.js`, exported as **`ResolucioRA`**.
+    - **Levels (N1):** 1 extract factors, 2 product, 3 quotient, 4 with coefficients (product or quotient). An own
+      generator with the activity's ranges (the activity keeps them inside its DOM controller, with state).
+      **`?repte=extreure|producte` (N2)** added to `radicals.html` and `index.html` («Repte»).
+    - **Extracting (E1, E2, E3, decision 28):** the prime factorisation of the radicand (`72 = 2³ · 3²`), squares apart
+      (`2³ = 2² · 2`, only for odd exponents ≥ 3), each square out of the root without the exponent, then multiply
+      (outside and inside). Factors that come out in `cami0`, the rest in `cami1`. **The factor tree (E4, David: «com a
+      detall, sempre que l'alumne demani d'on surt la factorització»):** «Vull més detall» on every factorisation
+      step, drawn with `ResolucioFA.eines` (the «Descompondre en factors primers» board).
+    - **Product, quotient (P1, P2):** the property in the caption (√a · √b = √(a · b), √a / √b = √(a/b)), compute,
+      extract. **Coefficients (P3):** coefficients and radicands apart, then extract.
+    - Activity (A2): «Mira com es resol» (`#mira-com`).
+    - Tests: `tests/radicals-pissarra.test.js` (2 000 exercises, with detail; the tree's leaves are prime and multiply to
+      the radicand; the last row is c√b with b square-free). Next in stage 6: E4 `raons-trigonometria`.
+43. **The PAU procedures in the portal** (2026-12-01; David: «has d'enllaçar-les també des de l'índex»; dialog:
     a separate section, links only, a course filter, new tab). `js/resolucio/pau.js` lists the 36 procedures of
     `step-quiz/pau/procediments` (a copy of `DEMOS` in `pau/index.html`, with `mots` for the search) in their four
     PAU blocks; the portal adds a «Batxillerat · PAU» section under the ESO index (one row per procedure,
@@ -1083,6 +1141,12 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     colours of the matching filter (Àlgebra → algebra, Geometria → geometria, Anàlisi → funcions, Probabilitat →
     estadistica). Tests: `tests/pissarra.test.js` §6 (registry), browser suite 7 (36 rows, links, filters, search,
     teacher table).
+44. **Portal: no search, no «N nivells», one bubble per block** (2026-12-01; David, looking at the published
+    portal: «Elimina la finestra per buscar i qualsevol text de "N nivells"»; «cada categoria visqui en una mena de
+    bubble»). `js/resolucio/cerca.js` and the registry's `mots` (they only fed the search) are gone; the index
+    rows keep the name and the ▶ (PAU rows: the name and «↗»); every `.bloc` (ESO and PAU) is a white card with a
+    border, the block colour as a 4 px top border and a rounded corner. Tests: §6 without the search, browser
+    suite 7 (no `#cerca`, no «N nivells», bubbles).
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 

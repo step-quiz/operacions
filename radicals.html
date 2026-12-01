@@ -177,6 +177,9 @@
             .schema-input { width: 30px; height: 30px; font-size: 16px; } /* [m11] iOS zoom fix: era 0.75em (~12px) */
             .schema-radicand-bar { min-height: 30px; }
         }
+        /* «Mira com es resol»: la resolució pas a pas d'un problema semblant (resolucio.html, decisió 42) */
+        .mira-com { display: block; width: fit-content; margin: 14px auto 4px; font-size: 0.9em; font-weight: 600; color: var(--primary); text-decoration: none; border-bottom: 1px dashed currentColor; }
+        .mira-com:hover { color: var(--primary-dark); border-bottom-style: solid; }
     </style>
 <link rel="stylesheet" href="css/chromebook.css">
     <link rel="stylesheet" href="css/seguent.css">
@@ -232,6 +235,7 @@
                     <button class="btn-submit-schema" id="btn-submit-step" onclick="checkStep()">OK</button>
                 </div>
             </div>
+            <a class="mira-com" id="mira-com" href="resolucio.html?activitat=radicals" target="_blank" rel="noopener">Mira com es resol un problema com aquest ↗</a>
         </div>
     </div>
 

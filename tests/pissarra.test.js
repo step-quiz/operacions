@@ -843,14 +843,13 @@ function solucioLineal(text) {
                 !temes.includes(a.tema) ||
                 !a.nom ||
                 !a.frase ||
-                !a.mots ||
                 // nivells amb nom o, en lloc seu, grups amb nom (els nivells, aleshores, els dona el procediment)
                 !a.nivells === !a.grups ||
                 !(a.nivells || a.grups).length ||
                 (a.nivells || a.grups).some(([, n]) => !n)
         );
         ok(
-            'cada activitat té tema (un bloc de TEMES), nom, frase, sinònims (mots) i nivells (o grups) amb nom (el portal)',
+            'cada activitat té tema (un bloc de TEMES), nom, frase i nivells (o grups) amb nom (el portal)',
             !mal.length,
             mal.map(([k]) => k).join(', ')
         );
@@ -895,14 +894,14 @@ function solucioLineal(text) {
                 /hipotenusa/.test((await mostraDe('triangle-rectangle', 1)).text)
         );
 
-        // Els procediments de la PAU (js/resolucio/pau.js, decisió 40): blocs vàlids, noms i sinònims, cap repetit
+        // Els procediments de la PAU (js/resolucio/pau.js, decisió 43): blocs vàlids i noms
         const { PROCEDIMENTS_PAU, TEMES_PAU, WEB_PAU } = await importa('js/resolucio/pau.js');
         const blocsPau = TEMES_PAU.map(([b]) => b);
         const pauMal = Object.entries(PROCEDIMENTS_PAU).filter(
-            ([f, pr]) => !/^[a-z0-9-]+$/.test(f) || !blocsPau.includes(pr.bloc) || !pr.nom || !pr.mots
+            ([f, pr]) => !/^[a-z0-9-]+$/.test(f) || !blocsPau.includes(pr.bloc) || !pr.nom
         );
         ok(
-            'cada procediment de la PAU té un bloc de TEMES_PAU, un nom i sinònims',
+            'cada procediment de la PAU té un bloc de TEMES_PAU i un nom',
             !pauMal.length,
             pauMal.map(([f]) => f).join(', ')
         );
@@ -913,30 +912,6 @@ function solucioLineal(text) {
         );
         eq('els enllaços porten a pau.step-quiz.net/procediments/', WEB_PAU, 'https://pau.step-quiz.net/procediments/');
 
-        // El cercador del portal (js/resolucio/cerca.js, decisió 39, P4): el de la PAU
-        const { cercaResolucions, ressalta } = await importa('js/resolucio/cerca.js');
-        const troba = q => cercaResolucions(q, ACTIVITATS, TEMES).resultats;
-        const claus = q => troba(q).map(r => r.clau);
-        ok('sense accents: «pitagores» → Teorema de Pitàgores', claus('pitagores')[0] === 'triangle-rectangle');
-        ok('amb una falta: «hipotenussa» → Pitàgores', claus('hipotenussa').includes('triangle-rectangle'));
-        ok('pels sinònims: «descompte» → Percentatges', claus('descompte')[0] === 'percentatges');
-        ok(
-            'als nivells: «notacio cientifica» → Potències, nivells 5 i 7',
-            troba('notacio cientifica')
-                .find(r => r.clau === 'potencies')
-                ?.nivells.join() === '4,6'
-        );
-        ok('totes les paraules han de sortir: «equació vèrtex» no troba res', !troba('equació vèrtex').length);
-        ok(
-            'les paraules curtes, exactes: «mcm» no troba «mcd» per semblança',
-            !claus('mcm').includes('expressions-algebraiques')
-        );
-        eq('res, si no s’escriu res', troba('   ').length, 0);
-        eq(
-            'ressalta: escapa el text i marca la paraula trobada',
-            ressalta('Pitàgores <b>', ['pitagores']),
-            '<mark>Pitàgores</mark> &lt;b&gt;'
-        );
         for (const [nom, a] of Object.entries(ACTIVITATS)) {
             const procediment = await a.carrega();
             const te = ['NIVELLS', 'exercici', 'passos', 'files'].every(k => k in procediment);

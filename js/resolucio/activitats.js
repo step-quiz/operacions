@@ -6,13 +6,12 @@
  *      l'alumne mira com es resol un exercici a resolucio.html, sense fer-lo). El portal
  *      (resolucio.html sense activitat) es dibuixa a partir d'aquí.
  * ARQUITECTURA:
- * - ACTIVITATS: { clau: { tema, nom, frase, mots, pagina, nivells, carrega, enllac?, mostra? } }.
+ * - ACTIVITATS: { clau: { tema, nom, frase, pagina, nivells, carrega, enllac?, mostra? } }.
  *   · clau: el nom del fitxer de l'activitat sense «.html» (el de resolucio.html?activitat=…);
  *   · tema: el bloc de continguts (la classe tema-… de css/temes.css): el color de la capçalera i
  *     dels botons; el portal agrupa les activitats per tema (TEMES: [clau, nom, nom curt del filtre]) i,
  *     dins de cada bloc, per ordre alfabètic del nom (decisió 39, el David, 01/12/2026);
- *   · frase: què s'hi veu (al portal, en passar el ratolí pel nom); mots: sinònims i paraules que l'enunciat
- *     no diu, per al cercador del portal (descompte → Percentatges; js/resolucio/cerca.js);
+ *   · frase: què s'hi veu (al portal, en passar el ratolí pel nom);
  *   · mostra(exercici) (opcional): l'exercici de mostra d'un nivell, { tex } o { text }, quan el primer pas
  *     no el diu (js/resolucio/mostra.js: percentatges, la recta, la paràbola, la mitjana i Pitàgores);
  *   · pagina: on es fa l'exercici (l'escenari A, «Ara fes-ho tu»); nivells: [[valor, nom]];
@@ -56,7 +55,13 @@
  *   parabola.html?tipus=dibuixar&nivell=…; s'exporta com a ResolucioPA.
  *   Logaritmes (decisió 38, Batxillerat): nivells 1 la definició, 2 exponencials amb la mateixa base, 3 logarítmiques
  *   senzilles, 4 logarítmiques amb propietats; s'exporta com a ResolucioLG.
- *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN, ResolucioPT, ResolucioEA, ResolucioIN, ResolucioPE, ResolucioTR, ResolucioMI, ResolucioRC, ResolucioPA i ResolucioLG: els tests carreguen tots els mòduls en un mateix àmbit,
+ *   Equacions de 2n grau (decisió 40): nivells 1 sense b, 2 sense c, 3 completes, 4 per ordenar, 5 biquadrades;
+ *   s'exporta com a ResolucioSG.
+ *   Sistemes d'equacions (decisió 41): nivells 1 substitució, 2 reducció directa, 3 reducció multiplicant; «Ara
+ *   fes-ho tu» porta a sistemes-equacions.html?metode=…; s'exporta com a ResolucioSE.
+ *   Radicals (decisió 42): nivells 1 extreure factors, 2 producte, 3 quocient, 4 amb coeficients; «Ara fes-ho tu»
+ *   porta a radicals.html?repte=…; s'exporta com a ResolucioRA.
+ *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN, ResolucioPT, ResolucioEA, ResolucioIN, ResolucioPE, ResolucioTR, ResolucioMI, ResolucioRC, ResolucioPA, ResolucioLG, ResolucioSG, ResolucioSE i ResolucioRA: els tests carreguen tots els mòduls en un mateix àmbit,
  *   tests/harness.js, i les inequacions hi tenen al costat el Resolucio de les equacions.)
  * - No hi ha cap altra llista: index.html només hi enllaça (el botó «Resolució pas a pas» obre
  *   resolucio.html), i tests/check-repo.js comprova que cada clau té la seva pàgina i el seu
@@ -106,7 +111,6 @@ export const ACTIVITATS = Object.freeze({
         tema: 'algebra',
         nom: 'Expressions algebraiques',
         frase: 'Treure parèntesis amb una fletxa per terme i agrupar els termes semblants.',
-        mots: 'monomis polinomis termes semblants reduir simplificar treure parèntesis propietat distributiva',
         pagina: 'expressions-algebraiques.html',
         nivells: Object.freeze([
             [1, 'Reduir termes semblants'],
@@ -127,7 +131,6 @@ export const ACTIVITATS = Object.freeze({
         tema: 'algebra',
         nom: 'Identitats notables',
         frase: 'Desenvolupar amb les quatre fletxes i amb la fórmula, i factoritzar.',
-        mots: 'quadrat d’un binomi suma per diferència producte notable desenvolupar factoritzar',
         pagina: 'identitats-notables.html',
         nivells: Object.freeze([
             [1, 'Desenvolupar: a = x'],
@@ -149,7 +152,6 @@ export const ACTIVITATS = Object.freeze({
         tema: 'nombres',
         nom: 'Percentatges',
         frase: 'Una proporció, cada quantitat sobre el seu percentatge, i la drecera de l’índex de variació.',
-        mots: 'tant per cent descompte rebaixa augment IVA preu índex de variació proporció',
         pagina: 'percentatges.html',
         nivells: Object.freeze([
             [1, 'Calcular un percentatge'],
@@ -168,7 +170,6 @@ export const ACTIVITATS = Object.freeze({
         tema: 'algebra',
         nom: 'Equacions de 1r grau',
         frase: 'Aïllar la x: treure parèntesis, ajuntar els termes semblants i dividir.',
-        mots: 'equació aïllar incògnita primer grau',
         pagina: 'equacions.html',
         nivells: Object.freeze([
             [1, 'La x en un costat'],
@@ -181,7 +182,6 @@ export const ACTIVITATS = Object.freeze({
         tema: 'nombres',
         nom: 'Operacions amb fraccions',
         frase: 'Sumar, restar, multiplicar i dividir: el comú denominador i simplificar.',
-        mots: 'fracció suma resta multiplicació divisió comú denominador mcm simplificar',
         pagina: 'fraccions.html',
         nivells: Object.freeze([
             [1, 'Mateix denominador'],
@@ -195,7 +195,6 @@ export const ACTIVITATS = Object.freeze({
         tema: 'nombres',
         nom: "Prioritat d'operacions",
         frase: 'En quin ordre es fan les operacions, i per què, una a una.',
-        mots: 'ordre de les operacions jerarquia parèntesis calcular',
         pagina: 'prioritat.html',
         nivells: Object.freeze([
             [1, 'Productes i sumes'],
@@ -214,7 +213,6 @@ export const ACTIVITATS = Object.freeze({
         tema: 'nombres',
         nom: 'Descompondre en factors primers',
         frase: "L'arbre de factors, una branca rere l'altra, o les divisions en columna.",
-        mots: 'factors primers descomposició arbre divisors divisibilitat',
         pagina: 'factoritzar.html',
         nivells: Object.freeze([
             [1, 'Primers 2, 3 i 5'],
@@ -230,7 +228,6 @@ export const ACTIVITATS = Object.freeze({
         tema: 'nombres',
         nom: 'Nombres enters',
         frase: 'Una operació per línia: el signe i el valor, i els parèntesis que cauen.',
-        mots: 'negatius signes regla dels signes parèntesis',
         pagina: 'enters.html',
         nivells: Object.freeze([
             [1, 'Sumes i restes'],
@@ -249,7 +246,6 @@ export const ACTIVITATS = Object.freeze({
         tema: 'nombres',
         nom: 'Potències',
         frase: 'Les propietats, la base negativa, la notació científica i els exponents zero i negatius.',
-        mots: 'exponent base notació científica propietats',
         pagina: 'potencies.html',
         nivells: Object.freeze([
             [1, 'Producte de potències'],
@@ -268,7 +264,6 @@ export const ACTIVITATS = Object.freeze({
         tema: 'nombres',
         nom: 'MCD i mcm',
         frase: 'Els dos arbres de factors i els diagrames de Venn: la intersecció dona el MCD i tot junt, el mcm.',
-        mots: 'màxim comú divisor mínim comú múltiple Venn divisibilitat',
         pagina: 'mcd-mcm.html',
         nivells: Object.freeze([
             [1, 'Primers 2, 3 i 5'],
@@ -283,7 +278,6 @@ export const ACTIVITATS = Object.freeze({
         tema: 'algebra',
         nom: 'Fórmules STEAM',
         frase: 'Aïllar una lletra en fórmules de física, química i tecnologia, primer amb nombres.',
-        mots: 'física química tecnologia aïllar fórmula velocitat densitat força energia potència Ohm',
         pagina: 'formules-steam.html',
         // Es tria la matèria i després la fórmula: les fórmules (el «nivell») les dona el procediment, NIVELLS
         grups: Object.freeze([
@@ -298,7 +292,6 @@ export const ACTIVITATS = Object.freeze({
         tema: 'algebra',
         nom: 'Inequacions de primer grau',
         frase: 'Com una equació, però el signe canvia en dividir per un negatiu; la solució a la recta.',
-        mots: 'inequació desigualtat interval recta numèrica',
         pagina: 'inequacions.html',
         nivells: Object.freeze([
             [1, 'Coeficient positiu'],
@@ -312,7 +305,6 @@ export const ACTIVITATS = Object.freeze({
         tema: 'geometria',
         nom: 'Cilindres amb un full',
         frase: "Enrotllar un full de dues maneres: el radi, l'àrea de la base, el volum i la capacitat.",
-        mots: 'cilindre volum àrea capacitat radi full A4 litres',
         pagina: 'cilindres.html',
         nivells: Object.freeze([
             [1, 'El full A4'],
@@ -324,7 +316,6 @@ export const ACTIVITATS = Object.freeze({
         tema: 'funcions',
         nom: 'La recta',
         frase: 'Per dos punts: el pendent com a quocient d’increments, m = Δy/Δx, i l’ordenada a l’origen.',
-        mots: 'pendent ordenada a l’origen funció lineal afí gràfica equació de la recta',
         pagina: 'recta.html',
         nivells: Object.freeze([
             [1, 'Per dos punts (pendent enter)'],
@@ -348,12 +339,54 @@ export const ACTIVITATS = Object.freeze({
                   : null,
         carrega: () => import('../recta/resolucio.js').then(m => m.ResolucioRC),
     }),
+    'equacions-segon-grau': Object.freeze({
+        tema: 'algebra',
+        nom: 'Equacions de 2n grau',
+        frase: 'Les incompletes pel camí curt i amb la fórmula; les completes, les per ordenar i les biquadrades, amb la fórmula.',
+        pagina: 'equacions-segon-grau.html',
+        nivells: Object.freeze([
+            [1, 'Incompletes sense b'],
+            [2, 'Incompletes sense c'],
+            [3, 'Completes'],
+            [4, 'Per ordenar'],
+            [5, 'Biquadrades'],
+        ]),
+        enllac: nivell =>
+            `equacions-segon-grau.html?tipus=${{ 1: 'incompletes', 2: 'incompletes', 3: 'completes', 4: 'ordenar', 5: 'biquadrades' }[nivell] || 'completes'}`,
+        carrega: () => import('../equacions-segon-grau/resolucio.js').then(m => m.ResolucioSG),
+    }),
+    'sistemes-equacions': Object.freeze({
+        tema: 'algebra',
+        nom: 'Sistemes d’equacions',
+        frase: 'Substitució i reducció, pas a pas, i el punt on es tallen les dues rectes.',
+        pagina: 'sistemes-equacions.html',
+        nivells: Object.freeze([
+            [1, 'Substitució'],
+            [2, 'Reducció'],
+            [3, 'Reducció multiplicant una equació'],
+        ]),
+        enllac: nivell => `sistemes-equacions.html?metode=${nivell === 1 ? 'substitucio' : 'reduccio'}`,
+        carrega: () => import('../sistemes-equacions/resolucio.js').then(m => m.ResolucioSE),
+    }),
+    'radicals': Object.freeze({
+        tema: 'nombres',
+        nom: 'Radicals',
+        frase: 'Extreure factors amb la descomposició del radicand; producte i quocient de radicals.',
+        pagina: 'radicals.html',
+        nivells: Object.freeze([
+            [1, 'Extreure factors'],
+            [2, 'Producte'],
+            [3, 'Quocient'],
+            [4, 'Amb coeficients'],
+        ]),
+        enllac: nivell => `radicals.html?repte=${nivell === 1 ? 'extreure' : 'producte'}`,
+        carrega: () => import('../radicals/resolucio.js').then(m => m.ResolucioRA),
+    }),
     'logaritmes': Object.freeze({
         tema: 'algebra',
         nom: 'Logaritmes',
         batxillerat: true,
         frase: 'La definició, les exponencials amb la mateixa base i les equacions logarítmiques.',
-        mots: 'logaritme exponencial equació logarítmica base propietats Batxillerat',
         pagina: 'logaritmes.html',
         nivells: Object.freeze([
             [1, 'La definició'],
@@ -369,7 +402,6 @@ export const ACTIVITATS = Object.freeze({
         tema: 'funcions',
         nom: 'La paràbola',
         frase: 'L’obertura, el vèrtex, la taula de valors al voltant del vèrtex i la simetria.',
-        mots: 'vèrtex funció quadràtica segon grau simetria taula de valors gràfica',
         pagina: 'parabola.html',
         nivells: Object.freeze([
             [1, 'a = ±1, dos talls'],
@@ -391,7 +423,6 @@ export const ACTIVITATS = Object.freeze({
         tema: 'estadistica',
         nom: 'Mitjana aritmètica',
         frase: 'La nota mitjana del trimestre i la nota final amb pesos: la taula s’omple, se suma i es divideix.',
-        mots: 'nota mitjana pesos ponderada estadística',
         pagina: 'mitjana.html',
         nivells: Object.freeze([
             [1, 'La nota mitjana del trimestre'],
@@ -408,7 +439,6 @@ export const ACTIVITATS = Object.freeze({
         tema: 'geometria',
         nom: 'Teorema de Pitàgores',
         frase: 'Les dades volen del triangle a la fórmula; després s’aïlla el costat que falta.',
-        mots: 'Pitàgores hipotenusa catet triangle rectangle arrel quadrada',
         pagina: 'triangle-rectangle.html',
         nivells: Object.freeze([
             [1, 'Troba la hipotenusa'],

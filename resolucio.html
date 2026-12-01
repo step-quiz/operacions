@@ -39,21 +39,17 @@
         </nav>
     </header>
 
-    <!-- El portal (sense activitat; decisió 39, el David, 01/12/2026): el cercador i els filtres dels blocs, les
-         últimes resolucions obertes i l'índex (una línia per activitat, per blocs i per ordre alfabètic); en mode
-         professor, la taula activitat × nivell en lloc de l'índex -->
+    <!-- El portal (sense activitat; decisions 39, 43 i 44, el David, 01/12/2026): els filtres de curs i de bloc, les
+         últimes resolucions obertes i l'índex (una bombolla per bloc, una línia per activitat, per ordre alfabètic, i
+         la secció de la PAU); en mode professor, la taula activitat × nivell en lloc de l'índex -->
     <main class="portal" id="portal" hidden>
         <div class="portal-eines">
-            <input type="search" id="cerca" class="cerca" autocomplete="off" spellcheck="false"
-                   placeholder="Què vols veure resolt? Equació, fracció, descompte, vèrtex…"
-                   aria-label="Cerca una resolució">
             <div class="filtres" id="filtres" role="group" aria-label="Bloc"></div>
         </div>
         <section class="recents" id="recents" aria-labelledby="recents-titol" hidden>
             <h2 id="recents-titol">Continua on ho vas deixar</h2>
             <div class="recents-llista" id="recents-llista"></div>
         </section>
-        <div class="resultats" id="resultats" aria-live="polite" hidden></div>
         <div class="index" id="index"></div>
         <div class="taula-professor" id="taula" hidden></div>
     </main>
