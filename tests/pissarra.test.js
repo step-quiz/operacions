@@ -843,29 +843,81 @@ function solucioLineal(text) {
                 !temes.includes(a.tema) ||
                 !a.nom ||
                 !a.frase ||
-                !a.exemple ||
+                !a.mots ||
                 // nivells amb nom o, en lloc seu, grups amb nom (els nivells, aleshores, els dona el procediment)
                 !a.nivells === !a.grups ||
                 !(a.nivells || a.grups).length ||
                 (a.nivells || a.grups).some(([, n]) => !n)
         );
         ok(
-            'cada activitat té tema (un bloc de TEMES), nom, frase, exemple i nivells (o grups) amb nom (el portal)',
+            'cada activitat té tema (un bloc de TEMES), nom, frase, sinònims (mots) i nivells (o grups) amb nom (el portal)',
             !mal.length,
             mal.map(([k]) => k).join(', ')
         );
-        const exemplesDolents = Object.entries(ACTIVITATS).filter(([, a]) => {
-            try {
-                katex.renderToString(a.exemple, { throwOnError: true });
-                return false;
-            } catch (e) {
-                return true;
-            }
-        });
         ok(
-            'KaTeX dibuixa l’exemple de cada targeta',
-            !exemplesDolents.length,
-            exemplesDolents.map(([k]) => k).join(', ')
+            'cada bloc de TEMES té un nom curt (el filtre del portal)',
+            TEMES.every(t => t.length === 3 && t[2])
+        );
+        // L'exercici de mostra de cada nivell (js/resolucio/mostra.js, decisió 38, C2): n'hi ha, KaTeX el dibuixa i
+        // surt sempre el mateix
+        const { mostraNivell } = await importa('js/resolucio/mostra.js');
+        const sense = [];
+        const dolentes = [];
+        let iguals = true;
+        for (const [nom, a] of Object.entries(ACTIVITATS)) {
+            if (!a.nivells) continue;
+            const procediment = await a.carrega();
+            for (const [v] of a.nivells) {
+                const m = mostraNivell(a, procediment, v);
+                if (!m || !(m.tex || m.text)) sense.push(`${nom} ${v}`);
+                else if (m.tex)
+                    try {
+                        katex.renderToString(m.tex, { throwOnError: true });
+                    } catch (e) {
+                        dolentes.push(`${nom} ${v}: ${m.tex}`);
+                    }
+                if (JSON.stringify(m) !== JSON.stringify(mostraNivell(a, procediment, v))) iguals = false;
+            }
+        }
+        ok('cada nivell té un exercici de mostra', !sense.length, sense.join(', '));
+        ok('KaTeX dibuixa cada mostra en TeX', !dolentes.length, dolentes.join('; '));
+        ok('la mostra d’un nivell és sempre la mateixa (llavor fixa)', iguals);
+        const mostraDe = async (k, v) => mostraNivell(ACTIVITATS[k], await ACTIVITATS[k].carrega(), v);
+        ok(
+            'la mostra de Prioritat no es talla als dos punts de dividir',
+            /\d : \d|:\s*\(/.test((await mostraDe('prioritat', 2)).text)
+        );
+        ok(
+            'les mostres pròpies: l’enunciat de percentatges, els punts de la recta, les notes, els costats',
+            /%/.test((await mostraDe('percentatges', 1)).text) &&
+                /^A\(/.test((await mostraDe('recta', 1)).tex) &&
+                /^Notes: /.test((await mostraDe('mitjana', 2)).text) &&
+                /hipotenusa/.test((await mostraDe('triangle-rectangle', 1)).text)
+        );
+
+        // El cercador del portal (js/resolucio/cerca.js, decisió 38, P4): el de la PAU
+        const { cercaResolucions, ressalta } = await importa('js/resolucio/cerca.js');
+        const troba = q => cercaResolucions(q, ACTIVITATS, TEMES).resultats;
+        const claus = q => troba(q).map(r => r.clau);
+        ok('sense accents: «pitagores» → Teorema de Pitàgores', claus('pitagores')[0] === 'triangle-rectangle');
+        ok('amb una falta: «hipotenussa» → Pitàgores', claus('hipotenussa').includes('triangle-rectangle'));
+        ok('pels sinònims: «descompte» → Percentatges', claus('descompte')[0] === 'percentatges');
+        ok(
+            'als nivells: «notacio cientifica» → Potències, nivells 5 i 7',
+            troba('notacio cientifica')
+                .find(r => r.clau === 'potencies')
+                ?.nivells.join() === '4,6'
+        );
+        ok('totes les paraules han de sortir: «equació vèrtex» no troba res', !troba('equació vèrtex').length);
+        ok(
+            'les paraules curtes, exactes: «mcm» no troba «mcd» per semblança',
+            !claus('mcm').includes('expressions-algebraiques')
+        );
+        eq('res, si no s’escriu res', troba('   ').length, 0);
+        eq(
+            'ressalta: escapa el text i marca la paraula trobada',
+            ressalta('Pitàgores <b>', ['pitagores']),
+            '<mark>Pitàgores</mark> &lt;b&gt;'
         );
         for (const [nom, a] of Object.entries(ACTIVITATS)) {
             const procediment = await a.carrega();

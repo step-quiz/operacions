@@ -2,11 +2,12 @@
 ============================================================================
 PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
 FITXER: css/resolucio.css
-ROL: L'estil de resolucio.html: el PORTAL (sense activitat: una targeta per
-     activitat, agrupades per bloc) i la pàgina de CADA RESOLUCIÓ (la pissarra,
-     el pas, el reproductor, el nivell i «Un altre exercici").
-     Al portal no hi ha subtítols de bloc: una sola graella de targetes, cadascuna
-     amb la classe tema-… del seu bloc (el David, 25/11/2026).
+ROL: L'estil de resolucio.html: el PORTAL (sense activitat; decisió 38, el
+     David, 01/12/2026: el cercador, els filtres, les últimes resolucions, l'índex
+     per blocs amb una línia per activitat i, en mode professor, la taula
+     activitat × nivell; el peu, al final) i la pàgina de CADA RESOLUCIÓ (la
+     pissarra, el pas, el reproductor, el nivell, «Un altre exercici» i «Nivell
+     següent →").
 ARQUITECTURA:
 - js/resolucio/resolucio.js posa a <body> la classe «portal» o «activitat», i a
   <html> la classe tema-… de l'activitat (css/temes.css): tota la pàgina d'una
@@ -502,6 +503,16 @@ body.activitat {
     font-weight: 600;
     color: var(--primary-dark);
 }
+/* El nom del nivell i, a sota, l'exercici de mostra (decisió 38, C2) */
+.nivell-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.nivell-mostra {
+    font-weight: 400;
+    white-space: nowrap;
+}
 .nivell-check {
     flex: none;
     width: 13px;
@@ -663,7 +674,9 @@ body.professor #pissarra .pis-escenari {
     font-size: 1.8em;
 }
 
-/* ── EL PORTAL (resolucio.html sense activitat) ─────────────────────────────── */
+/* ── EL PORTAL (resolucio.html sense activitat; decisió 38, el David, 01/12/2026) ─────────────────────────────
+   El cercador i els filtres dels blocs, les últimes resolucions i l'índex: un bloc per tema (amb el seu color i
+   el seu nom), una línia per activitat. En mode professor, la taula activitat × nivell. El peu, al final. */
 body.portal {
     background: var(--rpp-fons);
 }
@@ -674,192 +687,394 @@ body.portal {
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 18px;
     padding-top: 14px; /* poc espai a dalt: el títol ja és a la capçalera (el David, 25/11/2026) */
-    padding-bottom: calc(var(--peu-reserva) + 24px);
+    padding-bottom: 8px;
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.targetes {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-    gap: 16px;
+/* Al portal, el peu no flota: va al final de la pàgina (decisió 38, O1) */
+body.portal .peu {
+    position: static;
+    transform: none;
+    align-self: center;
+    margin: 12px 12px calc(14px + env(safe-area-inset-bottom, 0px));
 }
-.targeta {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
+.visualment-amagat {
+    position: absolute;
+    width: 1px;
+    height: 1px;
     overflow: hidden;
-    border: 1px solid var(--border-light);
-    border-radius: 14px;
-    background: var(--panel-bg);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-    transition:
-        box-shadow 0.2s,
-        transform 0.2s,
-        border-color 0.2s;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
 }
-.targeta:hover,
-.targeta:focus-within {
-    border-color: var(--primary);
-    box-shadow: 0 12px 28px -16px rgba(15, 23, 42, 0.4);
-    transform: translateY(-2px);
-}
-/* La fórmula d'exemple, sobre el fons de punts de la pissarra */
-.targeta-exemple {
-    min-height: 72px;
-    display: grid;
-    place-items: center;
-    padding: 20px 16px;
-    border-bottom: 1px solid var(--border-light);
-    background-color: var(--primary-light);
-    background-image: radial-gradient(rgba(15, 23, 42, 0.12) 1.1px, transparent 1.3px);
-    background-size: 22px 22px;
-    background-position: 11px 11px;
-    color: var(--primary-dark);
-    font-size: 1.05rem; /* més gran que la de 0,58rem (el David, 25/11/2026) */
-    overflow-x: auto;
-}
-/* Un esquema en lloc de la fórmula (Cilindres amb un full: el full i els dos cilindres) */
-.targeta-exemple svg {
-    display: block;
-    width: auto;
-    height: 92px;
-    max-width: 100%;
-    overflow: visible;
-}
-.esq-full {
-    fill: var(--panel-bg);
-    stroke: var(--text-main);
-    stroke-width: 1.2;
-}
-.esq-vora {
-    fill: none;
-    stroke: var(--text-main);
-    stroke-width: 1.2;
-}
-.esq-cos1,
-.esq-cos2 {
-    stroke: none;
-}
-.esq-cos1 {
-    fill: color-mix(in srgb, var(--primary) 18%, var(--panel-bg));
-}
-.esq-cos2 {
-    fill: color-mix(in srgb, #7c3aed 16%, var(--panel-bg));
-}
-/* el costat del full que fa la volta, del mateix color a la base (com a la figura de l'activitat) */
-.esq-c1,
-.esq-c2 {
-    fill: none;
-    stroke-width: 2.6;
-    stroke-linecap: round;
-}
-.esq-c1 {
-    stroke: var(--primary);
-}
-.esq-c2 {
-    stroke: #7c3aed;
-}
-.esq-fletxa {
-    fill: none;
-    stroke: var(--text-soft);
-    stroke-width: 1.3;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-.esq-text {
-    fill: var(--text-soft);
-    font-size: 9px;
-    font-family: inherit;
-}
-.targeta-cos {
-    flex: 1 1 auto;
+
+/* El cercador i els filtres */
+.portal-eines {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 14px 16px 14px;
 }
-.targeta h3 {
-    margin: 0;
-    font-size: 1.1rem;
-    line-height: 1.3;
+.cerca {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--border-heavy);
+    border-radius: 10px;
+    background: var(--panel-bg);
+    color: var(--text-main);
+    font: inherit;
+    font-size: 16px; /* 16 px: al mòbil, sense zoom en tocar-lo */
 }
-/* Tota la targeta és l'enllaç a la resolució (els xips dels nivells i «Copia l'enllaç» queden a sobre) */
-.targeta-enllac {
-    color: inherit;
-    text-decoration: none;
+.cerca:focus-visible {
+    outline: 3px solid var(--rpp);
+    outline-offset: 1px;
+    border-color: var(--rpp);
 }
-.targeta-enllac::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-}
-.targeta-enllac:focus-visible {
-    outline: none;
-}
-.targeta:has(.targeta-enllac:focus-visible) {
-    outline: 3px solid var(--primary);
-    outline-offset: 2px;
-}
-.targeta-frase {
-    margin: 0;
-    color: var(--text-soft);
-    font-size: 0.95rem;
-}
-.targeta-nivells {
+.filtres {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-top: auto;
 }
-.xip-nivell {
-    position: relative;
-    z-index: 1;
+.filtre {
+    padding: 4px 12px;
+    border: 1px solid var(--border-heavy);
+    border-radius: 999px;
+    background: var(--panel-bg);
+    color: var(--text-soft);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+.filtre:hover {
+    border-color: var(--rpp);
+    color: var(--rpp);
+}
+.filtre[aria-pressed='true'] {
+    border-color: var(--rpp);
+    background: var(--rpp);
+    color: #fff;
+    font-weight: 600;
+}
+.filtre:focus-visible {
+    outline-color: var(--rpp);
+}
+
+/* Continua on ho vas deixar */
+.recents {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.recents h2,
+.bloc-titol {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.recents h2 {
+    color: var(--text-soft);
+}
+.recents-llista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.recent {
+    display: inline-flex;
+    flex-direction: column;
+    min-width: 0;
+    max-width: 100%;
+    padding: 7px 12px;
+    border: 1px solid var(--border-light);
+    border-left: 4px solid var(--primary);
+    border-radius: 8px;
+    background: var(--panel-bg);
+    color: var(--text-main);
+    text-decoration: none;
+    font-size: 14px;
+    line-height: 1.3;
+}
+.recent span {
+    color: var(--text-soft);
+    font-size: 13px;
+}
+.recent:hover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+
+/* L'índex: tres columnes a l'ordinador, dues a la tauleta, una al mòbil */
+.index {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 22px 26px;
+    align-items: start;
+}
+.bloc {
+    min-width: 0;
+}
+.bloc-titol {
+    padding-bottom: 5px;
+    margin-bottom: 4px;
+    border-bottom: 2px solid var(--primary);
+    color: var(--primary);
+}
+.bloc-llista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.fila {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 2px 8px;
+    padding: 2px 2px 2px 8px;
+    border-radius: 8px;
+}
+.fila:hover {
+    background: var(--primary-light);
+}
+.fila-nom {
+    padding: 7px 0;
+    color: var(--text-main);
+    font-weight: 600;
+    text-decoration: none;
+}
+.fila-nom:hover {
+    color: var(--primary-dark);
+    text-decoration: underline;
+}
+.fila-quants {
+    color: var(--text-muted);
+    font-size: 13px;
+    white-space: nowrap;
+}
+.fila-obre {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+.fila-obre svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.2s;
+}
+.fila-obre[aria-expanded='true'] svg {
+    transform: rotate(90deg);
+}
+.fila-obre:hover {
+    background: var(--panel-bg);
+    color: var(--primary);
+}
+.fila-nivells {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 2px 0 8px;
+    list-style: none;
+}
+.fila-nivells a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0 8px;
+    padding: 5px 6px;
+    border-radius: 6px;
+    color: var(--text-main);
+    font-size: 14px;
+    text-decoration: none;
+}
+.fila-nivells a:hover {
+    background: var(--panel-bg);
+    box-shadow: inset 0 0 0 1px var(--primary);
+}
+.fila-num,
+.resultat-nivell b {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.fila-num {
+    grid-row: span 2;
+    align-self: start;
+}
+.fila-mostra,
+.nivell-mostra {
+    color: var(--text-soft);
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.fila-mostra:empty {
+    display: none;
+}
+
+/* Els resultats de la cerca */
+.resultats {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.resultats-resum {
+    margin: 0;
+    color: var(--text-soft);
+    font-size: 14px;
+}
+.resultat {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-light);
+    border-left: 4px solid var(--primary);
+    border-radius: 8px;
+    background: var(--panel-bg);
+}
+.resultat-nom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    color: var(--text-main);
+    font-weight: 600;
+    text-decoration: none;
+}
+.resultat-nom small {
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 400;
+}
+.resultat-nom:hover span {
+    color: var(--primary-dark);
+    text-decoration: underline;
+}
+.resultat-nivells {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.resultat-nivell {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     padding: 3px 10px 3px 4px;
     border: 1px solid var(--border-heavy);
     border-radius: 999px;
-    background: var(--panel-bg);
     color: var(--text-main);
     font-size: 13px;
     text-decoration: none;
 }
-.xip-nivell b {
-    display: inline-grid;
-    place-items: center;
-    min-width: 20px;
-    height: 20px;
-    border-radius: 999px;
+.resultat-nivell:hover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+.resultats mark {
+    background: #fde68a;
+    color: inherit;
+    border-radius: 2px;
+}
+
+/* La taula del mode professor */
+.taula-embolcall {
+    overflow-x: auto;
+}
+.taula {
+    width: auto;
+    max-width: 100%;
+    min-width: 560px;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    background: var(--panel-bg);
+    font-size: 14px;
+}
+.taula th,
+.taula td {
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--border-light);
+    text-align: left;
+}
+.taula thead th {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+.taula .taula-nivells {
+    text-align: center;
+}
+.taula-bloc th {
+    padding: 6px 10px;
     background: var(--primary-light);
     color: var(--primary-dark);
     font-size: 12px;
-    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
 }
-.xip-nivell:hover {
-    border-color: var(--primary);
+.taula tbody th[scope='row'] {
+    font-weight: 500;
+    white-space: nowrap;
+}
+.taula tbody th a {
+    color: var(--text-main);
+    text-decoration: none;
+}
+.taula tbody th a:hover {
+    color: var(--primary-dark);
+    text-decoration: underline;
+}
+.taula-cel {
+    width: 34px;
+    text-align: center;
+}
+.taula-cel a {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 26px;
+    border-radius: 6px;
     background: var(--primary-light);
-    box-shadow: inset 0 0 0 1px var(--primary);
+    color: var(--primary-dark);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
 }
-.targeta-peu {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding-top: 10px;
-    border-top: 1px dashed var(--border-light);
+.taula-cel a:hover,
+.taula-cel a:focus-visible {
+    background: var(--primary);
+    color: #fff;
 }
-.copia,
-.targeta-mira {
-    position: relative;
-    z-index: 1;
+.taula-copia {
+    text-align: right;
+    white-space: nowrap;
+}
+.taula-peu {
+    min-height: 1.5em;
+    margin: 6px 2px 0;
+    color: var(--text-soft);
+    font-size: 14px;
+}
+.copia {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 10px;
+    padding: 4px 9px;
     border: 1px solid var(--border-heavy);
     border-radius: 8px;
     background: var(--panel-bg);
@@ -868,28 +1083,44 @@ body.portal {
     font-size: 13px;
     cursor: pointer;
 }
-.targeta-mira {
-    font-weight: 600;
-    color: var(--primary);
-    text-decoration: none;
-}
 .copia svg {
     width: 14px;
     height: 14px;
 }
-.copia:hover,
-.targeta-mira:hover {
+.copia:hover {
     border-color: var(--primary);
     background: var(--primary-light);
     color: var(--primary-dark);
 }
+/* El botó «Mode professor» de la capçalera del portal */
+body.portal #mode-professor {
+    padding: 6px 12px;
+    border: 1px solid var(--border-heavy);
+    border-radius: 8px;
+    background: var(--panel-bg);
+    color: var(--text-soft);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+body.portal #mode-professor:hover,
+body.portal #mode-professor[aria-pressed='true'] {
+    border-color: var(--rpp);
+    color: var(--rpp);
+}
+body.portal #mode-professor[aria-pressed='true'] {
+    background: var(--rpp-suau);
+    font-weight: 600;
+}
+@media (max-width: 699px) {
+    body.portal #mode-professor {
+        padding: 5px 9px;
+        font-size: 13px;
+    }
+}
 @media (prefers-reduced-motion: reduce) {
-    .targeta,
+    .fila-obre svg,
     .nivell-boto > svg {
         transition: none;
-    }
-    .targeta:hover,
-    .targeta:focus-within {
-        transform: none;
     }
 }
