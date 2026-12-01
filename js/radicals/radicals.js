@@ -7,7 +7,7 @@
  * ============================================================================
  */
 
-import { MAX_INTENTS, TOTAL_OPERATIONS, TOTAL_SESSIONS } from '../config.js';
+import { MAX_INTENTS, TOTAL_OPERATIONS, TOTAL_SESSIONS, urlParams } from '../config.js';
 import { parseStrictInt, pick } from '../utils.js';
 import {
     state,
@@ -49,6 +49,7 @@ const els = {
     stepSchema: document.getElementById('step-schema'),
     stepFeedback: document.getElementById('step-feedback'),
     btnSubmitStep: document.getElementById('btn-submit-step'),
+    miraCom: document.getElementById('mira-com'), // «Mira com es resol» (resolucio.html, decisió 42)
 };
 
 // ============================================================
@@ -426,6 +427,15 @@ function buildLevel() {
         currentProblem = generateRepte2(state.currentOperation);
         renderRepte2Expr(currentProblem);
         currentSteps = buildStepsRepte2(currentProblem);
+    }
+
+    // «Mira com es resol»: extreure → nivell 1; producte → 2; quocient → 3; amb coeficients → 4
+    if (els.miraCom) {
+        const n =
+            selectedRepte === 1
+                ? 1
+                : { prod_simple: 2, quot_simple: 3, prod_coef: 4, quot_coef: 4 }[currentProblem.type] || 2;
+        els.miraCom.href = `resolucio.html?activitat=radicals&nivell=${n}`;
     }
 
     currentStepIdx = 0;
@@ -986,4 +996,7 @@ registerScreens(['selection-screen', 'game-screen', 'session-end-screen', 'final
 injectSharedHTML();
 validateConfig();
 initCustomKeyboard({ allowNegative: false }); // [CANVI 1] Activa listeners del teclat custom
-showScreen('selection-screen');
+// ?repte=extreure|producte (index.html, «Repte»; decisió 42): directament al repte, sense la pantalla de triar
+const repteUrl = { extreure: 1, producte: 2 }[urlParams.get('repte')];
+if (repteUrl) selectRepte(repteUrl);
+else showScreen('selection-screen');

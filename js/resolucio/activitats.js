@@ -56,7 +56,13 @@
  *   parabola.html?tipus=dibuixar&nivell=…; s'exporta com a ResolucioPA.
  *   Logaritmes (decisió 38, Batxillerat): nivells 1 la definició, 2 exponencials amb la mateixa base, 3 logarítmiques
  *   senzilles, 4 logarítmiques amb propietats; s'exporta com a ResolucioLG.
- *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN, ResolucioPT, ResolucioEA, ResolucioIN, ResolucioPE, ResolucioTR, ResolucioMI, ResolucioRC, ResolucioPA i ResolucioLG: els tests carreguen tots els mòduls en un mateix àmbit,
+ *   Equacions de 2n grau (decisió 40): nivells 1 sense b, 2 sense c, 3 completes, 4 per ordenar, 5 biquadrades;
+ *   s'exporta com a ResolucioSG.
+ *   Sistemes d'equacions (decisió 41): nivells 1 substitució, 2 reducció directa, 3 reducció multiplicant; «Ara
+ *   fes-ho tu» porta a sistemes-equacions.html?metode=…; s'exporta com a ResolucioSE.
+ *   Radicals (decisió 42): nivells 1 extreure factors, 2 producte, 3 quocient, 4 amb coeficients; «Ara fes-ho tu»
+ *   porta a radicals.html?repte=…; s'exporta com a ResolucioRA.
+ *   (Els noms ResolucioIQ, ResolucioCF, ResolucioFA, ResolucioMM, ResolucioEN, ResolucioPT, ResolucioEA, ResolucioIN, ResolucioPE, ResolucioTR, ResolucioMI, ResolucioRC, ResolucioPA, ResolucioLG, ResolucioSG, ResolucioSE i ResolucioRA: els tests carreguen tots els mòduls en un mateix àmbit,
  *   tests/harness.js, i les inequacions hi tenen al costat el Resolucio de les equacions.)
  * - No hi ha cap altra llista: index.html només hi enllaça (el botó «Resolució pas a pas» obre
  *   resolucio.html), i tests/check-repo.js comprova que cada clau té la seva pàgina i el seu
@@ -347,6 +353,52 @@ export const ACTIVITATS = Object.freeze({
                   ? { text: 'Una recta dibuixada a la quadrícula' }
                   : null,
         carrega: () => import('../recta/resolucio.js').then(m => m.ResolucioRC),
+    }),
+    'equacions-segon-grau': Object.freeze({
+        tema: 'algebra',
+        nom: 'Equacions de 2n grau',
+        frase: 'Les incompletes pel camí curt i amb la fórmula; les completes, les per ordenar i les biquadrades, amb la fórmula.',
+        mots: 'segon grau quadràtica fórmula discriminant incompleta completa biquadrada arrels solucions',
+        pagina: 'equacions-segon-grau.html',
+        nivells: Object.freeze([
+            [1, 'Incompletes sense b'],
+            [2, 'Incompletes sense c'],
+            [3, 'Completes'],
+            [4, 'Per ordenar'],
+            [5, 'Biquadrades'],
+        ]),
+        enllac: nivell =>
+            `equacions-segon-grau.html?tipus=${{ 1: 'incompletes', 2: 'incompletes', 3: 'completes', 4: 'ordenar', 5: 'biquadrades' }[nivell] || 'completes'}`,
+        carrega: () => import('../equacions-segon-grau/resolucio.js').then(m => m.ResolucioSG),
+    }),
+    'sistemes-equacions': Object.freeze({
+        tema: 'algebra',
+        nom: 'Sistemes d’equacions',
+        frase: 'Substitució i reducció, pas a pas, i el punt on es tallen les dues rectes.',
+        mots: 'sistema equacions lineals substitució reducció dues incògnites gràfica rectes punt de tall',
+        pagina: 'sistemes-equacions.html',
+        nivells: Object.freeze([
+            [1, 'Substitució'],
+            [2, 'Reducció'],
+            [3, 'Reducció multiplicant una equació'],
+        ]),
+        enllac: nivell => `sistemes-equacions.html?metode=${nivell === 1 ? 'substitucio' : 'reduccio'}`,
+        carrega: () => import('../sistemes-equacions/resolucio.js').then(m => m.ResolucioSE),
+    }),
+    'radicals': Object.freeze({
+        tema: 'nombres',
+        nom: 'Radicals',
+        frase: 'Extreure factors amb la descomposició del radicand; producte i quocient de radicals.',
+        mots: 'radical arrel quadrada extreure factors simplificar producte quocient descomposició factors primers',
+        pagina: 'radicals.html',
+        nivells: Object.freeze([
+            [1, 'Extreure factors'],
+            [2, 'Producte'],
+            [3, 'Quocient'],
+            [4, 'Amb coeficients'],
+        ]),
+        enllac: nivell => `radicals.html?repte=${nivell === 1 ? 'extreure' : 'producte'}`,
+        carrega: () => import('../radicals/resolucio.js').then(m => m.ResolucioRA),
     }),
     'logaritmes': Object.freeze({
         tema: 'algebra',
