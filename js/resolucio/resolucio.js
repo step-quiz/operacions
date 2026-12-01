@@ -41,8 +41,8 @@
  *   Els passos es passen amb les fletxes, l'espai o un comandament (Re Pàg / Av Pàg).
  * - El número de l'exercici (decisió 29, la C1 de la decisió 23): cada exercici nou té un número
  *   (js/resolucio/llavor.js) que sembra l'atzar del procediment i queda a l'adreça (&exercici=48213);
- *   amb el mateix número, el mateix exercici. «Copia l'enllaç d'aquest exercici» copia aquesta
- *   adreça (sense el mode professor), per passar-la als alumnes.
+ *   amb el mateix número, el mateix exercici: per passar-lo als alumnes, n'hi ha prou de copiar l'adreça
+ *   (el botó «Copia l'enllaç d'aquest exercici» es va treure, decisió 49).
  * DEPENDÈNCIES: pissarra.js, reproductor.js, activitats.js, pau.js, llavor.js, mostra.js (i el procediment de
  *      cada activitat). KaTeX el carrega la pàgina.
  * ============================================================================
@@ -645,7 +645,7 @@ async function inicia() {
     if (activitat.grups) $('nivell-etiqueta').textContent = 'Fórmula';
     // «Nivell següent →» (decisió 39, C1): el portal ja no mostra els nivells; a l'últim, s'amaga
     const botoSeguent = $('nivell-seguent');
-    if (activitat.grups) botoSeguent.textContent = 'Fórmula següent →';
+    if (activitat.grups) $('nivell-seguent-text').textContent = 'Fórmula següent';
     const posicio = () => nivells.findIndex(([v]) => v === nivell);
     botoSeguent.addEventListener('click', () => {
         const i = posicio();
@@ -693,13 +693,6 @@ async function inicia() {
     }
     unAltre.addEventListener('click', () => {
         if (!pissarra.ocupat) nouExercici();
-    });
-    const botoExercici = $('copia-exercici');
-    botoExercici.addEventListener('click', async () => {
-        const url = new URL(enllacExercici(), location.href).href;
-        const text = $('copia-exercici-text');
-        text.textContent = (await copia(url)) ? 'Copiat ✓' : url;
-        setTimeout(() => (text.textContent = "Copia l'enllaç d'aquest exercici"), 2500);
     });
 
     // Projectar (el mode professor, per al projector): la pissarra gran, sense les frases. En entrar-hi amb el botó,

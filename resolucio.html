@@ -86,11 +86,10 @@
                     Un altre exercici
                 </button>
                 <!-- El nivell següent (decisió 39, C1): al portal ja no hi ha els nivells; s'amaga a l'últim -->
-                <button type="button" class="accio accio-secundaria" id="nivell-seguent" hidden>Nivell següent →</button>
-                <!-- El número de l'exercici a l'adreça (js/resolucio/llavor.js): el mateix enllaç, el mateix exercici -->
-                <button type="button" class="accio accio-secundaria" id="copia-exercici" title="Copia l'enllaç d'aquest mateix exercici, per passar-lo als alumnes">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
-                    <span id="copia-exercici-text">Copia l'enllaç d'aquest exercici</span>
+                <!-- La fletxa, un SVG que s'avança una mica en passar-hi el ratolí (decisió 49) -->
+                <button type="button" class="accio accio-secundaria" id="nivell-seguent" hidden>
+                    <span id="nivell-seguent-text">Nivell següent</span>
+                    <svg class="fletxa-seguent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg>
                 </button>
             </div>
         </div>
