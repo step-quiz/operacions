@@ -3,7 +3,7 @@
 PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
 FITXER: css/resolucio.css
 ROL: L'estil de resolucio.html: el PORTAL (sense activitat; decisió 39, el
-     David, 01/12/2026: el cercador, els filtres, les últimes resolucions, l'índex
+     David, 01/12/2026: els filtres, les últimes resolucions, l'índex (decisió 44: sense cercador)
      per blocs amb una línia per activitat i, en mode professor, la taula
      activitat × nivell; el peu, al final) i la pàgina de CADA RESOLUCIÓ (la
      pissarra, el pas, el reproductor, el nivell, «Un altre exercici» i «Nivell
@@ -675,7 +675,7 @@ body.professor #pissarra .pis-escenari {
 }
 
 /* ── EL PORTAL (resolucio.html sense activitat; decisió 39, el David, 01/12/2026) ─────────────────────────────
-   El cercador i els filtres dels blocs, les últimes resolucions i l'índex: un bloc per tema (amb el seu color i
+   Els filtres, les últimes resolucions i l'índex: un bloc per tema, en una bombolla (amb el seu color i
    el seu nom), una línia per activitat. En mode professor, la taula activitat × nivell. El peu, al final. */
 body.portal {
     background: var(--rpp-fons);
@@ -709,26 +709,11 @@ body.portal .peu {
     white-space: nowrap;
 }
 
-/* El cercador i els filtres */
+/* Els filtres */
 .portal-eines {
     display: flex;
     flex-direction: column;
     gap: 10px;
-}
-.cerca {
-    width: 100%;
-    padding: 11px 14px;
-    border: 1px solid var(--border-heavy);
-    border-radius: 10px;
-    background: var(--panel-bg);
-    color: var(--text-main);
-    font: inherit;
-    font-size: 16px; /* 16 px: al mòbil, sense zoom en tocar-lo */
-}
-.cerca:focus-visible {
-    outline: 3px solid var(--rpp);
-    outline-offset: 1px;
-    border-color: var(--rpp);
 }
 .filtres {
     display: flex;
@@ -757,6 +742,42 @@ body.portal .peu {
 }
 .filtre:focus-visible {
     outline-color: var(--rpp);
+}
+
+/* Dos grups de filtres: el curs i el bloc (decisió 43) */
+.filtres-grup {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.filtres-grup + .filtres-grup {
+    padding-left: 12px;
+    border-left: 1px solid var(--border-heavy);
+}
+
+/* La secció «Batxillerat · PAU» de l'índex (decisió 43). Els blocs porten els colors dels blocs de Step Quiz
+   (tema-…): el vermell i el marró de la PAU són tons d'estat, que només surten de css/tokens.css */
+.index-seccio {
+    grid-column: 1 / -1;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-heavy);
+}
+.index-seccio h2 {
+    margin: 0;
+    color: var(--text-main);
+    font-size: 1.05rem;
+}
+.index-seccio p {
+    margin: 2px 0 0;
+    color: var(--text-soft);
+    font-size: 14px;
+}
+.fila-pau .fila-nom {
+    font-weight: 500;
+}
+.taula-pau {
+    color: var(--text-muted);
+    font-size: 12px;
 }
 
 /* Continua on ho vas deixar */
@@ -812,13 +833,20 @@ body.portal .peu {
     gap: 22px 26px;
     align-items: start;
 }
+/* Cada bloc, en una bombolla (decisió 44): fons blanc, vora i el color del bloc a dalt */
 .bloc {
     min-width: 0;
+    padding: 14px 14px 10px;
+    border: 1px solid var(--border-light);
+    border-top: 4px solid var(--primary);
+    border-radius: 14px;
+    background: var(--panel-bg);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
 .bloc-titol {
-    padding-bottom: 5px;
+    padding: 0 8px 8px;
     margin-bottom: 4px;
-    border-bottom: 2px solid var(--primary);
+    border-bottom: 1px solid var(--border-light);
     color: var(--primary);
 }
 .bloc-llista {
@@ -828,7 +856,7 @@ body.portal .peu {
 }
 .fila {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 2px 8px;
     padding: 2px 2px 2px 8px;
@@ -859,10 +887,9 @@ body.portal .peu {
     font-weight: 600;
     vertical-align: middle;
 }
-.fila-quants {
+.fila-extern {
     color: var(--text-muted);
     font-size: 13px;
-    white-space: nowrap;
 }
 .fila-obre {
     display: grid;
@@ -909,8 +936,7 @@ body.portal .peu {
     background: var(--panel-bg);
     box-shadow: inset 0 0 0 1px var(--primary);
 }
-.fila-num,
-.resultat-nivell b {
+.fila-num {
     display: inline-grid;
     place-items: center;
     min-width: 22px;
@@ -935,71 +961,6 @@ body.portal .peu {
 }
 .fila-mostra:empty {
     display: none;
-}
-
-/* Els resultats de la cerca */
-.resultats {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-.resultats-resum {
-    margin: 0;
-    color: var(--text-soft);
-    font-size: 14px;
-}
-.resultat {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 10px 14px;
-    border: 1px solid var(--border-light);
-    border-left: 4px solid var(--primary);
-    border-radius: 8px;
-    background: var(--panel-bg);
-}
-.resultat-nom {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 10px;
-    color: var(--text-main);
-    font-weight: 600;
-    text-decoration: none;
-}
-.resultat-nom small {
-    color: var(--text-muted);
-    font-size: 13px;
-    font-weight: 400;
-}
-.resultat-nom:hover span {
-    color: var(--primary-dark);
-    text-decoration: underline;
-}
-.resultat-nivells {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-.resultat-nivell {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 3px 10px 3px 4px;
-    border: 1px solid var(--border-heavy);
-    border-radius: 999px;
-    color: var(--text-main);
-    font-size: 13px;
-    text-decoration: none;
-}
-.resultat-nivell:hover {
-    border-color: var(--primary);
-    background: var(--primary-light);
-}
-.resultats mark {
-    background: var(--warning-border);
-    color: inherit;
-    border-radius: 2px;
 }
 
 /* La taula del mode professor */

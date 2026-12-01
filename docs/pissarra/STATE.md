@@ -1130,6 +1130,23 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     - Activity (A2): «Mira com es resol» (`#mira-com`).
     - Tests: `tests/radicals-pissarra.test.js` (2 000 exercises, with detail; the tree's leaves are prime and multiply to
       the radicand; the last row is c√b with b square-free). Next in stage 6: E4 `raons-trigonometria`.
+43. **The PAU procedures in the portal** (2026-12-01; David: «has d'enllaçar-les també des de l'índex»; dialog:
+    a separate section, links only, a course filter, new tab). `js/resolucio/pau.js` lists the 36 procedures of
+    `step-quiz/pau/procediments` (a copy of `DEMOS` in `pau/index.html`, with `mots` for the search) in their four
+    PAU blocks; the portal adds a «Batxillerat · PAU» section under the ESO index (one row per procedure,
+    alphabetical, «PAU ↗», `target="_blank"` to `https://pau.step-quiz.net/procediments/<file>`), a course filter
+    «Tots els cursos · ESO · Batxillerat» (Batxillerat = the PAU + `batxillerat: true` boards, i.e. Logaritmes),
+    PAU results in the search and PAU rows (copy button, no level cells) in the teacher table. The PAU colours (red,
+    brown) are status hues the repo reserves for `css/tokens.css`, so the blocks use the Step Quiz `tema-…`
+    colours of the matching filter (Àlgebra → algebra, Geometria → geometria, Anàlisi → funcions, Probabilitat →
+    estadistica). Tests: `tests/pissarra.test.js` §6 (registry), browser suite 7 (36 rows, links, filters, search,
+    teacher table).
+44. **Portal: no search, no «N nivells», one bubble per block** (2026-12-01; David, looking at the published
+    portal: «Elimina la finestra per buscar i qualsevol text de "N nivells"»; «cada categoria visqui en una mena de
+    bubble»). `js/resolucio/cerca.js` and the registry's `mots` (they only fed the search) are gone; the index
+    rows keep the name and the ▶ (PAU rows: the name and «↗»); every `.bloc` (ESO and PAU) is a white card with a
+    border, the block colour as a 4 px top border and a rounded corner. Tests: §6 without the search, browser
+    suite 7 (no `#cerca`, no «N nivells», bubbles).
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 
