@@ -11,6 +11,8 @@
 
 export const TEXTOS_RC = {
     element: 'Recta',
+    // L'enllaç a la resolució pas a pas (resolucio.html), sota el problema
+    enllac: 'Mira com es resol un problema com aquest ↗',
     problema: {
         llegir: 'Llegeix la recta de la quadrícula.',
         dibuixar: 'Dibuixa aquesta recta.',

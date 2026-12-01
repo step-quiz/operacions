@@ -974,6 +974,31 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     - Tests: `tests/mitjana-pissarra.test.js` (2 000 exercises; both means computed independently; table cells,
       every TeX row, the comparison; the table never changes its number of cells), browser suites (15 cards, the
       activity link). Next in the queue: A8 `recta` and `parabola` (two boards).
+36. **A8, first board done: «Resolució pas a pas» for `recta`** (2026-12-01; review artifact «Pissarra A8 · La recta i
+    la paràbola», https://claude.ai/artifact/LcGGo2JbRgw3PfefmRViyn, 14 points for both boards; R5 (detail) rejected;
+    C1/R2 settled in one dialog). `js/recta/resolucio.js`, exported as **`ResolucioRC`**. C3: the line first, the
+    parabola in its own PR (decision 37).
+    - **Levels (R1):** 1 the line through two points (integer slope), 2 the same with a fractional slope, 3 read the
+      line from the grid, 4 draw y = mx + n; «classificar» has no board (no computation). Lines from the activity's
+      generators; at levels 1–2, A is left of B and |Δx| ≥ 2 (the arrows and labels must not overlap).
+    - **Words (C1 + dialog, David):** «no fem servir cap propietat de triangles: tenim un quocient entre l'increment
+      de les imatges i l'increment de la variable independent». So **never «triangle del pendent»**: on the grid,
+      two keyed arrows from A, Δx (horizontal) and Δy (vertical), whose values fly into `m = Δy/Δx = 6/3`; the
+      caption «El pendent és el quocient entre l'increment de y i l'increment de x». Then (R2) the coordinate formula,
+      the same quotient (`m = (5 − (−1))/(2 − (−1)) = 6/3`), and simplifying. The portal card says «el pendent com a
+      quocient d'increments».
+    - **n (R3):** `y = 2x + n`, substitute A, multiply, isolate n as an equation, the equation (`final`). Then the
+      line on the grid and the point **Q(0, n)**, with David's sentence: on the y-axis x = 0, so y = m · 0 + n = n.
+      Level 3 starts from Q (n read there), then the increments from Q to the next integer point. Level 4: two rows
+      `x = 0 ⇒ y = …`, `x = a ⇒ y = …`, the points fly to the grid, the line (the grid row is `final`).
+    - **Grid:** a mutable history line (as the Pythagoras triangle): `svgQuadricula` got an `extra` parameter (SVG on
+      top of everything, for keyed arrows and labels) and `escalaQuadricula(limit, u)` (coordinates → pixels);
+      `resolucio.html` now loads `css/quadricula.css`. CSS: `.pis-rc-*`.
+    - Activity (C2): «Mira com es resol» under every question with a board (two points → level 1 or 2 by the activity
+      level; read → 3; draw → 4).
+    - Tests: `tests/recta-pissarra.test.js` (2 000 exercises; every TeX row evaluated with m, n, Δx, Δy and a point of
+      the line; no «triangle» in the captions; arrows, line and Q on the grid), browser suites (16 cards, the activity
+      link). Next: the parabola board (decision 37).
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 

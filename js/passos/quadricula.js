@@ -15,6 +15,9 @@
  *     paraboles  [{ a, b, c }] (y = ax² + bx + c)
  *     punts      [{ x, y, etiqueta?, classe? }]
  *     triangles  [{ x, y, dx, dy }]: el triangle del pendent, des de (x, y): avança dx i puja dy
+ *     extra      codi SVG que s'afegeix a sobre de tot (la resolució pas a pas hi posa
+ *                fletxes i etiquetes amb clau, data-k, que volen; decisió 36)
+ *   escalaQuadricula(limit, u) → { sx, sy }: de coordenades a píxels de l'SVG
  *
  * DEPENDÈNCIES: Cap.
  * ============================================================================
@@ -54,6 +57,12 @@ export function parabolaPerTresPunts([[x1, y1], [x2, y2], [x3, y3]]) {
     return { a, b, c };
 }
 
+/** De coordenades de la quadrícula a píxels de l'SVG (les mateixes que fa servir svgQuadricula). */
+export function escalaQuadricula(limit = 6, u = 26) {
+    const M = 0.7;
+    return { sx: x => r1((x + limit + M) * u), sy: y => r1((limit + M - y) * u) };
+}
+
 export function svgQuadricula({
     limit = 6,
     rectes = [],
@@ -62,6 +71,7 @@ export function svgQuadricula({
     triangles = [],
     interactiva = false,
     u = 26,
+    extra = '',
 } = {}) {
     const [L, M] = [limit, 0.7];
     const S = r1((2 * L + 2 * M) * u);
@@ -121,6 +131,7 @@ export function svgQuadricula({
             s += `<text class="jp-q-etiqueta" x="${ex}" y="${ey}"${esquerra ? ' text-anchor="end"' : ''}>${p.etiqueta}</text>`;
         }
     }
+    s += extra;
     if (interactiva) s += `<rect class="jp-q-fons" x="0" y="0" width="${S}" height="${S}"/>`;
     return `${s}</svg>`;
 }
