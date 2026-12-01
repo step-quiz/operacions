@@ -571,7 +571,7 @@ DEPENDÈNCIES: css/tokens.css, css/pissarra.css (--pis-cat, --pis-cat-fons).
     fill: currentColor;
 }
 
-/* Trigonometria (js/trigonometria/resolucio.js, decisió 47): els triangles del primer quadrant i el cercle unitat */
+/* Trigonometria (js/trigonometria/resolucio.js, decisió 49): els triangles del primer quadrant i el cercle unitat */
 .pis-escenari svg.pis-rt-fig {
     max-width: 100%;
     height: auto;

@@ -2,7 +2,7 @@
  * ============================================================================
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: tests/raons-trigonometria-pissarra.test.js
- * ROL: La «Resolució pas a pas» de «Trigonometria: valors exactes» (js/trigonometria/resolucio.js, decisió 47):
+ * ROL: La «Resolució pas a pas» de «Trigonometria: valors exactes» (js/trigonometria/resolucio.js, decisió 49):
  *      la bateria comuna (tests/pissarra-activitat.js) amb un model independent, les figures (els triangles i el
  *      cercle unitat), les frases que demana el David i l'activitat («no existeix», «Mira com es resol»).
  * ARQUITECTURA:

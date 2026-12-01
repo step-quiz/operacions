@@ -763,7 +763,7 @@ function engegaServidor() {
                 'resolucio.html?activitat=radicals&nivell=1'
             );
             await ra.close();
-            // Trigonometria (decisió 47): «Mira com es resol» del nivell de l'angle de la pregunta
+            // Trigonometria (decisió 49): «Mira com es resol» del nivell de l'angle de la pregunta
             const rt = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
             await rt.goto(BASE + '/raons-trigonometria.html?totaloperations=3');
             await rt.waitForFunction(() => /nivell=\d/.test(document.getElementById('mira-com').href));

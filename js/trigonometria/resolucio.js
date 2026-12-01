@@ -4,7 +4,7 @@
  * FITXER: js/trigonometria/resolucio.js
  * ROL: «Resolució pas a pas» de «Trigonometria: valors exactes» (escenari B,
  *      resolucio.html?activitat=raons-trigonometria). Decisions del David (01/12/2026, revisió «Pissarra E4 ·
- *      Trigonometria: valors exactes» i un diàleg; docs/pissarra/STATE.md decisió 47).
+ *      Trigonometria: valors exactes» i un diàleg; docs/pissarra/STATE.md decisió 49).
  * ARQUITECTURA:
  * - Mòdul PUR (sense DOM), exportat com a ResolucioRT. exercici(nivell): un generador propi amb els angles de
  *   l'activitat (raons-trigonometria.js, que els té dins del controlador). Nivells (N1, el David): 1 el primer

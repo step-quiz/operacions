@@ -1129,7 +1129,7 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
       extract. **Coefficients (P3):** coefficients and radicands apart, then extract.
     - Activity (A2): «Mira com es resol» (`#mira-com`).
     - Tests: `tests/radicals-pissarra.test.js` (2 000 exercises, with detail; the tree's leaves are prime and multiply to
-      the radicand; the last row is c√b with b square-free). Next in stage 6: E4 `raons-trigonometria` (decision 47).
+      the radicand; the last row is c√b with b square-free). Next in stage 6: E4 `raons-trigonometria` (decision 49).
 43. **The PAU procedures in the portal** (2026-12-01; David: «has d'enllaçar-les també des de l'índex»; dialog:
     a separate section, links only, a course filter, new tab). `js/resolucio/pau.js` lists the 36 procedures of
     `step-quiz/pau/procediments` (a copy of `DEMOS` in `pau/index.html`, with `mots` for the search) in their four
@@ -1163,7 +1163,17 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     (`encen` with delays 0.43 s, 1.01 s, 1.58 s; literal purple, since `var()` inside the keyframes painted the steps
     green in Chrome). Reduced motion: ball already on step 3, all steps lit. `logaritmes` loses `batxillerat: true`:
     it lives in ESO, without the badge (the field stays supported).
-47. **E4 done: «Resolució pas a pas» for `raons-trigonometria`** (stage 6; 2026-12-01; review artifact «Pissarra E4 ·
+47. **The ball was clipped at the top** (2026-12-01; David, with a screen recording). `.cap h1` has `overflow: hidden`
+    (ellipsis for long titles), which cut the ball above the staircase. On the portal the `h1` is `overflow: visible`
+    and the ellipsis moves to its text `span`.
+48. **A real parabola** (2026-12-01; David: «la pilota no segueix la típica trajectòria parabòlica»). Moving x and y
+    with one timing curve did not give a parabola. The ball is now `<g class="pas-x"><circle class="pas">`: the group
+    moves x at constant speed during each jump (`pilota-x`, linear), the circle moves y under gravity (`pilota-y`:
+    rises with the exact quadratic ease-out `cubic-bezier(0.333, 0.667, 0.667, 1)`, falls with the quadratic ease-in
+    `cubic-bezier(0.333, 0, 0.667, 0.333)`); segment times ∝ √(height): a 24-unit initial fall, jumps 8 above the step
+    (8 up, 18 down), final bounces of 5 and 2. Landings at 18.6 %, 45.4 % and 72.3 % of 2.4 s, so the steps light at
+    0.446 s, 1.09 s and 1.735 s. Checked by sampling the ball's centre every 25 ms.
+49. **E4 done: «Resolució pas a pas» for `raons-trigonometria`** (stage 6; 2026-12-01; review artifact «Pissarra E4 ·
     Trigonometria: valors exactes», 11 points, plus a dialog). `js/trigonometria/resolucio.js`, exported as
     **`ResolucioRT`**; portal row «Trigonometria: valors exactes» (tema geometria).
     - **Levels (N1, David: 3 levels, always comparing with the 1st quadrant):** 1 the first quadrant (30°, 45°, 60°),

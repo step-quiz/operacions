@@ -57,7 +57,7 @@
  *   senzilles, 4 logarítmiques amb propietats; s'exporta com a ResolucioLG.
  *   Equacions de 2n grau (decisió 40): nivells 1 sense b, 2 sense c, 3 completes, 4 per ordenar, 5 biquadrades;
  *   s'exporta com a ResolucioSG.
- *   Trigonometria: valors exactes (decisió 47): nivells 1 el primer quadrant, 2 els eixos, 3 els altres quadrants;
+ *   Trigonometria: valors exactes (decisió 49): nivells 1 el primer quadrant, 2 els eixos, 3 els altres quadrants;
  *   s'exporta com a ResolucioRT.
  *   Sistemes d'equacions (decisió 41): nivells 1 substitució, 2 reducció directa, 3 reducció multiplicant; «Ara
  *   fes-ho tu» porta a sistemes-equacions.html?metode=…; s'exporta com a ResolucioSE.
