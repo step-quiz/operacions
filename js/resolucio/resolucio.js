@@ -126,6 +126,8 @@ function portal() {
                 element('div', { class: 'targeta-cos' }, [
                     element('h3', {}, [
                         element('a', { class: 'targeta-enllac', href: enllacActivitat(k), text: a.nom }),
+                        // Les pissarres de Batxillerat porten una marca al costat del nom (decisió 38)
+                        ...(a.batxillerat ? [element('span', { class: 'targeta-batx', text: 'Batxillerat' })] : []),
                     ]),
                     element('p', { class: 'targeta-frase', text: a.frase }),
                     nivells,

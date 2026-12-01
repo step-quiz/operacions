@@ -803,6 +803,18 @@ body.portal {
     outline: 3px solid var(--primary);
     outline-offset: 2px;
 }
+/* La marca «Batxillerat» al costat del nom (decisió 38) */
+.targeta-batx {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--primary-light, #ede9fe);
+    color: var(--primary-dark, #4c1d95);
+    font-size: 0.72rem;
+    font-weight: 600;
+    vertical-align: middle;
+}
 .targeta-frase {
     margin: 0;
     color: var(--text-soft);

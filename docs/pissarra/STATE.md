@@ -1018,6 +1018,31 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     - Tests: `tests/parabola-pissarra.test.js` (1 800 exercises, with detail; vertex and table computed
       independently; the opening row; the whole table, then the symmetric colours; points, curve and V), browser
       suites (17 cards, the activity link). Next in the queue: A9 `logaritmes`.
+38. **A9 done: «Resolució pas a pas» for `logaritmes`** (Batxillerat; 2026-12-01; review artifact «Pissarra A9 ·
+    Logaritmes», https://claude.ai/artifact/LQKXYG2Jc5GwWu88o8CaUF, 12 points; P1–P3 (the properties: expand,
+    group, compute) postponed («Més endavant»), P6 (check button) rejected; N1, N3 and P6 settled in one dialog).
+    `js/logaritmes/resolucio.js`, exported as **`ResolucioLG`**.
+    - **Scope (dialog):** this board is the definition and the equations; the properties (compute log₂ 24 − log₂ 3,
+      expand, group) get a later board. **Levels:** 1 the definition (N2: log₂ 8, log₃ 1/9, log₄ 8, ln e²…), 2
+      exponential equations with the same base, 3 simple logarithmic equations, 4 logarithmic equations with
+      properties (N3, David: «m'interessen molt»: log₂(x + u) + log₂(x − d) = m, with the false solution). The
+      activity's canvi de variable, prendre logaritmes and irrational equations are not on this board.
+    - **Definition:** `log_b x`, then `x = b^k` (detail P5: `8 = 2 · 2 · 2`, or `1/9 = 1/3²` then `3⁻²`, or for a
+      base c^m both as powers of c and then `x = b^{j/m}`), then `log_b x = log_b b^k = k` (`final`).
+    - **Exponentials (P4):** `4^{x+1} = 8` → `(2²)^{x+1} = 2³` (detail P5: each number as a power of 2, «un exponent
+      negatiu vol dir l'invers») → `2^{2(x+1)} = 2³` (power of a power) → `2^{2x+2} = 2³` → `2x + 2 = 3` («les dues
+      potències són iguals i tenen la mateixa base: els exponents també ho són») → `2x = 1` → `x = 1/2`. No check.
+    - **Logarithmic (P6 + dialog: «pas fix a les logarítmiques»):** simple: definition, power, isolate, a check row
+      (`x = 3: 3x − 1 = 8 > 0 ✓`) and a final «Solució: x = …» row; with properties: one logarithm (the property in
+      the caption), definition, power, the quadratic, `x₁ = 7, x₂ = −3`, two check rows (the false one: an argument
+      ≤ 0, «no hi ha logaritme d'un nombre negatiu ni de zero»), «Solució».
+    - Batxillerat format (P7): more pieces per step, one property per step. **Portal (A1):** registry field
+      `batxillerat: true` → a «Batxillerat» chip next to the card's name (`.targeta-batx` in `css/resolucio.css`).
+    - Engine: `textPla` reads `\\log`, `\\ln`, `\\checkmark`, `\\big`, `\\Big`. Activity (A2): «Mira com es resol» for
+      the definition (1), same base (2), simple logarithmic (3) and with properties (4).
+    - Tests: `tests/logaritmes-pissarra.test.js` (2 000 exercises, with detail; an own evaluator with Math.log; the
+      solution computed independently; check rows and the two roots), browser suites (18 cards, the «Batxillerat»
+      chip, the activity link). Next in the queue: B4 «Troba l'error» (pilot `equacions`).
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 

@@ -705,6 +705,16 @@ function engegaServidor() {
                 'resolucio.html?activitat=parabola&nivell=2'
             );
             await pa.close();
+            // Logaritmes (decisió 38): ?tipus=definicio → «Mira com es resol» del nivell 1
+            const lg = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
+            await lg.goto(BASE + '/logaritmes.html?totaloperations=3&tipus=definicio');
+            await lg.waitForSelector('#jp-joc .jp-enllac');
+            eq(
+                'logaritmes, definició → «Mira com es resol» del nivell 1',
+                await lg.getAttribute('#jp-joc .jp-enllac', 'href'),
+                'resolucio.html?activitat=logaritmes&nivell=1'
+            );
+            await lg.close();
             // El número de l'exercici (decisió 29): a l'adreça; el mateix número, el mateix exercici (també en una
             // pàgina nova, després d'haver fet altres exercicis); «Copia l'enllaç d'aquest exercici» el copia
             for (const [act, nv] of [
@@ -859,6 +869,9 @@ function engegaServidor() {
                 // La paràbola: amb el detall de y_v (portàtil) i sense (mòbil)
                 ['parabola', 'portàtil', { width: 1366, height: 768 }, 1],
                 ['parabola', 'mòbil', { width: 375, height: 740 }, 2, false],
+                // Logaritmes (Batxillerat): exponencials amb el detall de les potències (portàtil) i amb propietats (mòbil)
+                ['logaritmes', 'portàtil', { width: 1366, height: 768 }, 2],
+                ['logaritmes', 'mòbil', { width: 375, height: 740 }, 4, false],
             ]) {
                 const nom = `${act}, ${lloc}`;
                 const p = await navegador.newPage({ viewport });
@@ -1007,7 +1020,11 @@ function engegaServidor() {
             eq(
                 'sense activitat, el portal té una targeta per activitat',
                 await p.$$eval('.targeta', ts => ts.length),
-                17
+                18
+            );
+            ok(
+                'la targeta dels logaritmes porta la marca «Batxillerat»',
+                await p.isVisible('.targeta:has(a[href="resolucio.html?activitat=logaritmes"]) .targeta-batx')
             );
             ok(
                 'cada targeta té la fórmula d’exemple dibuixada amb KaTeX (o l’esquema, a cilindres), els nivells, «Mira com es resol» i «Copia l’enllaç»',
@@ -1051,7 +1068,8 @@ function engegaServidor() {
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=triangle-rectangle"]')) &&
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=mitjana"]')) &&
                     (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=recta"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=parabola"]'))
+                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=parabola"]')) &&
+                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=logaritmes"]'))
             );
             await p.close();
         }
