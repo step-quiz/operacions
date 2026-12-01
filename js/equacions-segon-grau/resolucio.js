@@ -4,7 +4,7 @@
  * FITXER: js/equacions-segon-grau/resolucio.js
  * ROL: «Resolució pas a pas» d'«Equacions de 2n grau» (escenari B, resolucio.html?activitat=equacions-segon-grau).
  *      Decisions del David (01/12/2026, revisió «Pissarra E1 · Equacions de 2n grau» i un diàleg;
- *      docs/pissarra/STATE.md decisió 39).
+ *      docs/pissarra/STATE.md decisió 40).
  * ARQUITECTURA:
  * - Mòdul PUR (sense DOM), exportat com a ResolucioSG. exercici(nivell): les equacions de l'activitat
  *   (math-engine.js generaEquacioSG, nivells 1 i 2 de l'activitat barrejats). Nivells de la pissarra: 1 incompletes

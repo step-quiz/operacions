@@ -2,7 +2,7 @@
  * ============================================================================
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: tests/sistemes-equacions-pissarra.test.js
- * ROL: La «Resolució pas a pas» de «Sistemes d'equacions» (js/sistemes-equacions/resolucio.js, decisió 40): la
+ * ROL: La «Resolució pas a pas» de «Sistemes d'equacions» (js/sistemes-equacions/resolucio.js, decisió 41): la
  *      bateria comuna (tests/pissarra-activitat.js) amb un model independent, els generadors moguts a
  *      math-engine.js i l'enllaç de l'activitat.
  * ARQUITECTURA:

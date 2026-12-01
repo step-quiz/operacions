@@ -4,7 +4,7 @@
  * FITXER: js/sistemes-equacions/math-engine.js
  * ROL: Els generadors de «Sistemes d'equacions» (sistemes-equacions.html), mòdul pur: abans eren dins del
  *      controlador de la pàgina (sistemes-equacions.js), i s'hi han mogut tal qual perquè la resolució pas a pas
- *      (js/sistemes-equacions/resolucio.js, decisió 40) els pugui fer servir. L'activitat no canvia.
+ *      (js/sistemes-equacions/resolucio.js, decisió 41) els pugui fer servir. L'activitat no canvia.
  * ARQUITECTURA: cap DOM; l'atzar, a través de utils.js (les sessions fixes el poden sembrar).
  *   genRepte1(opIdx)  substitució: una lletra amb coeficient ±1 (isoEq, isoVar, isoCoef)
  *   genRepte2(opIdx)  reducció: 'direct' (coeficients oposats) o 'multiply' (una equació per factor)

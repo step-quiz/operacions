@@ -2,7 +2,7 @@
  * ============================================================================
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: tests/radicals-pissarra.test.js
- * ROL: La «Resolució pas a pas» de «Radicals» (js/radicals/resolucio.js, decisió 41): la bateria comuna
+ * ROL: La «Resolució pas a pas» de «Radicals» (js/radicals/resolucio.js, decisió 42): la bateria comuna
  *      (tests/pissarra-activitat.js) amb un model independent, l'arbre de factors del detall i l'activitat.
  * ARQUITECTURA:
  * - Model: el valor de cada exercici (√72, √6 · √12, 3√2 · 2√6…) es calcula aquí amb Math.sqrt. Cada fila TeX

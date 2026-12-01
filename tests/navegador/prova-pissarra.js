@@ -24,7 +24,9 @@
  *      subpassos al calaix, «Menys detall»), el nivell (el desplegable, també amb el
  *      teclat), «Un altre exercici» i «Ara fes-ho tu»; el peu flotant a la vista; a la
  *      tauleta, el botó «Pas següent» no es mou d'un pas a l'altre; sense activitat,
- *      el portal (una targeta per activitat, amb els nivells i «Copia l'enllaç»);
+ *      el portal (decisió 39: una línia per activitat, per blocs i per ordre alfabètic; els nivells
+ *      amb el seu exercici de mostra; el cercador, els filtres, les últimes resolucions i el mode
+ *      professor, amb la taula i «Copia l'enllaç»);
  *   8. si una animació falla, la cua del motor (encua) mostra el pas i continua;
  *   9. a l'inici del moviment, cada fantasma es dibuixa exactament damunt del seu
  *      original (a resolucio.html, també en obrir un detall, i els <text> d'un
@@ -487,7 +489,7 @@ function engegaServidor() {
                 'resolucio.html _blank'
             );
             const [nova] = await Promise.all([pagina.context().waitForEvent('page'), pagina.click('#btn-resolucio')]);
-            await nova.waitForSelector('.targeta', { timeout: 8000 });
+            await nova.waitForSelector('.fila', { timeout: 8000 });
             ok(
                 'la pestanya nova és el portal de les resolucions',
                 new URL(nova.url()).pathname.endsWith('/resolucio.html')
@@ -708,13 +710,18 @@ function engegaServidor() {
             // Logaritmes (decisió 38): ?tipus=basiques (mateixa base o logarítmica senzilla, totes dues amb pissarra)
             // → «Mira com es resol» del nivell 2 o 3 (?tipus=definicio també fa preguntes de forma, sense pissarra)
             const lg = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
-            await lg.goto(BASE + '/logaritmes.html?totaloperations=3&tipus=basiques');
-            await lg.waitForSelector('#jp-joc .jp-enllac');
-            ok(
-                'logaritmes, equacions bàsiques → «Mira com es resol» del nivell 2 o 3',
-                /^resolucio\.html\?activitat=logaritmes&nivell=[23]$/.test(
-                    await lg.getAttribute('#jp-joc .jp-enllac', 'href')
-                )
+            // Al tipus «definicio» només algunes preguntes tenen pissarra (la resta, p. ex. «Forma logarítmica de…», no
+            // porten l'enllaç): es torna a carregar fins que en surt una
+            for (let i = 0; i < 25; i++) {
+                await lg.goto(BASE + '/logaritmes.html?totaloperations=3&tipus=definicio');
+                await lg.waitForSelector('#jp-joc');
+                if (await lg.isVisible('#jp-joc .jp-enllac')) break;
+            }
+            await lg.waitForSelector('#jp-joc .jp-enllac', { timeout: 5000 });
+            eq(
+                'logaritmes, definició → «Mira com es resol» del nivell 1',
+                await lg.getAttribute('#jp-joc .jp-enllac', 'href'),
+                'resolucio.html?activitat=logaritmes&nivell=1'
             );
             await lg.close();
             // Equacions de 2n grau (decisió 39): ?tipus=completes → «Mira com es resol» del nivell 3
@@ -914,7 +921,8 @@ function engegaServidor() {
                 // l'activitat o, amb grups (Fórmules STEAM), les fórmules de la matèria triada
                 const visibles = () =>
                     p.$$eval('#nivells [role="option"]:not([hidden])', os =>
-                        os.map(o => [o.dataset.nivell, o.textContent.trim()])
+                        // el nom del nivell (sense el número ni l'exercici de mostra que porta a sota)
+                        os.map(o => [o.dataset.nivell, o.querySelector('.nivell-text > span').textContent.trim()])
                     );
                 // El que ha de fer el registre: quants nivells es veuen i on porta «Ara fes-ho tu»
                 const registre = (v, quants) =>
@@ -1030,63 +1038,132 @@ function engegaServidor() {
                 );
                 await t.close();
             }
-            const p = await navegador.newPage();
+            // «Nivell següent →» i l'exercici de mostra de cada nivell al desplegable (decisió 39, C1 i C2)
+            {
+                const r = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
+                await r.goto(BASE + '/resolucio.html?activitat=equacions&nivell=1');
+                await r.waitForFunction(
+                    () => window.resolucio && document.querySelectorAll('.nivell-mostra .katex').length === 3
+                );
+                ok('el desplegable del nivell porta un exercici de mostra a cada nivell', true);
+                await r.click('#nivell-seguent');
+                await r.waitForFunction(() => !window.resolucio.pissarra.ocupat);
+                eq('«Nivell següent →» passa al nivell 2', await r.textContent('#nivell-nom'), 'La x als dos costats');
+                await r.click('#nivell-seguent');
+                await r.waitForFunction(() => !window.resolucio.pissarra.ocupat);
+                ok('a l’últim nivell, «Nivell següent →» s’amaga', await r.isHidden('#nivell-seguent'));
+                ok('i l’adreça diu el nivell 3', new URL(r.url()).searchParams.get('nivell') === '3');
+                await r.close();
+            }
+            // El portal (decisió 39): el cercador, els filtres, l'índex (una línia per activitat, per blocs i per ordre
+            // alfabètic), els nivells amb el seu exercici de mostra, les últimes resolucions i el mode professor
+            const p = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
             await p.goto(BASE + '/resolucio.html');
-            eq(
-                'sense activitat, el portal té una targeta per activitat',
-                await p.$$eval('.targeta', ts => ts.length),
-                19
-            );
+            await p.evaluate(() => localStorage.removeItem('resolucio-mode-professor'));
+            await p.goto(BASE + '/resolucio.html');
+            eq('sense activitat, el portal té una línia per activitat', await p.$$eval('.fila', fs => fs.length), 19);
             ok(
-                'la targeta dels logaritmes porta la marca «Batxillerat»',
-                await p.isVisible('.targeta:has(a[href="resolucio.html?activitat=logaritmes"]) .targeta-batx')
-            );
-            ok(
-                'cada targeta té la fórmula d’exemple dibuixada amb KaTeX (o l’esquema, a cilindres), els nivells, «Mira com es resol» i «Copia l’enllaç»',
-                await p.$$eval('.targeta', ts =>
-                    ts.every(
-                        t =>
-                            t.querySelector('.targeta-exemple .katex, .targeta-exemple svg') &&
-                            t.querySelector('.xip-nivell') &&
-                            t.querySelector('.copia') &&
-                            t.querySelector('a.targeta-mira')
-                    )
-                )
-            );
-            eq(
-                'el xip del nivell 2 de les equacions hi porta directament',
-                await p.$$eval('.xip-nivell', xs =>
-                    xs.map(x => x.getAttribute('href')).find(h => h === 'resolucio.html?activitat=equacions&nivell=2')
-                ),
-                'resolucio.html?activitat=equacions&nivell=2'
+                'la línia dels logaritmes porta la marca «Batxillerat»',
+                await p.isVisible('.fila:has(a[href="resolucio.html?activitat=logaritmes"]) .marca-batx')
             );
             eq('al portal, la fletxa torna a l’índex', await p.getAttribute('#torna', 'href'), 'index.html');
             ok(
-                'a la targeta de Fórmules STEAM, un xip per matèria (Física, Química, Tecnologia)',
-                await p.isVisible('a.xip-nivell[href="resolucio.html?activitat=formules-steam&grup=quimica"]')
+                'cada activitat hi és, amb l’enllaç a la seva resolució',
+                await p.$$eval('a.fila-nom', (as, n) => as.length === n, 18)
             );
             ok(
-                'sense activitat, la pàgina diu quines en tenen',
-                (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=equacions"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=fraccions"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=prioritat"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=formules-steam"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=inequacions"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=cilindres"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=factoritzar"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=mcd-mcm"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=enters"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=potencies"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=expressions-algebraiques"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=identitats-notables"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=percentatges"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=triangle-rectangle"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=mitjana"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=recta"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=parabola"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=logaritmes"]')) &&
-                    (await p.isVisible('a.targeta-enllac[href="resolucio.html?activitat=equacions-segon-grau"]'))
+                'cap xip de nivell ni cap «Copia l’enllaç» a la vista de l’alumne',
+                (await p.$$eval('.fila-nivells', ls => ls.every(l => l.hidden))) && !(await p.isVisible('.copia'))
             );
+            eq(
+                'dins de cada bloc, per ordre alfabètic',
+                await p.$$eval('.bloc', bs =>
+                    bs.every(b => {
+                        const noms = [...b.querySelectorAll('.fila-nom')].map(a => a.textContent);
+                        return noms.join('|') === [...noms].sort((x, y) => x.localeCompare(y, 'ca')).join('|');
+                    })
+                ),
+                true
+            );
+            ok(
+                'el portal cap en una pantalla de portàtil (1366 × 768) amb poc scroll',
+                (await p.evaluate(() => document.documentElement.scrollHeight)) < 1100
+            );
+            await p.click('.fila-obre[aria-controls="nivells-equacions"]');
+            await p.waitForFunction(
+                () => document.querySelectorAll('#nivells-equacions .fila-mostra .katex').length === 3
+            );
+            ok('la fletxa desplega els nivells, cadascun amb el seu exercici de mostra (KaTeX)', true);
+            eq(
+                'el nivell 2 de les equacions hi porta directament',
+                await p.getAttribute('#nivells-equacions li:nth-child(2) a', 'href'),
+                'resolucio.html?activitat=equacions&nivell=2'
+            );
+            await p.click('.fila-obre[aria-controls="nivells-formules-steam"]');
+            ok(
+                'a Fórmules STEAM, una línia per matèria',
+                await p.isVisible(
+                    '#nivells-formules-steam a[href="resolucio.html?activitat=formules-steam&grup=quimica"]'
+                )
+            );
+            // El cercador: sense accents, amb faltes, i els nivells on surt la paraula
+            await p.fill('#cerca', 'notacio cientifica');
+            ok('mentre es cerca, l’índex s’amaga', await p.isHidden('#index'));
+            ok(
+                'cercar «notacio cientifica» troba Potències i el nivell 5',
+                await p.isVisible('#resultats a.resultat-nivell[href="resolucio.html?activitat=potencies&nivell=5"]')
+            );
+            await p.fill('#cerca', 'hipotenussa');
+            ok(
+                'amb una falta («hipotenussa»), troba Pitàgores',
+                await p.isVisible('#resultats a.resultat-nom[href="resolucio.html?activitat=triangle-rectangle"]')
+            );
+            await p.press('#cerca', 'Escape');
+            ok('Esc buida el cercador i torna l’índex', await p.isVisible('#index'));
+            // Els filtres
+            await p.click('.filtre[data-tema="funcions"]');
+            eq(
+                'el filtre «Funcions» només deixa el seu bloc',
+                await p.$$eval('.bloc', bs =>
+                    bs
+                        .filter(b => !b.hidden)
+                        .map(b => b.dataset.tema)
+                        .join()
+                ),
+                'funcions'
+            );
+            await p.click('.filtre[data-tema="totes"]');
+            // Les últimes resolucions: les desa la pàgina de cada resolució
+            await p.goto(BASE + '/resolucio.html?activitat=mcd-mcm&nivell=2');
+            await p.waitForFunction(() => window.resolucio);
+            await p.goto(BASE + '/resolucio.html');
+            eq(
+                '«Continua on ho vas deixar» porta a l’última resolució, amb el nivell',
+                await p.getAttribute('#recents-llista a.recent', 'href'),
+                'resolucio.html?activitat=mcd-mcm&nivell=2'
+            );
+            // El mode professor: la taula activitat × nivell i «Copia l'enllaç»; el navegador el recorda
+            await p.click('#mode-professor');
+            ok(
+                'en mode professor, la taula en lloc de l’índex',
+                (await p.isVisible('#taula .taula')) && (await p.isHidden('#index'))
+            );
+            eq(
+                'una fila per activitat, amb «Copia l’enllaç»',
+                await p.$$eval('#taula tbody tr .copia', bs => bs.length),
+                18
+            );
+            ok(
+                'cada número de la taula obre aquell nivell',
+                await p.isVisible('#taula a[href="resolucio.html?activitat=prioritat&nivell=8"]')
+            );
+            await p.reload();
+            ok('el navegador recorda el mode professor', await p.isVisible('#taula .taula'));
+            await p.click('#mode-professor');
+            ok('i se’n surt amb el mateix botó', await p.isVisible('#index'));
+            await p.goto(BASE + '/resolucio.html?professor=1');
+            ok('?professor=1 obre el portal en mode professor', await p.isVisible('#taula .taula'));
+            await p.evaluate(() => localStorage.clear());
             await p.close();
         }
 

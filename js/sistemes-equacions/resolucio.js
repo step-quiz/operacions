@@ -4,7 +4,7 @@
  * FITXER: js/sistemes-equacions/resolucio.js
  * ROL: «Resolució pas a pas» de «Sistemes d'equacions» (escenari B, resolucio.html?activitat=sistemes-equacions).
  *      Decisions del David (01/12/2026, revisió «Pissarra E2 · Sistemes d'equacions»; docs/pissarra/STATE.md
- *      decisió 40).
+ *      decisió 41).
  * ARQUITECTURA:
  * - Mòdul PUR (sense DOM), exportat com a ResolucioSE. exercici(nivell): els generadors de l'activitat
  *   (math-engine.js, on s'han mogut tal qual). Nivells: 1 substitució, 2 reducció directa (coeficients oposats),

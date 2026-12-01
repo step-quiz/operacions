@@ -2,7 +2,7 @@
  * ============================================================================
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: tests/equacions-segon-grau-pissarra.test.js
- * ROL: La «Resolució pas a pas» d'«Equacions de 2n grau» (js/equacions-segon-grau/resolucio.js, decisió 39): la
+ * ROL: La «Resolució pas a pas» d'«Equacions de 2n grau» (js/equacions-segon-grau/resolucio.js, decisió 40): la
  *      bateria comuna (tests/pissarra-activitat.js) amb un model independent i l'enllaç de l'activitat.
  * ARQUITECTURA:
  * - Model: les solucions es calculen aquí (fórmula amb nombres de coma flotant; a les biquadrades, primer les t i

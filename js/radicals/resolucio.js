@@ -3,7 +3,7 @@
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: js/radicals/resolucio.js
  * ROL: «Resolució pas a pas» de «Radicals» (escenari B, resolucio.html?activitat=radicals). Decisions del David
- *      (01/12/2026, revisió «Pissarra E3 · Radicals»; docs/pissarra/STATE.md decisió 41).
+ *      (01/12/2026, revisió «Pissarra E3 · Radicals»; docs/pissarra/STATE.md decisió 42).
  * ARQUITECTURA:
  * - Mòdul PUR (sense DOM), exportat com a ResolucioRA. exercici(nivell): un generador propi amb els mateixos rangs
  *   que l'activitat (radicals.js els té dins del controlador, amb DOM i amb estat). Nivells: 1 extreure factors

@@ -111,7 +111,10 @@ suite('1. Els nivells, l’activitat i la targeta');
         /resolucio\.html\?activitat=logaritmes&nivell=\$\{n\}/.test(act)
     );
     const reg = fs.readFileSync(path.join(ROOT, 'js/resolucio/activitats.js'), 'utf8');
-    ok('la targeta porta la marca «Batxillerat»', /'logaritmes': Object\.freeze\(\{[^}]*batxillerat: true/.test(reg));
+    ok(
+        'al portal, la seva línia porta la marca «Batxillerat»',
+        /'logaritmes': Object\.freeze\(\{[^}]*batxillerat: true/.test(reg)
+    );
 }
 
 suite('2. La pissarra de cada exercici (bateria comuna i model independent)');

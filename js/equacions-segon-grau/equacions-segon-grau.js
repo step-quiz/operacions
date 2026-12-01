@@ -28,7 +28,7 @@ iniciaJocPassos({
     element: TEXTOS_SG.element,
     generaPregunta({ nivell }) {
         const equacio = generaEquacioSG(pick(TIPUS_SG[OPCIO]), nivell);
-        // «Mira com es resol»: la pissarra del mateix tipus (decisió 39)
+        // «Mira com es resol»: la pissarra del mateix tipus (decisió 40)
         const n = { senseB: 1, senseC: 2, completa: 3, ordenar: 4, biquadrada: 5 }[equacio.tipus];
         return {
             ...equacio,
