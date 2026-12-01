@@ -112,12 +112,13 @@ suite('2. La pissarra de cada exercici (bateria comuna i model independent)');
     function veritat(fila, item) {
         const ex = item.ex;
         if (fila.startsWith('<table')) {
-            const xs = [...fila.matchAll(/<td[^>]*>(-?\d+)<\/td>/g)].map(m => Number(m[1]));
-            const ys = [...fila.matchAll(/data-k="[^"]*k(y\d)"[^>]*>(-?\d+)</g)];
+            const nombre = t => Number(t.replace('−', '-'));
+            const xs = [...fila.matchAll(/<td[^>]*>([−-]?\d+)<\/td>/g)].map(m => nombre(m[1]));
+            const ys = [...fila.matchAll(/data-k="[^"]*k(y\d)"[^>]*>([−-]?\d+)</g)];
             if (xs.join() !== ex.xs.join()) return `taula: les x ${xs}`;
             for (const [, id, y] of ys) {
                 const i = Number(id.slice(1));
-                if (f(ex, ex.xs[i]) !== Number(y)) return `taula: f(${ex.xs[i]}) ≠ ${y}`;
+                if (f(ex, ex.xs[i]) !== nombre(y)) return `taula: f(${ex.xs[i]}) ≠ ${y}`;
             }
             return '';
         }

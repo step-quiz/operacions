@@ -12,6 +12,8 @@
 
 export const TEXTOS_PA = {
     element: 'Paràbola',
+    // L'enllaç a la resolució pas a pas (resolucio.html), sota el problema
+    enllac: 'Mira com es resol un problema com aquest ↗',
     problema: {
         dibuixar: 'Dibuixa aquesta paràbola.',
         llegir: "Troba l'expressió de la paràbola de la quadrícula.",

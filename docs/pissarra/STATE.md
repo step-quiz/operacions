@@ -999,6 +999,25 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     - Tests: `tests/recta-pissarra.test.js` (2 000 exercises; every TeX row evaluated with m, n, Δx, Δy and a point of
       the line; no «triangle» in the captions; arrows, line and Q on the grid), browser suites (16 cards, the activity
       link). Next: the parabola board (decision 37).
+37. **A8, second board done: «Resolució pas a pas» for `parabola`** (2026-12-01; same review artifact as decision 36;
+    P6 (a separate y-intercept row) rejected; P4 settled in the dialog). `js/parabola/resolucio.js`, exported as
+    **`ResolucioPA`**.
+    - **Levels (P2):** the activity's three «dibuixar» levels (1: a = ±1 and two cuts; 2: also a = ±2 and a double
+      root; 3: also no cut); «llegir» has no board. The five table points must fit in the grid.
+    - **Path (P1, decision 23):** opening (`a = −1 < 0 ⇒ ∩`), x_v (`x_v = −b/(2a) = −(−6)/(2 · (−1))`, then the
+      value), y_v (the expression with x = x_v, then the value; P3 detail: powers and products first, «el menys de
+      davant del quadrat es queda»), the table of values, the grid. No quadratic formula (E1 will have its own board).
+    - **Table (P4 + dialog, David: «calcular-ho tot i llavors destacar que haguéssim pogut estalviar la part de
+      càlculs que per simetria ja sabíem»):** x_v − 2 … x_v + 2; the vertex y flies from y_v, then the other four,
+      one per step, each with its computation in the caption; then a step colouring each symmetric pair (`cami1`,
+      `cami0`, vertex `solucio`) with the sentence «amb la simetria, la meitat dels càlculs ens els haguéssim pogut
+      estalviar».
+    - **Grid (P5):** the five y values fly to keyed points, then the curve and V (accent), **without the axis of
+      symmetry** (David). Negative numbers in the table with a typographic minus.
+    - Engine: `textPla` reads `\cup`, `\cap`. CSS: `.pis-pa-*`. Activity (C2): «Mira com es resol» for «dibuixar».
+    - Tests: `tests/parabola-pissarra.test.js` (1 800 exercises, with detail; vertex and table computed
+      independently; the opening row; the whole table, then the symmetric colours; points, curve and V), browser
+      suites (17 cards, the activity link). Next in the queue: A9 `logaritmes`.
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 

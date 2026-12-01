@@ -470,3 +470,45 @@ DEPENDÈNCIES: css/tokens.css, css/pissarra.css (--pis-cat, --pis-cat-fons).
 .jp-q-punt.pis-rc-q {
     fill: var(--accent, #d97706);
 }
+
+/* La paràbola (js/parabola/resolucio.js, decisió 37): la taula de valors (les parelles simètriques del mateix color)
+   i la quadrícula, amb el vèrtex ressaltat */
+.pis-pa-taula {
+    border-collapse: collapse;
+    font-size: 0.8em;
+}
+.pis-pa-taula th,
+.pis-pa-taula td {
+    border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+    min-width: 2.6em;
+    padding: 0.2em 0.5em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.pis-pa-taula th {
+    background: color-mix(in srgb, var(--pis-cat) 12%, transparent);
+}
+.pis-pa-taula .pis-pa-vertex {
+    font-weight: 700;
+}
+.pis-pa-taula [data-marca] {
+    border-radius: 3px;
+    padding: 0 3px;
+}
+.pis-pa-taula [data-marca='cami0'] {
+    background: rgba(59, 130, 246, 0.22);
+}
+.pis-pa-taula [data-marca='cami1'] {
+    background: rgba(219, 39, 119, 0.18);
+}
+.pis-pa-taula [data-marca='solucio'] {
+    background: color-mix(in srgb, var(--pis-cat) 22%, transparent);
+    font-weight: 700;
+}
+.pis-escenari svg.pis-pa-q-svg {
+    width: min(100%, 18em);
+    height: auto;
+}
+.jp-q-punt.pis-pa-v {
+    fill: var(--accent, #d97706);
+}

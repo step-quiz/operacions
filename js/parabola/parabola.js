@@ -22,7 +22,11 @@ const OPCIO = Object.prototype.hasOwnProperty.call(TIPUS_PA, tipusUrl) ? tipusUr
 iniciaJocPassos({
     element: TEXTOS_PA.element,
     generaPregunta({ nivell, index, total }) {
-        return generaPreguntaPA(tipusPA(OPCIO, index, total), nivell);
+        const pregunta = generaPreguntaPA(tipusPA(OPCIO, index, total), nivell);
+        // «Mira com es resol»: la pissarra del mateix nivell, només per a «dibuixar» (decisió 37)
+        if (pregunta.tipus === 'dibuixar')
+            pregunta.enllac = { href: `resolucio.html?activitat=parabola&nivell=${nivell}`, text: TEXTOS_PA.enllac };
+        return pregunta;
     },
     diagnostica: diagnosticaPA,
 });
