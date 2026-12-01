@@ -764,7 +764,7 @@ function engegaServidor() {
             );
             await ra.close();
             // El número de l'exercici (decisió 29): a l'adreça; el mateix número, el mateix exercici (també en una
-            // pàgina nova, després d'haver fet altres exercicis); «Copia l'enllaç d'aquest exercici» el copia
+            // pàgina nova, després d'haver fet altres exercicis); sense el botó «Copia l'enllaç d'aquest exercici» (decisió 49)
             for (const [act, nv] of [
                 ['enters', 5],
                 ['potencies', 4],
@@ -787,14 +787,6 @@ function engegaServidor() {
                         JSON.stringify(window.resolucio.pissarra.passos.map(q => [q.text, q.files])),
                     ]);
                 const [n, adreca, g1] = await estat();
-                await pa.click('#copia-exercici');
-                // El porta-retalls és asíncron: s'espera que el botó canviï el text
-                await pa.waitForFunction(
-                    () =>
-                        document.querySelector('#copia-exercici-text').textContent !==
-                        "Copia l'enllaç d'aquest exercici"
-                );
-                const copiat = await pa.textContent('#copia-exercici-text');
                 const pb = await navegador.newPage({ viewport: { width: 375, height: 740 } });
                 await pb.goto(BASE + '/resolucio.html' + adreca);
                 await pb.waitForFunction(() => window.resolucio && window.resolucio.pissarra);
@@ -802,6 +794,7 @@ function engegaServidor() {
                     window.resolucio.numero(),
                     JSON.stringify(window.resolucio.pissarra.passos.map(q => [q.text, q.files])),
                 ]);
+                ok(`${act}: sense «Copia l'enllaç d'aquest exercici»`, !(await pa.$('#copia-exercici')));
                 ok(
                     `${act}: el número de l'exercici a l'adreça, i amb el mateix número el mateix exercici en una pàgina nova`,
                     /&exercici=\d+$/.test(adreca) && n === n2 && g1 === g2,
@@ -813,11 +806,6 @@ function engegaServidor() {
                         /&lletres=2&exercici=\d+$/.test(adreca) && /y/.test(JSON.parse(g1)[0][1].join('')),
                         adreca
                     );
-                ok(
-                    `${act}: «Copia l'enllaç d'aquest exercici» copia l'adreça amb el número`,
-                    copiat === 'Copiat ✓' || copiat.includes(`exercici=${n}`),
-                    copiat
-                );
                 await pa.close();
                 await pb.close();
             }
@@ -1083,7 +1071,7 @@ function engegaServidor() {
                 ok('el desplegable del nivell porta un exercici de mostra a cada nivell', true);
                 await r.click('#nivell-seguent');
                 await r.waitForFunction(() => !window.resolucio.pissarra.ocupat);
-                eq('«Nivell següent →» passa al nivell 2', await r.textContent('#nivell-nom'), 'La x als dos costats');
+                eq('«Nivell següent» passa al nivell 2', await r.textContent('#nivell-nom'), 'La x als dos costats');
                 await r.click('#nivell-seguent');
                 await r.waitForFunction(() => !window.resolucio.pissarra.ocupat);
                 ok('a l’últim nivell, «Nivell següent →» s’amaga', await r.isHidden('#nivell-seguent'));

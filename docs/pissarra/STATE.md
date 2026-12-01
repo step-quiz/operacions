@@ -1173,6 +1173,10 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     `cubic-bezier(0.333, 0, 0.667, 0.333)`); segment times ∝ √(height): a 24-unit initial fall, jumps 8 above the step
     (8 up, 18 down), final bounces of 5 and 2. Landings at 18.6 %, 45.4 % and 72.3 % of 2.4 s, so the steps light at
     0.446 s, 1.09 s and 1.735 s. Checked by sampling the ball's centre every 25 ms.
+49. **No «Copia l'enllaç d'aquest exercici»; a nicer «Nivell següent» arrow** (2026-12-01; David). The button and its
+    handler are removed everywhere (the exercise number stays in the address, `&exercici=…`, so copying the address
+    is enough; decision 29 otherwise unchanged). «Nivell següent» / «Fórmula següent» now has an SVG arrow (shaft and
+    head, stroke 2.4, round caps) that moves 3 px right on hover/focus.
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 

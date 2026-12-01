@@ -550,7 +550,7 @@ body.activitat {
     border-color: var(--primary-hover);
     box-shadow: 0 0 0 3px var(--primary-light);
 }
-/* «Copia l'enllaç d'aquest exercici» (decisió 29): la segona acció, només amb el contorn */
+/* «Nivell següent» (decisió 39): la segona acció, només amb el contorn */
 .accio-secundaria {
     background: transparent;
     color: var(--primary);
@@ -1293,4 +1293,21 @@ body.portal .titol-escala {
 #seccio-eso,
 #seccio-batx {
     scroll-margin-top: 64px;
+}
+
+/* La fletxa de «Nivell següent» (decisió 49): un SVG, que s'avança una mica en passar-hi el ratolí */
+.fletxa-seguent {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    transition: transform 0.2s;
+}
+#nivell-seguent:hover .fletxa-seguent,
+#nivell-seguent:focus-visible .fletxa-seguent {
+    transform: translateX(3px);
+}
+@media (prefers-reduced-motion: reduce) {
+    .fletxa-seguent {
+        transition: none;
+    }
 }
