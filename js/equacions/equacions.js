@@ -69,6 +69,7 @@ const els = {
     resolutionPanel: document.getElementById('resolution-panel'),
     stepCounter: document.getElementById('step-counter'),
     stepInstruction: document.getElementById('step-instruction'),
+    diagnosi: document.getElementById('step-diagnosi'),
     stepValue: document.getElementById('step-value'),
     valueInput: null, // es crea dinàmicament a renderStepHint
     btnSubmitVal: document.getElementById('btn-submit-val'),
@@ -131,7 +132,7 @@ function actualitzaMiraCom() {
     if (!els.miraCom) return;
     const triat = typeof state.currentDifficulty === 'number' ? state.currentDifficulty : 0;
     const nivell =
-        triat >= 1 && triat <= 3
+        triat >= 1 && triat <= 5
             ? triat
             : Math.min(3, 1 + Math.floor((3 * state.currentOperation) / Math.max(1, TOTAL_OPERATIONS)));
     els.miraCom.href = `resolucio.html?activitat=equacions&nivell=${nivell}`;
@@ -202,8 +203,13 @@ function renderStepHint(step) {
     const inX = { k: '_input_x', html: Q };
     const inN = { k: '_input_n', html: Q };
     let leftTokens, rightTokens;
+    // Els passos que porten la seva línia (treure el denominador, decisió 54): {k:'_in'} és la casella
+    const ambCasella = arr => arr.map(t => (t.k === '_in' ? inN : t));
 
-    if (step.type === 'distribute_left') {
+    if (step.hintLeft) {
+        leftTokens = ambCasella(step.hintLeft);
+        rightTokens = ambCasella(step.hintRight);
+    } else if (step.type === 'distribute_left') {
         // Substituïm el parèntesi per: coef·x + [input]
         leftTokens = step.dispLeftBefore.slice();
         leftTokens.splice(step.distIdx, 1, xT(step.distOuter), inN);
@@ -337,6 +343,9 @@ function checkValue() {
 
     // CORRECCIÓ: Comparem amb step.answer (on tens guardada la solució numèrica)
     if (userAnswer !== step.answer) {
+        // Un error típic (treure el denominador): un missatge que orienta, sense dir la resposta
+        const diagnosi = (step.errors || []).find(([v]) => v === userAnswer);
+        if (els.diagnosi) els.diagnosi.textContent = diagnosi ? diagnosi[1] : '';
         els.btnSubmitVal.classList.add('error-shake');
         setTimeout(() => els.btnSubmitVal.classList.remove('error-shake'), 200);
 
@@ -373,7 +382,11 @@ function advanceStep() {
     const step = steps[currentStepIndex];
 
     const isFinal = currentStepIndex === steps.length - 1;
-    addEquationToHistory(step.dispLeftAfter, step.dispRightAfter, isFinal ? 'eq-solved' : 'eq-latest');
+    // Treure el denominador: la línia nova s'escriu quan ja s'han multiplicat tots els termes
+    const seguent = steps[currentStepIndex + 1];
+    const parcial = step.type === 'clear_den' && seguent && seguent.type === 'clear_den';
+    if (!parcial) addEquationToHistory(step.dispLeftAfter, step.dispRightAfter, isFinal ? 'eq-solved' : 'eq-latest');
+    if (els.diagnosi) els.diagnosi.textContent = '';
 
     els.stepValue.classList.remove('active');
     if (els.valueInput) els.valueInput.value = '';

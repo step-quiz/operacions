@@ -1110,9 +1110,15 @@ function engegaServidor() {
             {
                 const r = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
                 await r.goto(BASE + '/resolucio.html?activitat=equacions&nivell=1');
-                await r.waitForFunction(
-                    () => window.resolucio && document.querySelectorAll('.nivell-mostra .katex').length === 3
-                );
+                // tants exercicis de mostra com nivells té Equacions al registre (5 des de la decisió 54)
+                await r.waitForFunction(async () => {
+                    const { ACTIVITATS } = await import('/js/resolucio/activitats.js');
+                    return (
+                        window.resolucio &&
+                        document.querySelectorAll('.nivell-mostra .katex').length ===
+                            ACTIVITATS.equacions.nivells.length
+                    );
+                });
                 ok('el desplegable del nivell porta un exercici de mostra a cada nivell', true);
                 // Decisió 50: sense «Nivell següent» (comentat), la velocitat amb un símbol, el nivell a dalt i
                 // «Vull més detall» a la pissarra
@@ -1196,9 +1202,14 @@ function engegaServidor() {
                 (await p.evaluate(() => document.querySelector('.index-seccio').getBoundingClientRect().top)) < 800
             );
             await p.click('.fila-obre[aria-controls="nivells-equacions"]');
-            await p.waitForFunction(
-                () => document.querySelectorAll('#nivells-equacions .fila-mostra .katex').length === 3
-            );
+            // un exercici de mostra per nivell (Equacions en té 5 des de la decisió 54)
+            await p.waitForFunction(async () => {
+                const { ACTIVITATS } = await import('/js/resolucio/activitats.js');
+                return (
+                    document.querySelectorAll('#nivells-equacions .fila-mostra .katex').length ===
+                    ACTIVITATS.equacions.nivells.length
+                );
+            });
             ok('la fletxa desplega els nivells, cadascun amb el seu exercici de mostra (KaTeX)', true);
             eq(
                 'el nivell 2 de les equacions hi porta directament',
