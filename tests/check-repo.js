@@ -367,7 +367,6 @@ suite('6. Colors comuns (css/tokens.css)');
         'arbre.html',
         's.html',
         'setup_vocabulari.html',
-        'pissarra-demo.html',
         'resolucio.html',
         'area-perimetre-tutorial.html',
         'recta-numerica-tutorial.html',
@@ -711,6 +710,31 @@ suite('9. «Resolució pas a pas» (resolucio.html, l’escenari B)');
         'no hi ha cap altra llista de les activitats amb resolució (js/pissarra/mode.js ja no hi és)',
         !exists('js/pissarra/mode.js')
     );
+    // Una clau repetida en un objecte de JS no dona cap error: la segona tapa la primera sense avisar
+    const repetides = llista => llista.filter((k, i) => llista.indexOf(k) !== i);
+    ok(
+        'cap activitat no és dues vegades a js/resolucio/activitats.js',
+        !repetides(registrades).length,
+        repetides(registrades).join(', ')
+    );
+    const pau = exists('js/resolucio/pau.js') ? read('js/resolucio/pau.js') : '';
+    const clausPau = [...pau.matchAll(/^ {4}'([\w-]+)': p\(/gm)].map(m => m[1]);
+    ok(
+        'cap procediment no és dues vegades a js/resolucio/pau.js',
+        !repetides(clausPau).length,
+        repetides(clausPau).join(', ')
+    );
+    const pauMalFets = [...pau.matchAll(/^ {4}'([\w-]+)': p\((?!'[a-z]+', '[^'\n]+'\),$)/gm)].map(m => m[1]);
+    ok(
+        "cada procediment de js/resolucio/pau.js és p('bloc', 'nom'), en una línia i sense res més (decisió 44: sense paraules de cerca)",
+        !pauMalFets.length,
+        pauMalFets.join(', ')
+    );
+    // La demo del motor és un banc de proves, no una pàgina del web (decisió 54, O1)
+    ok(
+        'pissarra-demo.html no és a l’arrel del web (és tests/navegador/pissarra-demo.html)',
+        !exists('pissarra-demo.html') && exists('tests/navegador/pissarra-demo.html')
+    );
 
     // Cap fitxer de la pissarra fa servir Math.random (les sessions fixes no canvien)
     const senseComentaris = f =>
@@ -921,7 +945,6 @@ suite('12. Teclat numèric (js/teclat.js), caseta i css/chromebook.css');
         'analitzador-stepquiz.html',
         'arbre.html',
         's.html',
-        'pissarra-demo.html',
         'googled9af5cf2562dfba3.html',
     ]);
     const senseChromebook = htmlFiles.filter(

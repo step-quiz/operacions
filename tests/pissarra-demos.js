@@ -1,14 +1,15 @@
 /**
  * ============================================================================
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
- * FITXER: js/pissarra/demo.js
- * ROL: Cinc guions de mostra de la «Resolució pas a pas» (pàgina
- *      pissarra-demo.html): una expressió amb prioritat d'operacions, una
+ * FITXER: tests/pissarra-demos.js
+ * ROL: Cinc guions de mostra del motor de la «Resolució pas a pas» (dades de prova: els fan servir
+ *      tests/pissarra.test.js i el banc de proves tests/navegador/pissarra-demo.html; fins al
+ *      01/12/2026 eren js/pissarra/demo.js, decisió 54, O1): una expressió amb prioritat d'operacions, una
  *      equació de primer grau, una suma de fraccions, el teorema de Pitàgores
  *      (on les lletres i els nombres volen del triangle, un esquema SVG, a la
  *      fórmula) i una equació amb parèntesis amb el detall a demanda (el 2 de
- *      fora es reparteix als dos termes). Serveixen per veure la pissarra
- *      funcionant i de model per als procediments de les activitats.
+ *      fora es reparteix als dos termes). Serveixen per provar el motor i
+ *      de model per als procediments de les activitats.
  * ARQUITECTURA:
  * - Mòdul PUR: cada demo és { id, nom, files, passos(opcions), detall? } i
  *   passos({ oberts }) torna la llista de passos (formules.js guio()), amb els
@@ -18,10 +19,10 @@
  * - Una idea per pas; el text diu què es fa i per què, en segona persona.
  * - Cada pas escriu una línia nova a sota i les d'abans queden escrites (formules.js historial()):
  *   els símbols que canvien baixen volant de la línia d'abans a la nova.
- * DEPENDÈNCIES: formules.js.
+ * DEPENDÈNCIES: js/pissarra/formules.js.
  * ============================================================================
  */
-import { guio, linies, historial, P, grup, fraccio } from './formules.js';
+import { guio, linies, historial, P, grup, fraccio } from '../js/pissarra/formules.js';
 
 /** 3 + 4 · 2: primer la multiplicació, després la suma. */
 function passosPrioritat() {

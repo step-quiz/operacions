@@ -25,6 +25,8 @@ export const Renderer = (() => {
     //   { k:'p', c, n }           → c·(x + n)
     //   { k:'_input_x', html }    → [input]·x  (placeholder per a un coeficient)
     //   { k:'_input_n', html }    → [input]    (placeholder per a una constant)
+    //   { k:'f', s, a, b, d }     → s·(a·x + b)/d, una fracció apilada (nivells 4 i 5)
+    //   { k:'_prod', d, v, x }    → «d · v» en gris: un terme que encara s'ha de multiplicar pel denominador
 
     function renderOneToken(t) {
         if (t.k === 'x') {
@@ -51,6 +53,27 @@ export const Renderer = (() => {
         }
         if (t.k === '_input_n') {
             return { html: t.html, isNegative: false };
+        }
+        if (t.k === 'f') {
+            const num = renderTerms(
+                t.b === 0
+                    ? [{ k: 'x', c: t.a }]
+                    : [
+                          { k: 'x', c: t.a },
+                          { k: 'n', v: t.b },
+                      ]
+            );
+            return {
+                html: `<span class="eq-frac"><span class="eq-num">${num}</span><span class="eq-den">${t.d}</span></span>`,
+                isNegative: t.s < 0,
+            };
+        }
+        if (t.k === '_prod') {
+            // «4 · (−8)»: el terme amb el seu signe, entre parèntesis si és negatiu (com a la pregunta del pas)
+            const v = Math.abs(t.v);
+            const cos = t.x ? (v === 1 ? '' : v) + '<span class="eq-var">x</span>' : String(v);
+            const terme = t.v < 0 ? `(−${cos})` : cos;
+            return { html: `<span class="eq-prod">${t.d} · ${terme}</span>`, isNegative: false };
         }
         return { html: '?', isNegative: false };
     }

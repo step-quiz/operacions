@@ -1,18 +1,20 @@
 /**
  * ============================================================================
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
- * FITXER: js/pissarra/demo-pagina.js
- * ROL: Controlador de pissarra-demo.html: uns botons trien un dels guions de
- *      demo.js, que es mostra a la pissarra amb el seu reproductor.
+ * FITXER: tests/navegador/pissarra-demo.js
+ * ROL: Controlador de tests/navegador/pissarra-demo.html, el banc de proves del motor de la
+ *      «Resolució pas a pas» per a tests/navegador/prova-pissarra.js (no és una pàgina del web: fins
+ *      al 01/12/2026 era pissarra-demo.html, a l'arrel; decisió 54, O1). Uns botons trien un dels guions
+ *      de tests/pissarra-demos.js, que es mostra a la pissarra amb el seu reproductor.
  *      La demo triada queda a l'adreça (?demo=equacio) per poder-la enllaçar.
  *      Si la demo té detall a demanda, el reproductor hi posa «Vull més detall»
  *      als passos que en tenen (i «Menys detall» per plegar-lo).
- * DEPENDÈNCIES: pissarra.js, reproductor.js, demo.js. KaTeX el carrega la pàgina.
+ * DEPENDÈNCIES: js/pissarra/pissarra.js, js/pissarra/reproductor.js, tests/pissarra-demos.js. KaTeX el carrega la pàgina.
  * ============================================================================
  */
-import { creaPissarra, element } from './pissarra.js';
-import { creaReproductor } from './reproductor.js';
-import { DEMOS } from './demo.js';
+import { creaPissarra, element } from '../../js/pissarra/pissarra.js';
+import { creaReproductor } from '../../js/pissarra/reproductor.js';
+import { DEMOS } from '../pissarra-demos.js';
 
 const zona = document.getElementById('demo');
 const botons = document.getElementById('demos');

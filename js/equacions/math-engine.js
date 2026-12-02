@@ -7,9 +7,11 @@
  * ARQUITECTURA:
  * - Una equació és { leftA, leftB, rightC, rightD, xSol, dispLeft, dispRight,
  *   swapInitial }: la forma canònica lA·x + lB = rC·x + rD (x a l'esquerra) i
- *   els termes que es veuen. Termes: {k:'x', c} (c·x), {k:'n', v} (v) i
- *   {k:'p', c, n} (c·(x + n)).
- * - determineSteps(eq): els passos, en ordre (distributiva, sumar termes de cada
+ *   els termes que es veuen. Termes: {k:'x', c} (c·x), {k:'n', v} (v),
+ *   {k:'p', c, n} (c·(x + n)) i {k:'f', s, a, b, d} (s·(a·x + b)/d, s = ±1: una fracció amb la x al
+ *   numerador, nivells 4 i 5). Amb fraccions, la forma canònica és la de després de treure el denominador.
+ * - determineSteps(eq): els passos, en ordre (treure el denominador, un pas per terme que s'ha de
+ *   multiplicar; distributiva, sumar termes de cada
  *   costat, passar les x a l'esquerra, passar els nombres a la dreta, aïllar la
  *   x). Cada pas té el tipus, la pregunta, la resposta i els termes de cada
  *   costat abans i després.
@@ -28,6 +30,7 @@ export const MathEngine = (() => {
     const xT = c => ({ k: 'x', c });
     const nT = v => ({ k: 'n', v });
     const pT = (outer, inner) => ({ k: 'p', c: outer, n: inner });
+    const fT = (s, a, b, d) => ({ k: 'f', s, a, b, d });
 
     // ---- GENERACIÓ ALEATÒRIA D'EQUACIONS ----
     //
@@ -42,7 +45,8 @@ export const MathEngine = (() => {
     }
 
     /**
-     * Una equació nova. opcions: { nivell (0 = sense ?nivell=, progressió per opIndex; 1, 2, 3),
+     * Una equació nova. opcions: { nivell (0 = sense ?nivell=, progressió per opIndex; 1, 2, 3; 4 amb un
+     * denominador, 5 amb un menys davant de la fracció: decisió 54, A1),
      * leftToRight (?lefttoright=1: al nivell 1 no surten formes amb la x només a la dreta),
      * totalOperations (el nombre d'equacions de la sessió: l'última del mode sense nivell és diferent),
      * pur (la resolució pas a pas: només equacions del nivell, sense les dels nivells d'abans que l'activitat
@@ -52,6 +56,21 @@ export const MathEngine = (() => {
         if (nivell === 1) return genN1(leftToRight);
         if (pur && nivell === 2) return Math.random() < 0.4 ? genBothSidesX() : genMultiTermX();
         if (pur && nivell === 3) return genParens();
+        if (pur && nivell === 4) return genDenominador();
+        if (pur && nivell === 5) return genMenysFraccio();
+        // Nivells 4 i 5: com als nivells 2 i 3, una part de les equacions repassa les dels nivells d'abans
+        if (nivell === 4) {
+            const r = Math.random();
+            if (r < 0.15) return genBothSidesX();
+            if (r < 0.3) return genParens();
+            return genDenominador();
+        }
+        if (nivell === 5) {
+            const r = Math.random();
+            if (r < 0.15) return genParens();
+            if (r < 0.4) return genDenominador();
+            return genMenysFraccio();
+        }
         if (nivell === 2) {
             const r = Math.random();
             if (r < 0.25) return genN1(leftToRight);
@@ -67,6 +86,71 @@ export const MathEngine = (() => {
         }
         // Sense ?nivell= → comportament legacy per opIndex
         return genLegacy(opIndex, totalOperations);
+    }
+
+    // -------- Nivells 4 i 5: un denominador (decisió 54, A1) --------
+    // Un sol denominador d (2 a 6), sempre al primer membre; la x només al numerador; la solució, entera.
+
+    /** Nivell 4: a·x/d + e = f, (x + b)/d + e = f o (x + b)/d = f (e pot anar davant: e + a·x/d = f). */
+    function genDenominador() {
+        const forma = pickOne(['A', 'B', 'C']);
+        for (let safety = 0; safety < 200; safety++) {
+            const d = pickOne([2, 3, 4, 5, 6]);
+            const xSol = randIntNonZero(-12, 12);
+            const a = forma === 'A' ? pickOne([1, 2, 3]) : 1;
+            const b = forma === 'A' ? 0 : randIntNonZero(-9, 9);
+            const num = a * xSol + b;
+            if (num % d !== 0 || num === 0) continue;
+            if (forma === 'A' && a !== 1 && d % a === 0) continue; // 2x/4: es podria simplificar
+            const e = forma === 'C' ? 0 : randIntNonZero(-9, 9);
+            const f = num / d + e;
+            if (f === 0) continue;
+            if (b !== 0 && e !== 0 && b + e * d === 0) continue; // x − 6 + 6: la suma dels nombres seria 0
+            const frac = fT(1, a, b, d);
+            const davant = forma !== 'C' && Math.random() < 0.3; // e + a·x/d = f
+            const dispLeft = e === 0 ? [frac] : davant ? [nT(e), frac] : [frac, nT(e)];
+            return {
+                leftA: a,
+                leftB: b + e * d,
+                rightC: 0,
+                rightD: f * d,
+                xSol,
+                dispLeft,
+                dispRight: [nT(f)],
+                swapInitial: false,
+                denominador: d,
+            };
+        }
+        return genN1(false);
+    }
+
+    /** Nivell 5: e − (x + b)/d = f o −(x + b)/d + e = f: el menys canvia els dos signes del numerador. */
+    function genMenysFraccio() {
+        for (let safety = 0; safety < 200; safety++) {
+            const d = pickOne([2, 3, 4, 5, 6]);
+            const xSol = randIntNonZero(-12, 12);
+            const b = randIntNonZero(-9, 9);
+            const num = xSol + b;
+            if (num % d !== 0 || num === 0) continue;
+            const e = randIntNonZero(-9, 9);
+            const f = e - num / d;
+            if (f === 0) continue;
+            if (e * d - b === 0) continue; // 6 − x − 6: la suma dels nombres seria 0
+            const frac = fT(-1, 1, b, d);
+            const dispLeft = Math.random() < 0.7 ? [nT(e), frac] : [frac, nT(e)];
+            return {
+                leftA: -1,
+                leftB: e * d - b,
+                rightC: 0,
+                rightD: f * d,
+                xSol,
+                dispLeft,
+                dispRight: [nT(f)],
+                swapInitial: false,
+                denominador: d,
+            };
+        }
+        return genN1(false);
     }
 
     // -------- Generadors per nivell --------
@@ -300,10 +384,90 @@ export const MathEngine = (() => {
     //   8. group_num        (si lB ≠ 0)
     //   9. solve            (si lA ≠ 1)
 
+    /** La fracció s·(a·x + b)/d multiplicada per d: el numerador (amb un parèntesi si hi ha un menys davant). */
+    function sensaDenominador(t) {
+        if (t.s > 0) return t.b === 0 ? [xT(t.a)] : [xT(t.a), nT(t.b)];
+        return t.b === 0 ? [xT(-t.a)] : [pT(-1, t.b)];
+    }
+
+    /**
+     * Treure el denominador (decisió 54, A1): es multiplica per d cada terme dels dos membres. La fracció
+     * es queda amb el numerador (sense comptar: no és cap càlcul), i cada altre terme és un pas, d'esquerra a
+     * dreta, amb una casella per al producte. step.hintLeft / hintRight: la línia que es veu, amb {k:'_in'} on
+     * va la casella; els termes que encara no s'han multiplicat, «d · v» ({k:'_prod'}). errors: les respostes
+     * equivocades que corresponen a un error típic i el missatge que l'orienta.
+     */
+    function passosDenominador(dispL, dispR) {
+        const d = dispL.find(t => t.k === 'f').d;
+        const result = [];
+        const nou = t => (t.k === 'f' ? sensaDenominador(t) : t.k === 'n' ? [nT(t.v * d)] : [xT(t.c * d)]);
+        const pendents = [];
+        dispL.forEach((t, i) => t.k !== 'f' && pendents.push(['L', i]));
+        dispR.forEach((t, i) => pendents.push(['R', i]));
+        // estat: a cada costat, quins termes ja s'han multiplicat
+        const fet = { L: new Set(dispL.map((t, i) => (t.k === 'f' ? i : -1)).filter(i => i >= 0)), R: new Set() };
+        const linia = (costat, arr, actiu) =>
+            arr.flatMap((t, i) => {
+                if (costat === actiu[0] && i === actiu[1]) return [{ k: '_in' }];
+                if (fet[costat].has(i)) return nou(t);
+                return [{ k: '_prod', d, v: t.k === 'n' ? t.v : t.c, x: t.k === 'x' }];
+            });
+        const despres = arr => arr.flatMap(nou);
+        let anteriorL = dispL.slice();
+        let anteriorR = dispR.slice();
+        pendents.forEach(([costat, i], n) => {
+            const t = (costat === 'L' ? dispL : dispR)[i];
+            const v = t.k === 'n' ? t.v : t.c;
+            const primer = n === 0;
+            const ultim = n === pendents.length - 1;
+            const hintLeft = linia('L', dispL, [costat, i]);
+            const hintRight = linia('R', dispR, [costat, i]);
+            fet[costat].add(i);
+            const parcial = (c, arr) =>
+                arr.flatMap((u, j) =>
+                    fet[c].has(j) ? nou(u) : [{ k: '_prod', d, v: u.k === 'n' ? u.v : u.c, x: u.k === 'x' }]
+                );
+            const afterL = ultim ? despres(dispL) : parcial('L', dispL);
+            const afterR = ultim ? despres(dispR) : parcial('R', dispR);
+            const vs = `${v < 0 ? '(' + v + ')' : v}`.replace('-', '−');
+            const errors = [
+                [v, `Has de multiplicar per ${d} tots els termes, també aquest.`],
+                [v + d, `No sumis el ${d}: multiplica-hi el terme.`],
+            ];
+            if (v % d === 0) errors.push([v / d, `No divideixis: multiplica per ${d}.`]);
+            if (v !== 0) errors.push([-v * d, 'Compte amb el signe: multiplica el terme amb el seu signe.']);
+            result.push({
+                type: 'clear_den',
+                instruction: primer
+                    ? `Treu el denominador: multiplica per ${d} tots els termes dels dos membres. Quant val ${vs} · ${d}?`
+                    : `Multiplica també aquest terme per ${d}: quant val ${vs} · ${d}?`,
+                answer: v * d,
+                label: 'Terme multiplicat',
+                denominador: d,
+                hintLeft,
+                hintRight,
+                errors: errors.filter(([x], k, arr) => x !== v * d && arr.findIndex(([y]) => y === x) === k),
+                dispLeftBefore: anteriorL,
+                dispRightBefore: anteriorR,
+                dispLeftAfter: afterL,
+                dispRightAfter: afterR,
+            });
+            anteriorL = afterL;
+            anteriorR = afterR;
+        });
+        return { result, dispL: despres(dispL), dispR: despres(dispR) };
+    }
+
     function determineSteps(eq) {
         const result = [];
         let dispL = eq.dispLeft.slice();
         let dispR = eq.dispRight.slice();
+        if (dispL.some(t => t.k === 'f')) {
+            const den = passosDenominador(dispL, dispR);
+            result.push(...den.result);
+            dispL = den.dispL;
+            dispR = den.dispR;
+        }
         let lA = eq.leftA,
             lB = eq.leftB,
             rC = eq.rightC,
@@ -319,7 +483,10 @@ export const MathEngine = (() => {
             newDispL.splice(idx, 1, xT(paren.c), nT(newConst));
             result.push({
                 type: 'distribute_left',
-                instruction: `Aplica la propietat distributiva al parèntesi de l'esquerra`,
+                instruction:
+                    paren.c === -1
+                        ? 'Treu el parèntesi: el menys de davant canvia el signe de cada terme de dins. Quin terme independent queda?'
+                        : `Aplica la propietat distributiva al parèntesi de l'esquerra`,
                 answer: newConst,
                 label: 'Terme independent',
                 distIdx: idx,
@@ -549,5 +716,5 @@ export const MathEngine = (() => {
         return result;
     }
 
-    return { xT, nT, pT, generateEquation, determineSteps };
+    return { xT, nT, pT, fT, generateEquation, determineSteps };
 })();
