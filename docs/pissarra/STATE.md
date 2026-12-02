@@ -1223,6 +1223,19 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
       degrees, tan = sin/cos with ±Infinity; Pitàgores and reference-angle rows checked apart; the 48 final values;
       the triangle only in the level-1 detail, the circle on the closed steps of levels 2–3). Next in stage 6:
       B1 `ruffini`.
+54. **B1 `ruffini`: the board lives in `step-quiz/pau`** (2026-12-02; review artifact «Pissarra B1 · Regla de Ruffini»,
+    https://claude.ai/artifact/WtfF2xNkd86m67M3Zao2Yb, 12 points, plus a dialog). David: «aquesta DEMO vull que visqui
+    al repo pau i que llavors s'enllaci des de l'index». So the board is a PAU procedure
+    (`pau/procediments/ruffini.html`), listed in `js/resolucio/pau.js` under **Àlgebra** once it is published, and
+    `ruffini.html` links to it («Mira com es resol», new tab). Design (approved): 3 levels (1 degree 3 monic, 2 degree
+    4 monic, 3 non-monic ±2) with the activity's generators; incomplete polynomials with a plain 0 in the table (not
+    highlighted); candidates = divisors of the independent term, no detail (Batxillerat); candidates tried in order
+    1, −1, 2, −2…, one failed attempt shown in full and the rest in one line each; the table as in `ruffini.html`,
+    one column per step, no detail per column; remainder 0 → «x = a és arrel i (x − a) és un factor», the quotient
+    written as a polynomial; stacked divisions, failed candidates not retried; Ruffini to the end (degree 1 too), but
+    as soon as the quotient has degree 2 the caption says it could also be finished with the quadratic formula; the
+    roots (with «doble») and then the factorisation. Here: `ruffini.html` reads **`?grau=3|4` and `?monic=0|1`**
+    (`js/ruffini/ruffini.js`, before `initApp()`).
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 

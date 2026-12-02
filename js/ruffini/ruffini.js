@@ -702,5 +702,10 @@ function polyToHTMLShort(coeffs) {
 window.onload = () => {
     injectaTeclat(document.getElementById('lloc-teclat'));
     initCustomKeyboard({ allowNegative: true, onEnter: checkCurrentCell });
+    // ?grau=3|4 i ?monic=0|1 trien els selectors (decisió 54: perquè un enllaç obri la mateixa mena d'exercici)
+    const params = new URLSearchParams(location.search);
+    if (['3', '4'].includes(params.get('grau'))) document.getElementById('degreeSelect').value = params.get('grau');
+    if (['0', '1'].includes(params.get('monic')))
+        document.getElementById('monicSelect').value = params.get('monic') === '1' ? 'monic' : 'nonmonic';
     initApp();
 };

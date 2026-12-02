@@ -87,7 +87,7 @@ La columna **Codi** és el camp `EE` del codi de verificació. La taula completa
 | Equacions de rectes i plans | RP | `rectes-plans.html` | no |
 | Esglaonar una matriu | EM | `esglaonar-matriu.html` | no |
 | Inversa d'una matriu | IM | `inversa-matriu.html` | no |
-| Ruffini (arrels enteres) | RU | `ruffini.html` | no |
+| Ruffini (arrels enteres) | RU | `ruffini.html` (`?grau=3` o `4` i `?monic=1` o `0`: el grau i el tipus de polinomi) | no |
 | Nombres complexos | CX | `complexos.html` | no |
 | Càlcul de derivades | DV | `derivades.html` | no |
 | Càlcul d'integrals | IT | `integrals.html` | no |
