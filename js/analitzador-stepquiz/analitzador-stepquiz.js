@@ -11,7 +11,7 @@
 import { MASCARA_DIFICULTATS_TOTES, MASCARA_SENTITS_TOTS } from '../codi-verificacio.js';
 import { parseCode, esV2, MAX_RES } from './llegeix-codi.js';
 import { ETIQUETES_DIFICULTAT, etiquetaDificultat } from '../exercise-codes.js';
-import { marcaIntents, agrupaProves, estadistiquesPreguntes } from './intents.js';
+import { marcaIntents, agrupaProves, estadistiquesPreguntes, momentCodi } from './intents.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
 // window només les que es criden des de fora: game-core.js (buildLevel…) i els onclick de l'HTML.
@@ -497,7 +497,34 @@ function setView(v) {
 // Per a cada alumne+activitat es guarda la nota de l'ÚLTIM enviament vàlid.
 function buildGradebook(rows) {
     const valid = rows.filter(r => r.status !== 'invalid' && r.parsed.note != null && !isNaN(r.parsed.note));
-    const acts = [...new Set(valid.map(r => r.parsed.exercise).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    // Cada prova de CB (mida, curs, mode, filtres, preguntes) és una activitat pròpia: si no, totes les
+    // proves de CB cauen a la mateixa columna i només en queda l'última de cada alumne.
+    const cbRows = valid.filter(r => r.parsed.exerciseCode === 'CB' && (esV2(r.parsed) || r.parsed.format === 'v1-cb'));
+    const { grups } = agrupaProves(cbRows, 'tots', MAX_RES);
+    const etiquetaFila = new Map();
+    grups.forEach(g => g.files.forEach(r => etiquetaFila.set(r, g.etiqueta)));
+    cbRows.forEach(r => {
+        if (!etiquetaFila.has(r) && r.duplicatDe) etiquetaFila.set(r, etiquetaFila.get(r.duplicatDe));
+    });
+    const activitatDe = r => etiquetaFila.get(r) || r.parsed.exercise;
+    // Primer les activitats no CB (per ordre alfabètic), després les proves de CB per ordre cronològic
+    const primera = new Map(); // etiqueta → moment de la primera prova
+    cbRows.forEach(r => {
+        const e = etiquetaFila.get(r),
+            m = momentCodi(r);
+        if (e && (!primera.has(e) || m < primera.get(e))) primera.set(e, m);
+    });
+    const acts = [
+        ...[
+            ...new Set(
+                valid
+                    .filter(r => !etiquetaFila.has(r))
+                    .map(r => r.parsed.exercise)
+                    .filter(Boolean)
+            ),
+        ].sort((a, b) => a.localeCompare(b)),
+        ...[...primera.keys()].sort((a, b) => primera.get(a).localeCompare(primera.get(b))),
+    ];
     const map = {}; // clau: nom d'alumne
     valid.forEach(r => {
         const key = r.student || '—';
@@ -505,7 +532,7 @@ function buildGradebook(rows) {
         if (r.classe && !map[key].classe) map[key].classe = r.classe;
         // Data d'enviament més recent de l'alumne (ISO YYYY-MM-DD)
         if (r.dateStr && r.dateStr > map[key].lastDate) map[key].lastDate = r.dateStr;
-        const act = r.parsed.exercise || '—';
+        const act = activitatDe(r) || '—';
         const cell = map[key].notes[act] || (map[key].notes[act] = { note: null, count: 0, _t: '' });
         cell.count++;
         // Ens quedem amb l'últim enviament (marca de temps més recent disponible)
@@ -593,7 +620,7 @@ async function exportGradebookXLSX() {
         const [y, m, d] = iso.split('-');
         return `${d}/${m}/${y}`;
     };
-    const header = ['Alumne', ...(hasCls ? ['Classe'] : []), 'Data', ...gb.activities]; // sense "Mitjana"
+    const header = ['Alumne', ...(hasCls ? ['Classe'] : []), 'Última data', ...gb.activities]; // sense "Mitjana"
 
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('Notes');
@@ -607,7 +634,7 @@ async function exportGradebookXLSX() {
 
     // Amplada de columnes
     ws.columns = header.map((hh, i) => ({
-        width: i === 0 ? 22 : hh === 'Classe' ? 10 : hh === 'Data' ? 13 : Math.max(11, hh.length + 2),
+        width: i === 0 ? 22 : hh === 'Classe' ? 10 : hh === 'Última data' ? 13 : Math.max(11, hh.length + 2),
     }));
 
     // Capçalera: negreta + centrada
