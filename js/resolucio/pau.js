@@ -38,7 +38,7 @@ export const PROCEDIMENTS_PAU = Object.freeze({
     'rang': p('algebra', 'Rang d’una matriu (orlant menors)'),
     'inversa': p('algebra', 'Matriu inversa 3×3 (adjunts)'),
     'equacio-matricial': p('algebra', 'Equació matricial'),
-    'ruffini': p('algebra', 'Regla de Ruffini'), // decisió 55: la «Resolució pas a pas» de Ruffini viu a la PAU
+    'ruffini': p('algebra', 'Regla de Ruffini'),
     'discussio': p('algebra', 'Discussió d’un sistema amb un paràmetre'),
     'sistema-sci': p('algebra', 'Sistema compatible indeterminat'),
     'esglaonar': p('algebra', 'Esglaonar una matriu (Gauss)'),
