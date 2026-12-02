@@ -225,7 +225,7 @@
          0,2 s   «Step» i «Quiz»: fos i pugen 24 px (0,5 s)
          0,3 s   «Matemàtiques» (i les pestanyes del mòbil): fos i puja 20 px (0,5 s)
          0,6 s   els panells ESO i Batxillerat: fos i pugen 20 px (0,2 s)
-         1,1 s   el dock (botó, icones, petjada i llibreta): fos (0,3 s)
+         1,1 s   el dock (botó, icones, petjada i llibre): fos (0,3 s)
          2,5 s   el peu, de cop
        Els menús d'activitat ja no s'obren sols. */
     :root { --corba-entrada: cubic-bezier(0.28, 0.11, 0.32, 1); }
@@ -451,8 +451,8 @@
     @media (prefers-reduced-motion: reduce) { .petjada-link:hover img, .petjada-link:focus-visible img { animation: none; } }
 
     /* ── Dock de baix a l'esquerra (el David, 25/11/2026) ──
-       De dalt a baix: el botó «Resolució pas a pas», les icones (adaptades, CB) i, a la fila 2, la petjada
-       (app.step-quiz.net) amb la llibreta (analitzador) just a la dreta. Va per sobre del peu flotant (css/peu.css), que ocupa fins a uns 46 px des de baix. */
+       De dalt a baix: el botó «Resolució pas a pas», les icones (REPÀS, CB) i, a la fila 2, la petjada
+       (app.step-quiz.net) amb el llibre (llibre.step-quiz.net) just a la dreta. Va per sobre del peu flotant (css/peu.css), que ocupa fins a uns 46 px des de baix. */
     .dock {
       position: fixed; left: 14px; bottom: calc(56px + env(safe-area-inset-bottom, 0px)); z-index: 101;
       display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
@@ -997,17 +997,17 @@
       <span>Resolució pas a pas</span>
     </a>
     <div class="dock-icones">
-    <a href="https://a.step-quiz.net/" title="Activitats adaptades" aria-label="Activitats adaptades" class="bottom-icon"
+    <a href="https://repas.step-quiz.net/" title="Repàs Step Quiz" aria-label="Repàs Step Quiz" class="bottom-icon"
        style="width: 48px; height: 48px; border-radius: 50%;
-              background: #eceee0; border: 2px solid #b8be8a;
+              background: #e2e8f0; border: 2px solid #b8be8a;
               box-shadow: 0 2px 8px rgba(0,0,0,0.15);
               display: flex; align-items: center; justify-content: center;
-              opacity: 0.75; transition: opacity 0.2s, transform 0.2s;"
-       onmouseover="this.style.opacity='1'; this.style.transform='scale(1.3)'"
+              opacity: 0.75; transition: opacity 0.2s, transform 0.2s;
+              font-size: 11px; font-weight: 800; color: #000000;
+              text-decoration: none; letter-spacing: 0.2px;"
+       onmouseover="this.style.opacity='1'; this.style.transform='scale(1.4)'"
        onmouseout="this.style.opacity='0.75'; this.style.transform='scale(1)'">
-      <img src="icon-green.png" alt="Activitats adaptades"
-           style="width: 32px; height: 32px; object-fit: contain;"
-           onerror="this.style.display='none'">
+      REPÀS
     </a>
 
     <a href="https://cb.step-quiz.net" title="CB Step Quiz" aria-label="CB Step Quiz" class="bottom-icon"
@@ -1025,7 +1025,7 @@
     </div>
     <div class="dock-fila2">
       <a href="https://app.step-quiz.net/" class="petjada-link" aria-label="Step Quiz App" title="Step Quiz App"><img src="icon-petjada.png" alt=""></a>
-      <a href="analitzador-stepquiz.html" title="Analitzador de resultats" aria-label="Analitzador de resultats" class="bottom-icon"
+      <a href="https://llibre.step-quiz.net/" title="Llibre Step Quiz" aria-label="Llibre Step Quiz" class="bottom-icon"
          style="width: 48px; height: 48px; border-radius: 50%;
                 background: #eceee0; border: 2px solid #b8be8a;
                 box-shadow: 0 2px 8px rgba(0,0,0,0.15);
@@ -1034,7 +1034,7 @@
                 font-size: 26px; text-decoration: none;"
          onmouseover="this.style.opacity='1'; this.style.transform='scale(1.3)'"
          onmouseout="this.style.opacity='0.75'; this.style.transform='scale(1)'">
-        📒
+        📖
       </a>
     </div>
   </nav>
