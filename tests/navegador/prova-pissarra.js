@@ -1230,7 +1230,7 @@ function engegaServidor() {
             eq(
                 'una fila per activitat, amb «Copia l’enllaç»',
                 await p.$$eval('#taula tbody tr .copia', bs => bs.length),
-                22 + 36
+                22 + 37
             );
             ok(
                 'cada número de la taula obre aquell nivell',
