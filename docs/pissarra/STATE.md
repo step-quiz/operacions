@@ -1129,7 +1129,7 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
       extract. **Coefficients (P3):** coefficients and radicands apart, then extract.
     - Activity (A2): «Mira com es resol» (`#mira-com`).
     - Tests: `tests/radicals-pissarra.test.js` (2 000 exercises, with detail; the tree's leaves are prime and multiply to
-      the radicand; the last row is c√b with b square-free). Next in stage 6: E4 `raons-trigonometria` (decision 52).
+      the radicand; the last row is c√b with b square-free). Next in stage 6: E4 `raons-trigonometria` (decision 53).
 43. **The PAU procedures in the portal** (2026-12-01; David: «has d'enllaçar-les també des de l'índex»; dialog:
     a separate section, links only, a course filter, new tab). `js/resolucio/pau.js` lists the 36 procedures of
     `step-quiz/pau/procediments` (a copy of `DEMOS` in `pau/index.html`, with `mots` for the search) in their four
@@ -1191,7 +1191,11 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
 51. **«Continua:» in one line** (2026-12-01; David). The recents become «Continua: A | B | C»: only the activity names
     (the level stays in the link and the `title`), 40 px tall, each link with a 40 px tap target, «|» separators; on
     phones the line scrolls sideways instead of wrapping.
-52. **E4 done: «Resolució pas a pas» for `raons-trigonometria`** (stage 6; 2026-12-01; review artifact «Pissarra E4 ·
+52. **No footer blink; «Continua:» like a button** (2026-12-01; David, with a screen recording). On the portal the
+    footer is static at the end of the page, so for the first ~200 ms (before the module draws the index) it sat right
+    under the header and then jumped down. It stays `visibility: hidden` until `portal()` adds `body.llest`. The
+    «Continua:» label gets the look of the «Mode professor» button (white, border, rounded).
+53. **E4 done: «Resolució pas a pas» for `raons-trigonometria`** (stage 6; 2026-12-01; review artifact «Pissarra E4 ·
     Trigonometria: valors exactes», 11 points, plus a dialog). `js/raons-trigonometria/resolucio.js`, exported as
     **`ResolucioRT`**; portal row «Trigonometria: valors exactes» (tema geometria).
     - **Levels (N1, David: 3 levels, always comparing with the 1st quadrant):** 1 the first quadrant (30°, 45°, 60°),

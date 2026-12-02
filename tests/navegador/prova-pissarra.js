@@ -361,7 +361,7 @@ async function provaDetall(pagina, on, nom) {
         await espera();
         e = await estat();
         await revisa(`pas ${id} obert`);
-        // Un detall dins del detall (la trigonometria: Pitàgores dins del triangle, decisió 52): el primer subpas
+        // Un detall dins del detall (la trigonometria: Pitàgores dins del triangle, decisió 53): el primer subpas
         // ofereix el seu propi «Vull més detall» en lloc de «Menys detall»
         const niat = await pagina.evaluate(o => !!window[o].pissarra.passos[window[o].pissarra.pas]?.teDetall, on);
         const botoObert = niat ? 'Vull més detall' : 'Menys detall';
@@ -767,7 +767,7 @@ function engegaServidor() {
                 'resolucio.html?activitat=radicals&nivell=1'
             );
             await ra.close();
-            // Trigonometria (decisió 52): «Mira com es resol» del nivell de l'angle de la pregunta
+            // Trigonometria (decisió 53): «Mira com es resol» del nivell de l'angle de la pregunta
             const rt = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
             await rt.goto(BASE + '/raons-trigonometria.html?totaloperations=3');
             await rt.waitForFunction(() => /nivell=\d/.test(document.getElementById('mira-com').href));
