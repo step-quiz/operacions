@@ -361,7 +361,11 @@ async function provaDetall(pagina, on, nom) {
         await espera();
         e = await estat();
         await revisa(`pas ${id} obert`);
-        if (!new RegExp(`^Pas ${id}a de `).test(e.num) || !e.detall || e.objectiu !== 1 || e.boto !== 'Menys detall')
+        // Un detall dins del detall (la trigonometria: Pitàgores dins del triangle, decisió 53): el primer subpas
+        // ofereix el seu propi «Vull més detall» en lloc de «Menys detall»
+        const niat = await pagina.evaluate(o => !!window[o].pissarra.passos[window[o].pissarra.pas]?.teDetall, on);
+        const botoObert = niat ? 'Vull més detall' : 'Menys detall';
+        if (!new RegExp(`^Pas ${id}a de `).test(e.num) || !e.detall || e.objectiu !== 1 || e.boto !== botoObert)
             malament.push(`pas ${id} obert: ${JSON.stringify(e)}`);
         let subpassos = 1;
         while (subpassos < 8) {
@@ -763,6 +767,20 @@ function engegaServidor() {
                 'resolucio.html?activitat=radicals&nivell=1'
             );
             await ra.close();
+            // Trigonometria (decisió 53): «Mira com es resol» del nivell de l'angle de la pregunta
+            const rt = await navegador.newPage({ viewport: { width: 1366, height: 768 } });
+            await rt.goto(BASE + '/raons-trigonometria.html?totaloperations=3');
+            await rt.waitForFunction(() => /nivell=\d/.test(document.getElementById('mira-com').href));
+            {
+                const angle = Number((await rt.textContent('.trig-angle')).replace('°', ''));
+                const n = [30, 45, 60].includes(angle) ? 1 : [0, 90, 180, 270].includes(angle) ? 2 : 3;
+                eq(
+                    `trigonometria, ${angle}° → «Mira com es resol» del nivell ${n}`,
+                    await rt.getAttribute('#mira-com', 'href'),
+                    `resolucio.html?activitat=raons-trigonometria&nivell=${n}`
+                );
+            }
+            await rt.close();
             // El número de l'exercici (decisió 29): a l'adreça; el mateix número, el mateix exercici (també en una
             // pàgina nova, després d'haver fet altres exercicis); sense el botó «Copia l'enllaç d'aquest exercici» (decisió 49)
             for (const [act, nv] of [
@@ -917,6 +935,9 @@ function engegaServidor() {
                 // Radicals: extreure factors amb l'arbre del detall (portàtil) i amb coeficients (mòbil)
                 ['radicals', 'portàtil', { width: 1366, height: 768 }, 1],
                 ['radicals', 'mòbil', { width: 375, height: 740 }, 4, false],
+                // Trigonometria: el primer quadrant amb el triangle del detall (portàtil) i un altre quadrant (mòbil)
+                ['raons-trigonometria', 'portàtil', { width: 1366, height: 768 }, 1],
+                ['raons-trigonometria', 'mòbil', { width: 375, height: 740 }, 3, false],
             ]) {
                 const nom = `${act}, ${lloc}`;
                 const p = await navegador.newPage({ viewport });
@@ -1002,7 +1023,7 @@ function engegaServidor() {
                 ok(`${nom}: «Ara busca l'errada» no surt al primer pas`, await p.isHidden('#busca-errada'));
                 await p.evaluate(() => window.resolucio.pissarra.salta(window.resolucio.pissarra.passos.length - 1));
                 await p.waitForFunction(() => !window.resolucio.pissarra.ocupat);
-                // «Ara busca l'errada» (decisió 53, P1): a l'últim pas, només a equacions, prioritat i fraccions, cap a
+                // «Ara busca l'errada» (decisió 54, P1): a l'últim pas, només a equacions, prioritat i fraccions, cap a
                 // la mateixa activitat de Localitza l'errada, en una pestanya nova
                 {
                     const ambErrada = ['equacions', 'prioritat', 'fraccions'].includes(act);
@@ -1121,7 +1142,7 @@ function engegaServidor() {
             eq(
                 'sense activitat, el portal té una línia per activitat',
                 await p.$$eval('.fila:not(.fila-pau)', fs => fs.length),
-                21
+                22
             );
             // Els procediments de la PAU (decisió 43): una secció a part, enllaços en una pestanya nova
             eq(
@@ -1154,7 +1175,7 @@ function engegaServidor() {
             eq('al portal, la fletxa torna a l’índex', await p.getAttribute('#torna', 'href'), 'index.html');
             ok(
                 'cada activitat hi és, amb l’enllaç a la seva resolució',
-                await p.$$eval('a.fila-nom:not([target])', (as, n) => as.length === n, 21)
+                await p.$$eval('a.fila-nom:not([target])', (as, n) => as.length === n, 22)
             );
             ok(
                 'cap xip de nivell ni cap «Copia l’enllaç» a la vista de l’alumne',
@@ -1225,7 +1246,7 @@ function engegaServidor() {
             eq(
                 'una fila per activitat, amb «Copia l’enllaç»',
                 await p.$$eval('#taula tbody tr .copia', bs => bs.length),
-                21 + 36
+                22 + 36
             );
             ok(
                 'cada número de la taula obre aquell nivell',

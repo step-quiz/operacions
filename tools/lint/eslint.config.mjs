@@ -48,7 +48,7 @@ export default [
         languageOptions: { globals: { ...globals.node, ...globals.browser } },
     },
     {
-        // El banc de proves del motor de la pissarra (decisió 53, O1): mòduls ES que carrega una pàgina
+        // El banc de proves del motor de la pissarra (decisió 54, O1): mòduls ES que carrega una pàgina
         // (tests/navegador/pissarra-demo.html) i, els guions, també tests/pissarra.test.js
         files: ['tests/pissarra-demos.js', 'tests/navegador/pissarra-demo.js'],
         languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.browser, ...VENDOR } },

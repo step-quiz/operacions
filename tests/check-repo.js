@@ -730,7 +730,7 @@ suite('9. «Resolució pas a pas» (resolucio.html, l’escenari B)');
         !pauMalFets.length,
         pauMalFets.join(', ')
     );
-    // La demo del motor és un banc de proves, no una pàgina del web (decisió 53, O1)
+    // La demo del motor és un banc de proves, no una pàgina del web (decisió 54, O1)
     ok(
         'pissarra-demo.html no és a l’arrel del web (és tests/navegador/pissarra-demo.html)',
         !exists('pissarra-demo.html') && exists('tests/navegador/pissarra-demo.html')

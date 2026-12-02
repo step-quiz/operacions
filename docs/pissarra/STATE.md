@@ -3,15 +3,15 @@
 Agent-facing memory between sessions. English. Update it in the same commit as any change to the feature.
 How the engine works: [`MOTOR.md`](MOTOR.md). Where they disagree, this file wins (it records later decisions).
 Superseded plans and sections (the waves of October 2026, the board inside the activities, the first layout of
-`resolucio.html`) are in [`HISTORY.md`](HISTORY.md): history only, they do not describe the code (decision 53, O4).
+`resolucio.html`) are in [`HISTORY.md`](HISTORY.md): history only, they do not describe the code (decision 54, O4).
 
-## Status (2026-12-01: 21 ESO boards on the portal, plus the 36 PAU procedures; next, the decision-53 queue)
+## Status (2026-12-01: 22 ESO boards on the portal, plus the 36 PAU procedures; next, the decision-54 queue)
 
 Boards (scenario B, `resolucio.html?activitat=…`; the list is `js/resolucio/activitats.js`): Nombres — `factoritzar`,
 `mcd-mcm`, `enters`, `fraccions`, `percentatges`, `potencies`, `prioritat`, `radicals`; Àlgebra — `equacions`,
 `equacions-segon-grau`, `expressions-algebraiques`, `formules-steam`, `identitats-notables`, `inequacions`,
-`logaritmes`, `sistemes-equacions`; Geometria — `cilindres`, `triangle-rectangle`; Estadística — `mitjana`;
-Funcions — `recta`, `parabola`. **Next: the queue of decision 53** (below).
+`logaritmes`, `sistemes-equacions`; Geometria — `cilindres`, `raons-trigonometria` (decision 53), `triangle-rectangle`; Estadística — `mitjana`;
+Funcions — `recta`, `parabola`. **Next: the queue of decision 54** (below).
 
 **Since 14/11/2026 the plan goes by the stages of the engine review** (David answered 42 points in the review
 artifact; decisions below). David asked to go **step by step and human-in-the-loop**: before each stage the agent
@@ -25,8 +25,8 @@ says what it will do, after it shows how it turned out, and David tries it befor
 | 3 | «Vull més detall»: D6 pilot `equacions`, then `fraccions` and `prioritat`; D2 accordion, D3, D4 | REFRAMED 2026-11-15 (decisions 14–16): scenario B for `equacions` with the player's «Vull més detall» DONE and published (PR #20). Scenario B for `fraccions` DONE on the branch (decision 18). B for `fraccions` published (PR #21). Scenario B for `prioritat` DONE on the branch (decision 19): stage 3 complete |
 | 4 | 1r–2n ESO: P8 `mcd-mcm`, X1 factor tree, P2 `enters`, P1 `potencies` | X1 DONE 2026-11-28 (decision 24, `factoritzar`); P8 DONE 2026-11-28 (decision 25, `mcd-mcm`); P2 DONE 2026-11-28 (decision 26, `enters`); P1 DONE 2026-11-28 (decision 27, `potencies`); **stage 4 complete**, waiting for David to try the boards |
 | 5 | Class use: U1 tap to finish + ↺ replay, U3 teacher mode (projector) | DONE 2026-11-16 on the branch (decision 20) |
-| 6 | 3r–4t ESO and Batxillerat, **redefined by decision 28** (the old codes N1, N2, N4, N5, P3, P6, X3 were lost): E1 `equacions-segon-grau`, E2 `sistemes-equacions` (reduction and substitution), E3 `radicals`, E4 `raons-trigonometria`, B1 `ruffini`, B4 `complexos`; after the decision-23 queue | E1 DONE (decision 40), E2 DONE (41), E3 DONE (42). **Decision 53:** E4 goes into the G4 «Trigonometria» card; B1 is replaced by A3 (ESO card: division, Ruffini, remainder theorem); B4 `complexos` comes last, after the decision-53 queue |
-| 7 | **Decision 53 queue** (2026-12-01): ~~O1, O3, O4 cleanup~~ DONE; ~~P1 «Ara busca l'errada»~~ DONE; then A1 equations with denominators; G1 plane areas; G2 solids; G4 «Trigonometria» (with E4); N1 proportionality; then G5, G6, A2, A3, A6, N2, E1, E2, P2–P4 (and G7 sine and cosine rules, to discuss) | IN PROGRESS: next A1 (design questions first) |
+| 6 | 3r–4t ESO and Batxillerat, **redefined by decision 28** (the old codes N1, N2, N4, N5, P3, P6, X3 were lost): E1 `equacions-segon-grau`, E2 `sistemes-equacions` (reduction and substitution), E3 `radicals`, E4 `raons-trigonometria`, B1 `ruffini`, B4 `complexos`; after the decision-23 queue | E1 DONE (decision 40), E2 DONE (41), E3 DONE (42), E4 DONE (decision 53, built in parallel by another session). **Decision 54:** G4 adds right-triangle solving to the E4 board; B1 is replaced by A3 (ESO card: division, Ruffini, remainder theorem); B4 `complexos` comes last, after the decision-54 queue |
+| 7 | **Decision 54 queue** (2026-12-01): ~~O1, O3, O4 cleanup~~ DONE; ~~P1 «Ara busca l'errada»~~ DONE; then A1 equations with denominators; G1 plane areas; G2 solids; G4 right-triangle levels on the E4 board; N1 proportionality; then G5, G6, A2, A3, A6, N2, E1, E2, P2–P4 (and G7 sine and cosine rules, to discuss) | IN PROGRESS: next A1 (design questions first) |
 
 
 ## Decisions approved by the user
@@ -587,7 +587,7 @@ C new capabilities, P planned activities, X existing activities, N new activitie
       extract. **Coefficients (P3):** coefficients and radicands apart, then extract.
     - Activity (A2): «Mira com es resol» (`#mira-com`).
     - Tests: `tests/radicals-pissarra.test.js` (2 000 exercises, with detail; the tree's leaves are prime and multiply to
-      the radicand; the last row is c√b with b square-free). Next in stage 6: E4 `raons-trigonometria`.
+      the radicand; the last row is c√b with b square-free). Next in stage 6: E4 `raons-trigonometria` (decision 53).
 43. **The PAU procedures in the portal** (2026-12-01; David: «has d'enllaçar-les també des de l'índex»; dialog:
     a separate section, links only, a course filter, new tab). `js/resolucio/pau.js` lists the 36 procedures of
     `step-quiz/pau/procediments` (a copy of `DEMOS` in `pau/index.html`, with `mots` for the search) in their four
@@ -653,12 +653,40 @@ C new capabilities, P planned activities, X existing activities, N new activitie
     footer is static at the end of the page, so for the first ~200 ms (before the module draws the index) it sat right
     under the header and then jumped down. It stays `visibility: hidden` until `portal()` adds `body.llest`. The
     «Continua:» label gets the look of the «Mode professor» button (white, border, rounded).
+53. **E4 done: «Resolució pas a pas» for `raons-trigonometria`** (stage 6; 2026-12-01; review artifact «Pissarra E4 ·
+    Trigonometria: valors exactes», 11 points, plus a dialog). `js/raons-trigonometria/resolucio.js`, exported as
+    **`ResolucioRT`**; portal row «Trigonometria: valors exactes» (tema geometria).
+    - **Levels (N1, David: 3 levels, always comparing with the 1st quadrant):** 1 the first quadrant (30°, 45°, 60°),
+      2 the axes (0°, 90°, 180°, 270°), 3 the other quadrants (120° … 330°, 2nd, 3rd and 4th together). sin, cos,
+      tan; **tan always as sin / cos (N2)**. An own generator (the activity keeps its angles inside the controller).
+    - **First quadrant (T1–T3, dialog «El valor directament»):** the closed step gives the value directly
+      (`sin 30° = 1/2`). «Vull més detall» draws the triangle (the equilateral triangle of side 2 split by its
+      height for 30°/60°; the unit square split by its diagonal for 45°), writes `sin = catet oposat / hipotenusa`
+      (or `cos = catet contigu / hipotenusa`) with the numbers flying from the figure, with **David's remark (D1): a
+      leg is shorter than the hypotenuse, so sin and cos never exceed 1**, and, for 45°, rationalises
+      (`1/√2 = √2/2`). Inside it, **Pitàgores as a nested detail** (`h² = 2² − 1² = 3 ⇒ h = √3`,
+      `d² = 1² + 1² = 2 ⇒ d = √2`), and the result flies back onto the triangle. tan: the sin and cos values in the
+      caption, the quotient, then divide/rationalise (no triangle).
+    - **Axes (C1):** the unit circle with P = (cos α, sin α) on an axis; the value read from P.
+      **tan 90° and tan 270°: «no existeix»** (1/0, C4).
+    - **Other quadrants (C2, C3, dialog «Al detall i al cercle»):** the unit circle with the angle, the dashed
+      reference arc and the sign scheme of the four quadrants; the reference angle (`180° − 120° = 60°`,
+      `α − 180°`, `360° − α`); the first-quadrant value (its own detail, as in level 1); the sign from the quadrant
+      (sin = y, cos = x), with **«amb el signe, sin i cos sempre estan entre −1 i 1» (D1) once per exercise**; tan as
+      the quotient of the signed values.
+    - Activity: **∞ replaced by «no existeix» (C4)** in `raons-trigonometria.js` (`VAL_HTML`/`VAL_TEXT.undef`);
+      «Mira com es resol» (`#mira-com`, A2) at the level of the question's angle.
+    - `comprova.js` `textPla` reads `\sin`, `\cos`, `\tan`. CSS: `.pis-rt-*` in `css/pissarra-figures.css`.
+    - Tests: `tests/raons-trigonometria-pissarra.test.js` (1 200 exercises, with every detail open; Math.sin/cos in
+      degrees, tan = sin/cos with ±Infinity; Pitàgores and reference-angle rows checked apart; the 48 final values;
+      the triangle only in the level-1 detail, the circle on the closed steps of levels 2–3). Next in stage 6:
+      B1 `ruffini`.
 
-53. **Review artifact «Resolució pas a pas: propostes»** (https://claude.ai/artifact/44Q1caqVjZtBM6A7yLUwpY, slug
+54. **Review artifact «Resolució pas a pas: propostes»** (https://claude.ai/artifact/44Q1caqVjZtBM6A7yLUwpY, slug
     `18c4d3fb-e484-4799-9a15-67e84af2f6c5`, 2026-12-01; all 29 points answered; answers in its db collection
     `respostes`, the agent's replies in `notes`). David: «falta molt de material de geometria i de mesura, i potser
     també d'àlgebra»; the engine and the UI are fine, focus on pedagogy. **Approved:**
-    - X1 the work order: (1) cleanup O1, O3, O4; (2) P1; (3) A1; (4) G1 and G2; (5) G4 with E4; (6) N1; then the other
+    - X1 the work order: (1) cleanup O1, O3, O4; (2) P1; (3) A1; (4) G1 and G2; (5) G4 on the E4 board; (6) N1; then the other
       approved items (G5, G6, A2, A3, A6, N2, E1, E2, P2–P4) and, last, B4 `complexos` of stage 6.
     - G1 plane areas board (from `arees-volums` levels 1–2, **no composite figures**): segments with letters, the
       dashed height, letters fly to the formula, the unit; levels 1 triangle, parallelogram, rhombus; 2 trapezium and
@@ -666,15 +694,18 @@ C new capabilities, P planned activities, X existing activities, N new activitie
     - G2 solids board: the solid unfolds into its net, each face's area joins the sum, then the volume; in pyramid and
       cone the hidden right triangle lights up and flies to Pythagoras; levels 1 cuboid and prism, 2 pyramid and cone,
       3 sphere and solids that need Pythagoras.
-    - G4 one «Trigonometria» card that **includes E4** (exact values) and solving right triangles: which ratio from the
+    - G4 one «Trigonometria» card that **includes E4** (exact values; that board was built the same day in parallel,
+      decision 53, so G4 adds levels to it) and solving right triangles: which ratio from the
       known sides (opposite/adjacent relative to the angle), a side, an angle (sin⁻¹), an angle-of-elevation problem;
       calculator values are given.
     - G5 angles: triangle sum (torn corners), polygon sum by triangulating, regular polygon angle, parallel lines,
       central and inscribed angle (new; no activity).
     - G6 two new Pythagoras levels: 5 inside a figure (height of an equilateral triangle, diagonal, hexagon apothem),
       6 in space (cuboid diagonal).
-    - A1 equations with denominators, level 4 of the `equacions` board (reuse the inequalities' level 4); ask whether
-      the activity gets it too.
+    - A1 equations with denominators, level 4 of the `equacions` board (reuse the inequalities' level 4). **Dialog of
+      2026-12-02:** also in the activity `equacions.html` (a level 4, which «Ara fes-ho tu» opens); only simple
+      denominators (x/3 + 2 = 5) and binomial numerators with a minus in front (−(x − 1)/3); **no** denominators on
+      both sides needing the lcm of several. Design review of steps and errors still owed.
     - A2 word problems → equation with the PAU reading phase (mark data and goal, «x = …», translate each phrase,
       solve briefly, answer with a sentence and units); levels 1 phrases, 2 ages and numbers, 3 geometry, 4 systems.
       This lifts decision 1's exclusion of «translating word problems» for this board.

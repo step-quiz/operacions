@@ -912,7 +912,7 @@ function solucioLineal(text) {
         );
         eq('els enllaços porten a pau.step-quiz.net/procediments/', WEB_PAU, 'https://pau.step-quiz.net/procediments/');
 
-        // «Ara busca l'errada» (decisió 53, P1): equacions, prioritat i fraccions porten a la mateixa activitat de
+        // «Ara busca l'errada» (decisió 54, P1): equacions, prioritat i fraccions porten a la mateixa activitat de
         // Localitza l'errada, al nivell 1 o 2 (una errada anunciada), per a tots els nivells de la pissarra
         const { WEB_ERRADES } = await importa('js/resolucio/activitats.js');
         eq("«Ara busca l'errada» porta a errades.step-quiz.net", WEB_ERRADES, 'https://errades.step-quiz.net/');

@@ -67,6 +67,10 @@ const TESTS = [
         'tests/sistemes-equacions-pissarra.test.js',
     ],
     ['Radicals (resolució pas a pas, extreure factors, producte i quocient)', 'tests/radicals-pissarra.test.js'],
+    [
+        'Trigonometria: valors exactes (resolució pas a pas, triangles i cercle unitat)',
+        'tests/raons-trigonometria-pissarra.test.js',
+    ],
     ['El número de l’exercici (el mateix número, el mateix exercici a totes les pissarres)', 'tests/llavor.test.js'],
     ['Inequacions de 2n grau i racionals (taula de signes, recta amb trams)', 'tests/inequacions-no-lineals.test.js'],
     ["Estudi d'una funció (derivades, taula de signes, gràfica i errors)", 'tests/estudi-funcio.test.js'],

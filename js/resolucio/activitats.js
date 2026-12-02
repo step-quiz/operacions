@@ -25,7 +25,7 @@
  *   · enllac(nivell, grup, opcions) (opcional): l'adreça d'«Ara fes-ho tu» (si no n'hi ha, pagina?nivell=…);
  *   · errada(nivell) (opcional): la pàgina de Localitza l'errada (WEB_ERRADES, step-quiz/errades) amb un exercici
  *     com aquest resolt amb una errada; a l'últim pas, el botó «Ara busca l'errada» hi porta, en una pestanya nova
- *     (decisió 53, P1: substitueix la pissarra «Troba l'error», B4). Nivells d'errades: 1 una errada anunciada,
+ *     (decisió 54, P1: substitueix la pissarra «Troba l'error», B4). Nivells d'errades: 1 una errada anunciada,
  *     sense parèntesis; 2 una errada anunciada, exercicis més llargs (equacions), amb parèntesis o potències
  *     (prioritat), amb parèntesis o enters (fraccions);
  *   · opcions (opcional): paràmetres de l'adreça que passen al procediment, exercici(nivell, opcions), i que
@@ -62,6 +62,8 @@
  *   senzilles, 4 logarítmiques amb propietats; s'exporta com a ResolucioLG.
  *   Equacions de 2n grau (decisió 40): nivells 1 sense b, 2 sense c, 3 completes, 4 per ordenar, 5 biquadrades;
  *   s'exporta com a ResolucioSG.
+ *   Trigonometria: valors exactes (decisió 53): nivells 1 el primer quadrant, 2 els eixos, 3 els altres quadrants;
+ *   s'exporta com a ResolucioRT.
  *   Sistemes d'equacions (decisió 41): nivells 1 substitució, 2 reducció directa, 3 reducció multiplicant; «Ara
  *   fes-ho tu» porta a sistemes-equacions.html?metode=…; s'exporta com a ResolucioSE.
  *   Radicals (decisió 42): nivells 1 extreure factors, 2 producte, 3 quocient, 4 amb coeficients; «Ara fes-ho tu»
@@ -84,7 +86,7 @@ export const TEMES = Object.freeze([
     ['funcions', 'Funcions i gràfiques', 'Funcions'],
 ]);
 
-/** Localitza l'errada (step-quiz/errades): equacions, prioritat i fraccions (decisió 53, P1). */
+/** Localitza l'errada (step-quiz/errades): equacions, prioritat i fraccions (decisió 54, P1). */
 export const WEB_ERRADES = 'https://errades.step-quiz.net/';
 
 /** Un nombre amb coma decimal (7.25 → «7,25»). */
@@ -447,6 +449,18 @@ export const ACTIVITATS = Object.freeze({
             text: 'Notes: ' + ex.files.map(f => coma(f.nota) + (ex.ponderada ? ` (${f.pes} %)` : '')).join(' · '),
         }),
         carrega: () => import('../mitjana/resolucio.js').then(m => m.ResolucioMI),
+    }),
+    'raons-trigonometria': Object.freeze({
+        tema: 'geometria',
+        nom: 'Trigonometria: valors exactes',
+        frase: 'Els triangles de 30°–60° i 45°, el cercle unitat i el signe segons el quadrant.',
+        pagina: 'raons-trigonometria.html',
+        nivells: Object.freeze([
+            [1, 'El primer quadrant'],
+            [2, 'Els angles dels eixos'],
+            [3, 'Els altres quadrants'],
+        ]),
+        carrega: () => import('../raons-trigonometria/resolucio.js').then(m => m.ResolucioRT),
     }),
     'triangle-rectangle': Object.freeze({
         tema: 'geometria',

@@ -244,7 +244,7 @@ body.activitat {
     flex-wrap: wrap;
     gap: 10px;
 }
-/* «Ara busca l'errada» (decisió 53, P1) és un enllaç amb l'aspecte d'una acció */
+/* «Ara busca l'errada» (decisió 54, P1) és un enllaç amb l'aspecte d'una acció */
 a.accio {
     text-decoration: none;
 }

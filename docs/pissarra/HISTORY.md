@@ -1,7 +1,7 @@
 # «Resolució pas a pas»: history (superseded)
 
 History only, for an agent who needs to know why something is the way it is. **Nothing here describes the current
-code**: the current state is [`STATE.md`](STATE.md). Moved out of `STATE.md` on 2026-12-01 (decision 53, O4), verbatim.
+code**: the current state is [`STATE.md`](STATE.md). Moved out of `STATE.md` on 2026-12-01 (decision 54, O4), verbatim.
 
 ## The wave plan of 2026-10-27 (superseded by the stages of 2026-11-14 and by decisions 14, 28 and 53)
 

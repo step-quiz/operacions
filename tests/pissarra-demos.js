@@ -4,7 +4,7 @@
  * FITXER: tests/pissarra-demos.js
  * ROL: Cinc guions de mostra del motor de la «Resolució pas a pas» (dades de prova: els fan servir
  *      tests/pissarra.test.js i el banc de proves tests/navegador/pissarra-demo.html; fins al
- *      01/12/2026 eren js/pissarra/demo.js, decisió 53, O1): una expressió amb prioritat d'operacions, una
+ *      01/12/2026 eren js/pissarra/demo.js, decisió 54, O1): una expressió amb prioritat d'operacions, una
  *      equació de primer grau, una suma de fraccions, el teorema de Pitàgores
  *      (on les lletres i els nombres volen del triangle, un esquema SVG, a la
  *      fórmula) i una equació amb parèntesis amb el detall a demanda (el 2 de
