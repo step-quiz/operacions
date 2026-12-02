@@ -39,11 +39,7 @@ export const PROCEDIMENTS_PAU = Object.freeze({
     'inversa': p('algebra', 'Matriu inversa 3×3 (adjunts)'),
     'equacio-matricial': p('algebra', 'Equació matricial'),
     'discussio': p('algebra', 'Discussió d’un sistema amb un paràmetre'),
-    'sistema-sci': p(
-        'algebra',
-        'Sistema compatible indeterminat',
-        'sistema indeterminat infinites solucions paràmetre'
-    ),
+    'sistema-sci': p('algebra', 'Sistema compatible indeterminat'),
     'esglaonar': p('algebra', 'Esglaonar una matriu (Gauss)'),
     // Geometria afí i mètrica
     'equacions-recta': p('geometria', 'Equacions de la recta'),

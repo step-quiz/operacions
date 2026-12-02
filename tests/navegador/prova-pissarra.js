@@ -3,7 +3,7 @@
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: tests/navegador/prova-pissarra.js
  * ROL: Prova la «Resolució pas a pas» en un navegador de debò (Chromium amb
- *      Playwright), a pissarra-demo.html, resolucio.html i les activitats:
+ *      Playwright), al banc de proves tests/navegador/pissarra-demo.html, resolucio.html i les activitats:
  *   1. cada demo, pas a pas amb animació: en acabar cada pas, la pissarra té
  *      exactament els símbols (claus) d'aquell pas i no queda cap fantasma; i a la
  *      demo amb detall, «Vull més detall» i «Menys detall» del reproductor;
@@ -400,7 +400,7 @@ function engegaServidor() {
     return new Promise((resol, rebutja) => {
         const t0 = Date.now();
         const prova = () =>
-            fetch(BASE + '/pissarra-demo.html')
+            fetch(BASE + '/tests/navegador/pissarra-demo.html')
                 .then(() => resol(p))
                 .catch(() =>
                     Date.now() - t0 > 8000 ? rebutja(new Error('el servidor no respon')) : setTimeout(prova, 150)
@@ -422,7 +422,7 @@ function engegaServidor() {
             const errors = [];
             pagina.on('console', m => errorPropi(m) && errors.push(m.text()));
             pagina.on('pageerror', e => errors.push(String(e)));
-            await pagina.goto(BASE + '/pissarra-demo.html');
+            await pagina.goto(BASE + '/tests/navegador/pissarra-demo.html');
             await pagina.waitForFunction(() => window.demoPissarra);
             const ids = await pagina.$$eval('#demos button', bs => bs.map(b => b.dataset.id));
             ok(`hi ha cinc demos (${ids.join(', ')})`, ids.length === 5);
@@ -447,7 +447,7 @@ function engegaServidor() {
         suite('3. El reproductor');
         {
             const pagina = await navegador.newPage({ viewport: { width: 1366, height: 700 } });
-            await pagina.goto(BASE + '/pissarra-demo.html?demo=equacio');
+            await pagina.goto(BASE + '/tests/navegador/pissarra-demo.html?demo=equacio');
             await pagina.waitForFunction(() => window.demoPissarra);
             const text = () => pagina.textContent('.pis-num-pas');
             const espera = () => pagina.waitForFunction(() => !window.demoPissarra.pissarra.ocupat);
@@ -1020,8 +1020,24 @@ function engegaServidor() {
                 );
                 // «Un altre exercici» només surt a l'últim pas (decisió 50)
                 ok(`${nom}: «Un altre exercici» no surt al primer pas`, await p.isHidden('#un-altre'));
+                ok(`${nom}: «Ara busca l'errada» no surt al primer pas`, await p.isHidden('#busca-errada'));
                 await p.evaluate(() => window.resolucio.pissarra.salta(window.resolucio.pissarra.passos.length - 1));
                 await p.waitForFunction(() => !window.resolucio.pissarra.ocupat);
+                // «Ara busca l'errada» (decisió 54, P1): a l'últim pas, només a equacions, prioritat i fraccions, cap a
+                // la mateixa activitat de Localitza l'errada, en una pestanya nova
+                {
+                    const ambErrada = ['equacions', 'prioritat', 'fraccions'].includes(act);
+                    const href = await p.getAttribute('#busca-errada', 'href');
+                    ok(
+                        `${nom}: a l'últim pas, «Ara busca l'errada» ${ambErrada ? 'porta a Localitza l’errada' : 'no hi és'}`,
+                        ambErrada
+                            ? (await p.isVisible('#busca-errada')) &&
+                                  href.startsWith(`https://errades.step-quiz.net/${act}.html?nivell=`) &&
+                                  (await p.getAttribute('#busca-errada', 'target')) === '_blank'
+                            : await p.isHidden('#busca-errada'),
+                        String(href)
+                    );
+                }
                 await p.click('#un-altre');
                 eq(
                     `${nom}: a l'últim pas, «Un altre exercici» en fa un de nou`,
@@ -1257,7 +1273,7 @@ function engegaServidor() {
             const errors = [];
             p.on('console', m => errorPropi(m) && errors.push(m.text()));
             p.on('pageerror', e => errors.push(String(e)));
-            await p.goto(BASE + '/pissarra-demo.html?demo=equacio');
+            await p.goto(BASE + '/tests/navegador/pissarra-demo.html?demo=equacio');
             await p.waitForFunction(() => window.demoPissarra);
             // Una sola excepció, a la propera animació; el pas següent passa per la cua (encua)
             const queda = await p.evaluate(async () => {
@@ -1451,7 +1467,7 @@ function engegaServidor() {
 
             // Demo de Pitàgores: les lletres i els catets volen del triangle (SVG) a la fórmula
             p = await navegador.newPage({ viewport: { width: 1366, height: 800 } });
-            await p.goto(BASE + '/pissarra-demo.html?demo=pitagores');
+            await p.goto(BASE + '/tests/navegador/pissarra-demo.html?demo=pitagores');
             await p.waitForFunction(() => window.demoPissarra);
             for (const n of [2, 3]) {
                 await provaPasCongelat(p, '#demo', `Pitàgores, pas ${n} (des del triangle SVG)`, () =>
