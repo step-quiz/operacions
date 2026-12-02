@@ -33,10 +33,13 @@ export const Resolucio = (() => {
     // línia de «b = ax», girada), o una línia del detall, { peces: [{ id, t, tipus }] }. Les peces d'un terme
     // porten l'id <costat><i><peça> (costat L/R de la forma canònica, encara que es mostri girat; i: la
     // posició del terme; peça s signe, c coeficient, x, n nombre, a «(», t signe de dins, m nombre de dins,
-    // b «)», z el «0» d'un costat buit); el «=»: q.
+    // b «)», z el «0» d'un costat buit; a una fracció dels nivells 4 i 5, e el denominador, i el numerador amb
+    // c, x, t i m); el «=»: q. Una peça { id, fraccio: [numerador, denominador] } és una fracció apilada.
 
     const esNul = t => (t.k === 'n' ? t.v === 0 : t.k === 'x' ? t.c === 0 : false);
-    const esNegatiu = t => (t.k === 'n' ? t.v < 0 : t.c < 0);
+    const esNegatiu = t => (t.k === 'n' ? t.v < 0 : t.k === 'f' ? t.s < 0 : t.c < 0);
+    /** Les peces d'una línia, amb les de dins de les fraccions. */
+    const planes = peces => peces.flatMap(p => (p.fraccio ? [...p.fraccio[0], ...p.fraccio[1]] : [p]));
 
     /** Les peces que es veuen de cada terme d'un costat: Map posició → [peces]. Un costat buit: «0» (z). */
     function pecesCostat(arr) {
@@ -146,8 +149,17 @@ export const Resolucio = (() => {
     /** Un terme amb x escrit: 2x, x, −3x, −x. */
     const monomi = c => `${c < 0 ? '−' : ''}${Math.abs(c) === 1 ? '' : Math.abs(c)}x`;
 
-    /** Una línia de peces en text («2·x + 2·3 = 14»). */
-    const textDe = peces => peces.map(p => (p.tipus === 'op' || p.tipus === 'igual' ? ` ${p.t} ` : p.t)).join('');
+    /** Una línia de peces en text («2·x + 2·3 = 14»; una fracció, \dfrac{…}{…}). */
+    const textDe = peces =>
+        peces
+            .map(p =>
+                p.fraccio
+                    ? `\\dfrac{${textDe(p.fraccio[0])}}{${textDe(p.fraccio[1])}}`
+                    : p.tipus === 'op' || p.tipus === 'igual'
+                      ? ` ${p.t} `
+                      : p.t
+            )
+            .join('');
     /** El TeX d'un text de les peces: «−» → «-», «·» → «\cdot». */
     const tex = t => String(t).replace(/−/g, '-').replace(/·/g, '\\cdot ');
 
@@ -176,7 +188,14 @@ export const Resolucio = (() => {
             if (a !== 1) out.push(pc(id('c'), a));
             out.push(pc(id('x'), 'x', 'x'));
         } else if (t.k === 'n') out.push(pc(id('n'), Math.abs(t.v)));
-        else {
+        else if (t.k === 'f') {
+            // s·(a·x + b)/d: el signe de davant és el de la fracció; el numerador i el denominador, apilats
+            const num = [];
+            if (t.a !== 1) num.push(pc(id('c'), t.a));
+            num.push(pc(id('x'), 'x', 'x'));
+            if (t.b) num.push(pc(id('t'), t.b > 0 ? '+' : '−', 'op'), pc(id('m'), Math.abs(t.b)));
+            out.push({ id: id('f'), fraccio: [num, [pc(id('e'), t.d)]] });
+        } else {
             if (a !== 1) out.push(pc(id('c'), a));
             out.push(pc(id('a'), '('), pc(id('x'), 'x', 'x'));
             if (t.n) out.push(pc(id('t'), t.n > 0 ? '+' : '−', 'op'), pc(id('m'), Math.abs(t.n)));
@@ -475,8 +494,77 @@ export const Resolucio = (() => {
      * El detall d'un pas (vegeu més amunt): { titol, subpassos: [{ linia, text, mou, fusiona, reparteix }],
      * acaba: { mou, fusiona, reparteix }, textAcaba } (els moviments, com a formules.js historial), o null.
      */
+    // ---- TREURE EL DENOMINADOR (nivells 4 i 5, decisió 54) ----
+    //
+    // A l'activitat és un pas per terme (una casella cada un); a la pissarra, un sol pas: es multiplica per d
+    // cada terme dels dos membres. La fracció es queda amb el numerador (el d de fora i el de sota se'n van);
+    // amb un menys davant, el numerador queda entre parèntesis, −(x − 8), i el pas següent el treu.
+
+    /** On va a parar cada peça d'un costat sense el denominador (nous ← vells), a mou i fusiona. */
+    function costatSenseDenominador(arr, S, velles, noves, mou, fusiona, extres) {
+        const posa = (n, v) => noves.has(n) && velles.has(v) && (mou[n] = v);
+        let j = 0;
+        arr.forEach((t, i) => {
+            if (t.k === 'f' && t.s > 0) {
+                posa(`${S}${j}s`, `${S}${i}s`);
+                posa(`${S}${j}c`, `${S}${i}c`);
+                posa(`${S}${j}x`, `${S}${i}x`);
+                if (t.b) {
+                    posa(`${S}${j + 1}s`, `${S}${i}t`);
+                    posa(`${S}${j + 1}n`, `${S}${i}m`);
+                    j += 2;
+                } else j += 1;
+            } else if (t.k === 'f') {
+                for (const p of 'sxtm') posa(`${S}${j}${p}`, `${S}${i}${p}`);
+                j += 1;
+            } else {
+                posa(`${S}${j}s`, `${S}${i}s`);
+                if (noves.has(`${S}${j}n`))
+                    fusiona[`${S}${j}n`] = [`${S}${i}n`, ...extres(S, i)].filter(v => velles.has(v));
+                j += 1;
+            }
+        });
+    }
+    /** Els moviments del pas de treure el denominador, des de la línia «abans» (l'enunciat o la del detall). */
+    function movimentsDenominador(pas, abans, extres = () => []) {
+        const velles = new Set(planes(pecesDe(abans)).map(p => p.id));
+        const noves = new Set(planes(pecesDe({ left: pas.dispLeftAfter, right: pas.dispRightAfter })).map(p => p.id));
+        const mou = {},
+            fusiona = {};
+        costatSenseDenominador(pas.dispLeftBefore, 'L', velles, noves, mou, fusiona, extres);
+        costatSenseDenominador(pas.dispRightBefore, 'R', velles, noves, mou, fusiona, extres);
+        return { mou, fusiona };
+    }
+    /** «Vull més detall»: d · cada terme (4 · (x − 8)/4 + 4 · 6 = 4 · 7) i, en acabar, simplificar i multiplicar. */
+    function detallDenominador(pas) {
+        const d = pas.denominador;
+        const costat = (arr, S) =>
+            visibles(arr).flatMap(({ t, i }, j) => {
+                const ps = pecesTerme(t, S, i, j === 0);
+                const k = ps[0] && ps[0].id === `${S}${i}s` ? 1 : 0;
+                return [...ps.slice(0, k), pc(`K${S}${i}`, d), pc(`P${S}${i}`, '·', 'op'), ...ps.slice(k)];
+            });
+        const multiplicada = linia(costat(pas.dispLeftBefore, 'L'), costat(pas.dispRightBefore, 'R'));
+        const queden = Object.fromEntries(
+            planes(pecesDe({ left: pas.dispLeftBefore, right: pas.dispRightBefore })).map(p => [p.id, p.id])
+        );
+        const constants = [...pas.dispLeftBefore, ...pas.dispRightBefore].filter(t => t.k === 'n');
+        const productes = constants
+            .map(t => `$${d} \\cdot ${tex(factor(t.v))} = ${tex(ambSigne(t.v * d))}$`)
+            .join(constants.length === 2 ? ' i ' : ', ');
+        return {
+            titol: 'Detall: treure el denominador',
+            subpassos: [
+                { linia: multiplicada, text: `Multiplica per $${d}$ cada terme dels dos membres.`, mou: queden },
+            ],
+            textAcaba: `Simplifica: a la fracció, el $${d}$ de fora i el de sota se'n van. I multiplica: ${productes}.`,
+            acaba: movimentsDenominador(pas, multiplicada, (S, i) => [`K${S}${i}`, `P${S}${i}`]),
+        };
+    }
+
     function detallPas(pas) {
         const t = pas.type;
+        if (t === 'clear_den') return detallDenominador(pas);
         if (t === 'distribute_left' || t === 'distribute_right') return detallDistributiva(pas);
         if (t === 'simplify_left_x' || t === 'simplify_right_x') return detallAjuntaX(pas);
         if (t === 'group_x') return detallPassaX(pas);
@@ -496,20 +584,25 @@ export const Resolucio = (() => {
 
     /** El pintor de l'historial (formules.js): una línia en TeX, amb la clau de cada peça (o sense, per als textos). */
     function pintaTex(linia, clauDe) {
-        return pecesDe(linia)
-            .map(p => {
-                const t = tex(p.t);
-                const s = clauDe ? clau(clauDe(p.id), t) : `{${t}}`;
-                if (p.tipus === 'igual') return `\\mathrel{${s}}`;
-                return p.tipus === 'op' || p.t === '·' ? `\\mathbin{${s}}` : s;
-            })
-            .join('');
+        const una = p => {
+            // una fracció apilada (nivells 4 i 5): el numerador i el denominador, cada peça amb la seva clau
+            if (p.fraccio) return `\\dfrac{${p.fraccio[0].map(una).join('')}}{${p.fraccio[1].map(una).join('')}}`;
+            const t = tex(p.t);
+            const s = clauDe ? clau(clauDe(p.id), t) : `{${t}}`;
+            if (p.tipus === 'igual') return `\\mathrel{${s}}`;
+            return p.tipus === 'op' || p.t === '·' ? `\\mathbin{${s}}` : s;
+        };
+        return pecesDe(linia).map(una).join('');
     }
     /** El TeX d'una línia sense claus, per a les frases (p. ex. «-5x + 9 = 5x + 39»). */
     const texLinia = linia => tex(textDe(pecesDe(linia)));
 
     /** La frase d'un pas tancat (segona persona). */
     function frase(pas) {
+        if (pas.type === 'clear_den')
+            return `Treu el denominador: multiplica per $${pas.denominador}$ tots els termes dels dos membres.`;
+        if (pas.type === 'distribute_left' && pas.distOuter === -1)
+            return 'Treu el parèntesi: el menys de davant canvia el signe de cada terme de dins.';
         if (pas.type === 'group_x') return "Passa els termes amb x a l'esquerra.";
         if (pas.type === 'group_num') return 'Passa els nombres a la dreta.';
         if (pas.type === 'solve') {
@@ -543,6 +636,16 @@ export const Resolucio = (() => {
                 valor += t.v;
                 return;
             }
+            if (t.k === 'f') {
+                // (x − 8)/4 → (−12 − 8)/4; 2x/3 → 2·(−9)/3
+                const num = [];
+                if (t.a !== 1) num.push(pc(id('c'), t.a), pc(id('d'), '·', 'op'), pc(id('v'), factor(v)));
+                else num.push(pc(id('v'), ambSigne(v)));
+                if (t.b) num.push(pc(id('t'), t.b > 0 ? '+' : '−', 'op'), pc(id('m'), Math.abs(t.b)));
+                peces.push({ id: id('f'), fraccio: [num, [pc(id('e'), t.d)]] });
+                valor += (t.s * (t.a * v + t.b)) / t.d;
+                return;
+            }
             if (a !== 1) peces.push(pc(id('c'), a), pc(id('d'), '·', 'op'));
             if (t.k === 'x') {
                 peces.push(pc(id('v'), factor(v)));
@@ -567,13 +670,15 @@ export const Resolucio = (() => {
     function escriuComprovacio(H, eq, v, { gira = false, rel = l => ({ peces: l }), xId, textos }) {
         const L = costatSubstituit(eq.dispLeft, 'L', v);
         const R = costatSubstituit(eq.dispRight, 'R', v);
-        const vs = [...L.peces, ...R.peces].filter(p => /v$/.test(p.id)).map(p => p.id);
+        const vs = planes([...L.peces, ...R.peces])
+            .filter(p => /v$/.test(p.id))
+            .map(p => p.id);
         const ordre = (a, b) => (gira ? [...b, IGUAL, ...a] : [...a, IGUAL, ...b]);
         H.escriu(rel(ordre(L.peces, R.peces)), textos.substitueix, vs.length ? { reparteix: { [xId]: vs } } : {});
         const a = pc('ca', ambSigne(L.valor));
         const b = pc('cb', ambSigne(R.valor));
         H.escriu(rel(ordre([a], [b])), textos.calcula(L.valor, R.valor), {
-            fusiona: { ca: L.peces.map(p => p.id), cb: R.peces.map(p => p.id) },
+            fusiona: { ca: planes(L.peces).map(p => p.id), cb: planes(R.peces).map(p => p.id) },
         });
     }
     /** El guió amb la marca «es pot comprovar» a l'últim pas (el botó del reproductor), si no s'ha demanat. */
@@ -582,8 +687,28 @@ export const Resolucio = (() => {
             ? passos
             : passos.map((p, i) => (i === passos.length - 1 ? Object.freeze({ ...p, comprova: true }) : p));
 
+    /**
+     * Els passos de la pissarra: els de math-engine.js, amb els de treure el denominador (a l'activitat, un per
+     * terme) en un de sol, de l'enunciat a la línia sense denominador.
+     */
+    function etapesPissarra(eq) {
+        const st = MathEngine.determineSteps(eq);
+        const den = st.filter(p => p.type === 'clear_den');
+        if (!den.length) return st;
+        const u = den[den.length - 1];
+        const treu = {
+            type: 'clear_den',
+            denominador: u.denominador,
+            dispLeftBefore: eq.dispLeft,
+            dispRightBefore: eq.dispRight,
+            dispLeftAfter: u.dispLeftAfter,
+            dispRightAfter: u.dispRightAfter,
+        };
+        return [treu, ...st.slice(den.length)];
+    }
+
     /** Les files de la pissarra d'una equació: totes les línies, amb tots els passos oberts (i la comprovació). */
-    const files = (eq, etapes = MathEngine.determineSteps(eq)) =>
+    const files = (eq, etapes = etapesPissarra(eq)) =>
         3 + etapes.reduce((n, p) => n + 1 + (detallPas(p) ? detallPas(p).subpassos.length : 0), 0);
 
     /**
@@ -592,7 +717,7 @@ export const Resolucio = (() => {
      * la línia del pas es veu en gris com a objectiu.
      */
     function passos(eq, { oberts = new Set() } = {}) {
-        const etapes = MathEngine.determineSteps(eq);
+        const etapes = etapesPissarra(eq);
         const g = guio(files(eq, etapes));
         const H = historial(g, { prefix: 'E', pinta: pintaTex, oberts, objectiu: true });
         const inicial = { left: eq.dispLeft, right: eq.dispRight, inv: !!eq.swapInitial };
@@ -601,7 +726,9 @@ export const Resolucio = (() => {
         etapes.forEach((pas, j) => {
             const final = j === etapes.length - 1;
             const linia = { left: pas.dispLeftAfter, right: pas.dispRightAfter, inv: false };
-            const op = Object.assign(moviments(pas), { final });
+            const op = Object.assign(pas.type === 'clear_den' ? movimentsDenominador(pas, inicial) : moviments(pas), {
+                final,
+            });
             const det = detallPas(pas);
             if (det)
                 Object.assign(op, {
@@ -616,7 +743,9 @@ export const Resolucio = (() => {
         });
         if (oberts.has('comprova')) {
             const fi = etapes[etapes.length - 1];
-            const xId = pecesDe({ left: fi.dispLeftAfter, right: fi.dispRightAfter }).find(p => p.tipus === 'x').id;
+            const xId = planes(pecesDe({ left: fi.dispLeftAfter, right: fi.dispRightAfter })).find(
+                p => p.tipus === 'x'
+            ).id;
             escriuComprovacio(H, eq, eq.xSol, {
                 gira: !!eq.swapInitial,
                 xId,
@@ -630,13 +759,13 @@ export const Resolucio = (() => {
         return ambComprova(g.passos, oberts);
     }
 
-    /** Una equació nova del nivell (1, 2 o 3, com els de l'activitat). */
+    /** Una equació nova del nivell (1 a 5, com els de l'activitat; 4 i 5 amb un denominador, decisió 54). */
     const exercici = nivell => MathEngine.generateEquation(0, { nivell, totalOperations: 10, pur: true });
 
     // Els ajudants de les peces, per a les inequacions (js/inequacions/resolucio.js), que en fan servir el motor
     const ajudants = Object.freeze({ pc, IGUAL, tex, ambSigne, factor, escriuComprovacio, ambComprova });
     return Object.freeze({
-        NIVELLS: [1, 2, 3],
+        NIVELLS: [1, 2, 3, 4, 5],
         exercici,
         passos,
         files,

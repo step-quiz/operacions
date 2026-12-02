@@ -26,7 +26,7 @@ says what it will do, after it shows how it turned out, and David tries it befor
 | 4 | 1r–2n ESO: P8 `mcd-mcm`, X1 factor tree, P2 `enters`, P1 `potencies` | X1 DONE 2026-11-28 (decision 24, `factoritzar`); P8 DONE 2026-11-28 (decision 25, `mcd-mcm`); P2 DONE 2026-11-28 (decision 26, `enters`); P1 DONE 2026-11-28 (decision 27, `potencies`); **stage 4 complete**, waiting for David to try the boards |
 | 5 | Class use: U1 tap to finish + ↺ replay, U3 teacher mode (projector) | DONE 2026-11-16 on the branch (decision 20) |
 | 6 | 3r–4t ESO and Batxillerat, **redefined by decision 28** (the old codes N1, N2, N4, N5, P3, P6, X3 were lost): E1 `equacions-segon-grau`, E2 `sistemes-equacions` (reduction and substitution), E3 `radicals`, E4 `raons-trigonometria`, B1 `ruffini`, B4 `complexos`; after the decision-23 queue | E1 DONE (decision 40), E2 DONE (41), E3 DONE (42), E4 DONE (decision 53, built in parallel by another session). **Decision 54:** G4 adds right-triangle solving to the E4 board; B1 is replaced by A3 (ESO card: division, Ruffini, remainder theorem); B4 `complexos` comes last, after the decision-54 queue |
-| 7 | **Decision 54 queue** (2026-12-01): ~~O1, O3, O4 cleanup~~ DONE; ~~P1 «Ara busca l'errada»~~ DONE; then A1 equations with denominators; G1 plane areas; G2 solids; G4 right-triangle levels on the E4 board; N1 proportionality; then G5, G6, A2, A3, A6, N2, E1, E2, P2–P4 (and G7 sine and cosine rules, to discuss) | IN PROGRESS: next A1 (design questions first) |
+| 7 | **Decision 54 queue** (2026-12-01): ~~O1, O3, O4 cleanup~~ DONE; ~~P1 «Ara busca l'errada»~~ DONE; ~~A1 equations with denominators~~ DONE; then G1 plane areas; G2 solids; G4 right-triangle levels on the E4 board; N1 proportionality; then G5, G6, A2, A3, A6, N2, E1, E2, P2–P4 (and G7 sine and cosine rules, to discuss) | IN PROGRESS: next G1 (design questions first) |
 
 
 ## Decisions approved by the user
@@ -705,7 +705,12 @@ C new capabilities, P planned activities, X existing activities, N new activitie
     - A1 equations with denominators, level 4 of the `equacions` board (reuse the inequalities' level 4). **Dialog of
       2026-12-02:** also in the activity `equacions.html` (a level 4, which «Ara fes-ho tu» opens); only simple
       denominators (x/3 + 2 = 5) and binomial numerators with a minus in front (−(x − 1)/3); **no** denominators on
-      both sides needing the lcm of several. Design review of steps and errors still owed.
+      both sides needing the lcm of several. **Dialog of 2026-12-02 (design):** two levels, 4 simple and 5 with the minus;
+      always multiply every term by d (never isolate the fraction first); at level 5 the bracket −(x − b) stays on its
+      own line and the next step removes it; in the activity the student fills one box per multiplied term. **A1 DONE
+      2026-12-02**: activity (`js/equacions/math-engine.js` `genDenominador`, `genMenysFraccio`, `passosDenominador`;
+      `clear_den` steps with `hintLeft/hintRight` and `errors`; `APP_CONFIG.maxNivell` read by `js/game-core.js`) and
+      board (one `clear_den` step with detail, see MOTOR.md).
     - A2 word problems → equation with the PAU reading phase (mark data and goal, «x = …», translate each phrase,
       solve briefly, answer with a sentence and units); levels 1 phrases, 2 ages and numbers, 3 geometry, 4 systems.
       This lifts decision 1's exclusion of «translating word problems» for this board.

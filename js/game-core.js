@@ -89,7 +89,10 @@ const _urlNivell = new URLSearchParams(window.location.search).get('nivell');
 // (state.attemptsLeft--, state.sessionScore += …): una variable importada d'un
 // altre mòdul es pot llegir però no reassignar.
 export const state = {
-    currentDifficulty: _urlNivell ? Math.min(Math.max(parseInt(_urlNivell, 10) || 0, 0), 3) : 0,
+    // ?nivell= va de 0 a 3, o fins a APP_CONFIG.maxNivell si l'activitat en té més (Equacions: 5, decisió 54)
+    currentDifficulty: _urlNivell
+        ? Math.min(Math.max(parseInt(_urlNivell, 10) || 0, 0), (window.APP_CONFIG && window.APP_CONFIG.maxNivell) || 3)
+        : 0,
     // El camp D del codi, si l'activitat el fixa (p. ex. Inequacions: el tipus i el nivell); si no, la dificultat
     dificultatCodi: null,
     sessionHistory: [],

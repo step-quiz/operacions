@@ -33,6 +33,8 @@
  *   Prioritat: els nivells 6–8 són d'enters, i «Ara fes-ho tu» hi afegeix ?nombres=enters.
  *   Fórmules STEAM: la matèria (física, química, tecnologia) i la fórmula (el David, 24/11/2026); «Ara
  *   fes-ho tu» porta a formules-steam.html?materia=….
+ *   Equacions de 1r grau: nivells 1–3 com l'activitat, 4 un denominador, 5 un menys davant de la fracció (decisió
+ *   54, A1; també a l'activitat, equacions.html?nivell=4 o 5).
  *   Inequacions: només les de primer grau, els nivells 1–4 (inequacions.html?nivell=1…4); el
  *   procediment s'exporta com a ResolucioIQ.
  *   Cilindres amb un full: nivell 1 el full A4, nivell 2 altres fulls; s'exporta com a ResolucioCF.
@@ -185,6 +187,8 @@ export const ACTIVITATS = Object.freeze({
             [1, 'La x en un costat'],
             [2, 'La x als dos costats'],
             [3, 'Amb parèntesis'],
+            [4, 'Amb un denominador'],
+            [5, 'Un menys davant de la fracció'],
         ]),
         // Localitza l'errada: el nivell 1 hi és sense parèntesis; el 2, amb equacions més llargues
         errada: nivell => `equacions.html?nivell=${nivell === 1 ? 1 : 2}`,

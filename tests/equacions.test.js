@@ -128,7 +128,8 @@ function avalua(text, x) {
             if (text[i] === '·' || text[i] === '*') {
                 i++;
                 v = producte(v, primari());
-            } else if (text[i] === ':') {
+            } else if (text[i] === ':' || text[i] === '/') {
+                // «:» i, de les fraccions dels nivells 4 i 5 (\dfrac al text pla), «/»
                 i++;
                 v = quocient(v, primari());
             } else if (text[i] === '(' || text[i] === 'x')
@@ -160,6 +161,100 @@ function solucio(linia) {
     if (c.n !== lineal.n || c.d !== lineal.d) throw new Error(`no és lineal: ${linia}`);
     return a.n === 0n ? null : quocient(producte(b, Q(-1)), a);
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+suite('1c. Nivells 4 i 5: equacions amb un denominador (decisió 54, A1)');
+{
+    /** Els termes d'un costat en text pla (fracció s·(a·x + b)/d → «-(1x-8):4»), per avaluar-los amb avalua(). */
+    const text = arr =>
+        arr
+            .map((t, i) => {
+                const signe = (neg, cos) => (neg ? '-' : i ? '+' : '') + cos;
+                if (t.k === 'x') return signe(t.c < 0, `${Math.abs(t.c)}x`);
+                if (t.k === 'n') return signe(t.v < 0, `${Math.abs(t.v)}`);
+                if (t.k === 'p') return signe(t.c < 0, `${Math.abs(t.c)}(x${t.n < 0 ? '-' : '+'}${Math.abs(t.n)})`);
+                if (t.k === 'f') return signe(t.s < 0, `(${t.a}x${t.b < 0 ? '-' : '+'}${Math.abs(t.b)}):${t.d}`);
+                throw new Error('terme desconegut ' + t.k);
+            })
+            .join('');
+    const w = loadModule(['js/utils.js', 'js/equacions/math-engine.js', 'js/equacions/renderer.js'], { seed: 4545 });
+    const { MathEngine, Renderer } = w;
+    const dolentes = [];
+    const apunta = m => dolentes.length < 6 && dolentes.push(m);
+    const amb = { 4: 0, 5: 0 };
+    let passosMenys = 0,
+        diagnosis = 0;
+    for (const nivell of [4, 5])
+        for (let k = 0; k < 2500; k++) {
+            const e = MathEngine.generateEquation(0, { nivell, pur: true });
+            const on = `nivell ${nivell}: ${text(e.dispLeft)}=${text(e.dispRight)}`;
+            const frac = e.dispLeft.find(t => t.k === 'f');
+            if (!frac) {
+                apunta(`${on}: no hi ha cap fracció`);
+                continue;
+            }
+            amb[nivell]++;
+            if ((nivell === 4) !== frac.s > 0) apunta(`${on}: el signe de davant de la fracció no és el del nivell`);
+            if (nivell === 5 && frac.a !== 1) apunta(`${on}: al nivell 5 el numerador és x + b`);
+            const sol = solucio(`${text(e.dispLeft)}=${text(e.dispRight)}`);
+            if (!sol || sol.d !== 1n || sol.n !== BigInt(e.xSol)) apunta(`${on}: la solució no és ${e.xSol}`);
+            if ((e.leftA - e.rightC) * e.xSol + e.leftB !== e.rightD) apunta(`${on}: la forma canònica no hi lliga`);
+            const st = MathEngine.determineSteps(e);
+            const den = st.filter(p => p.type === 'clear_den');
+            const termes = e.dispLeft.filter(t => t.k !== 'f').length + e.dispRight.length;
+            if (den.length !== termes || st.slice(0, den.length).some(p => p.type !== 'clear_den'))
+                apunta(`${on}: un pas de treure el denominador per terme, al principi`);
+            const valors = [...e.dispLeft.filter(t => t.k !== 'f'), ...e.dispRight].map(t => t.v);
+            den.forEach((p, i) => {
+                if (p.answer !== valors[i] * frac.d) apunta(`${on}: el pas ${i + 1} no és ${valors[i]} · ${frac.d}`);
+                if (p.hintLeft.concat(p.hintRight).filter(t => t.k === '_in').length !== 1)
+                    apunta(`${on}: el pas ${i + 1} no té una sola casella`);
+                for (const [v, m] of p.errors) {
+                    diagnosis++;
+                    if (v === p.answer || !m) apunta(`${on}: un error típic és la resposta bona (${v})`);
+                }
+            });
+            // Cada línia que s'escriu (no les parcials, amb «d · v» encara per fer) té la mateixa solució
+            st.forEach((p, i) => {
+                const parcial = p.type === 'clear_den' && st[i + 1] && st[i + 1].type === 'clear_den';
+                if (parcial) return;
+                const l = `${text(p.dispLeftAfter)}=${text(p.dispRightAfter)}`;
+                const s2 = solucio(l);
+                if (!s2 || s2.n !== BigInt(e.xSol) || s2.d !== 1n) apunta(`${on}: la línia ${l} no té la solució`);
+            });
+            if (nivell === 5) {
+                const treu = st.find(p => p.type === 'distribute_left');
+                if (!treu || treu.distOuter !== -1 || !/el menys/.test(treu.instruction))
+                    apunta(`${on}: falta el pas de treure el parèntesi amb el menys`);
+                else passosMenys++;
+            }
+            const html = Renderer.renderTerms(e.dispLeft);
+            if (!/class="eq-frac"/.test(html) || !html.includes(`<span class="eq-den">${frac.d}</span>`))
+                apunta(`${on}: la fracció no es dibuixa apilada`);
+        }
+    ok(
+        '5.000 equacions dels nivells 4 i 5, totes amb una fracció i el signe del seu nivell',
+        amb[4] === 2500 && amb[5] === 2500,
+        JSON.stringify(amb)
+    );
+    ok(
+        'la solució és entera i la que diu; un pas per terme multiplicat, al principi, amb una casella; cada línia té la mateixa solució; al nivell 5 el parèntesi es treu en un pas propi; la fracció, apilada',
+        !dolentes.length,
+        dolentes.join('\n      → ')
+    );
+    ok(`els errors típics (${diagnosis}) no són mai la resposta bona`, diagnosis > 5000);
+    eq('totes les equacions del nivell 5 treuen el parèntesi', passosMenys, 2500);
+    // Les sessions de l'activitat (sense «pur») barregen una part dels nivells d'abans
+    const mix = { 4: 0, 5: 0 };
+    for (const nivell of [4, 5])
+        for (let k = 0; k < 1000; k++)
+            if (MathEngine.generateEquation(0, { nivell }).dispLeft.some(t => t.k === 'f')) mix[nivell]++;
+    ok(
+        `a l'activitat, els nivells 4 i 5 tenen sobretot fraccions i una part de repàs (${mix[4]} i ${mix[5]} de 1.000)`,
+        mix[4] > 600 && mix[4] < 800 && mix[5] > 750 && mix[5] < 950
+    );
+}
+
 suite('2. Resolució pas a pas (resolucio.html): el guió de cada equació');
 {
     const katex = require(path.join(ROOT, 'vendor/katex-0.16.11/katex.min.js'));
@@ -207,12 +302,20 @@ suite('2. Resolució pas a pas (resolucio.html): el guió de cada equació');
                 const passos = Resolucio.passos(eqn);
                 // Només equacions del nivell triat (la barreja per repassar és de l'activitat; el David, 25/11/2026)
                 const costats = passos[0].text.replace(/^.*\$(.*)\$.*$/, '$1').split('=');
+                const frac = /\\dfrac/.test(costats.join());
+                const ambMenys = /-\s*\\dfrac/.test(costats.join());
                 const delNivell =
-                    nivell === 1
-                        ? !/\(/.test(costats.join()) && costats.filter(c => /x/.test(c)).length === 1
-                        : nivell === 2
-                          ? !/\(/.test(costats.join()) && costats.every(c => /x/.test(c))
-                          : /\d\(x/.test(costats.join());
+                    nivell === 4
+                        ? frac && !ambMenys
+                        : nivell === 5
+                          ? ambMenys
+                          : frac
+                            ? false
+                            : nivell === 1
+                              ? !/\(/.test(costats.join()) && costats.filter(c => /x/.test(c)).length === 1
+                              : nivell === 2
+                                ? !/\(/.test(costats.join()) && costats.every(c => /x/.test(c))
+                                : /\d\(x/.test(costats.join());
                 if (!delNivell && foraDelNivell.length < 5) foraDelNivell.push(`${on}: ${passos[0].text}`);
                 const vista = ({ oberts }) => Resolucio.passos(eqn, { oberts });
                 if (k < 60) {
@@ -237,7 +340,9 @@ suite('2. Resolució pas a pas (resolucio.html): el guió de cada equació');
                 return e.message;
             }
         },
-        maxPeces: 10,
+        // 12 (abans 10): treure el denominador (nivells 4 i 5, decisió 54) mou tot el numerador i els termes, com a
+        // les inequacions del nivell 4
+        maxPeces: 12,
         minExercicis: 1800,
     });
     ok(
@@ -246,7 +351,7 @@ suite('2. Resolució pas a pas (resolucio.html): el guió de cada equació');
         errorsKatex.join('\n      → ')
     );
     ok(
-        'cada nivell només dona equacions del nivell (1: la x en un costat; 2: als dos costats; 3: amb parèntesis)',
+        'cada nivell només dona equacions del nivell (1: la x en un costat; 2: als dos costats; 3: amb parèntesis; 4: un denominador; 5: un menys davant de la fracció)',
         !foraDelNivell.length,
         foraDelNivell.join('\n      → ')
     );
