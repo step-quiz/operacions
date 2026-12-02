@@ -142,6 +142,18 @@
             margin-bottom: 4px;
         }
         #nextStepSlot { flex-shrink: 0; }
+        /* «Mira com es resol»: la regla de Ruffini pas a pas, a la PAU (decisió 55) */
+        .mira-com {
+            display: block;
+            width: fit-content;
+            margin: 18px auto 4px;
+            font-size: 0.9em;
+            font-weight: 600;
+            color: var(--primary);
+            text-decoration: none;
+            border-bottom: 1px dashed currentColor;
+        }
+        .mira-com:hover { color: var(--primary-dark); border-bottom-style: solid; }
         .candidates-right { display: flex; flex-direction: column; align-items: center; }
         .candidates-label {
             font-size: 0.8rem;
@@ -479,6 +491,7 @@
     <div id="feedback" class="feedback"></div>
     <div id="actionArea"></div>
     <div id="resultBox"></div>
+    <a class="mira-com" id="mira-com" href="https://pau.step-quiz.net/procediments/ruffini.html" target="_blank" rel="noopener">Mira com es resol un exercici com aquest ↗</a>
 </div>
 
 <script type="module" src="js/ruffini/ruffini.js"></script>

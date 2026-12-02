@@ -681,7 +681,6 @@ C new capabilities, P planned activities, X existing activities, N new activitie
       degrees, tan = sin/cos with ±Infinity; Pitàgores and reference-angle rows checked apart; the 48 final values;
       the triangle only in the level-1 detail, the circle on the closed steps of levels 2–3). Next in stage 6:
       B1 `ruffini`.
-
 54. **Review artifact «Resolució pas a pas: propostes»** (https://claude.ai/artifact/44Q1caqVjZtBM6A7yLUwpY, slug
     `18c4d3fb-e484-4799-9a15-67e84af2f6c5`, 2026-12-01; all 29 points answered; answers in its db collection
     `respostes`, the agent's replies in `notes`). David: «falta molt de material de geometria i de mesura, i potser
@@ -743,6 +742,25 @@ C new capabilities, P planned activities, X existing activities, N new activitie
     from the known data, letters fly to the formula, isolate, the third angle by 180°, detail: the cosine rule as a
     corrected Pythagoras), queued after G4; design questions pending. Every board still gets its own design review
     (levels, steps, errors, UI) before it is built.
+55. **B1 `ruffini`: the board lives in `step-quiz/pau`** (2026-12-02; review artifact «Pissarra B1 · Regla de Ruffini»,
+    https://claude.ai/artifact/WtfF2xNkd86m67M3Zao2Yb, 12 points, plus a dialog). David: «aquesta DEMO vull que visqui
+    al repo pau i que llavors s'enllaci des de l'index». So the board is a PAU procedure
+    (`pau/procediments/ruffini.html`), listed in `js/resolucio/pau.js` under **Àlgebra** once it is published, and
+    `ruffini.html` links to it («Mira com es resol», new tab). Design (approved): 3 levels (1 degree 3 monic, 2 degree
+    4 monic, 3 non-monic ±2) with the activity's generators; incomplete polynomials with a plain 0 in the table (not
+    highlighted); candidates = divisors of the independent term, no detail (Batxillerat); candidates tried in order
+    1, −1, 2, −2…, one failed attempt shown in full and the rest in one line each; the table as in `ruffini.html`,
+    one column per step, no detail per column; remainder 0 → «x = a és arrel i (x − a) és un factor», the quotient
+    written as a polynomial; stacked divisions, failed candidates not retried; Ruffini to the end (degree 1 too), but
+    as soon as the quotient has degree 2 the caption says it could also be finished with the quadratic formula; the
+    roots (with «doble») and then the factorisation. Here: `ruffini.html` reads **`?grau=3|4` and `?monic=0|1`**
+    (`js/ruffini/ruffini.js`, before `initApp()`).
+    **Built (2026-12-02):** `step-quiz/pau` `procediments/ruffini.js` + `ruffini.html` (the PAU engine: an editor of the
+    five coefficients, `?p=x^3-7x+6`, ten example chips covering the three approved levels; checker section «regla de
+    Ruffini», `muta-ruffini.py`, DEMOS of `pau/index.html`, Àlgebra). Here: `js/resolucio/pau.js` lists `ruffini`
+    (Àlgebra; the portal's PAU section now has 37 rows) and `ruffini.html` has «Mira com es resol» (`#mira-com`, new tab)
+    to the PAU page with a fixed example of the same type (`EXEMPLE_PAU`: degree 3/4 × monic/non-monic), never the
+    student's own polynomial (that would be its solution).
 
 ## Technical decisions (agent)
 

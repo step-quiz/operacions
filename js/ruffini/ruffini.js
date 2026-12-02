@@ -211,7 +211,23 @@ function polyToHTML(coeffs) {
 }
 
 // ─── INICIALITZAR ────────────────────────────────────────────────────────
+// «Mira com es resol» (decisió 55): la regla de Ruffini pas a pas, a la PAU (pau.step-quiz.net), amb un exemple fix
+// del mateix tipus que l'exercici (no el mateix polinomi, que en seria la solució).
+const EXEMPLE_PAU = {
+    '3monic': 'x^3+3x^2-4x-12',
+    '4monic': 'x^4-x^3-7x^2+x+6',
+    '3nonmonic': '2x^3+4x^2-2x-4',
+    '4nonmonic': '2x^4-2x^3-6x^2+2x+4',
+};
+function posaMiraCom() {
+    const a = document.getElementById('mira-com');
+    if (!a) return;
+    const tipus = document.getElementById('degreeSelect').value + document.getElementById('monicSelect').value;
+    a.href = 'https://pau.step-quiz.net/procediments/ruffini.html?p=' + encodeURIComponent(EXEMPLE_PAU[tipus]);
+}
+
 function initApp() {
+    posaMiraCom();
     // Sessions fixes: la llavor es posa aquí i no dins generatePoly(), que es crida
     // a si mateixa quan descarta un polinomi (amb la mateixa llavor no acabaria mai).
     FixedSessions?.next(
@@ -702,5 +718,10 @@ function polyToHTMLShort(coeffs) {
 window.onload = () => {
     injectaTeclat(document.getElementById('lloc-teclat'));
     initCustomKeyboard({ allowNegative: true, onEnter: checkCurrentCell });
+    // ?grau=3|4 i ?monic=0|1 trien els selectors (decisió 55: perquè un enllaç obri la mateixa mena d'exercici)
+    const params = new URLSearchParams(location.search);
+    if (['3', '4'].includes(params.get('grau'))) document.getElementById('degreeSelect').value = params.get('grau');
+    if (['0', '1'].includes(params.get('monic')))
+        document.getElementById('monicSelect').value = params.get('monic') === '1' ? 'monic' : 'nonmonic';
     initApp();
 };

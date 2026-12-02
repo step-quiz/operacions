@@ -1152,9 +1152,9 @@ function engegaServidor() {
             );
             // Els procediments de la PAU (decisió 43): una secció a part, enllaços en una pestanya nova
             eq(
-                'la secció «Batxillerat · PAU» té els 36 procediments',
+                'la secció «Batxillerat · PAU» té els 37 procediments',
                 await p.$$eval('.fila-pau', fs => fs.length),
-                36
+                37
             );
             ok(
                 'cada procediment de la PAU obre pau.step-quiz.net en una pestanya nova',
@@ -1257,7 +1257,7 @@ function engegaServidor() {
             eq(
                 'una fila per activitat, amb «Copia l’enllaç»',
                 await p.$$eval('#taula tbody tr .copia', bs => bs.length),
-                22 + 36
+                22 + 37
             );
             ok(
                 'cada número de la taula obre aquell nivell',
