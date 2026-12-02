@@ -330,5 +330,62 @@ function fila(
     igual('el v3 repetit surt com a repetidor', wrm.grups[0].repetidors, [{ student: 'mar', intents: 2 }]);
     ok('i el grup sap que és v3 (meta)', wrm.grups[0].meta !== null && wrm.grups[0].meta.empremta === 'ABCD');
 
+    suite('Llibreta: una columna per prova');
+    // Dues proves CB de mida diferent del mateix alumne: dues columnes, no una de sola
+    const gc1 = { ...fila('eva', { dia: '2026-10-07', hora: '08:50', nq: 9, nota: 5.6 }), status: 'ok' };
+    const gc2 = { ...fila('eva', { dia: '2026-11-27', hora: '10:50', nq: 11, nota: 8 }), status: 'ok' };
+    const gc3 = { ...fila('eva', { dia: '2026-11-28', hora: '10:50', nq: 11, nota: 9 }), status: 'ok' };
+    const gcl = [gc1, gc2, gc3];
+    m.marcaIntents(gcl);
+    const gb1 = m.buildGradebook(gcl, 50);
+    ok('dues proves CB → dues columnes', gb1.activities.length === 2);
+    igual(
+        'cada prova guarda la seva nota (la de la repetida és l\u2019última)',
+        gb1.activities.map(a => gb1.students[0].notes[a].note),
+        [5.6, 9]
+    );
+    ok('la prova repetida compta 2 enviaments', gb1.students[0].notes[gb1.activities[1]].count === 2);
+    // Sense correu: cada fila és algú diferent; amb correu, només un alumne
+    const an1 = { ...fila('—', { nq: 4, nota: 3 }), status: 'ok' };
+    const an2 = { ...fila('—', { nq: 4, nota: 7 }), status: 'ok' };
+    const gba = m.buildGradebook([an1, an2], 50);
+    ok('files sense correu no s\u2019ajunten', gba.students.length === 2);
+    // Exercici no CB: dificultats diferents → columnes diferents; si no varia res, el nom net
+    const nc = (student, dif, nota, idx) => ({
+        idx,
+        raw: { rawCode: `Y-${student}-${dif}` },
+        parsed: {
+            valid: true,
+            format: 'v2',
+            exercise: 'equacions',
+            exerciseCode: 'EQ',
+            difficulty: dif,
+            sessions: 1,
+            questions: 10,
+            note: nota,
+            day: 1,
+            month: 12,
+            hour: 9,
+            minute: 0,
+            resultsArray: [],
+        },
+        student,
+        dateStr: '2026-12-01',
+        sendTime: '09:00',
+        classe: '',
+        status: 'ok',
+    });
+    const gbn = m.buildGradebook([nc('oriol', 1, 9, 100), nc('oriol', 2, 4, 101), nc('pau', 1, 6, 102)], 50);
+    igual('dificultats diferents → una columna per dificultat', gbn.activities.length, 2);
+    ok(
+        'el títol diu què varia',
+        gbn.activities.every(a => a.startsWith('equacions · '))
+    );
+    const gbs = m.buildGradebook([nc('oriol', 1, 9, 103), nc('pau', 1, 6, 104)], 50);
+    igual('si res no varia, només el nom de l\u2019exercici', gbs.activities, ['equacions']);
+    // Els codis invàlids no compten
+    const gbi = m.buildGradebook([{ ...nc('oriol', 1, 9, 105), status: 'invalid' }], 50);
+    ok('un codi invàlid no entra a la llibreta', gbi.students.length === 0);
+
     finish('Intents repetits a l’analitzador');
 })();
