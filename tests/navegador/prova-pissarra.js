@@ -1130,9 +1130,9 @@ function engegaServidor() {
             );
             // Els procediments de la PAU (decisió 43): una secció a part, enllaços en una pestanya nova
             eq(
-                'la secció «Batxillerat · PAU» té els 36 procediments',
+                'la secció «Batxillerat · PAU» té els 37 procediments',
                 await p.$$eval('.fila-pau', fs => fs.length),
-                36
+                37
             );
             ok(
                 'cada procediment de la PAU obre pau.step-quiz.net en una pestanya nova',

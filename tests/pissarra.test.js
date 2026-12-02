@@ -905,7 +905,7 @@ function solucioLineal(text) {
             !pauMal.length,
             pauMal.map(([f]) => f).join(', ')
         );
-        eq('hi ha els 36 procediments de la PAU', Object.keys(PROCEDIMENTS_PAU).length, 36);
+        eq('hi ha els 37 procediments de la PAU', Object.keys(PROCEDIMENTS_PAU).length, 37);
         ok(
             'cada bloc de la PAU mostra un tema de Step Quiz (el filtre de bloc)',
             TEMES_PAU.every(([, , t]) => TEMES.some(([x]) => x === t))

@@ -1236,6 +1236,12 @@ the activity; the engine pieces (`obre()`, the drawer) and the detail generators
     as soon as the quotient has degree 2 the caption says it could also be finished with the quadratic formula; the
     roots (with «doble») and then the factorisation. Here: `ruffini.html` reads **`?grau=3|4` and `?monic=0|1`**
     (`js/ruffini/ruffini.js`, before `initApp()`).
+    **Built (2026-12-02):** `step-quiz/pau` `procediments/ruffini.js` + `ruffini.html` (the PAU engine: an editor of the
+    five coefficients, `?p=x^3-7x+6`, ten example chips covering the three approved levels; checker section «regla de
+    Ruffini», `muta-ruffini.py`, DEMOS of `pau/index.html`, Àlgebra). Here: `js/resolucio/pau.js` lists `ruffini`
+    (Àlgebra; the portal's PAU section now has 37 rows) and `ruffini.html` has «Mira com es resol» (`#mira-com`, new tab)
+    to the PAU page with a fixed example of the same type (`EXEMPLE_PAU`: degree 3/4 × monic/non-monic), never the
+    student's own polynomial (that would be its solution).
 
 ## Scenario B for `potencies` (P1, 2026-11-28, decision 27)
 
