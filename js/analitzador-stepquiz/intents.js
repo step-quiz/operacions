@@ -32,6 +32,8 @@
  */
 
 import { MASCARA_DIFICULTATS_TOTES, MASCARA_SENTITS_TOTS } from '../codi-verificacio.js';
+import { etiquetaDificultat } from '../exercise-codes.js';
+import { esV2 } from './llegeix-codi.js';
 
 /** Maneres de triar quins intents compten a les estadístiques. */
 export const POLITIQUES = ['ultim', 'primer', 'millor', 'tots'];
@@ -266,4 +268,93 @@ export function estadistiquesPreguntes(files, nq) {
         const pcts = [1, 2, 3, 4].map(v => Math.round((counts[v] / vals.length) * 100));
         return { med, counts, pcts, total: vals.length };
     });
+}
+
+/**
+ * Llibreta de notes: matriu alumne × activitat, amb la nota de l'ÚLTIM enviament (per hora del codi,
+ * com el resum CB) de cada alumne a cada activitat. Només compten els codis vàlids amb nota.
+ *
+ * Una «activitat» és una prova, no un exercici: cada prova de CB (agrupaProves) i, a la resta, cada
+ * combinació de dificultat, sessions i preguntes té la seva columna. Si no, dues proves diferents
+ * caurien a la mateixa cel·la i només se'n veuria una. Al títol només hi surt el que varia dins
+ * d'un exercici («equacions · Dificultat 2»), perquè no s'allargui sense necessitat.
+ *
+ * Retorna { students:[{name,classe,notes:{activitat:{note,count}},avg,lastDate}], activities:[títols] }.
+ */
+export function buildGradebook(rows, maxRes) {
+    const valid = rows.filter(r => r.status !== 'invalid' && r.parsed.note != null && !isNaN(r.parsed.note));
+    const etiqueta = new Map(); // fila → títol de l'activitat
+    const primera = new Map(); // títol → moment de la primera prova (per ordenar les columnes de CB)
+
+    // CB: una activitat per prova
+    const cbRows = valid.filter(r => r.parsed.exerciseCode === 'CB' && (esV2(r.parsed) || r.parsed.format === 'v1-cb'));
+    const { grups } = agrupaProves(cbRows, 'tots', maxRes);
+    grups.forEach(g => g.files.forEach(r => etiqueta.set(r, g.etiqueta)));
+    cbRows.forEach(r => {
+        // Enviament idèntic a un altre (no és cap intent nou): va a la mateixa activitat
+        if (!etiqueta.has(r) && r.duplicatDe) etiqueta.set(r, etiqueta.get(r.duplicatDe));
+    });
+
+    // La resta: una activitat per exercici i, si en té de diferents, per dificultat / sessions / preguntes
+    const altres = valid.filter(r => !etiqueta.has(r) && r.parsed.exercise);
+    const perExercici = new Map();
+    altres.forEach(r => {
+        if (!perExercici.has(r.parsed.exercise)) perExercici.set(r.parsed.exercise, []);
+        perExercici.get(r.parsed.exercise).push(r);
+    });
+    for (const [exercici, llista] of perExercici) {
+        const varia = camp => new Set(llista.map(r => r.parsed[camp])).size > 1;
+        const ambDif = llista.every(r => esV2(r.parsed)) && varia('difficulty');
+        const ambSes = llista.every(r => esV2(r.parsed)) && varia('sessions');
+        const ambPre = llista.every(r => esV2(r.parsed)) && varia('questions');
+        llista.forEach(r => {
+            const p = r.parsed;
+            const parts = [exercici];
+            if (ambDif) parts.push(etiquetaDificultat(p.exerciseCode, p.difficulty) || `Dificultat ${p.difficulty}`);
+            if (ambSes) parts.push(`${p.sessions} ${p.sessions === 1 ? 'sessió' : 'sessions'}`);
+            if (ambPre) parts.push(`${p.questions} preguntes`);
+            etiqueta.set(r, parts.join(' · '));
+        });
+    }
+    valid.forEach(r => {
+        const e = etiqueta.get(r);
+        const m = momentCodi(r);
+        if (e && (!primera.has(e) || m < primera.get(e))) primera.set(e, m);
+    });
+    const esCB = new Set(cbRows.map(r => etiqueta.get(r)));
+    const acts = [
+        ...[...primera.keys()].filter(e => !esCB.has(e)).sort((a, b) => a.localeCompare(b)),
+        ...[...primera.keys()].filter(e => esCB.has(e)).sort((a, b) => primera.get(a).localeCompare(primera.get(b))),
+    ];
+
+    const map = {}; // clau: alumne (sense correu, cada fila és algú diferent)
+    valid.forEach(r => {
+        const act = etiqueta.get(r);
+        if (!act) return;
+        const key = clauAlumne(r);
+        if (!map[key]) map[key] = { name: r.student || '—', classe: r.classe || '', notes: {}, lastDate: '' };
+        const s = map[key];
+        if (r.classe && !s.classe) s.classe = r.classe;
+        // Data d'enviament més recent de l'alumne (ISO YYYY-MM-DD)
+        if (r.dateStr && r.dateStr > s.lastDate) s.lastDate = r.dateStr;
+        const cell = s.notes[act] || (s.notes[act] = { note: null, count: 0, _t: '' });
+        cell.count++;
+        const t = `${momentCodi(r)}|${String(r.idx).padStart(8, '0')}`;
+        if (cell.note === null || t >= cell._t) {
+            cell.note = r.parsed.note;
+            cell._t = t;
+        }
+    });
+    const students = Object.values(map)
+        .map(s => {
+            const vals = acts.map(a => (s.notes[a] ? s.notes[a].note : null)).filter(v => v != null);
+            s.avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+            return s;
+        })
+        .sort(
+            (a, b) =>
+                (a.classe || '').localeCompare(b.classe || '', undefined, { numeric: true }) ||
+                a.name.localeCompare(b.name)
+        );
+    return { students, activities: acts };
 }
