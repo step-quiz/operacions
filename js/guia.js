@@ -79,16 +79,33 @@ export function dadesRetorn(ara = Date.now()) {
 }
 
 /** El botó «Torna a la Maryam» per a la pantalla final, o null si l'activitat no l'ha obert la Maryam. */
+// La icona de la Maryam: 力 (lì, «esforç»), dos traços violetes en un cercle blanc (dins el botó violeta). La mateixa forma que a guia
+// (js/ui/screen.js, ICONA): l'alumne reconeix el botó d'un cop d'ull. Cap tipus de lletra xinesa.
+const ICONA =
+    '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false" style="flex:none">' +
+    '<circle cx="12" cy="12" r="11" fill="#fff" stroke="#111014" stroke-width="1.5"/>' +
+    '<path d="M5.5 8.7H17.6V16.3Q17.6 19.6 14.2 19M11.4 4.2V9.8Q10.9 15.9 5 19.2" fill="none" stroke="#6D28D9" ' +
+    'stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/**
+ * «Torna a la Maryam», a la pantalla final: en una fila a part, damunt dels altres botons (David, 2026-12-11),
+ * violeta, amb una vora groga gruixuda i la icona 力. Retorna la fila (#fila-maryam), o null sense testimoni.
+ */
 export function botoTornada() {
     if (!TESTIMONI || typeof document === 'undefined') return null;
+    const fila = document.createElement('div');
+    fila.id = 'fila-maryam';
+    fila.style.cssText = 'flex-basis:100%;display:flex;justify-content:center;margin-bottom:6px';
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'btn-submit';
     b.id = 'btn-maryam';
-    b.textContent = 'Torna a la Maryam';
-    b.style.backgroundColor = '#6D28D9'; // el violeta de la Maryam
+    b.innerHTML = `${ICONA}<span>Torna a la Maryam</span>`;
+    b.style.cssText = 'display:inline-flex;align-items:center;gap:12px;background-color:#6D28D9;' +
+        'border:5px solid var(--maryam-vora);padding-left:22px;padding-right:26px';
     b.addEventListener('click', () => tornaALaMaryam(b));
-    return b;
+    fila.append(b);
+    return fila;
 }
 
 // Quant s'espera la resposta de la Maryam abans de tornar-hi per l'adreça (ms).
