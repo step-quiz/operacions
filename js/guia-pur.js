@@ -15,6 +15,7 @@
  */
 
 export const DESTI = 'https://guia.step-quiz.net/';
+export const ORIGEN_GUIA = 'https://guia.step-quiz.net';
 export const testimoniValid = v => typeof v === 'string' && /^[0-9A-Z]{8}$/.test(v);
 
 // ── EL RELLOTGE ──────────────────────────────────────────────────────────────
@@ -65,7 +66,12 @@ export function base64url(text) {
 }
 
 export function adrecaRetorn(dades) {
-    return `${DESTI}#r1.operacions.${base64url(JSON.stringify(dades))}`;
+    return `${DESTI}#r1.${textRetorn(dades)}`;
+}
+
+/** El mateix que porta l'adreça després de «#r1.»: «operacions.<base64url>». També és el que s'envia per missatge. */
+export function textRetorn(dades) {
+    return `operacions.${base64url(JSON.stringify(dades))}`;
 }
 
 // ── LLENGUATGE ALGEBRAIC: QUIN ERROR ÉS L'OPCIÓ TRIADA ──────────────────────

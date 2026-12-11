@@ -54,6 +54,8 @@ const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
     ok('https://guia.step-quiz.net/#r1.operacions.<base64url>', /^https:\/\/guia\.step-quiz\.net\/#r1\.operacions\.[A-Za-z0-9_-]+$/.test(adr), adr.slice(0, 60));
     const tornat = JSON.parse(Buffer.from(adr.split('.').pop(), 'base64url').toString('utf8'));
     eq('es llegeix igual (també els accents i el signe menys)', JSON.stringify(tornat), JSON.stringify(dades));
+    eq('el missatge (millora C) porta el mateix text que l\'adreça', `${P.DESTI}#r1.${P.textRetorn(dades)}`, adr);
+    eq('i va només a la Maryam', P.ORIGEN_GUIA, 'https://guia.step-quiz.net');
 
     suite('Llenguatge algebraic: quin error és cada opció');
     const casos = [

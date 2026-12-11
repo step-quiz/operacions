@@ -16,7 +16,7 @@
  * ============================================================================
  */
 import { MAX_INTENTS, urlParams } from './config.js';
-import { adrecaRetorn, creaRellotge, testimoniValid } from './guia-pur.js';
+import { ORIGEN_GUIA, adrecaRetorn, creaRellotge, testimoniValid, textRetorn } from './guia-pur.js';
 
 export const MODE_GUIA = urlParams.has('guia');
 export const TESTIMONI = testimoniValid(urlParams.get('guia')) ? urlParams.get('guia') : null;
@@ -87,8 +87,53 @@ export function botoTornada() {
     b.id = 'btn-maryam';
     b.textContent = 'Torna a la Maryam';
     b.style.backgroundColor = '#6D28D9'; // el violeta de la Maryam
-    b.addEventListener('click', () => {
-        window.location.href = adrecaRetorn(dadesRetorn());
-    });
+    b.addEventListener('click', () => tornaALaMaryam(b));
     return b;
+}
+
+// Quant s'espera la resposta de la Maryam abans de tornar-hi per l'adreça (ms).
+const ESPERA_ACK = 1500;
+
+/**
+ * «Torna a la Maryam». Si la pestanya de la Maryam que ha obert aquesta encara hi és (window.opener), li envia el
+ * resultat per missatge; quan ella respon que l'ha rebut, aquesta pestanya es tanca (o, si el navegador no ho deixa,
+ * diu que ja es pot tancar). Sense resposta en 1,5 s, o sense la Maryam, torna per l'adreça #r1 com sempre: el pla B.
+ * El text del missatge és el mateix de l'adreça, i la Maryam el llegeix amb el mateix lector estricte.
+ */
+function tornaALaMaryam(boto) {
+    const dades = dadesRetorn();
+    const adreca = adrecaRetorn(dades);
+    const op = window.opener;
+    if (!op || op.closed) {
+        window.location.href = adreca;
+        return;
+    }
+    boto.disabled = true;
+    let fet = false;
+    const escolta = e => {
+        if (e.origin !== ORIGEN_GUIA || !e.data || e.data.tipus !== 'guia-ack' || e.data.tk !== dades.tk) return;
+        fet = true;
+        window.removeEventListener('message', escolta);
+        window.close();
+        setTimeout(() => {
+            if (window.closed) return;
+            const nota = document.createElement('p');
+            nota.id = 'maryam-fet';
+            nota.textContent = 'La Maryam ja ho té. Pots tancar aquesta pestanya.';
+            nota.style.cssText = 'margin:14px 0 0;font-weight:600;text-align:center;flex-basis:100%';
+            boto.replaceWith(nota);
+        }, 300);
+    };
+    window.addEventListener('message', escolta);
+    try {
+        op.postMessage({ tipus: 'guia-retorn', r1: textRetorn(dades) }, ORIGEN_GUIA);
+    } catch (e) {
+        window.location.href = adreca;
+        return;
+    }
+    setTimeout(() => {
+        if (fet) return;
+        window.removeEventListener('message', escolta);
+        window.location.href = adreca;
+    }, ESPERA_ACK);
 }
