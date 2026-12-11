@@ -30,6 +30,8 @@ import {
     puntsDeLaPregunta,
 } from '../game-core.js';
 import { QuestionBank } from './question-bank.js';
+import { anotaError } from '../guia.js';
+import { tipusTraduccio } from '../guia-pur.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
 // window només les que es criden des de fora: game-core.js (buildLevel) i els onclick de l'HTML.
@@ -152,6 +154,8 @@ function checkAnswer(btn, selectedOption) {
     } else {
         // ❌ Incorrecte
         btn.classList.add('incorrect');
+        // Mode guia: si l'opció és un error d'ordre o d'operació, la Maryam ho sabrà (js/guia-pur.js)
+        anotaError(tipusTraduccio(currentQuestion.answer, selectedOption));
 
         if (typeof recordAnswerToHistory === 'function') {
             recordAnswerToHistory(stepQuestion, selectedOption, false);

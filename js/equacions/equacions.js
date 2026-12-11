@@ -31,6 +31,7 @@ import {
     puntsDeLaPregunta,
 } from '../game-core.js';
 import { MathEngine } from './math-engine.js';
+import { MODE_GUIA, anotaError } from '../guia.js';
 import { Renderer } from './renderer.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
@@ -343,9 +344,12 @@ function checkValue() {
 
     // CORRECCIÓ: Comparem amb step.answer (on tens guardada la solució numèrica)
     if (userAnswer !== step.answer) {
-        // Un error típic (treure el denominador): un missatge que orienta, sense dir la resposta
+        // Un error típic: un missatge que orienta, sense dir la resposta. Els que porten etiqueta (el signe en
+        // passar un terme o en dividir) són del mode guia: només llavors es veuen, i l'etiqueta va a la Maryam.
         const diagnosi = (step.errors || []).find(([v]) => v === userAnswer);
-        if (els.diagnosi) els.diagnosi.textContent = diagnosi ? diagnosi[1] : '';
+        if (diagnosi && diagnosi[2]) anotaError(diagnosi[2]);
+        const mostra = diagnosi && (!diagnosi[2] || MODE_GUIA);
+        if (els.diagnosi) els.diagnosi.textContent = mostra ? diagnosi[1] : '';
         els.btnSubmitVal.classList.add('error-shake');
         setTimeout(() => els.btnSubmitVal.classList.remove('error-shake'), 200);
 

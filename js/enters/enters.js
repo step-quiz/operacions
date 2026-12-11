@@ -10,6 +10,7 @@
 
 import { MAX_INTENTS, TOTAL_OPERATIONS, TOTAL_SESSIONS } from '../config.js';
 import { generateExpression, calculate } from './math-engine.js';
+import { MODE_GUIA, anotaError } from '../guia.js';
 import {
     state,
     hideCustomKeyboard,
@@ -41,6 +42,7 @@ const els = {
     opInstruction: document.getElementById('op-instruction'),
     resolutionPanel: document.getElementById('resolution-panel'),
     subProblem: document.getElementById('sub-problem-display'),
+    diagnosi: document.getElementById('step-diagnosi'), // missatge d'un error reconegut (mode guia)
     stepSign: document.getElementById('step-sign'),
     stepValue: document.getElementById('step-value'),
     valueInput: document.getElementById('value-input'),
@@ -214,6 +216,7 @@ function updateUI() {
 
 function buildLevel() {
     state.attemptsLeft = MAX_INTENTS;
+    netejaDiagnosi();
     tokens = generateExpression(state.currentOperation);
     // «Mira com es resol»: el nivell de la resolució pas a pas amb el mateix tipus d'expressió (com generateExpression:
     // pregunta 0 → 1, 1 → 2, 2–4 → 3, 5–7 → 4, 8 i més → 5)
@@ -256,6 +259,22 @@ function penalize() {
 function _finishOp(levelPoints) {
     recordResult(levelPoints > 0 ? Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3) : 4);
     acabaPregunta(levelPoints);
+}
+
+// ---- RESTAR UN NEGATIU (mode guia: js/guia.js) ----
+// a − (−k) fet com si fos a − k: el resultat equivocat és a + b (amb b = −k). La Maryam ho anomena RESTA_NEGATIU.
+const restaNegatiu = (a, op, b) => (op === '-' && Number.isInteger(a) && Number.isInteger(b) && b < 0 ? a + b : null);
+const signeDe = n => (n === 0 ? 'zero' : n > 0 ? 'positiu' : 'negatiu');
+const amb = n => (n < 0 ? `−${-n}` : `${n}`);
+
+function marcaRestaNegatiu(a, b) {
+    anotaError('RESTA_NEGATIU');
+    if (MODE_GUIA && els.diagnosi)
+        els.diagnosi.textContent = `Restar un negatiu és com sumar-lo: ${amb(a)} − (${amb(b)}) = ${amb(a)} + ${amb(-b)}.`;
+}
+
+function netejaDiagnosi() {
+    if (els.diagnosi) els.diagnosi.textContent = '';
 }
 
 function handleOpClick(index, btnElement) {
@@ -301,6 +320,8 @@ function checkSign(selectedSign, btnElement) {
     const stepQuestion = `Signe de: ${formatNum(a, true)} ${op} ${formatNum(b)}`;
 
     if (selectedSign !== correctSign) {
+        const r = restaNegatiu(a, op, b);
+        if (r !== null && selectedSign === signeDe(r)) marcaRestaNegatiu(a, b);
         btnElement.classList.add('error-shake');
         setTimeout(() => btnElement.classList.remove('error-shake'), 200);
         recordAnswerToHistory(stepQuestion, selectedSign, false);
@@ -310,6 +331,7 @@ function checkSign(selectedSign, btnElement) {
     }
 
     recordAnswerToHistory(stepQuestion, selectedSign, true);
+    netejaDiagnosi();
 
     if (correctSign === 'zero') {
         finalizeSubProblem();
@@ -346,6 +368,7 @@ function checkValue() {
     const stepQuestion = `Valor de: ${formatNum(a, true)} ${op} ${formatNum(b)}`;
 
     if (userAnswer !== expectedSubAns) {
+        if (restaNegatiu(a, op, b) === userAnswer) marcaRestaNegatiu(a, b);
         els.btnSubmitVal.classList.add('error-shake');
         setTimeout(() => els.btnSubmitVal.classList.remove('error-shake'), 200);
         recordAnswerToHistory(stepQuestion, rawValue, false);
@@ -368,6 +391,7 @@ function checkValue() {
 }
 
 function finalizeSubProblem() {
+    netejaDiagnosi();
     tokens.splice(activeOpIndex - 1, 3, { type: 'num', val: expectedSubAns, resolved: true });
     activeOpIndex = -1;
     expectedSubAns = null;

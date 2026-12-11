@@ -25,6 +25,11 @@
  */
 import { randIntNonZero } from '../utils.js';
 
+// Errors de signe que es reconeixen als passos d'agrupar i de resoldre: [valor equivocat, missatge, etiqueta].
+// Amb etiqueta, el missatge només es veu en mode guia (?guia=, js/guia.js), i l'etiqueta es porta a la Maryam.
+const ERROR_SIGNE_PASSAR = "Compte: quan un terme passa a l'altre costat, canvia de signe.";
+const ERROR_SIGNE_DIVIDIR = 'Compte amb el signe: en dividir, aplica la regla dels signes.';
+
 export const MathEngine = (() => {
     // Constructors curts per termes
     const xT = c => ({ k: 'x', c });
@@ -662,6 +667,8 @@ export const MathEngine = (() => {
                 type: 'group_x',
                 instruction: `Quant val el coeficient de la x?`,
                 answer: newLA,
+                // el terme de la x de la dreta passat sense canviar-li el signe (mode guia: js/guia.js)
+                errors: [[lA + rC, ERROR_SIGNE_PASSAR, 'AILLAR_SIGNE']],
                 label: 'Coeficient de x',
                 dispLeftBefore: dispL,
                 dispRightBefore: dispR,
@@ -685,6 +692,7 @@ export const MathEngine = (() => {
                 type: 'group_num',
                 instruction: `Quant val el terme independent?`,
                 answer: newRD,
+                errors: [[rD + lB, ERROR_SIGNE_PASSAR, 'AILLAR_SIGNE']],
                 label: 'Terme independent',
                 dispLeftBefore: dispL,
                 dispRightBefore: dispR,
@@ -705,6 +713,8 @@ export const MathEngine = (() => {
                 type: 'solve',
                 instruction: `Quina és la solució de l'equació?`,
                 answer: eq.xSol,
+                // el signe perdut en dividir pel coeficient (−3x = 12 → x = 4)
+                errors: eq.xSol !== 0 ? [[-eq.xSol, ERROR_SIGNE_DIVIDIR, 'DIVIDIR_SIGNE']] : [],
                 label: 'Valor de x',
                 dispLeftBefore: dispL,
                 dispRightBefore: dispR,

@@ -30,6 +30,13 @@ const { provaActivitat } = require('./pissarra-activitat');
 // nivell, que de tant en tant generava equacions sense una sola solució («3x + 4 = 3x + 4»): de 60.000
 // preguntes sembrades una a una (com a les sessions fixes), només van canviar les 335 que eren així.
 const EMPREMTA = '98bae53';
+// Els errors de signe del mode guia (js/guia.js) són nous i porten etiqueta: no entren a l'empremta.
+function sensePropis(pas) {
+    if (!pas.errors) return pas;
+    const { errors, ...resta } = pas;
+    const vells = errors.filter(e => !e[2]);
+    return vells.length ? { ...resta, errors: vells } : resta;
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 suite('1. Empremta de les equacions (sessions fixes i aspecte, sense canvis)');
@@ -55,7 +62,7 @@ suite('1. Empremta de les equacions (sessions fixes i aspecte, sense canvis)');
                         const e = MathEngine.generateEquation(op, { nivell, leftToRight, totalOperations });
                         const st = MathEngine.determineSteps(e);
                         mix(JSON.stringify(e));
-                        mix(JSON.stringify(st));
+                        mix(JSON.stringify(st.map(sensePropis))); // sense els errors del mode guia (etiquetats): les equacions no canvien
                         mix(Renderer.renderTerms(e.dispLeft) + '|' + Renderer.renderTerms(e.dispRight));
                         for (const s of st)
                             mix(Renderer.renderTerms(s.dispLeftAfter) + '=' + Renderer.renderTerms(s.dispRightAfter));

@@ -98,6 +98,7 @@
  * ============================================================================
  */
 
+import { anotaError } from '../guia.js';
 import { MAX_INTENTS, TOTAL_OPERATIONS, TOTAL_SESSIONS } from '../config.js';
 import { nivellProgressiu } from '../utils.js';
 import {
@@ -903,6 +904,7 @@ export function iniciaJocPassos(config) {
         }
 
         const diag = config.diagnostica ? config.diagnostica(pas, r.valors) : null;
+        if (diag && diag.errorType) anotaError(diag.errorType); // mode guia: l'error, per a la Maryam
         recordAnswerToHistory(enunciat, diag ? `${resposta} (${diag.etiqueta})` : resposta, false);
         mostraDiagnostic(diag ? diag.missatge : avisos.generic);
         if (triada) {

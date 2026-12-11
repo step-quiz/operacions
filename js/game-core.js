@@ -76,6 +76,7 @@ import { ESVAIMENT } from './esvaiment.js'; // mode «Esvaïment» (?esvaiment=1
 import { PUNTS_MAX, puntsAmbErrors, validaPunts } from './punts.js'; // la regla única dels punts
 import { mostraSeguent } from './seguent.js'; // la franja del final de pregunta amb el botó «Següent»
 import { hideCustomKeyboard, injectaTeclat } from './teclat.js'; // el teclat numèric propi
+import { botoTornada, tancaPregunta } from './guia.js'; // el «mode guia» (?guia=): només fa res si la Maryam obre l'activitat
 
 // ── NOMBRE MÀXIM DE RESULTATS AL CODI ────────────────────────────────────────
 // El generador d'enllaços permet fins a 5 sessions × 10 preguntes = 50.
@@ -339,9 +340,12 @@ export function injectSharedHTML() {
     const finalScreen = document.createElement('div');
     finalScreen.id = 'final-screen';
     finalScreen.style.display = 'none';
-    finalScreen.innerHTML = `<div id="final-results"><h2>Resum</h2><div class="final-layout"><div id="final-summary" class="final-summary"></div><div class="trophy-icon">🏆</div></div><div style="display:flex;gap:15px;justify-content:center;flex-wrap:wrap;margin-top:25px;"><button class="btn-submit" onclick="if(typeof showHistorySummary==='function')showHistorySummary();" style="background-color:var(--primary);">📋 Informe</button><button id="btn-copiar" class="btn-submit" onclick="if(typeof copiarResultats==='function')copiarResultats();" style="background-color:var(--text-main);">📝 Copiar codi</button><button class="btn-submit" onclick="finalitzar()" style="background-color:var(--text-muted);">🔄 Tornar a jugar</button></div></div>`;
+    finalScreen.innerHTML = `<div id="final-results"><h2>Resum</h2><div class="final-layout"><div id="final-summary" class="final-summary"></div><div class="trophy-icon">🏆</div></div><div id="final-botons" style="display:flex;gap:15px;justify-content:center;flex-wrap:wrap;margin-top:25px;"><button class="btn-submit" onclick="if(typeof showHistorySummary==='function')showHistorySummary();" style="background-color:var(--primary);">📋 Informe</button><button id="btn-copiar" class="btn-submit" onclick="if(typeof copiarResultats==='function')copiarResultats();" style="background-color:var(--text-main);">📝 Copiar codi</button><button class="btn-submit" onclick="finalitzar()" style="background-color:var(--text-muted);">🔄 Tornar a jugar</button></div></div>`;
     panel.appendChild(finalScreen);
     if (FixedSessions || ESVAIMENT || SENSE_CODI) finalScreen.querySelector('#btn-copiar').style.display = 'none';
+    // «Torna a la Maryam», el primer, només si l'ha oberta la Maryam amb un testimoni (js/guia.js)
+    const maryam = botoTornada();
+    if (maryam) finalScreen.querySelector('#final-botons').prepend(maryam);
 
     // 4. Icona «Codi» de dalt a la dreta (no en sessions fixes, en esvaïment ni a les activitats
     //    sense codi, que no en donen)
@@ -398,6 +402,7 @@ export function recordAnswerToHistory(question, answer, isCorrect) {
  *   recordResult(4);
  */
 export function recordResult(attemptCode) {
+    tancaPregunta(attemptCode); // mode guia: la pregunta, per a la Maryam (sense ?guia=, no fa res)
     if (state.sessionResults.length < MAX_RESULTS) state.sessionResults.push(attemptCode);
 }
 

@@ -70,6 +70,8 @@
             border-bottom: 1px dashed currentColor;
         }
         .mira-com:hover { color: var(--primary-dark); border-bottom-style: solid; }
+        .step-diagnosi { min-height: 1.4em; margin-top: 6px; color: var(--warning-dark); font-size: 0.95rem; text-align: center; }
+        .step-diagnosi:empty { visibility: hidden; }
         .resolution-panel {
             background-color: var(--bg-color); border-top: 1px solid var(--border-color);
             padding: 25px 20px; display: none; flex-direction: column;
@@ -182,6 +184,7 @@
                     <button class="btn-submit" id="btn-submit-val" onclick="checkValue()">OK</button>
                 </div>
             </div>
+            <div class="step-diagnosi" id="step-diagnosi" aria-live="polite"></div>
         </div>
         <a class="mira-com" id="mira-com" href="resolucio.html?activitat=enters" target="_blank" rel="noopener">Mira com es resol una expressió com aquesta ↗</a>
     </div>
