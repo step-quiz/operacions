@@ -72,11 +72,13 @@ import { TOTAL_SESSIONS, TOTAL_OPERATIONS, MAX_ENLLOC_MITJANA, MAX_INTENTS, SENS
 import { EXERCISE_CODES } from './exercise-codes.js'; // taula única compartida amb l'analitzador
 import { avisaCodiLlest, generaCodi, obreFinestraCodi, posaIconaCodi } from './codi-finestra.js'; // icona i finestra del codi
 import { FixedSessions } from './fixed-sessions.js';
+// Una sessió fixa del professorat (?fixed=A/B/C): amaga el codi. En mode guia FixedSessions només sembra l'atzar.
+const SESSIO_FIXA = !!FixedSessions && !FixedSessions.guia;
 import { ESVAIMENT } from './esvaiment.js'; // mode «Esvaïment» (?esvaiment=1): no dona codi
 import { PUNTS_MAX, puntsAmbErrors, validaPunts } from './punts.js'; // la regla única dels punts
 import { mostraSeguent } from './seguent.js'; // la franja del final de pregunta amb el botó «Següent»
 import { hideCustomKeyboard, injectaTeclat } from './teclat.js'; // el teclat numèric propi
-import { botoTornada, tancaPregunta } from './guia.js'; // el «mode guia» (?guia=): només fa res si la Maryam obre l'activitat
+import { botoTornada, desaProgres, llegeixProgres, restauraGuia, tancaPregunta } from './guia.js'; // el «mode guia» (?guia=): només fa res si la Maryam obre l'activitat
 
 // ── NOMBRE MÀXIM DE RESULTATS AL CODI ────────────────────────────────────────
 // El generador d'enllaços permet fins a 5 sessions × 10 preguntes = 50.
@@ -149,7 +151,41 @@ export function startGame() {
     state.sessionResults = [];
     state.preguntesFetes = 0;
     showScreen('game-screen');
-    startSession();
+    // Mode guia: si l'alumne ja havia començat aquesta activitat (el mateix testimoni) i la va tancar sense voler,
+    // continua on ho havia deixat, amb les mateixes preguntes (js/guia.js, js/fixed-sessions.js).
+    const progres = llegeixProgres({ act: ACTIVITAT_GUIA, operacions: TOTAL_OPERATIONS, sessions: TOTAL_SESSIONS });
+    if (progres) reprenSessio(progres);
+    else startSession();
+}
+
+const ACTIVITAT_GUIA = (typeof window !== 'undefined' && window.location ? window.location.pathname.split('/').pop() || 'index' : 'index').replace(/\.html$/, '') || 'index';
+
+/**
+ * Torna a l'estat desat després de l'última pregunta acabada. Les preguntes ja fetes es tornen a muntar en silenci,
+ * en el mateix ordre (la mateixa llavor per pregunta): així les activitats que eviten repetir preguntes (p. ex.
+ * usedQuestions a llenguatge-algebraic) tenen la mateixa llista, i la pregunta següent és la mateixa d'abans.
+ */
+function reprenSessio(p) {
+    state.currentSession = 0;
+    state.sessionScore = p.punts;
+    state.sessionResults = p.resultats.slice();
+    state.sessionHistory = p.historial.slice();
+    state.preguntesFetes = p.fetes;
+    restauraGuia(p.guia);
+    for (let i = 0; i < Math.min(p.seguent, TOTAL_OPERATIONS); i++) {
+        state.currentOperation = i;
+        if (typeof window.buildLevel === 'function') window.buildLevel();
+    }
+    const marcador = document.getElementById('score-display');
+    if (marcador) marcador.textContent = `Punts: ${state.sessionScore}`;
+    if (p.seguent >= TOTAL_OPERATIONS) {
+        state.currentOperation = TOTAL_OPERATIONS - 1;
+        endSession();
+        return;
+    }
+    state.currentOperation = p.seguent;
+    state.isTransitioning = false;
+    if (typeof window.buildLevel === 'function') window.buildLevel();
 }
 
 export function startSession() {
@@ -234,6 +270,11 @@ export function sumaPunts(punts) {
 export function acabaPregunta(punts, { encert, alFinal = endSession, alSeguent, lloc, titol } = {}) {
     const sumats = sumaPunts(punts);
     state.preguntesFetes++;
+    // Mode guia: la pregunta acabada queda desada, per si l'alumne tanca la pestanya sense voler (js/guia.js)
+    desaProgres({
+        act: ACTIVITAT_GUIA, operacions: TOTAL_OPERATIONS, sessions: TOTAL_SESSIONS, seguent: state.currentOperation + 1,
+        punts: state.sessionScore, resultats: state.sessionResults, historial: state.sessionHistory, fetes: state.preguntesFetes,
+    });
     state.isTransitioning = true;
     hideCustomKeyboard();
     const ultima = state.currentOperation + 1 >= TOTAL_OPERATIONS;
@@ -312,7 +353,7 @@ export function renderFinalSummary() {
 // [FIX A3] Confirmació abans de recarregar
 export function finalitzar() {
     // Només es parla del codi si aquesta partida en dona
-    const donaCodi = !(FixedSessions || ESVAIMENT || SENSE_CODI);
+    const donaCodi = !(SESSIO_FIXA || ESVAIMENT || SENSE_CODI);
     const avis = donaCodi
         ? "Segur que vols tornar a començar? Perdràs el codi si no l'has copiat."
         : 'Segur que vols tornar a començar?';
@@ -342,14 +383,14 @@ export function injectSharedHTML() {
     finalScreen.style.display = 'none';
     finalScreen.innerHTML = `<div id="final-results"><h2>Resum</h2><div class="final-layout"><div id="final-summary" class="final-summary"></div><div class="trophy-icon">🏆</div></div><div id="final-botons" style="display:flex;gap:15px;justify-content:center;flex-wrap:wrap;margin-top:25px;"><button class="btn-submit" onclick="if(typeof showHistorySummary==='function')showHistorySummary();" style="background-color:var(--primary);">📋 Informe</button><button id="btn-copiar" class="btn-submit" onclick="if(typeof copiarResultats==='function')copiarResultats();" style="background-color:var(--text-main);">📝 Copiar codi</button><button class="btn-submit" onclick="finalitzar()" style="background-color:var(--text-muted);">🔄 Tornar a jugar</button></div></div>`;
     panel.appendChild(finalScreen);
-    if (FixedSessions || ESVAIMENT || SENSE_CODI) finalScreen.querySelector('#btn-copiar').style.display = 'none';
+    if (SESSIO_FIXA || ESVAIMENT || SENSE_CODI) finalScreen.querySelector('#btn-copiar').style.display = 'none';
     // «Torna a la Maryam», el primer, només si l'ha oberta la Maryam amb un testimoni (js/guia.js)
     const maryam = botoTornada();
     if (maryam) finalScreen.querySelector('#final-botons').prepend(maryam);
 
     // 4. Icona «Codi» de dalt a la dreta (no en sessions fixes, en esvaïment ni a les activitats
     //    sense codi, que no en donen)
-    if (!FixedSessions && !ESVAIMENT && !SENSE_CODI) {
+    if (!SESSIO_FIXA && !ESVAIMENT && !SENSE_CODI) {
         posaIconaCodi(() =>
             _codiFinal ? { codi: _codiFinal } : { falten: TOTAL_SESSIONS * TOTAL_OPERATIONS - state.preguntesFetes }
         );
@@ -452,7 +493,7 @@ export function showHistorySummary() {
     </div>`;
     // [FIX m9] El botó crida copiarResultats() que ja gestiona el feedback visual internament
     sc.style.display = 'block';
-    if (FixedSessions || ESVAIMENT || SENSE_CODI) {
+    if (SESSIO_FIXA || ESVAIMENT || SENSE_CODI) {
         const b = document.getElementById('btn-copiar-hist');
         if (b) b.style.display = 'none';
     }
@@ -472,7 +513,7 @@ let _codiFinal = null;
 
 /** El codi de la partida (el genera la primera vegada), o null si aquesta modalitat no en dona. */
 export function codiFinal() {
-    if (FixedSessions || ESVAIMENT || SENSE_CODI) return null;
+    if (SESSIO_FIXA || ESVAIMENT || SENSE_CODI) return null;
     if (!_codiFinal) {
         const nomFitxer = window.location.pathname.split('/').pop().replace('.html', '');
         _codiFinal = generaCodi({
@@ -492,7 +533,7 @@ export function codiFinal() {
 // Mode «Esvaïment» i sessions fixes: mai no es genera codi (l'alumne no ha fet sol tots els passos)
 export async function copiarResultats() {
     if (ESVAIMENT) return;
-    if (FixedSessions) return;
+    if (SESSIO_FIXA) return;
     if (SENSE_CODI) return; // activitats sense codi (les de Batxillerat del motor comú)
     codiFinal();
     obreFinestraCodi();

@@ -23,9 +23,11 @@ export const TESTIMONI = testimoniValid(urlParams.get('guia')) ? urlParams.get('
 // L'activitat és la pàgina (equacions, enters…): la Maryam llegeix les etiquetes com «pàgina:ETIQUETA».
 const ACTIVITAT = (window.location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') || 'index';
 
-const inici = Date.now();
+let inici = Date.now();
 let rellotge = null;
 const preguntes = [];
+// El que ja portava d'una obertura anterior de la mateixa activitat (la pestanya es va tancar): temps i pauses
+let previ = { visible: 0, pauses: [] };
 let actual = { errors: [], ajuda: false, t: inici };
 
 if (MODE_GUIA && typeof document !== 'undefined') {
@@ -72,10 +74,86 @@ export function dadesRetorn(ara = Date.now()) {
         tk: TESTIMONI,
         act: ACTIVITAT,
         durada: Math.min(86400, Math.max(0, Math.round((ara - inici) / 1000))),
-        visible: Math.min(86400, f.visible),
-        pauses: f.pauses,
+        visible: Math.min(86400, previ.visible + f.visible),
+        pauses: previ.pauses.concat(f.pauses).slice(0, 1000),
         preguntes: preguntes.slice(),
     };
+}
+
+// ── CONTINUAR ON HO HAVIA DEIXAT (David, 2026-12-11) ─────────────────────────────────────────────────────
+// Si l'alumne tanca la pestanya sense voler i la Maryam li torna a obrir l'activitat (el mateix testimoni), continua
+// on ho havia deixat: les preguntes són les mateixes (js/fixed-sessions.js: la llavor és el testimoni) i aquí es
+// desa, després de cada pregunta acabada, el que cal per reprendre-la. Només amb testimoni; s'esborra quan torna a la
+// Maryam, i caduca en 12 hores. La pregunta que estava fent quan va tancar torna a començar (sense els intents gastats).
+const CLAU = TESTIMONI ? 'guia:progres:' + TESTIMONI : null;
+const CADUCA = 12 * 3600 * 1000;
+
+function magatzem() {
+    try {
+        return typeof localStorage !== 'undefined' ? localStorage : null;
+    } catch (e) {
+        return null; // el navegador no deixa desar: no es pot reprendre, i prou
+    }
+}
+
+/** Desa l'estat després d'una pregunta acabada (game-core.js, acabaPregunta). Sense testimoni, res. */
+export function desaProgres(estat) {
+    const ls = CLAU && magatzem();
+    if (!ls || estat.sessions !== 1) return;
+    const ara = Date.now();
+    const f = rellotge ? rellotge.foto(ara) : { visible: 0, pauses: [] };
+    const dades = {
+        v: 1, desat: ara, ...estat,
+        guia: { inici, preguntes, visible: previ.visible + f.visible, pauses: previ.pauses.concat(f.pauses).slice(0, 1000) },
+    };
+    try {
+        ls.setItem(CLAU, JSON.stringify(dades));
+    } catch (e) {
+        /* ple: no es podrà reprendre */
+    }
+}
+
+/** L'estat desat d'aquesta mateixa activitat i obertura (el mateix testimoni), o null. */
+export function llegeixProgres({ act, operacions, sessions }) {
+    const ls = CLAU && magatzem();
+    if (!ls || sessions !== 1) return null;
+    let p = null;
+    try {
+        p = JSON.parse(ls.getItem(CLAU));
+    } catch (e) {
+        return null;
+    }
+    const ok = p && p.v === 1 && p.act === act && p.operacions === operacions && Number.isInteger(p.seguent) &&
+        p.seguent >= 1 && p.seguent <= operacions && Number.isFinite(p.punts) && Array.isArray(p.resultats) &&
+        Array.isArray(p.historial) && p.guia && Array.isArray(p.guia.preguntes) && Date.now() - p.desat < CADUCA;
+    if (!ok) {
+        try {
+            ls.removeItem(CLAU);
+        } catch (e) {
+            /* res */
+        }
+        return null;
+    }
+    return p;
+}
+
+/** Torna a posar el que la Maryam rebrà: les preguntes ja fetes, l'hora d'inici, el temps i les pauses d'abans. */
+export function restauraGuia(g) {
+    if (!g) return;
+    preguntes.length = 0;
+    preguntes.push(...g.preguntes.slice(0, 100));
+    if (Number.isFinite(g.inici)) inici = g.inici;
+    previ = { visible: Math.max(0, Math.round(g.visible || 0)), pauses: Array.isArray(g.pauses) ? g.pauses.slice(0, 1000) : [] };
+    actual = { errors: [], ajuda: false, t: Date.now() };
+}
+
+function esborraProgres() {
+    const ls = CLAU && magatzem();
+    try {
+        if (ls) ls.removeItem(CLAU);
+    } catch (e) {
+        /* res */
+    }
 }
 
 /** El botó «Torna a la Maryam» per a la pantalla final, o null si l'activitat no l'ha obert la Maryam. */
@@ -119,6 +197,7 @@ const ESPERA_ACK = 1500;
  */
 function tornaALaMaryam(boto) {
     const dades = dadesRetorn();
+    esborraProgres(); // ja ha tornat: una nova obertura (un altre testimoni) comença de zero
     const adreca = adrecaRetorn(dades);
     const op = window.opener;
     if (!op || op.closed) {

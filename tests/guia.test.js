@@ -20,6 +20,8 @@ const { ROOT, suite, ok, eq, finish } = require('./harness');
 // Una activitat oberta per la Maryam: equacions.html?guia=<testimoni>
 globalThis.window = globalThis;
 globalThis.location = { search: '?guia=ABCD2345&totaloperations=5', pathname: '/equacions.html' };
+const _mem = {};
+globalThis.localStorage = { getItem: k => (k in _mem ? _mem[k] : null), setItem: (k, v) => (_mem[k] = String(v)), removeItem: k => delete _mem[k] };
 
 const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
 
@@ -121,6 +123,30 @@ const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
     ok('fallada: encert fals, tots els intents i els dos errors', d.preguntes[2].encert === false && d.preguntes[2].intents >= 1 && d.preguntes[2].errors.length === 2);
     ok('tk, act (la pàgina), durada, visible, pauses', d.tk === 'ABCD2345' && d.act === 'equacions' && Number.isInteger(d.durada) && Number.isInteger(d.visible) && Array.isArray(d.pauses));
     ok("cada pregunta diu si s'ha obert «Mira com es resol», i quant ha durat", d.preguntes.every(p => p.ajuda === false && Number.isInteger(p.segons)));
+
+    suite("Continuar on ho havia deixat (la pestanya es tanca sense voler)");
+    const { FixedSessions } = await load('js/fixed-sessions.js');
+    ok('en mode guia, la llavor és el testimoni (sense ser una sessió fixa)', FixedSessions && FixedSessions.guia === true && FixedSessions.key === 'GABCD2345');
+    FixedSessions.seed('s0-q2'); const a1 = [Math.random(), Math.random()];
+    FixedSessions.seed('s0-q2'); const a2 = [Math.random(), Math.random()];
+    eq('la mateixa pregunta, el mateix atzar', JSON.stringify(a1), JSON.stringify(a2));
+    const estat = { act: 'equacions', operacions: 5, sessions: 1, seguent: 3, punts: 18, resultats: [2, 1, 4], historial: [{ q: 'x' }], fetes: 3 };
+    G.desaProgres(estat);
+    const p = G.llegeixProgres({ act: 'equacions', operacions: 5, sessions: 1 });
+    ok('es desa i es llegeix', p && p.seguent === 3 && p.punts === 18 && p.guia.preguntes.length === 3);
+    ok('una altra activitat, o un altre nombre de preguntes: no', !G.llegeixProgres({ act: 'enters', operacions: 5, sessions: 1 }));
+    G.desaProgres(estat);
+    ok('', !G.llegeixProgres({ act: 'equacions', operacions: 10, sessions: 1 }));
+    G.desaProgres({ ...estat, sessions: 2 });
+    ok('amb més d\'una sessió no es desa', !G.llegeixProgres({ act: 'equacions', operacions: 5, sessions: 1 }));
+    G.desaProgres(estat);
+    const k = Object.keys(_mem)[0];
+    const vell = JSON.parse(_mem[k]); vell.desat -= 13 * 3600 * 1000; _mem[k] = JSON.stringify(vell);
+    ok('caduca en 12 hores', !G.llegeixProgres({ act: 'equacions', operacions: 5, sessions: 1 }));
+    G.restauraGuia({ inici: Date.now() - 600000, preguntes: [{ encert: true, intents: 1, ajuda: false, segons: 30, errors: [] }], visible: 400, pauses: [70] });
+    const d2 = G.dadesRetorn();
+    ok('restaurat: les preguntes d\'abans, el temps d\'abans i la durada des de la primera obertura',
+        d2.preguntes.length === 1 && d2.visible >= 400 && d2.pauses[0] === 70 && d2.durada >= 600);
 
     finish('Mode guia');
 })();

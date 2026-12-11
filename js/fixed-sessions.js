@@ -25,6 +25,11 @@
  *   3. Mostra un badge visual "Sessió fixa A/B/C" perquè professor i alumne
  *      sàpiguen que estan en mode determinista.
  *
+ * MODE GUIA (la Maryam, ?guia=<testimoni de 8 caràcters 0-9 A-Z>, sense ?fixed=):
+ *   la llavor és el testimoni. Si l'alumne tanca la pestanya sense voler i la Maryam li torna a obrir l'activitat
+ *   (el mateix testimoni), les preguntes són les mateixes: game-core.js el fa continuar on ho havia deixat
+ *   (js/guia.js, desaProgres). Sense paràmetres afegits ni badge, i sense amagar el codi: `api.guia` és cert.
+ *
  * ÚS PER AL PROFESSORAT:
  *   enters.html?fixed=A          → Sessió A d'enters (tots fan el mateix)
  *   enters.html?fixed=B          → Sessió B (exercicis diferents d'A)
@@ -47,10 +52,13 @@ export const FixedSessions = (() => {
 
     const params = new URLSearchParams(window.location.search);
     const fixedRaw = params.get('fixed');
-    if (!fixedRaw) return null; // mode aleatori normal — no fem res
+    const testimoni = params.get('guia');
+    // Mode guia: la Maryam ha obert l'activitat amb un testimoni; la llavor és el testimoni (vegeu la capçalera)
+    const modeGuia = !fixedRaw && /^[0-9A-Z]{8}$/.test(testimoni || '');
+    if (!fixedRaw && !modeGuia) return null; // mode aleatori normal — no fem res
 
-    const fixedKey = fixedRaw.toUpperCase();
-    if (!['A', 'B', 'C'].includes(fixedKey)) return null;
+    const fixedKey = modeGuia ? 'G' + testimoni : fixedRaw.toUpperCase();
+    if (!modeGuia && !['A', 'B', 'C'].includes(fixedKey)) return null;
 
     const exercici = window.location.pathname.split('/').pop().replace('.html', '');
 
@@ -85,6 +93,7 @@ export const FixedSessions = (() => {
     const _counters = {};
     const api = {
         key: fixedKey,
+        guia: modeGuia, // cert: només la llavor (no és una sessió fixa del professorat)
 
         /** Torna a sembrar l'atzar per a la pregunta identificada per `label`. */
         seed(label) {
@@ -124,6 +133,11 @@ export const FixedSessions = (() => {
     //    els trobaran quan es carreguin (perquè aquest script va PRIMER).
 
     let changed = false;
+    if (modeGuia) {
+        // La Maryam ja posa els paràmetres que vol: aquí no s'afegeix res, ni badge, i l'atzar es queda sembrat
+        // (el codi de verificació no hi té res a veure: en mode guia es torna a la Maryam).
+        return api;
+    }
 
     // 2a. Forçar 5 operacions i 1 sessió (si no s'ha especificat)
     if (!params.has('totaloperations')) {

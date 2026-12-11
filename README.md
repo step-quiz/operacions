@@ -357,3 +357,17 @@ Material desenvolupat per **David Arso Civil** per al Departament de Matemàtiqu
 Contingut sota CC BY-NC-SA 4.0, codi sota llicència MIT. Vegeu [`LLICENCIA.md`](LLICENCIA.md).
 
 <!-- atribucio-centre:final -->
+
+## Mode guia (la Maryam, guia.step-quiz.net)
+
+Quan la Maryam obre una activitat, l'adreça porta `&guia=<testimoni>` (8 caràcters 0-9 A-Z). Llavors:
+
+- Cada pregunta queda apuntada (encert, intents, si s'ha obert «Mira com es resol», segons i etiquetes d'error), i
+  també el temps visible i les pauses (`js/guia.js`, `js/guia-pur.js`).
+- La pantalla final té «Torna a la Maryam», que li porta el resultat (contracte: repo guia, `ARCHITECTURE.md` §7).
+- **Les preguntes depenen del testimoni** (`js/fixed-sessions.js`: la llavor és el testimoni, una per pregunta), i
+  després de cada pregunta acabada es desa el progrés al navegador (`guia:progres:<testimoni>`, 12 hores). Si
+  l'alumne tanca la pestanya sense voler i la Maryam li torna a obrir l'activitat, continua on ho havia deixat:
+  mateixes preguntes, mateixos punts i el temps d'abans. La pregunta que estava fent torna a començar.
+- Amb `?guia=1` (sense testimoni) només surten els missatges d'error nous.
+- Sense `guia`, res no canvia.

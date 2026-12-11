@@ -686,7 +686,7 @@ suite('8. Mode «Esvaïment» (?esvaiment=1)');
     eq('copiarResultats() comença amb «if (ESVAIMENT) return;»', primera, 'if (ESVAIMENT) return;');
     ok(
         'el botó «Copiar codi» s’amaga en mode esvaïment',
-        /if \(FixedSessions \|\| ESVAIMENT( \|\| SENSE_CODI)?\) finalScreen\.querySelector\('#btn-copiar'\)/.test(core)
+        /if \(SESSIO_FIXA \|\| ESVAIMENT( \|\| SENSE_CODI)?\) finalScreen\.querySelector\('#btn-copiar'\)/.test(core)
     );
 
     // L'analitzador i la lletra de control no en saben res (no hi ha codis «d'esvaïment»)
@@ -886,7 +886,7 @@ suite('11. Icona «Codi» (js/codi-finestra.js)');
     );
     ok(
         'game-core.js no posa la icona en sessions fixes, en esvaïment ni a les activitats sense codi',
-        /if \(!FixedSessions && !ESVAIMENT && !SENSE_CODI\) \{\s*posaIconaCodi\(/.test(core)
+        /if \(!SESSIO_FIXA && !ESVAIMENT && !SENSE_CODI\) \{\s*posaIconaCodi\(/.test(core)
     );
 }
 
@@ -1090,15 +1090,15 @@ suite("13. Generador d'enllaços: opcions pròpies, pàgines autònomes i Batxil
         const core = read('js/game-core.js');
         ok(
             'game-core.js: amb senseCodi no hi ha icona «Codi» ni botó «Copiar codi» i no es genera cap codi',
-            /if \(FixedSessions \|\| ESVAIMENT \|\| SENSE_CODI\) finalScreen\.querySelector\('#btn-copiar'\)\.style\.display = 'none';/.test(
+            /if \(SESSIO_FIXA \|\| ESVAIMENT \|\| SENSE_CODI\) finalScreen\.querySelector\('#btn-copiar'\)\.style\.display = 'none';/.test(
                 core
             ) &&
-                /if \(!FixedSessions && !ESVAIMENT && !SENSE_CODI\) \{\s*posaIconaCodi\(/.test(core) &&
-                /export function codiFinal\(\)\s*\{\s*if \(FixedSessions \|\| ESVAIMENT \|\| SENSE_CODI\) return null;/.test(
+                /if \(!SESSIO_FIXA && !ESVAIMENT && !SENSE_CODI\) \{\s*posaIconaCodi\(/.test(core) &&
+                /export function codiFinal\(\)\s*\{\s*if \(SESSIO_FIXA \|\| ESVAIMENT \|\| SENSE_CODI\) return null;/.test(
                     core
                 ) &&
                 /if \(SENSE_CODI\) return;/.test(core) &&
-                /if \(FixedSessions \|\| ESVAIMENT \|\| SENSE_CODI\) \{\s*const b = document\.getElementById\('btn-copiar-hist'\);/.test(
+                /if \(SESSIO_FIXA \|\| ESVAIMENT \|\| SENSE_CODI\) \{\s*const b = document\.getElementById\('btn-copiar-hist'\);/.test(
                     core
                 )
         );
