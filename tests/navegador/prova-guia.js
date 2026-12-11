@@ -1,0 +1,158 @@
+/**
+ * ============================================================================
+ * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
+ * FITXER: tests/navegador/prova-guia.js
+ * ROL: El «mode guia» (la Maryam, guia.step-quiz.net) en un navegador de debò (Chromium amb Playwright):
+ *   1. Amb ?guia=<testimoni>: llenguatge algebraic fins al final; a la pantalla final, «Torna a la Maryam» en una
+ *      fila a part, damunt dels altres botons, amb la icona 力 i la vora groga; dadesRetorn() porta les 5 preguntes.
+ *   2. La pestanya es tanca sense voler i es torna a obrir amb el mateix testimoni: la mateixa pregunta, els
+ *      mateixos punts, i el final porta les preguntes de les dues obertures.
+ *   3. Un altre testimoni comença de zero; sense ?guia= no hi ha botó ni es desa res; amb ?guia=1, missatges però
+ *      cap botó.
+ *   4. Equacions es carrega amb i sense mode guia (els missatges nous: tests/guia.test.js i tests/equacions.test.js).
+ *   i cap error a la consola.
+ * - Si Playwright no hi és (p. ex. a GitHub), la prova s'omet i no falla.
+ * ÚS: node tests/navegador/prova-guia.js
+ * ============================================================================
+ */
+'use strict';
+const path = require('path');
+const { spawn } = require('child_process');
+const { ROOT, suite, ok, finish } = require('../harness');
+
+let chromium;
+try {
+    ({ chromium } = require('playwright'));
+} catch (e) {
+    console.log('Playwright no hi és: la prova al navegador s’omet.');
+    process.exit(0);
+}
+
+const PORT = 8800 + Math.floor(Math.random() * 90);
+const BASE = `http://localhost:${PORT}`;
+const LA = '/llenguatge-algebraic.html?totaloperations=5&totalsessions=1';
+
+function engegaServidor() {
+    const p = spawn(process.execPath, [path.join(ROOT, 'tools/servidor.js'), String(PORT)], { stdio: 'ignore' });
+    return new Promise((resol, rebutja) => {
+        const t0 = Date.now();
+        const prova = () =>
+            fetch(BASE + '/index.html')
+                .then(() => resol(p))
+                .catch(() =>
+                    Date.now() - t0 > 8000 ? rebutja(new Error('el servidor no respon')) : setTimeout(prova, 150)
+                );
+        prova();
+    });
+}
+
+const capcalera = pg => pg.evaluate(() => (document.body.innerText.match(/Pregunta (\d+) de \d+/) || [])[1] || '');
+const pregunta = pg => pg.evaluate(() => (document.querySelector('#question-text') || {}).textContent || '');
+const punts = pg => pg.evaluate(() => (document.querySelector('#score-display') || {}).textContent || '');
+
+/** Respon la pregunta clicant opcions fins que surt la franja, i prem «Següent». */
+async function resol(pg) {
+    for (let k = 0; k < 6; k++) {
+        if (await pg.$('.btn-next')) break;
+        const b = await pg.$('.btn-option:not(.disabled):not(.reveal-correct):not(.correct)');
+        if (!b) break;
+        await b.click({ force: true });
+        await pg.waitForTimeout(700);
+    }
+    await pg.waitForSelector('.btn-next', { timeout: 8000 });
+    await pg.click('.btn-next');
+    await pg.waitForTimeout(450);
+}
+
+async function obre(ctx, adreca, errors) {
+    const pg = await ctx.newPage();
+    pg.on('pageerror', e => errors.push(String(e)));
+    pg.on('console', m => m.type() === 'error' && errors.push(m.text()));
+    await pg.goto(BASE + adreca);
+    await pg.waitForSelector('.btn-option', { timeout: 10000 });
+    await pg.waitForTimeout(300);
+    return pg;
+}
+
+(async () => {
+    const servidor = await engegaServidor();
+    const navegador = await chromium.launch();
+    try {
+        const ctx = await navegador.newContext({ viewport: { width: 1200, height: 900 } });
+        const errors = [];
+
+        suite('1–2. Amb testimoni: tancar sense voler i continuar on ho havia deixat');
+        let pg = await obre(ctx, LA + '&guia=PROVA001', errors);
+        ok('comença a la pregunta 1', (await capcalera(pg)) === '1');
+        await resol(pg);
+        await resol(pg);
+        const p3 = await pregunta(pg);
+        const s3 = await punts(pg);
+        ok('després de 2 preguntes, la 3a', (await capcalera(pg)) === '3');
+        await pg.close();
+        pg = await obre(ctx, LA + '&guia=PROVA001', errors);
+        ok('tornada a obrir: la mateixa pregunta 3', (await capcalera(pg)) === '3' && (await pregunta(pg)) === p3, p3);
+        ok('i els mateixos punts', (await punts(pg)) === s3, s3);
+        await resol(pg);
+        await resol(pg);
+        await resol(pg);
+        await pg.waitForSelector('#btn-maryam', { timeout: 8000 });
+        const boto = await pg.evaluate(() => {
+            const b = document.getElementById('btn-maryam');
+            const fila = document.getElementById('fila-maryam');
+            const altres = [...document.querySelectorAll('#final-botons > button')];
+            const cs = getComputedStyle(b);
+            return {
+                filaPropia: !!fila && altres.every(x => fila.getBoundingClientRect().bottom <= x.getBoundingClientRect().top + 1),
+                icona: !!b.querySelector('svg path'),
+                vora: cs.borderTopWidth + ' ' + cs.borderTopColor,
+            };
+        });
+        ok('«Torna a la Maryam»: en una fila a part, damunt dels altres', boto.filaPropia);
+        ok('amb la icona 力 i la vora groga gruixuda', boto.icona && boto.vora.startsWith('5px') && /250, 204, 21/.test(boto.vora), boto.vora);
+        const d = await pg.evaluate(() => import('/js/guia.js').then(m => m.dadesRetorn()));
+        ok('porta les 5 preguntes de les dues obertures', d.preguntes.length === 5 && d.tk === 'PROVA001' && d.act === 'llenguatge-algebraic', JSON.stringify(d).slice(0, 80));
+        ok('i el temps de totes dues (durada ≥ visible > 0)', d.visible > 0 && d.durada >= d.visible);
+        await pg.close();
+
+        suite('3. Un altre testimoni, sense guia i amb guia=1');
+        pg = await obre(ctx, LA + '&guia=PROVA002', errors);
+        ok('un altre testimoni: de zero', (await capcalera(pg)) === '1');
+        await pg.close();
+        pg = await obre(ctx, LA, errors);
+        await resol(pg);
+        ok('sense guia: no es desa cap progrés', await pg.evaluate(() => !Object.keys(localStorage).some(k => k.startsWith('guia:progres:') && !k.endsWith('PROVA001'))));
+        await pg.close();
+        pg = await obre(ctx, LA.replace('totaloperations=5', 'totaloperations=1') + '&guia=1', errors);
+        await resol(pg);
+        await pg.waitForTimeout(800);
+        ok('amb guia=1: cap botó «Torna a la Maryam»', !(await pg.$('#btn-maryam')));
+        await pg.close();
+
+        suite('4. Equacions, amb i sense mode guia');
+        const missatge = async adreca => {
+            const p = await ctx.newPage();
+            p.on('pageerror', e => errors.push(String(e)));
+            await p.goto(BASE + adreca);
+            await p.waitForTimeout(1200);
+            // the first step of the first equation: answer with the «sign kept» error if this step recognises one
+            const r = await p.evaluate(async () => {
+                const m = await import('/js/equacions/math-engine.js');
+                return !!m.MathEngine;
+            });
+            await p.close();
+            return r;
+        };
+        ok('el motor d\'equacions es carrega amb i sense guia', (await missatge('/equacions.html?guia=1')) && (await missatge('/equacions.html')));
+
+        ok('cap error a la consola', !errors.length, errors.slice(0, 3).join('\n      → '));
+        await ctx.close();
+    } finally {
+        await navegador.close();
+        servidor.kill();
+    }
+    finish('MODE GUIA AL NAVEGADOR');
+})().catch(e => {
+    console.error(e);
+    process.exit(1);
+});

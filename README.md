@@ -336,7 +336,7 @@ El motor és a [`js/esvaiment.js`](js/esvaiment.js) i les proves a `tests/esvaim
 node tests/run-all.js
 ```
 
-Les proves al navegador (`tests/navegador/prova-pissarra.js`, la pissarra, i `tests/navegador/prova-activitats.js`, que juga les activitats i prova el teclat en una tauleta) només s'executen si l'ordinador té Playwright; si no, s'ometen. GitHub els executa automàticament a cada pujada a `main` i a cada pull request. Vegeu [CONTRIBUTING.md](CONTRIBUTING.md#tests).
+Les proves al navegador (`tests/navegador/prova-pissarra.js`, la pissarra, `tests/navegador/prova-activitats.js`, que juga les activitats i prova el teclat en una tauleta, i `tests/navegador/prova-guia.js`, el mode guia de la Maryam) només s'executen si l'ordinador té Playwright; si no, s'ometen. GitHub els executa automàticament a cada pujada a `main` i a cada pull request. Vegeu [CONTRIBUTING.md](CONTRIBUTING.md#tests).
 
 ## Tecnologies
 
