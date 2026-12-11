@@ -27,8 +27,8 @@ import { randIntNonZero } from '../utils.js';
 
 // Errors de signe que es reconeixen als passos d'agrupar i de resoldre: [valor equivocat, missatge, etiqueta].
 // Amb etiqueta, el missatge només es veu en mode guia (?guia=, js/guia.js), i l'etiqueta es porta a la Maryam.
-const ERROR_SIGNE_PASSAR = "Compte: quan un terme passa a l'altre costat, canvia de signe.";
-const ERROR_SIGNE_DIVIDIR = 'Compte amb el signe: en dividir, aplica la regla dels signes.';
+const ERROR_SIGNE_PASSAR = "Atenció, recorda: quan un terme passa a l'altre costat, canvia de signe.";
+const ERROR_SIGNE_DIVIDIR = 'Recorda: quan divideixis, aplica la regla dels signes.';
 
 export const MathEngine = (() => {
     // Constructors curts per termes

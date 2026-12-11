@@ -270,7 +270,7 @@ const amb = n => (n < 0 ? `−${-n}` : `${n}`);
 function marcaRestaNegatiu(a, b) {
     anotaError('RESTA_NEGATIU');
     if (MODE_GUIA && els.diagnosi)
-        els.diagnosi.textContent = `Restar un negatiu és com sumar-lo: ${amb(a)} − (${amb(b)}) = ${amb(a)} + ${amb(-b)}.`;
+        els.diagnosi.textContent = `Recorda: restar un negatiu, en el fons és com sumar-lo: ${amb(a)} − (${amb(b)}) = ${amb(a)} + ${amb(-b)}.`;
 }
 
 function netejaDiagnosi() {

@@ -215,7 +215,7 @@ function tornaALaMaryam(boto) {
             if (window.closed) return;
             const nota = document.createElement('p');
             nota.id = 'maryam-fet';
-            nota.textContent = 'La Maryam ja ho té. Pots tancar aquesta pestanya.';
+            nota.textContent = 'La Maryam ja té la informació: pots tancar aquesta pestanya';
             nota.style.cssText = 'margin:14px 0 0;font-weight:600;text-align:center;flex-basis:100%';
             boto.replaceWith(nota);
         }, 300);
