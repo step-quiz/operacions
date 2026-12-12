@@ -364,10 +364,21 @@ Quan la Maryam obre una activitat, l'adreça porta `&guia=<testimoni>` (8 caràc
 
 - Cada pregunta queda apuntada (encert, intents, si s'ha obert «Mira com es resol», segons i etiquetes d'error), i
   també el temps visible i les pauses (`js/guia.js`, `js/guia-pur.js`).
-- La pantalla final té «Torna a la Maryam», que li porta el resultat (contracte: repo guia, `ARCHITECTURE.md` §7).
+- La pantalla final té «Torna a la Maryam», que li porta el resultat (el contracte és a la secció 7 de l'arquitectura del repositori guia).
 - **Les preguntes depenen del testimoni** (`js/fixed-sessions.js`: la llavor és el testimoni, una per pregunta), i
   després de cada pregunta acabada es desa el progrés al navegador (`guia:progres:<testimoni>`, 12 hores). Si
   l'alumne tanca la pestanya sense voler i la Maryam li torna a obrir l'activitat, continua on ho havia deixat:
   mateixes preguntes, mateixos punts i el temps d'abans. La pregunta que estava fent torna a començar.
 - Amb `?guia=1` (sense testimoni) només surten els missatges d'error nous.
 - Sense `guia`, res no canvia.
+
+### La prova de nivell d'equacions (el capítol 0 de la Maryam)
+
+`equacions.html?prova=nivell&totaloperations=10&totalsessions=1` (la Maryam hi afegeix `&guia=<testimoni>`): una
+escala de 5 nivells, 2 equacions per nivell, del més fàcil al més difícil: 1 un pas (`ax = b`), 2 dos passos
+(`ax + b = c`), 3 la x als dos costats, 4 parèntesis, 5 un denominador. Puja mentre l'alumne fa bé les dues
+equacions d'un nivell i s'atura al primer nivell que no supera. «Bé» = al 1r o al 2n intent i sense «Mira com es
+resol», la mateixa regla que la Maryam. Cada pregunta porta el seu nivell a la Maryam (`marcaPregunta` de
+`js/guia.js`), que en treu el nivell inicial de la temporada. La pantalla final no posa cap nota. Codi:
+`js/equacions/prova-nivell.js` (pur), `math-engine.js` (`prova: true`), `equacions.js` i `acabaPregunta(…, { darrera })`
+de `game-core.js`. Proves: `tests/prova-nivell.test.js` i `tests/navegador/prova-nivell.js`.

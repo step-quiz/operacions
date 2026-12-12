@@ -29,9 +29,11 @@ import {
     validateConfig,
     acabaPregunta,
     puntsDeLaPregunta,
+    fixaResumFinal,
 } from '../game-core.js';
 import { MathEngine } from './math-engine.js';
-import { MODE_GUIA, anotaError } from '../guia.js';
+import { MODE_GUIA, anotaError, dadesRetorn, marcaPregunta } from '../guia.js';
+import * as Prova from './prova-nivell.js';
 import { Renderer } from './renderer.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
@@ -97,6 +99,20 @@ let isPenalizing = false;
 const { xT, nT, determineSteps } = MathEngine;
 const { renderTerms } = Renderer;
 
+// ?prova=nivell: la prova de nivell, el capítol 0 d'una temporada de la Maryam (prova-nivell.js). Dues equacions per
+// nivell, de l'1 al 5; s'atura al primer nivell que no es fa bé. La Maryam l'obre amb totaloperations=10.
+const PROVA = (() => {
+    try {
+        return new URLSearchParams(window.location.search).get('prova') === 'nivell';
+    } catch (e) {
+        return false;
+    }
+})();
+const provaLocal = []; // sense mode guia, les preguntes de la prova: { encert, intents, ajuda }
+let ajudaAra = false;
+// Les preguntes ja acabades de la prova: en mode guia, les de la Maryam (també les d'abans de reprendre)
+const fetesProva = () => (MODE_GUIA ? dadesRetorn().preguntes : provaLocal);
+
 // Flag opcional: ?lefttoright=1 → mai generem formes amb x només a la dreta
 const leftToRightOnly = (() => {
     try {
@@ -113,6 +129,7 @@ function generateEquation(opIndex) {
         nivell,
         leftToRight: leftToRightOnly,
         totalOperations: TOTAL_OPERATIONS,
+        prova: PROVA,
     });
 }
 
@@ -132,8 +149,9 @@ function addEquationToHistory(leftArr, rightArr, extraClass) {
 function actualitzaMiraCom() {
     if (!els.miraCom) return;
     const triat = typeof state.currentDifficulty === 'number' ? state.currentDifficulty : 0;
-    const nivell =
-        triat >= 1 && triat <= 5
+    const nivell = PROVA
+        ? Prova.nivellActivitat(Prova.nivellDe(state.currentOperation))
+        : triat >= 1 && triat <= 5
             ? triat
             : Math.min(3, 1 + Math.floor((3 * state.currentOperation) / Math.max(1, TOTAL_OPERATIONS)));
     els.miraCom.href = `resolucio.html?activitat=equacions&nivell=${nivell}`;
@@ -145,6 +163,10 @@ function buildLevel() {
     state.isTransitioning = false;
 
     equation = generateEquation(state.currentOperation);
+    if (PROVA) {
+        ajudaAra = false;
+        marcaPregunta({ nivell: Prova.nivellDe(state.currentOperation) }); // va amb la pregunta a la Maryam
+    }
     steps = determineSteps(equation);
     currentStepIndex = 0;
 
@@ -166,7 +188,9 @@ function buildLevel() {
 // ---- ACTUALITZAR INTERFÍCIE ----
 function updateHeader() {
     els.sessionDisplay.innerText = `Sessió ${state.currentSession + 1} de ${TOTAL_SESSIONS}`;
-    els.lvlDisplay.innerText = `Equació ${state.currentOperation + 1} de ${TOTAL_OPERATIONS}`;
+    els.lvlDisplay.innerText = PROVA
+        ? `Prova de nivell · equació ${state.currentOperation + 1}`
+        : `Equació ${state.currentOperation + 1} de ${TOTAL_OPERATIONS}`;
     els.scoreDisplay.innerText = `Punts: ${state.sessionScore}`;
     els.attemptsDisplay.innerText = `Intents: ${state.attemptsLeft}`;
     els.attemptsDisplay.className = 'attempts-counter';
@@ -405,12 +429,26 @@ function advanceStep() {
 
 // ---- FINALITZAR EQUACIÓ I AVANÇAR ----
 function finishEquation(levelPoints) {
-    recordResult(levelPoints > 0 ? Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3) : 4);
+    const codi = levelPoints > 0 ? Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3) : 4;
+    recordResult(codi);
+    if (PROVA && !MODE_GUIA) provaLocal.push({ encert: codi <= 3, intents: codi, ajuda: ajudaAra });
     els.resolutionPanel.style.display = 'none';
     els.stepHint.style.display = 'none';
-    // Punts, franja «Molt bé!» / «Intents esgotats» i botó «Següent» (game-core.js)
-    acabaPregunta(levelPoints);
+    // Punts, franja «Molt bé!» / «Intents esgotats» i botó «Següent» (game-core.js). A la prova de nivell, la
+    // sessió s'acaba al primer nivell que no surt bé.
+    acabaPregunta(levelPoints, { darrera: PROVA && !Prova.continua(fetesProva()) });
 }
+
+// La prova de nivell no posa nota: diu que ja està (i, amb la Maryam, que hi torni)
+if (PROVA)
+    fixaResumFinal(() =>
+        `<p class="prova-feta" style="font-size:1.1em;line-height:1.5;max-width:28em;">Ja has acabat la prova de nivell. ${
+            MODE_GUIA ? 'Torna a la Maryam: amb això, ja sap per on començar.' : 'Gràcies!'
+        }</p>`
+    );
+
+// La prova de nivell: obrir «Mira com es resol» fa que la pregunta no compti com a ben feta
+if (PROVA && els.miraCom) els.miraCom.addEventListener('click', () => { ajudaAra = true; });
 
 // ---- TECLAT FÍSIC ----
 document.addEventListener('keydown', e => {

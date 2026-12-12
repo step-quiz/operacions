@@ -29,6 +29,7 @@ const preguntes = [];
 // El que ja portava d'una obertura anterior de la mateixa activitat (la pestanya es va tancar): temps i pauses
 let previ = { visible: 0, pauses: [] };
 let actual = { errors: [], ajuda: false, t: inici };
+let marca = null; // el que l'activitat diu de la pregunta actual: { nivell } a la prova de nivell d'equacions
 
 if (MODE_GUIA && typeof document !== 'undefined') {
     rellotge = creaRellotge(inici, document.visibilityState === 'visible');
@@ -52,6 +53,11 @@ export function anotaError(etiqueta) {
     actual.errors.push(etiqueta);
 }
 
+/** El nivell de la pregunta actual (la prova de nivell d'equacions): va amb la pregunta a la Maryam. */
+export function marcaPregunta(dades) {
+    marca = dades && Number.isInteger(dades.nivell) && dades.nivell >= 1 && dades.nivell <= 9 ? { nivell: dades.nivell } : null;
+}
+
 /** La pregunta acaba: el codi de recordResult (1, 2, 3: encertada al 1r, 2n, 3r intent o més; 4: fallada). */
 export function tancaPregunta(codi) {
     if (!MODE_GUIA || preguntes.length >= 100) return;
@@ -63,6 +69,7 @@ export function tancaPregunta(codi) {
         ajuda: actual.ajuda,
         segons: Math.min(86400, Math.max(0, Math.round((ara - actual.t) / 1000))),
         errors: actual.errors,
+        ...(marca || {}),
     });
     actual = { errors: [], ajuda: false, t: ara };
 }

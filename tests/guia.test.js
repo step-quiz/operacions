@@ -123,6 +123,13 @@ const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
     ok('fallada: encert fals, tots els intents i els dos errors', d.preguntes[2].encert === false && d.preguntes[2].intents >= 1 && d.preguntes[2].errors.length === 2);
     ok('tk, act (la pàgina), durada, visible, pauses', d.tk === 'ABCD2345' && d.act === 'equacions' && Number.isInteger(d.durada) && Number.isInteger(d.visible) && Array.isArray(d.pauses));
     ok("cada pregunta diu si s'ha obert «Mira com es resol», i quant ha durat", d.preguntes.every(p => p.ajuda === false && Number.isInteger(p.segons)));
+    // La prova de nivell (equacions.html?prova=nivell): cada pregunta porta el seu nivell a la Maryam
+    G.marcaPregunta({ nivell: 3 });
+    core.recordResult(1);
+    G.marcaPregunta({ nivell: 'x' });
+    core.recordResult(1);
+    const dn = G.dadesRetorn().preguntes;
+    eq('prova de nivell: la pregunta porta el nivell; un nivell que no ho és, no', JSON.stringify([dn[3].nivell, 'nivell' in dn[4]]), JSON.stringify([3, false]));
 
     suite("Continuar on ho havia deixat (la pestanya es tanca sense voler)");
     const { FixedSessions } = await load('js/fixed-sessions.js');
@@ -133,7 +140,7 @@ const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
     const estat = { act: 'equacions', operacions: 5, sessions: 1, seguent: 3, punts: 18, resultats: [2, 1, 4], historial: [{ q: 'x' }], fetes: 3 };
     G.desaProgres(estat);
     const p = G.llegeixProgres({ act: 'equacions', operacions: 5, sessions: 1 });
-    ok('es desa i es llegeix', p && p.seguent === 3 && p.punts === 18 && p.guia.preguntes.length === 3);
+    ok('es desa i es llegeix', p && p.seguent === 3 && p.punts === 18 && p.guia.preguntes.length === 5);
     ok('una altra activitat, o un altre nombre de preguntes: no', !G.llegeixProgres({ act: 'enters', operacions: 5, sessions: 1 }));
     G.desaProgres(estat);
     ok('', !G.llegeixProgres({ act: 'equacions', operacions: 10, sessions: 1 }));

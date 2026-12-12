@@ -19,6 +19,7 @@ const TESTS = [
     ['Tests dels mòduls ES', 'tests/esm.test.js'],
     ['Tests de les sessions fixes', 'tests/fixed-sessions.test.js'],
     ['Tests del mode guia (Torna a la Maryam)', 'tests/guia.test.js'],
+    ['Prova de nivell d\'equacions (capítol 0 de la Maryam)', 'tests/prova-nivell.test.js'],
     ['Punts de cada pregunta', 'tests/punts.test.js'],
     ['Lletra de control dels codis', 'tests/codi-verificacio.test.js'],
     ['Lector de codis (analitzador)', 'tests/llegeix-codi.test.js'],
@@ -83,6 +84,7 @@ const TESTS = [
     ['Resolució pas a pas al navegador (si hi ha Playwright)', 'tests/navegador/prova-pissarra.js'],
     ['Activitats jugades al navegador (si hi ha Playwright)', 'tests/navegador/prova-activitats.js'],
     ['Mode guia al navegador (si hi ha Playwright)', 'tests/navegador/prova-guia.js'],
+    ['Prova de nivell d\'equacions al navegador (si hi ha Playwright)', 'tests/navegador/prova-nivell.js'],
     ["Estudi d'una funció al navegador (si hi ha Playwright)", 'tests/navegador/prova-estudi-funcio.js'],
     ['Distribució binomial al navegador (si hi ha Playwright)', 'tests/navegador/prova-binomial.js'],
     [

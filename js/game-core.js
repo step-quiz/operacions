@@ -178,8 +178,8 @@ function reprenSessio(p) {
     }
     const marcador = document.getElementById('score-display');
     if (marcador) marcador.textContent = `Punts: ${state.sessionScore}`;
-    if (p.seguent >= TOTAL_OPERATIONS) {
-        state.currentOperation = TOTAL_OPERATIONS - 1;
+    if (p.seguent >= TOTAL_OPERATIONS || p.final === true) {
+        state.currentOperation = Math.min(p.seguent, TOTAL_OPERATIONS) - 1;
         endSession();
         return;
     }
@@ -266,18 +266,20 @@ export function sumaPunts(punts) {
  * @param {Function} [o.alSeguent] com es munta la pregunta següent (per defecte, window.buildLevel)
  * @param {Element} [o.lloc]     on va la franja (per defecte, al final de #game-screen)
  * @param {string} [o.titol]     text principal, si no és el de sempre
+ * @param {boolean} [o.darrera]  cert si la sessió s'acaba aquí abans d'hora (la prova de nivell d'equacions)
  */
-export function acabaPregunta(punts, { encert, alFinal = endSession, alSeguent, lloc, titol } = {}) {
+export function acabaPregunta(punts, { encert, alFinal = endSession, alSeguent, lloc, titol, darrera = false } = {}) {
     const sumats = sumaPunts(punts);
     state.preguntesFetes++;
+    const ultima = darrera || state.currentOperation + 1 >= TOTAL_OPERATIONS;
     // Mode guia: la pregunta acabada queda desada, per si l'alumne tanca la pestanya sense voler (js/guia.js)
     desaProgres({
         act: ACTIVITAT_GUIA, operacions: TOTAL_OPERATIONS, sessions: TOTAL_SESSIONS, seguent: state.currentOperation + 1,
         punts: state.sessionScore, resultats: state.sessionResults, historial: state.sessionHistory, fetes: state.preguntesFetes,
+        final: ultima,
     });
     state.isTransitioning = true;
     hideCustomKeyboard();
-    const ultima = state.currentOperation + 1 >= TOTAL_OPERATIONS;
     mostraSeguent({
         punts: sumats,
         encert: encert ?? sumats > 0,
@@ -333,7 +335,20 @@ function resumEsvaiment() {
     );
 }
 
+// Un resum final propi de l'activitat (la prova de nivell d'equacions: cap nota, només que ja està): fixaResumFinal.
+let resumPropi = null;
+export function fixaResumFinal(fn) {
+    resumPropi = typeof fn === 'function' ? fn : null;
+}
+
 export function renderFinalSummary() {
+    if (resumPropi) {
+        const el = document.getElementById('final-summary');
+        if (el) el.innerHTML = resumPropi();
+        const copiar = document.getElementById('btn-copiar');
+        if (copiar) copiar.style.display = 'none';
+        return;
+    }
     if (ESVAIMENT) {
         const el = document.getElementById('final-summary');
         if (el) el.innerHTML = resumEsvaiment();

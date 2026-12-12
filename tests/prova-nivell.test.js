@@ -1,0 +1,64 @@
+/**
+ * ============================================================================
+ * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
+ * FITXER: tests/prova-nivell.test.js
+ * ROL: La prova de nivell d'equacions (js/equacions/prova-nivell.js i math-engine.js amb prova: true), el capítol 0
+ *      d'una temporada de la Maryam: quan continua, quin nivell s'assoleix i quines equacions surten a cada nivell.
+ * ÚS: node tests/prova-nivell.test.js
+ * ============================================================================
+ */
+'use strict';
+const path = require('path');
+const { pathToFileURL } = require('url');
+const { ROOT, suite, ok, eq, finish } = require('./harness');
+const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
+
+(async () => {
+    const P = await load('js/equacions/prova-nivell.js');
+    const B = { encert: true, intents: 1, ajuda: false };
+    const B2 = { encert: true, intents: 2, ajuda: false };
+    const M3 = { encert: true, intents: 3, ajuda: false };
+    const AJ = { encert: true, intents: 1, ajuda: true };
+    const F = { encert: false, intents: 5, ajuda: false };
+
+    suite('Nivell de cada pregunta');
+    eq('0, 1 → 1; 2, 3 → 2 … 8, 9 → 5', JSON.stringify([0, 1, 2, 3, 8, 9].map(P.nivellDe)), JSON.stringify([1, 1, 2, 2, 5, 5]));
+    eq("el ?nivell= de l'activitat per a cada nivell de l'escala", JSON.stringify([1, 2, 3, 4, 5].map(P.nivellActivitat)), JSON.stringify([1, 1, 2, 3, 4]));
+
+    suite('Ben feta: al 1r o al 2n intent, sense ajuda (la regla de la Maryam)');
+    ok('1r i 2n intent, sí', P.bona(B) && P.bona(B2));
+    ok('3r intent, ajuda o fallada, no', !P.bona(M3) && !P.bona(AJ) && !P.bona(F));
+
+    suite('Quan continua');
+    ok('al principi, i a mig nivell (encara que la primera vagi malament)', P.continua([]) && P.continua([F]) && P.continua([B, B, M3]));
+    ok('un nivell ben fet: continua', P.continua([B, B2]));
+    ok('un nivell no superat: s\'atura', !P.continua([B, F]) && !P.continua([B, B, AJ, B]));
+    ok('10 preguntes: s\'atura', !P.continua(Array(10).fill(B)));
+
+    suite('Nivell assolit');
+    eq('cap', P.assolit([F, B]), 0);
+    eq('el 2 (s\'atura al 3)', P.assolit([B, B, B2, B, F, B]), 2);
+    eq('tots: el 5', P.assolit(Array(10).fill(B)), 5);
+    eq('un nivell a mitges no compta', P.assolit([B, B, B]), 1);
+
+    suite('Les equacions de cada nivell (math-engine.js, prova: true)');
+    const { MathEngine } = await load('js/equacions/math-engine.js');
+    const forma = e => {
+        const totes = [...e.dispLeft, ...e.dispRight];
+        if (totes.some(t => t.k === 'f')) return 'denominador';
+        if (totes.some(t => t.k === 'p')) return 'parentesi';
+        if (e.rightC !== 0 || totes.filter(t => t.k === 'x').length > 1) return 'dos-membres';
+        return e.leftB === 0 ? 'un-pas' : 'dos-passos';
+    };
+    const esperada = ['un-pas', 'un-pas', 'dos-passos', 'dos-passos', 'dos-membres', 'dos-membres', 'parentesi', 'parentesi', 'denominador', 'denominador'];
+    let totes = true;
+    for (let k = 0; k < 300; k++) for (let i = 0; i < 10; i++) {
+        const e = MathEngine.generateEquation(i, { prova: true });
+        if (forma(e) !== esperada[i] || !Number.isInteger(e.xSol)) { totes = false; console.log('  ', i, forma(e), JSON.stringify(e).slice(0, 120)); break; }
+    }
+    ok('300 proves de 10 equacions: cada nivell, la seva forma i una solució entera', totes);
+    const passos = MathEngine.determineSteps(MathEngine.generateEquation(0, { prova: true }));
+    ok("nivell 1: un sol pas (dividir pel coeficient)", passos.length === 1 && passos[0].type === 'solve', JSON.stringify(passos.map(p => p.type)));
+
+    finish('Prova de nivell d\'equacions');
+})();

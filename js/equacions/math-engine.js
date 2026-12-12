@@ -57,7 +57,16 @@ export const MathEngine = (() => {
      * pur (la resolució pas a pas: només equacions del nivell, sense les dels nivells d'abans que l'activitat
      * barreja per repassar; el David, 25/11/2026) }
      */
-    function generateEquation(opIndex, { nivell = 0, leftToRight = false, totalOperations = 10, pur = false } = {}) {
+    function generateEquation(opIndex, { nivell = 0, leftToRight = false, totalOperations = 10, pur = false, prova = false } = {}) {
+        // La prova de nivell (prova-nivell.js): la pregunta opIndex és del nivell floor(opIndex / 2) + 1 de l'escala
+        if (prova) {
+            const l = Math.floor(opIndex / 2) + 1;
+            if (l === 1) return genN1(false, ['A', 'B']); // un pas: ax = b, b = ax
+            if (l === 2) return genN1(false, ['C', 'D']); // dos passos: ax + b = c, c = ax + b
+            if (l === 3) return Math.random() < 0.5 ? genBothSidesX() : genMultiTermX();
+            if (l === 4) return genParens();
+            return genDenominador();
+        }
         if (nivell === 1) return genN1(leftToRight);
         if (pur && nivell === 2) return Math.random() < 0.4 ? genBothSidesX() : genMultiTermX();
         if (pur && nivell === 3) return genParens();
@@ -160,10 +169,10 @@ export const MathEngine = (() => {
 
     // -------- Generadors per nivell --------
 
-    function genN1(leftToRightOnly) {
+    function genN1(leftToRightOnly, nomes = null) {
         // Si està actiu ?lefttoright=1, només permetem les formes A (ax=b)
-        // i C (ax+b=c) — bloquegem B (b=ax) i D (c=ax+b).
-        const forms = leftToRightOnly ? ['A', 'C'] : ['A', 'B', 'C', 'D'];
+        // i C (ax+b=c) — bloquegem B (b=ax) i D (c=ax+b). `nomes`: les formes permeses (la prova de nivell).
+        const forms = nomes || (leftToRightOnly ? ['A', 'C'] : ['A', 'B', 'C', 'D']);
         const form = pickOne(forms);
         let lA, lB, rD, xSol;
         for (let safety = 0; safety < 60; safety++) {
