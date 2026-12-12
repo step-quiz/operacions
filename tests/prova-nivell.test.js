@@ -57,6 +57,17 @@ const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
         if (forma(e) !== esperada[i] || !Number.isInteger(e.xSol)) { totes = false; console.log('  ', i, forma(e), JSON.stringify(e).slice(0, 120)); break; }
     }
     ok('300 proves de 10 equacions: cada nivell, la seva forma i una solució entera', totes);
+
+    suite('Nivell 1 amb ?formes= (mode guia): els nivells 1 i 2 de la Maryam per separat');
+    const compta = (formes, n = 600) => {
+        const c = {};
+        for (let k = 0; k < n; k++) { const f = forma(MathEngine.generateEquation(0, { nivell: 1, formes })); c[f] = (c[f] || 0) + 1; }
+        return c;
+    };
+    const u = compta('un-pas'), d = compta('dos-passos');
+    ok('un-pas: només equacions d\'un pas', u['un-pas'] === 600, JSON.stringify(u));
+    ok('dos-passos: sobretot de dos passos, i alguna d\'un pas de repàs', d['dos-passos'] > 360 && d['un-pas'] > 60 && d['un-pas'] + d['dos-passos'] === 600, JSON.stringify(d));
+    ok('sense formes: el nivell 1 de sempre (les dues formes)', Object.keys(compta(null)).length === 2);
     const passos = MathEngine.determineSteps(MathEngine.generateEquation(0, { prova: true }));
     ok("nivell 1: un sol pas (dividir pel coeficient)", passos.length === 1 && passos[0].type === 'solve', JSON.stringify(passos.map(p => p.type)));
 

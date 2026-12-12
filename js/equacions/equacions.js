@@ -122,7 +122,18 @@ const leftToRightOnly = (() => {
     }
 })();
 
-// Una equació nova, amb el nivell (?nivell=), ?lefttoright=1 i el nombre d'equacions de la sessió
+// ?formes=un-pas | dos-passos (només en mode guia, amb ?nivell=1): els nivells 1 i 2 de l'escala de la Maryam per separat
+// (un pas: ax = b; dos passos: ax + b = c, amb algun d'un pas de repàs). Sense mode guia, res no canvia.
+const FORMES = (() => {
+    try {
+        const f = new URLSearchParams(window.location.search).get('formes');
+        return MODE_GUIA && (f === 'un-pas' || f === 'dos-passos') ? f : null;
+    } catch (e) {
+        return null;
+    }
+})();
+
+// Una equació nova, amb el nivell (?nivell=), ?lefttoright=1, ?formes= i el nombre d'equacions de la sessió
 function generateEquation(opIndex) {
     const nivell = typeof state.currentDifficulty === 'number' ? state.currentDifficulty : 0;
     return MathEngine.generateEquation(opIndex, {
@@ -130,6 +141,7 @@ function generateEquation(opIndex) {
         leftToRight: leftToRightOnly,
         totalOperations: TOTAL_OPERATIONS,
         prova: PROVA,
+        formes: FORMES,
     });
 }
 

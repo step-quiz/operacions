@@ -55,9 +55,11 @@ export const MathEngine = (() => {
      * leftToRight (?lefttoright=1: al nivell 1 no surten formes amb la x només a la dreta),
      * totalOperations (el nombre d'equacions de la sessió: l'última del mode sense nivell és diferent),
      * pur (la resolució pas a pas: només equacions del nivell, sense les dels nivells d'abans que l'activitat
-     * barreja per repassar; el David, 25/11/2026) }
+     * barreja per repassar; el David, 25/11/2026),
+     * formes (només al nivell 1, mode guia: «un-pas» = ax = b, b = ax; «dos-passos» = ax + b = c, c = ax + b, amb
+     * una de cada quatre d'un pas, de repàs: els nivells 1 i 2 de l'escala de la Maryam, el David, 12/12/2026) }
      */
-    function generateEquation(opIndex, { nivell = 0, leftToRight = false, totalOperations = 10, pur = false, prova = false } = {}) {
+    function generateEquation(opIndex, { nivell = 0, leftToRight = false, totalOperations = 10, pur = false, prova = false, formes = null } = {}) {
         // La prova de nivell (prova-nivell.js): la pregunta opIndex és del nivell floor(opIndex / 2) + 1 de l'escala
         if (prova) {
             const l = Math.floor(opIndex / 2) + 1;
@@ -67,6 +69,9 @@ export const MathEngine = (() => {
             if (l === 4) return genParens();
             return genDenominador();
         }
+        if (nivell === 1 && formes === 'un-pas') return genN1(false, leftToRight ? ['A'] : ['A', 'B']);
+        if (nivell === 1 && formes === 'dos-passos')
+            return Math.random() < 0.25 ? genN1(false, leftToRight ? ['A'] : ['A', 'B']) : genN1(false, leftToRight ? ['C'] : ['C', 'D']);
         if (nivell === 1) return genN1(leftToRight);
         if (pur && nivell === 2) return Math.random() < 0.4 ? genBothSidesX() : genMultiTermX();
         if (pur && nivell === 3) return genParens();

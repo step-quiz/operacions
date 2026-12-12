@@ -382,3 +382,7 @@ resol», la mateixa regla que la Maryam. Cada pregunta porta el seu nivell a la 
 `js/guia.js`), que en treu el nivell inicial de la temporada. La pantalla final no posa cap nota. Codi:
 `js/equacions/prova-nivell.js` (pur), `math-engine.js` (`prova: true`), `equacions.js` i `acabaPregunta(…, { darrera })`
 de `game-core.js`. Proves: `tests/prova-nivell.test.js` i `tests/navegador/prova-nivell.js`.
+
+Els capítols de la Maryam separen els nivells 1 i 2 de l'escala amb `equacions.html?nivell=1&formes=un-pas` (només
+`ax = b` i `b = ax`) i `&formes=dos-passos` (`ax + b = c` i `c = ax + b`, amb una de cada quatre d'un pas, de repàs).
+Només en mode guia: sense `guia`, `formes` no fa res. Codi: `formes` de `MathEngine.generateEquation`.
