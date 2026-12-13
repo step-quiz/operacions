@@ -374,11 +374,13 @@ Quan la Maryam obre una activitat, l'adreça porta `&guia=<testimoni>` (8 caràc
 
 ### La prova de nivell d'equacions (el capítol 0 de la Maryam)
 
-`equacions.html?prova=nivell&totaloperations=10&totalsessions=1` (la Maryam hi afegeix `&guia=<testimoni>`): una
-escala de 5 nivells, 2 equacions per nivell, del més fàcil al més difícil: 1 un pas (`ax = b`), 2 dos passos
-(`ax + b = c`), 3 la x als dos costats, 4 parèntesis, 5 un denominador. Puja mentre l'alumne fa bé les dues
-equacions d'un nivell i s'atura al primer nivell que no supera. «Bé» = al 1r o al 2n intent i sense «Mira com es
-resol», la mateixa regla que la Maryam. Cada pregunta porta el seu nivell a la Maryam (`marcaPregunta` de
+`equacions.html?prova=nivell&totaloperations=15&totalsessions=1` (la Maryam hi afegeix `&guia=<testimoni>`): una
+escala de 5 nivells, 3 equacions per nivell (fins a 15), del més fàcil al més difícil: 1 un pas (`ax = b`), 2 dos
+passos (`ax + b = c`), 3 la x als dos costats, 4 parèntesis, 5 un denominador. Puja mentre l'alumne fa bé les
+equacions i s'atura a la primera que no fa bé: un nivell se supera amb les tres ben fetes. «Bé» = al 1r o al 2n intent
+i sense «Mira com es resol», la mateixa regla que la Maryam. Fins al 12/12/2026 eren 2 equacions per nivell: amb 2, la
+prova col·locava un 30 % dels alumnes per sobre del seu nivell (simulació de guia), i amb 3, un 18 % (el David,
+13/12/2026). Cada pregunta porta el seu nivell a la Maryam (`marcaPregunta` de
 `js/guia.js`), que en treu el nivell inicial de la temporada. La pantalla final no posa cap nota. Codi:
 `js/equacions/prova-nivell.js` (pur), `math-engine.js` (`prova: true`), `equacions.js` i `acabaPregunta(…, { darrera })`
 de `game-core.js`. Proves: `tests/prova-nivell.test.js` i `tests/navegador/prova-nivell.js`.

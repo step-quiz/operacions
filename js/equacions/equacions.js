@@ -99,8 +99,8 @@ let isPenalizing = false;
 const { xT, nT, determineSteps } = MathEngine;
 const { renderTerms } = Renderer;
 
-// ?prova=nivell: la prova de nivell, el capítol 0 d'una temporada de la Maryam (prova-nivell.js). Dues equacions per
-// nivell, de l'1 al 5; s'atura al primer nivell que no es fa bé. La Maryam l'obre amb totaloperations=10.
+// ?prova=nivell: la prova de nivell, el capítol 0 d'una temporada de la Maryam (prova-nivell.js). Tres equacions per
+// nivell, de l'1 al 5; s'atura a la primera equació que no es fa bé. La Maryam l'obre amb totaloperations=15.
 const PROVA = (() => {
     try {
         return new URLSearchParams(window.location.search).get('prova') === 'nivell';
@@ -447,7 +447,7 @@ function finishEquation(levelPoints) {
     els.resolutionPanel.style.display = 'none';
     els.stepHint.style.display = 'none';
     // Punts, franja «Molt bé!» / «Intents esgotats» i botó «Següent» (game-core.js). A la prova de nivell, la
-    // sessió s'acaba al primer nivell que no surt bé.
+    // sessió s'acaba a la primera equació que no surt bé.
     acabaPregunta(levelPoints, { darrera: PROVA && !Prova.continua(fetesProva()) });
 }
 

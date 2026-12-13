@@ -60,9 +60,10 @@ export const MathEngine = (() => {
      * una de cada quatre d'un pas, de repàs: els nivells 1 i 2 de l'escala de la Maryam, el David, 12/12/2026) }
      */
     function generateEquation(opIndex, { nivell = 0, leftToRight = false, totalOperations = 10, pur = false, prova = false, formes = null } = {}) {
-        // La prova de nivell (prova-nivell.js): la pregunta opIndex és del nivell floor(opIndex / 2) + 1 de l'escala
+        // La prova de nivell (prova-nivell.js): la pregunta opIndex és del nivell floor(opIndex / 3) + 1 de l'escala
+        // (3 = PER_NIVELL de prova-nivell.js; tests/prova-nivell.test.js comprova que coincideixen)
         if (prova) {
-            const l = Math.floor(opIndex / 2) + 1;
+            const l = Math.floor(opIndex / 3) + 1;
             if (l === 1) return genN1(false, ['A', 'B']); // un pas: ax = b, b = ax
             if (l === 2) return genN1(false, ['C', 'D']); // dos passos: ax + b = c, c = ax + b
             if (l === 3) return Math.random() < 0.5 ? genBothSidesX() : genMultiTermX();
