@@ -674,6 +674,18 @@ function engegaServidor() {
                 await pe.getAttribute('#jp-joc .jp-enllac', 'href'),
                 'resolucio.html?activitat=percentatges&nivell=5'
             );
+            for (const [tipus, nivell] of [
+                ['preu', 3],
+                ['part', 4],
+            ]) {
+                await pe.goto(BASE + `/percentatges.html?totaloperations=3&tipus=${tipus}`);
+                await pe.waitForSelector('#jp-joc .jp-enllac');
+                eq(
+                    `percentatges, ${tipus} → «Mira com es resol» del nivell ${nivell}`,
+                    await pe.getAttribute('#jp-joc .jp-enllac', 'href'),
+                    `resolucio.html?activitat=percentatges&nivell=${nivell}`
+                );
+            }
             await pe.close();
             // Teorema de Pitàgores (decisió 34): «Mira com es resol» amb el nivell i la mateixa opció de les lletres
             const tr = await navegador.newPage({ viewport: { width: 1366, height: 768 } });

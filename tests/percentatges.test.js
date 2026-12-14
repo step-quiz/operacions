@@ -244,6 +244,11 @@ suite("4. Generador d'enllaços");
             : '',
         Object.keys(TIPUS_PE).sort().join()
     );
+    // (al final: no canvia l'atzar sembrat dels problemes de les seccions d'abans)
+    const perTipus = t => [...new Set(Array.from({ length: 300 }, () => w.tipusPE(t, 3)))].sort().join();
+    eq('?tipus=preu: només el preu d’abans', perTipus('preu'), 'inversPreu');
+    eq('?tipus=part: només quin percentatge representa', perTipus('part'), 'inversPart');
+    eq('?tipus=invers: tots dos', perTipus('invers'), 'inversPart,inversPreu');
     const entrada = ACTIVITIES_ESO.find(a => a.file === 'percentatges.html');
     ok(
         "és al menú d'ESO, amb nivells i sessions fixes",

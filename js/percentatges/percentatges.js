@@ -4,8 +4,8 @@
  * FITXER: js/percentatges/percentatges.js
  * ROL: Controlador de «Percentatges» (percentatges.html): diu al joc de passos comú
  *      (js/passos/joc-passos.js) quin problema toca i com es diagnostiquen els errors.
- * PARÀMETRES: ?tipus= (buit: segons el nivell · calcul · variacio · invers ·
- *      encadenats) i ?nivell=1-3 (0 o absent: progressiu).
+ * PARÀMETRES: ?tipus= (buit: segons el nivell · calcul · variacio · preu · part ·
+ *      invers, els dos inversos · encadenats) i ?nivell=1-3 (0 o absent: progressiu).
  * DEPENDÈNCIES: Mòdul ES (<script type="module">). KaTeX (global, vendor/).
  * ============================================================================
  */
