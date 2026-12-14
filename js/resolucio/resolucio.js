@@ -113,6 +113,55 @@ function desaLocal(clau, valor) {
     }
 }
 const CLAU_RECENTS = 'resolucio-recents';
+
+// El mode guia (versió 56 de la guia, el David): «Torna a la Maryam», mig segon després de l'animació de l'últim pas;
+// i la primera vegada que la Maryam obre una resolució en aquest navegador, una introducció als botons: la pàgina
+// s'enfosqueix (80 %, 1 s) menys el reproductor, la fletxa «Pas següent» parpelleja i tremola (2 s), i la pàgina torna
+// a la llum (0,5 s)
+const RETARD_TORNADA = 500;
+const CLAU_INTRO = 'resolucio-guia-intro';
+const INTRO = { fosc: 1000, avis: 2000, llum: 500 };
+
+/** La introducció de la primera vegada (mode guia): el focus de llum sobre el reproductor, i la fletxa «Pas següent». */
+function introduccio(reproductor) {
+    try {
+        if (localStorage.getItem(CLAU_INTRO)) return;
+        localStorage.setItem(CLAU_INTRO, '1');
+    } catch (e) {
+        /* sense emmagatzematge: la introducció surt cada vegada */
+    }
+    const zonaLlum = reproductor.element.querySelector('.pis-reproductor') || reproductor.element;
+    const fletxa = reproductor.element.querySelector('button[aria-label="Pas següent"]');
+    const focus = element('div', { 'class': 'intro-focus', 'aria-hidden': 'true' });
+    const situa = () => {
+        const q = zonaLlum.getBoundingClientRect();
+        Object.assign(focus.style, {
+            top: q.top - 8 + 'px',
+            left: q.left - 8 + 'px',
+            width: q.width + 16 + 'px',
+            height: q.height + 16 + 'px',
+        });
+    };
+    situa();
+    document.body.append(focus);
+    // (la pàgina encara es pot moure: les lletres, la pissarra que s'ajusta, un canvi de mida o un desplaçament)
+    const vigila = setInterval(situa, 100);
+    const acaba = () => {
+        clearInterval(vigila);
+        focus.remove();
+        if (fletxa) fletxa.classList.remove('intro-avis');
+    };
+    requestAnimationFrame(() => focus.classList.add('fosc')); // 1. fosc (1 s)
+    setTimeout(() => {
+        if (fletxa) fletxa.classList.add('intro-avis'); // 2. parpelleja i tremola (2 s)
+        setTimeout(() => {
+            if (fletxa) fletxa.classList.remove('intro-avis');
+            focus.classList.remove('fosc'); // 3. llum (0,5 s)
+            focus.classList.add('llum');
+            setTimeout(acaba, INTRO.llum);
+        }, INTRO.avis);
+    }, INTRO.fosc);
+}
 const CLAU_PROFESSOR = 'resolucio-mode-professor';
 const MAX_RECENTS = 3;
 
@@ -641,6 +690,7 @@ async function inicia() {
         tornada.hidden = true;
         $('final').append(tornada);
     }
+    let esperaTornada = null;
     const pissarra = creaPissarra(zona, { files: 40 });
     const reproductor = creaReproductor(zona, pissarra, { teclat: true, dalt: true });
     // A la columna de l'esquerra (decisió 50): el nivell a dalt, i a sota el pas i els botons del reproductor; a la
@@ -655,9 +705,12 @@ async function inicia() {
         unAltre.hidden = !ultim || MODE_GUIA;
         // «Ara busca l'errada» (decisió 54, P1): també a l'últim pas, si l'activitat és a Localitza l'errada
         if (buscaErrada) buscaErrada.hidden = !ultim || MODE_GUIA || !activitat.errada;
-        // mode guia: «Torna a la Maryam» a l'últim pas (i s'hi queda, encara que torni enrere)
-        if (tornada && ultim) tornada.hidden = false;
+        // mode guia: «Torna a la Maryam» mig segon després que acabi l'animació de l'últim pas (el David, 14/12/2026,
+        // versió 56 de la guia); un cop surt, s'hi queda, encara que torni enrere
+        if (tornada && tornada.hidden && ultim && !pissarra.ocupat && !esperaTornada)
+            esperaTornada = setTimeout(() => (tornada.hidden = false), RETARD_TORNADA);
     });
+    if (MODE_GUIA) introduccio(reproductor);
 
     const triaNivell = creaNivells(nivells, valor => {
         if (pissarra.ocupat) return;

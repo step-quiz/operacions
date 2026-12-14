@@ -1377,8 +1377,72 @@ body.portal .titol-escala {
    Maryam» (js/guia.js, botoTornada) a l'últim pas, amb l'aspecte que té a les altres activitats (css/shared.css,
    .btn-submit, que aquesta pàgina no carrega) */
 .mode-guia #torna,
-.mode-guia #nivell {
+.mode-guia #nivell,
+.mode-guia .detall-pissarra {
     display: none;
+}
+/* La introducció de la primera vegada (versió 56 de la guia): tota la pàgina a un 80 % de foscor menys el reproductor
+   (un forat amb una ombra enorme), en 1 s; la fletxa «Pas següent» parpelleja i tremola 2 s; la llum torna en 0,5 s.
+   No atura cap clic (pointer-events: none) */
+.intro-focus {
+    position: fixed;
+    z-index: 1000;
+    border-radius: 18px;
+    pointer-events: none;
+    box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0);
+    transition: box-shadow 1s ease;
+}
+.intro-focus.fosc {
+    box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.8);
+}
+.intro-focus.llum {
+    box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0);
+    transition-duration: 0.5s;
+}
+.pis-boto.intro-avis {
+    position: relative;
+    z-index: 1001;
+    animation:
+        intro-parpelleja 0.5s ease-in-out 4,
+        intro-tremola 0.4s ease-in-out 5;
+}
+@keyframes intro-parpelleja {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 transparent;
+        background: #fff;
+    }
+    50% {
+        box-shadow: 0 0 0 8px var(--maryam-vora); /* el groc de «Torna a la Maryam» (css/tokens.css) */
+        background: var(--warning-light);
+    }
+}
+@keyframes intro-tremola {
+    0%,
+    100% {
+        transform: translateX(0) rotate(0);
+    }
+    20% {
+        transform: translateX(-5px) rotate(-6deg);
+    }
+    40% {
+        transform: translateX(5px) rotate(6deg);
+    }
+    60% {
+        transform: translateX(-4px) rotate(-4deg);
+    }
+    80% {
+        transform: translateX(4px) rotate(4deg);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .intro-focus,
+    .intro-focus.llum {
+        transition: none;
+    }
+    .pis-boto.intro-avis {
+        animation: intro-parpelleja 0.5s ease-in-out 4;
+    }
 }
 .final #btn-maryam {
     color: #fff;

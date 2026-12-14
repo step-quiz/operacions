@@ -99,8 +99,30 @@ async function finsAlFinal(pg) {
             pg.url()
         );
         ok("abans de l'últim pas, cap «Torna a la Maryam»", !(await visible(pg, '#btn-maryam')));
+        ok(
+            'ni «Vull més detall» ni «Vull comprovar la solució» (versió 56)',
+            !(await visible(pg, '.detall-pissarra')) && !(await visible(pg, '.pis-comprova-boto'))
+        );
+        ok(
+            'la primera vegada, la introducció: la pàgina fosca menys el reproductor',
+            (await pg.locator('.intro-focus').count()) === 1
+        );
+        await pg.waitForTimeout(1300);
+        ok(
+            'i la fletxa «Pas següent» avisa',
+            await pg.evaluate(() => !!document.querySelector('button[aria-label="Pas següent"].intro-avis'))
+        );
+        await pg.waitForTimeout(2600);
+        ok(
+            "en 3,5 s, la llum torna i la introducció se'n va",
+            (await pg.locator('.intro-focus').count()) === 0 && !(await pg.$('.intro-avis'))
+        );
         await finsAlFinal(pg);
-        ok("a l'últim pas, «Torna a la Maryam»", await visible(pg, '#btn-maryam'));
+        await pg.waitForFunction(() => !window.resolucio.pissarra.ocupat, null, { timeout: 8000 });
+        await pg.waitForTimeout(250);
+        ok("en acabar l'animació de l'últim pas, encara no", !(await visible(pg, '#btn-maryam')));
+        await pg.waitForTimeout(400);
+        ok('mig segon després, «Torna a la Maryam»', await visible(pg, '#btn-maryam'));
         ok(
             "i ni «Un altre exercici» ni «Ara busca l'errada»",
             !(await visible(pg, '#un-altre')) && !(await visible(pg, '#busca-errada'))
@@ -114,6 +136,10 @@ async function finsAlFinal(pg) {
         await pg.screenshot({ path: path.join(require('os').tmpdir(), 'resolucio-guia.png') });
         const recents = await pg.evaluate(() => localStorage.getItem('resolucio-recents'));
         ok('no es desa a «Continua:» del portal', !recents || !recents.includes('equacions'), String(recents));
+        await pg.close();
+
+        pg = await obre(ctx, ADRECA + '&guia=EXEMPLE2', errors);
+        ok('la segona vegada, cap introducció', (await pg.locator('.intro-focus').count()) === 0);
         await pg.close();
 
         suite('3. Sense la Maryam, com sempre');
