@@ -1372,3 +1372,26 @@ body.portal .titol-escala {
         transition: none;
     }
 }
+
+/* El mode guia (la Maryam, ?guia=<testimoni>; versió 53 de la guia): fora «← Resolucions» i el nivell; «Torna a la
+   Maryam» (js/guia.js, botoTornada) a l'últim pas, amb l'aspecte que té a les altres activitats (css/shared.css,
+   .btn-submit, que aquesta pàgina no carrega) */
+.mode-guia #torna,
+.mode-guia #nivell {
+    display: none;
+}
+.final #btn-maryam {
+    color: #fff;
+    font: inherit;
+    font-size: 1.05em;
+    font-weight: 700;
+    border-radius: 10px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.final #btn-maryam:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+}

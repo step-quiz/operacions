@@ -52,6 +52,7 @@ import { creaReproductor } from '../pissarra/reproductor.js';
 import { ambLlavor, llegeixLlavor, novaLlavor } from './llavor.js';
 import { ACTIVITATS, TEMES, WEB_ERRADES } from './activitats.js';
 import { mostraNivell } from './mostra.js';
+import { MODE_GUIA, botoTornada } from '../guia.js';
 import { PROCEDIMENTS_PAU, TEMES_PAU, WEB_PAU } from './pau.js';
 
 const $ = id => document.getElementById(id);
@@ -627,8 +628,17 @@ async function inicia() {
         .map(([k, v]) => `&${k}=${encodeURIComponent(v)}`)
         .join('');
 
-    fesHoTu.hidden = false;
-    botoProfessor.hidden = false;
+    // El mode guia (la Maryam l'obre amb ?guia=<testimoni>; el David, 14/12/2026, versió 53 de la guia): un sol exemple
+    // del nivell que la Maryam demana i, a l'últim pas, «Torna a la Maryam». Sense res que distregui: ni «← Resolucions»,
+    // ni el nivell, ni «Ara fes-ho tu», ni «Projectar», ni «Un altre exercici», ni «Ara busca l'errada»
+    if (MODE_GUIA) document.body.classList.add('mode-guia');
+    fesHoTu.hidden = MODE_GUIA;
+    botoProfessor.hidden = MODE_GUIA;
+    const tornada = MODE_GUIA ? botoTornada() : null;
+    if (tornada) {
+        tornada.hidden = true;
+        $('final').append(tornada);
+    }
     const pissarra = creaPissarra(zona, { files: 40 });
     const reproductor = creaReproductor(zona, pissarra, { teclat: true, dalt: true });
     // A la columna de l'esquerra (decisió 50): el nivell a dalt, i a sota el pas i els botons del reproductor; a la
@@ -639,9 +649,12 @@ async function inicia() {
     zona.append(element('div', { class: 'detall-pissarra' }, [...filaPas.querySelectorAll('.pis-detall-boto')]));
     // «Un altre exercici», només a l'últim pas (decisió 50)
     pissarra.escolta(() => {
-        unAltre.hidden = !pissarra.passos.length || pissarra.pas < pissarra.passos.length - 1;
+        const ultim = pissarra.passos.length && pissarra.pas >= pissarra.passos.length - 1;
+        unAltre.hidden = !ultim || MODE_GUIA;
         // «Ara busca l'errada» (decisió 54, P1): també a l'últim pas, si l'activitat és a Localitza l'errada
-        if (buscaErrada) buscaErrada.hidden = unAltre.hidden || !activitat.errada;
+        if (buscaErrada) buscaErrada.hidden = !ultim || MODE_GUIA || !activitat.errada;
+        // mode guia: «Torna a la Maryam» a l'últim pas (i s'hi queda, encara que torni enrere)
+        if (tornada && ultim) tornada.hidden = false;
     });
 
     const triaNivell = creaNivells(nivells, valor => {
@@ -695,8 +708,8 @@ async function inicia() {
         triaNivell.posa(nivell);
         if (triaGrup) triaGrup.posa(grupDe(nivell));
         if (botoSeguent) botoSeguent.hidden = posicio() >= nivells.length - 1;
-        // Per a «Continua:» del portal
-        desaRecent(clau, nivell, (nivells[posicio()] || [])[1]);
+        // Per a «Continua:» del portal (no en mode guia: no és una resolució que l'alumne hagi triat)
+        if (!MODE_GUIA) desaRecent(clau, nivell, (nivells[posicio()] || [])[1]);
         fesHoTu.href = activitat.enllac
             ? activitat.enllac(nivell, grupDe(nivell), opcions)
             : `${activitat.pagina}?nivell=${nivell}`;
