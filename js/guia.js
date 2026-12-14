@@ -55,7 +55,10 @@ export function anotaError(etiqueta) {
 
 /** El nivell de la pregunta actual (la prova de nivell d'equacions): va amb la pregunta a la Maryam. */
 export function marcaPregunta(dades) {
-    marca = dades && Number.isInteger(dades.nivell) && dades.nivell >= 1 && dades.nivell <= 9 ? { nivell: dades.nivell } : null;
+    marca =
+        dades && Number.isInteger(dades.nivell) && dades.nivell >= 1 && dades.nivell <= 9
+            ? { nivell: dades.nivell }
+            : null;
 }
 
 /** La pregunta acaba: el codi de recordResult (1, 2, 3: encertada al 1r, 2n, 3r intent o més; 4: fallada). */
@@ -110,8 +113,15 @@ export function desaProgres(estat) {
     const ara = Date.now();
     const f = rellotge ? rellotge.foto(ara) : { visible: 0, pauses: [] };
     const dades = {
-        v: 1, desat: ara, ...estat,
-        guia: { inici, preguntes, visible: previ.visible + f.visible, pauses: previ.pauses.concat(f.pauses).slice(0, 1000) },
+        v: 1,
+        desat: ara,
+        ...estat,
+        guia: {
+            inici,
+            preguntes,
+            visible: previ.visible + f.visible,
+            pauses: previ.pauses.concat(f.pauses).slice(0, 1000),
+        },
     };
     try {
         ls.setItem(CLAU, JSON.stringify(dades));
@@ -130,9 +140,20 @@ export function llegeixProgres({ act, operacions, sessions }) {
     } catch (e) {
         return null;
     }
-    const ok = p && p.v === 1 && p.act === act && p.operacions === operacions && Number.isInteger(p.seguent) &&
-        p.seguent >= 1 && p.seguent <= operacions && Number.isFinite(p.punts) && Array.isArray(p.resultats) &&
-        Array.isArray(p.historial) && p.guia && Array.isArray(p.guia.preguntes) && Date.now() - p.desat < CADUCA;
+    const ok =
+        p &&
+        p.v === 1 &&
+        p.act === act &&
+        p.operacions === operacions &&
+        Number.isInteger(p.seguent) &&
+        p.seguent >= 1 &&
+        p.seguent <= operacions &&
+        Number.isFinite(p.punts) &&
+        Array.isArray(p.resultats) &&
+        Array.isArray(p.historial) &&
+        p.guia &&
+        Array.isArray(p.guia.preguntes) &&
+        Date.now() - p.desat < CADUCA;
     if (!ok) {
         try {
             ls.removeItem(CLAU);
@@ -150,7 +171,10 @@ export function restauraGuia(g) {
     preguntes.length = 0;
     preguntes.push(...g.preguntes.slice(0, 100));
     if (Number.isFinite(g.inici)) inici = g.inici;
-    previ = { visible: Math.max(0, Math.round(g.visible || 0)), pauses: Array.isArray(g.pauses) ? g.pauses.slice(0, 1000) : [] };
+    previ = {
+        visible: Math.max(0, Math.round(g.visible || 0)),
+        pauses: Array.isArray(g.pauses) ? g.pauses.slice(0, 1000) : [],
+    };
     actual = { errors: [], ajuda: false, t: Date.now() };
 }
 
@@ -186,7 +210,8 @@ export function botoTornada() {
     b.className = 'btn-submit';
     b.id = 'btn-maryam';
     b.innerHTML = `${ICONA}<span>Torna a la Maryam</span>`;
-    b.style.cssText = 'display:inline-flex;align-items:center;gap:12px;background-color:#6D28D9;' +
+    b.style.cssText =
+        'display:inline-flex;align-items:center;gap:12px;background-color:#6D28D9;' +
         'border:5px solid var(--maryam-vora);padding-left:22px;padding-right:26px';
     b.addEventListener('click', () => tornaALaMaryam(b));
     fila.append(b);

@@ -174,8 +174,8 @@ function actualitzaMiraCom() {
     const nivell = PROVA
         ? Prova.nivellActivitat(Prova.nivellDe(state.currentOperation))
         : triat >= 1 && triat <= 5
-            ? triat
-            : Math.min(3, 1 + Math.floor((3 * state.currentOperation) / Math.max(1, TOTAL_OPERATIONS)));
+          ? triat
+          : Math.min(3, 1 + Math.floor((3 * state.currentOperation) / Math.max(1, TOTAL_OPERATIONS)));
     els.miraCom.href = `resolucio.html?activitat=equacions&nivell=${nivell}`;
 }
 
@@ -466,14 +466,18 @@ function finishEquation(levelPoints) {
 
 // La prova de nivell no posa nota: diu que ja està (i, amb la Maryam, que hi torni)
 if (PROVA)
-    fixaResumFinal(() =>
-        `<p class="prova-feta" style="font-size:1.1em;line-height:1.5;max-width:28em;">Ja has acabat la prova de nivell. ${
-            MODE_GUIA ? 'Torna a la Maryam: amb això, ja sap per on començar.' : 'Gràcies!'
-        }</p>`
+    fixaResumFinal(
+        () =>
+            `<p class="prova-feta" style="font-size:1.1em;line-height:1.5;max-width:28em;">Ja has acabat la prova de nivell. ${
+                MODE_GUIA ? 'Torna a la Maryam: amb això, ja sap per on començar.' : 'Gràcies!'
+            }</p>`
     );
 
 // La prova de nivell: obrir «Mira com es resol» fa que la pregunta no compti com a ben feta
-if (PROVA && els.miraCom) els.miraCom.addEventListener('click', () => { ajudaAra = true; });
+if (PROVA && els.miraCom)
+    els.miraCom.addEventListener('click', () => {
+        ajudaAra = true;
+    });
 
 // ---- TECLAT FÍSIC ----
 document.addEventListener('keydown', e => {

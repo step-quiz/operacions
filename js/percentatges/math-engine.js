@@ -15,7 +15,8 @@
  *               inversPart  quin tant per cent representa una part
  *               encadenats  dos canvis seguits (es multipliquen els índexs)
  *   ?tipus=     '' segons el nivell (1: calcul · 2: calcul i variacio · 3: la resta) ·
- *               calcul · variacio · invers (els dos inversos) · encadenats
+ *               calcul · variacio · preu (inversPreu) · part (inversPart) ·
+ *               invers (els dos inversos, barrejats) · encadenats
  *
  * DEPENDÈNCIES: utils.js, algebra/racionals.js, passos/textos.js i strings.js.
  * ============================================================================
@@ -39,6 +40,8 @@ export const TIPUS_PE = {
     '': null,
     'calcul': ['calcul'],
     'variacio': ['variacio'],
+    'preu': ['inversPreu'],
+    'part': ['inversPart'],
     'invers': ['inversPreu', 'inversPart'],
     'encadenats': ['encadenats'],
 };

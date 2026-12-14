@@ -46,5 +46,5 @@ DEPENDÈNCIES: Cap. S'ha de carregar ABANS de qualsevol altre CSS.
     --warning-border: #fde68a;
     /* No és un estat: el marc groc gruixut del botó «Torna a la Maryam» (js/guia.js), perquè es vegi d'un cop d'ull
        i no es confongui amb els altres botons de la pantalla final (David, 2026-12-11). Només el fa servir aquell botó. */
-    --maryam-vora: #FACC15;
+    --maryam-vora: #facc15;
 }

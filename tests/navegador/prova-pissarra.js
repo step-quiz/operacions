@@ -528,12 +528,13 @@ function engegaServidor() {
                 await pagina.$eval('#panel-eso .sub-panel-params .row', r => r.id === 'row-fixed-eso')
             );
             ok(
-                'el dock: el botó, a sobre de les icones, i la petjada, a sota',
+                // (la petjada de l'app es va treure el 02/12/2026: ara, a sota, la fila 2 amb REPÀS i el llibre)
+                'el dock: el botó, a sobre de les icones, i la fila 2 (REPÀS i el llibre), a sota',
                 await pagina.evaluate(() => {
                     const y = s => document.querySelector(s).getBoundingClientRect();
                     return (
                         y('#btn-resolucio').bottom <= y('.dock-icones').top &&
-                        y('.dock-icones').bottom <= y('.petjada-link').top
+                        y('.dock-icones').bottom <= y('.dock-fila2').top
                     );
                 })
             );
@@ -674,6 +675,18 @@ function engegaServidor() {
                 await pe.getAttribute('#jp-joc .jp-enllac', 'href'),
                 'resolucio.html?activitat=percentatges&nivell=5'
             );
+            for (const [tipus, nivell] of [
+                ['preu', 3],
+                ['part', 4],
+            ]) {
+                await pe.goto(BASE + `/percentatges.html?totaloperations=3&tipus=${tipus}`);
+                await pe.waitForSelector('#jp-joc .jp-enllac');
+                eq(
+                    `percentatges, ${tipus} → «Mira com es resol» del nivell ${nivell}`,
+                    await pe.getAttribute('#jp-joc .jp-enllac', 'href'),
+                    `resolucio.html?activitat=percentatges&nivell=${nivell}`
+                );
+            }
             await pe.close();
             // Teorema de Pitàgores (decisió 34): «Mira com es resol» amb el nivell i la mateixa opció de les lletres
             const tr = await navegador.newPage({ viewport: { width: 1366, height: 768 } });

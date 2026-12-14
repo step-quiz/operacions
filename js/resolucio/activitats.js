@@ -173,7 +173,7 @@ export const ACTIVITATS = Object.freeze({
             [5, 'Percentatges encadenats'],
         ]),
         enllac: nivell =>
-            `percentatges.html?tipus=${{ 1: 'calcul', 2: 'variacio', 3: 'invers', 4: 'invers', 5: 'encadenats' }[nivell] || 'calcul'}`,
+            `percentatges.html?tipus=${{ 1: 'calcul', 2: 'variacio', 3: 'preu', 4: 'part', 5: 'encadenats' }[nivell] || 'calcul'}`,
         // L'exercici de mostra (el primer pas només diu «Llegeix el problema»): l'enunciat
         mostra: ex => ({ text: ex.enunciat }),
         carrega: () => import('../percentatges/resolucio.js').then(m => m.ResolucioPE),

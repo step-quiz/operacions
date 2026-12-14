@@ -105,18 +105,32 @@ async function obre(ctx, adreca, errors) {
             const cs = getComputedStyle(b);
             const final = document.getElementById('final-screen');
             return {
-                directe: franja.classList.contains('franja-neutra') && !document.querySelector('.btn-next') &&
+                directe:
+                    franja.classList.contains('franja-neutra') &&
+                    !document.querySelector('.btn-next') &&
                     franja.querySelector('.franja-titol').textContent === 'Ja està, gràcies!' &&
-                    !franja.querySelector('.franja-punts') && !(final && final.offsetParent) &&
+                    !franja.querySelector('.franja-punts') &&
+                    !(final && final.offsetParent) &&
                     document.querySelectorAll('#btn-maryam').length === 1,
                 icona: !!b.querySelector('svg path'),
                 vora: cs.borderTopWidth + ' ' + cs.borderTopColor,
             };
         });
-        ok('a l\'última, «Torna a la Maryam» directament: franja neutra, «Ja està, gràcies!», sense punts ni pantalla final', boto.directe);
-        ok('amb la icona 力 i la vora groga gruixuda', boto.icona && boto.vora.startsWith('5px') && /250, 204, 21/.test(boto.vora), boto.vora);
+        ok(
+            "a l'última, «Torna a la Maryam» directament: franja neutra, «Ja està, gràcies!», sense punts ni pantalla final",
+            boto.directe
+        );
+        ok(
+            'amb la icona 力 i la vora groga gruixuda',
+            boto.icona && boto.vora.startsWith('5px') && /250, 204, 21/.test(boto.vora),
+            boto.vora
+        );
         const d = await pg.evaluate(() => import('/js/guia.js').then(m => m.dadesRetorn()));
-        ok('porta les 5 preguntes de les dues obertures', d.preguntes.length === 5 && d.tk === 'PROVA001' && d.act === 'llenguatge-algebraic', JSON.stringify(d).slice(0, 80));
+        ok(
+            'porta les 5 preguntes de les dues obertures',
+            d.preguntes.length === 5 && d.tk === 'PROVA001' && d.act === 'llenguatge-algebraic',
+            JSON.stringify(d).slice(0, 80)
+        );
         ok('i el temps de totes dues (durada ≥ visible > 0)', d.visible > 0 && d.durada >= d.visible);
         await pg.close();
 
@@ -126,7 +140,12 @@ async function obre(ctx, adreca, errors) {
         await pg.close();
         pg = await obre(ctx, LA, errors);
         await resol(pg);
-        ok('sense guia: no es desa cap progrés', await pg.evaluate(() => !Object.keys(localStorage).some(k => k.startsWith('guia:progres:') && !k.endsWith('PROVA001'))));
+        ok(
+            'sense guia: no es desa cap progrés',
+            await pg.evaluate(
+                () => !Object.keys(localStorage).some(k => k.startsWith('guia:progres:') && !k.endsWith('PROVA001'))
+            )
+        );
         await pg.close();
         pg = await obre(ctx, LA.replace('totaloperations=5', 'totaloperations=1') + '&guia=1', errors);
         await resol(pg);
@@ -148,7 +167,10 @@ async function obre(ctx, adreca, errors) {
             await p.close();
             return r;
         };
-        ok('el motor d\'equacions es carrega amb i sense guia', (await missatge('/equacions.html?guia=1')) && (await missatge('/equacions.html')));
+        ok(
+            "el motor d'equacions es carrega amb i sense guia",
+            (await missatge('/equacions.html?guia=1')) && (await missatge('/equacions.html'))
+        );
 
         ok('cap error a la consola', !errors.length, errors.slice(0, 3).join('\n      → '));
         await ctx.close();
