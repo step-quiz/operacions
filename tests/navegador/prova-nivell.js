@@ -10,6 +10,8 @@
  *   2. Es tanca sense voler després de la primera equació i es torna a obrir: continua a la segona.
  *   3. Sense mode guia: la primera malament → s'acaba després d'1 equació.
  *   4. Com l'obre la Maryam (maxintents=2): bé al 2n intent continua; dos intents malament l'acaben.
+ *   5. Una tanda de la Maryam (versió 56 de la guia): sense «Codi», «Mira com es resol» ni «Sessió 1 de 1»;
+ *      «Intents: 2» sense vermell.
  *   Amb testimoni (versió 54 de la guia): només «Equació N», sense «Mira com es resol», punts, sessió ni «Codi», i a
  *   l'última, «Torna a la Maryam» directament, en una franja neutra.
  *   i cap error a la consola. Si Playwright no hi és, la prova s'omet.
@@ -136,6 +138,35 @@ const capcalera = pg => pg.innerText('#lvl-display');
         await pg.waitForSelector('#btn-maryam', { timeout: 8000 });
         const d2 = await pg.evaluate(() => import('/js/guia.js').then(m => m.dadesRetorn()));
         ok('dos intents malament: s\'acaba, amb 2 preguntes (la 1a bé al 2n intent)', JSON.stringify(d2.preguntes.map(p => [p.encert, p.intents])) === '[[true,2],[false,2]]', JSON.stringify(d2.preguntes.map(p => [p.encert, p.intents])));
+        await pg.close();
+
+        suite('5. Una tanda amb la Maryam (versió 56 de la guia): ni «Codi», ni «Mira com es resol», ni la sessió; 2 intents');
+        pg = await obre(ctx, '/equacions.html?nivell=1&totaloperations=5&maxintents=2&totalsessions=1&guia=TANDA001', errors);
+        const fora5 = [];
+        for (const s of ['#mira-com', '#session-display', '#codi-icona']) if (await pg.isVisible(s)) fora5.push(s);
+        ok('ni «Codi», ni «Mira com es resol», ni «Sessió 1 de 1»', !fora5.length, fora5.join(', '));
+        ok('«Equació 1 de 5» i els punts, com sempre', (await capcalera(pg)) === 'Equació 1 de 5' && (await pg.isVisible('#score-display')), await capcalera(pg));
+        ok('«Intents: 2», sense vermell', (await pg.innerText('#attempts-display')).trim() === 'Intents: 2' &&
+            !(await pg.$eval('#attempts-display', e => e.classList.contains('danger'))), await pg.innerText('#attempts-display'));
+        // les 5 equacions (cada una, dos intents malament): a l'última, «Torna a la Maryam» directament (versió 55)
+        for (let k = 0; k < 5; k++) {
+            for (const v of [9999, 9998]) {
+                await pg.waitForSelector('#value-input:not([disabled])', { timeout: 8000 });
+                await pg.fill('#value-input', String(v));
+                await pg.press('#value-input', 'Enter');
+                await pg.waitForTimeout(1300);
+            }
+            if (k < 4) {
+                await pg.waitForSelector('.btn-next', { timeout: 8000 });
+                await pg.click('.btn-next');
+            }
+        }
+        await pg.waitForSelector('.franja-final #btn-maryam', { timeout: 8000 });
+        ok('en acabar la tanda, «Torna a la Maryam» directament: ni «Veure resultats» ni vermell', !(await pg.$('.btn-next')) &&
+            (await pg.$eval('.franja-final', f => f.className)).includes('franja-neutra'));
+        await pg.close();
+        pg = await obre(ctx, '/equacions.html?nivell=1&totaloperations=5&totalsessions=1', errors);
+        ok('sense la Maryam, com sempre: «Mira com es resol» i «Sessió 1 de 1»', (await pg.isVisible('#mira-com')) && (await pg.isVisible('#session-display')));
         await pg.close();
 
         suite('3. Sense mode guia');

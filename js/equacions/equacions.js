@@ -113,7 +113,11 @@ const provaLocal = []; // sense mode guia, les preguntes de la prova: { encert, 
 // La prova de nivell oberta per la Maryam (el David, 14/12/2026, versió 54 de la guia): només l'equació. Ni «Codi», ni
 // «Mira com es resol», ni punts, ni «Sessió 1 de 1», ni «Prova de nivell»; els intents sense vermell; i a l'última
 // equació, directament «Torna a la Maryam» en una franja neutra (ni «Intents esgotats» ni «Veure resultats»)
-const PROVA_MARYAM = PROVA && MODE_GUIA && !!TESTIMONI;
+// Les tandes que obre la Maryam (versió 56 de la guia, el David): tampoc «Codi», «Mira com es resol» ni «Sessió 1 de
+// 1», i els intents sense vermell (la Maryam les obre amb maxintents=2)
+const AMB_MARYAM = MODE_GUIA && !!TESTIMONI;
+const PROVA_MARYAM = PROVA && AMB_MARYAM;
+if (AMB_MARYAM && typeof document !== 'undefined') document.body.classList.add('amb-maryam');
 if (PROVA_MARYAM && typeof document !== 'undefined') document.body.classList.add('prova-maryam');
 let ajudaAra = false;
 // Les preguntes ja acabades de la prova: en mode guia, les de la Maryam (també les d'abans de reprendre)
@@ -214,7 +218,7 @@ function updateHeader() {
     els.scoreDisplay.innerText = `Punts: ${state.sessionScore}`;
     els.attemptsDisplay.innerText = `Intents: ${state.attemptsLeft}`;
     els.attemptsDisplay.className = 'attempts-counter';
-    if (state.attemptsLeft < 5 && !PROVA_MARYAM) els.attemptsDisplay.classList.add('danger');
+    if (state.attemptsLeft < 5 && !AMB_MARYAM) els.attemptsDisplay.classList.add('danger');
 }
 
 function showCurrentStep() {
