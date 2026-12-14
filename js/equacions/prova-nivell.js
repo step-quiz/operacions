@@ -5,20 +5,21 @@
  * ROL: La «prova de nivell» d'equacions (equacions.html?prova=nivell): el capítol 0 d'una temporada de la Maryam
  *      (repositori guia, ARCHITECTURE.md §4.1, decisió B2 del David, 11/12/2026). Pur: sense DOM ni rellotge.
  *
- *      Una escala de 5 nivells, 3 equacions per nivell, del més fàcil al més difícil:
+ *      Una escala de 5 nivells, 2 equacions per nivell, del més fàcil al més difícil:
  *        1 un pas (ax = b)      2 dos passos (ax + b = c)      3 la x als dos costats
  *        4 parèntesis           5 un denominador
- *      La prova puja mentre l'alumne fa «bé» les equacions i s'atura a la primera que no fa bé (màxim 15
- *      equacions): un nivell se supera amb les tres ben fetes. «Bé» = resolta al 1r o al 2n intent i sense «Mira com
+ *      La prova puja mentre l'alumne fa «bé» les equacions i s'atura a la primera que no fa bé (màxim 10
+ *      equacions): un nivell se supera amb les dues ben fetes. «Bé» = resolta al 1r o al 2n intent i sense «Mira com
  *      es resol»: la mateixa regla que la Maryam (guia, js/io/retorn.js, INTENTS_BONA = 2).
- *      Per què 3 (abans 2; el David, 13/12/2026, pas 3 de la pedagogia de la Maryam): amb 2 equacions per nivell, la
- *      prova col·locava un 30 % dels alumnes per sobre del seu nivell (simulació, guia HANDOUT §0), i la Maryam no
- *      en baixa sola; amb 3, un 18 %.
- *      La pregunta i (des de 0) és sempre del nivell floor(i / 3) + 1: es pot reprendre i refer sense estat.
+ *      Per què 2 (el David, 14/12/2026, versió 52 de la guia, P1): una prova més curta, per als alumnes amb poca
+ *      autoestima (del 13/12 al 14/12 n'eren 3, per col·locar menys alumnes per sobre del seu nivell: la Maryam ara
+ *      en baixa sola quan un nivell s'encalla, el pas 2 de la seva pedagogia). La Maryam l'obre amb
+ *      totaloperations=10 (el màxim de config.js) i maxintents=2: «bé» és al 1r o al 2n intent, i un 3r no cal.
+ *      La pregunta i (des de 0) és sempre del nivell floor(i / 2) + 1: es pot reprendre i refer sense estat.
  * ============================================================================
  */
 export const NIVELLS = 5;
-export const PER_NIVELL = 3;
+export const PER_NIVELL = 2;
 export const MAX_PREGUNTES = NIVELLS * PER_NIVELL;
 
 /** El nivell de l'escala de la pregunta i (0, 1, 2… → 1, 1, 1, 2…). */
@@ -37,7 +38,7 @@ export function continua(preguntes) {
     return n === 0 || bona(preguntes[n - 1]);
 }
 
-/** El nivell assolit: l'últim nivell amb les tres preguntes ben fetes, si tots els d'abans també ho són. */
+/** El nivell assolit: l'últim nivell amb les dues preguntes ben fetes, si tots els d'abans també ho són. */
 export function assolit(preguntes) {
     let n = 0;
     for (let l = 1; l <= NIVELLS; l++) {
