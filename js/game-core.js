@@ -274,6 +274,9 @@ export function sumaPunts(punts) {
  * @param {boolean} [o.ambPunts] fals: la franja no diu els punts (la prova de nivell amb la Maryam)
  * @param {Element} [o.boto]     a l'última pregunta, aquest botó en lloc de «Veure resultats», en una franja neutra
  *                               (la prova de nivell amb la Maryam: «Torna a la Maryam», sense pantalla final)
+ * Amb la Maryam (mode guia amb testimoni; el David, 14/12/2026, versió 55 de la guia), l'última pregunta de l'última
+ * sessió acaba sempre així: «Ja està, gràcies!» i «Torna a la Maryam» en una franja neutra, sense punts, sense
+ * «Intents esgotats» ni «Veure resultats», i sense la pantalla final.
  */
 export function acabaPregunta(
     punts,
@@ -296,14 +299,16 @@ export function acabaPregunta(
     });
     state.isTransitioning = true;
     hideCustomKeyboard();
-    const propi = ultima && boto;
+    // (la fila de «Torna a la Maryam» de la pantalla final, que ja no sortirà, passa a la franja: un sol #btn-maryam)
+    const tornada = () => document.getElementById('fila-maryam') || botoTornada();
+    const propi = ultima && (boto || (state.currentSession + 1 >= TOTAL_SESSIONS ? tornada() : null));
     mostraSeguent({
-        punts: ambPunts ? sumats : null,
+        punts: ambPunts && !propi ? sumats : null,
         encert: encert ?? sumats > 0,
         ultima,
         lloc,
-        titol,
-        boto: propi ? boto : undefined,
+        titol: propi ? titol || 'Ja està, gràcies!' : titol,
+        boto: propi || undefined,
         neutre: !!propi,
         onSeguent: () => {
             if (ultima) {

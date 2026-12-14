@@ -32,7 +32,7 @@ import {
     fixaResumFinal,
 } from '../game-core.js';
 import { MathEngine } from './math-engine.js';
-import { MODE_GUIA, TESTIMONI, anotaError, botoTornada, dadesRetorn, marcaPregunta } from '../guia.js';
+import { MODE_GUIA, TESTIMONI, anotaError, dadesRetorn, marcaPregunta } from '../guia.js';
 import * as Prova from './prova-nivell.js';
 import { Renderer } from './renderer.js';
 
@@ -456,13 +456,8 @@ function finishEquation(levelPoints) {
     els.stepHint.style.display = 'none';
     // Punts, franja «Molt bé!» / «Intents esgotats» i botó «Següent» (game-core.js). A la prova de nivell, la
     // sessió s'acaba a la primera equació que no surt bé.
-    const darrera = PROVA && !Prova.continua(fetesProva());
-    const tornada = PROVA_MARYAM && darrera ? botoTornada() : null;
-    acabaPregunta(levelPoints, {
-        darrera,
-        ambPunts: !PROVA_MARYAM,
-        ...(tornada ? { titol: 'Ja està, gràcies!', boto: tornada } : {}),
-    });
+    // (amb la Maryam, l'última acaba amb «Torna a la Maryam» en una franja neutra: game-core.js, acabaPregunta)
+    acabaPregunta(levelPoints, { darrera: PROVA && !Prova.continua(fetesProva()), ambPunts: !PROVA_MARYAM });
 }
 
 // La prova de nivell no posa nota: diu que ja està (i, amb la Maryam, que hi torni)

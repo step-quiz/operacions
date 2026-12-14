@@ -3,8 +3,9 @@
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: tests/navegador/prova-guia.js
  * ROL: El «mode guia» (la Maryam, guia.step-quiz.net) en un navegador de debò (Chromium amb Playwright):
- *   1. Amb ?guia=<testimoni>: llenguatge algebraic fins al final; a la pantalla final, «Torna a la Maryam» en una
- *      fila a part, damunt dels altres botons, amb la icona 力 i la vora groga; dadesRetorn() porta les 5 preguntes.
+ *   1. Amb ?guia=<testimoni>: llenguatge algebraic fins al final; a l'última pregunta, «Torna a la Maryam»
+ *      directament, en una franja neutra («Ja està, gràcies!», sense punts, ni «Veure resultats» ni pantalla final;
+ *      versió 55 de la guia), amb la icona 力 i la vora groga; dadesRetorn() porta les 5 preguntes.
  *   2. La pestanya es tanca sense voler i es torna a obrir amb el mateix testimoni: la mateixa pregunta, els
  *      mateixos punts, i el final porta les preguntes de les dues obertures.
  *   3. Un altre testimoni comença de zero; sense ?guia= no hi ha botó ni es desa res; amb ?guia=1, missatges però
@@ -50,15 +51,16 @@ const capcalera = pg => pg.evaluate(() => (document.body.innerText.match(/Pregun
 const pregunta = pg => pg.evaluate(() => (document.querySelector('#question-text') || {}).textContent || '');
 const punts = pg => pg.evaluate(() => (document.querySelector('#score-display') || {}).textContent || '');
 
-/** Respon la pregunta clicant opcions fins que surt la franja, i prem «Següent». */
-async function resol(pg) {
+/** Respon la pregunta clicant opcions fins que surt la franja, i prem «Següent» (si no és l'última amb la Maryam). */
+async function resol(pg, ultimaAmbMaryam = false) {
     for (let k = 0; k < 6; k++) {
-        if (await pg.$('.btn-next')) break;
+        if (await pg.$('.btn-next, .franja-final #btn-maryam')) break;
         const b = await pg.$('.btn-option:not(.disabled):not(.reveal-correct):not(.correct)');
         if (!b) break;
         await b.click({ force: true });
         await pg.waitForTimeout(700);
     }
+    if (ultimaAmbMaryam) return;
     await pg.waitForSelector('.btn-next', { timeout: 8000 });
     await pg.click('.btn-next');
     await pg.waitForTimeout(450);
@@ -95,20 +97,23 @@ async function obre(ctx, adreca, errors) {
         ok('i els mateixos punts', (await punts(pg)) === s3, s3);
         await resol(pg);
         await resol(pg);
-        await resol(pg);
-        await pg.waitForSelector('#btn-maryam', { timeout: 8000 });
+        await resol(pg, true);
+        await pg.waitForSelector('.franja-final #btn-maryam', { timeout: 8000 });
         const boto = await pg.evaluate(() => {
-            const b = document.getElementById('btn-maryam');
-            const fila = document.getElementById('fila-maryam');
-            const altres = [...document.querySelectorAll('#final-botons > button')];
+            const b = document.querySelector('.franja-final #btn-maryam');
+            const franja = b.closest('.franja-final');
             const cs = getComputedStyle(b);
+            const final = document.getElementById('final-screen');
             return {
-                filaPropia: !!fila && altres.every(x => fila.getBoundingClientRect().bottom <= x.getBoundingClientRect().top + 1),
+                directe: franja.classList.contains('franja-neutra') && !document.querySelector('.btn-next') &&
+                    franja.querySelector('.franja-titol').textContent === 'Ja està, gràcies!' &&
+                    !franja.querySelector('.franja-punts') && !(final && final.offsetParent) &&
+                    document.querySelectorAll('#btn-maryam').length === 1,
                 icona: !!b.querySelector('svg path'),
                 vora: cs.borderTopWidth + ' ' + cs.borderTopColor,
             };
         });
-        ok('«Torna a la Maryam»: en una fila a part, damunt dels altres', boto.filaPropia);
+        ok('a l\'última, «Torna a la Maryam» directament: franja neutra, «Ja està, gràcies!», sense punts ni pantalla final', boto.directe);
         ok('amb la icona 力 i la vora groga gruixuda', boto.icona && boto.vora.startsWith('5px') && /250, 204, 21/.test(boto.vora), boto.vora);
         const d = await pg.evaluate(() => import('/js/guia.js').then(m => m.dadesRetorn()));
         ok('porta les 5 preguntes de les dues obertures', d.preguntes.length === 5 && d.tk === 'PROVA001' && d.act === 'llenguatge-algebraic', JSON.stringify(d).slice(0, 80));

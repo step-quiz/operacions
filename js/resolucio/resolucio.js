@@ -722,11 +722,16 @@ async function inicia() {
     /** L'enllaç d'aquest exercici: l'activitat, el nivell i el número. */
     const enllacExercici = () =>
         `${location.pathname}?activitat=${clau}&nivell=${encodeURIComponent(nivell)}${ambOpcions}&exercici=${numero}`;
-    /** L'adreça diu l'activitat, el nivell, el número i, si hi és, el mode professor (per poder-la enllaçar). */
+    /**
+     * L'adreça diu l'activitat, el nivell, el número i, si hi és, el mode professor (per poder-la enllaçar). En mode
+     * guia, també el guia= de la Maryam (versió 55 de la guia: sense, la pàgina recarregada perdia el mode guia, i a
+     * la barra d'adreces no es veia que l'havia oberta la Maryam)
+     */
     function posaAdreca() {
         const professor = document.body.classList.contains('professor') ? '&professor=1' : '';
+        const guia = MODE_GUIA ? '&guia=' + encodeURIComponent(parametres.get('guia')) : '';
         try {
-            history.replaceState(null, '', enllacExercici() + professor);
+            history.replaceState(null, '', enllacExercici() + professor + guia);
         } catch (e) {
             /* alguns visors no deixen canviar l'adreça */
         }

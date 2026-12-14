@@ -92,6 +92,12 @@ async function finsAlFinal(pg) {
         const vistos = [];
         for (const s of fora) if (await visible(pg, s)) vistos.push(s);
         ok('ni «← Resolucions», ni el nivell, ni «Ara fes-ho tu», ni «Projectar»', !vistos.length, vistos.join(', '));
+        const url = new URL(pg.url());
+        ok(
+            "l'adreça conserva guia= (versió 55): recarregar no perd el mode guia",
+            url.searchParams.get('guia') === 'EXEMPLE1' && url.searchParams.has('exercici'),
+            pg.url()
+        );
         ok("abans de l'últim pas, cap «Torna a la Maryam»", !(await visible(pg, '#btn-maryam')));
         await finsAlFinal(pg);
         ok("a l'últim pas, «Torna a la Maryam»", await visible(pg, '#btn-maryam'));
