@@ -44,6 +44,8 @@ export function amagaSeguent() {
  * @param {Element}  [o.lloc]     on va la franja (al final); per defecte, #game-screen
  * @param {string}   [o.titol]    text principal, si no és el de sempre
  * @param {Function} o.onSeguent  què fer quan l'alumne prem el botó
+ * @param {Element}  [o.boto]     un altre botó en lloc de «Següent» (la fila de «Torna a la Maryam»; Enter el prem)
+ * @param {boolean}  [o.neutre]   sense el verd ni el vermell (la prova de nivell amb la Maryam, el David 14/12/2026)
  */
 export function mostraSeguent({
     punts = 0,
@@ -52,12 +54,14 @@ export function mostraSeguent({
     lloc,
     titol,
     onSeguent,
+    boto,
+    neutre = false,
 }) {
     amagaSeguent();
     const desti = lloc || document.getElementById('game-screen') || document.querySelector('.panel') || document.body;
 
     const franja = document.createElement('div');
-    franja.className = 'franja-final ' + (encert ? 'franja-ok' : 'franja-ko');
+    franja.className = 'franja-final ' + (neutre ? 'franja-neutra' : encert ? 'franja-ok' : 'franja-ko');
     franja.setAttribute('role', 'status');
 
     const text = document.createElement('div');
@@ -74,21 +78,27 @@ export function mostraSeguent({
         text.append(p);
     }
 
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn-next';
-    btn.id = 'btn-next';
-    btn.textContent = ultima ? 'Veure resultats' : 'Següent';
-    btn.addEventListener(
-        'click',
-        () => {
-            amagaSeguent();
-            if (typeof onSeguent === 'function') onSeguent();
-        },
-        { once: true }
-    );
-
-    franja.append(text, btn);
+    let btn;
+    if (boto) {
+        // un botó propi (que ja sap què fa): Enter el prem, i la franja es queda
+        btn = boto.querySelector('button') || boto;
+        franja.append(text, boto);
+    } else {
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-next';
+        btn.id = 'btn-next';
+        btn.textContent = ultima ? 'Veure resultats' : 'Següent';
+        btn.addEventListener(
+            'click',
+            () => {
+                amagaSeguent();
+                if (typeof onSeguent === 'function') onSeguent();
+            },
+            { once: true }
+        );
+        franja.append(text, btn);
+    }
     desti.appendChild(franja);
     _franja = franja;
 

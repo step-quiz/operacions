@@ -32,7 +32,7 @@ import {
     fixaResumFinal,
 } from '../game-core.js';
 import { MathEngine } from './math-engine.js';
-import { MODE_GUIA, anotaError, dadesRetorn, marcaPregunta } from '../guia.js';
+import { MODE_GUIA, TESTIMONI, anotaError, botoTornada, dadesRetorn, marcaPregunta } from '../guia.js';
 import * as Prova from './prova-nivell.js';
 import { Renderer } from './renderer.js';
 
@@ -110,6 +110,11 @@ const PROVA = (() => {
     }
 })();
 const provaLocal = []; // sense mode guia, les preguntes de la prova: { encert, intents, ajuda }
+// La prova de nivell oberta per la Maryam (el David, 14/12/2026, versió 54 de la guia): només l'equació. Ni «Codi», ni
+// «Mira com es resol», ni punts, ni «Sessió 1 de 1», ni «Prova de nivell»; els intents sense vermell; i a l'última
+// equació, directament «Torna a la Maryam» en una franja neutra (ni «Intents esgotats» ni «Veure resultats»)
+const PROVA_MARYAM = PROVA && MODE_GUIA && !!TESTIMONI;
+if (PROVA_MARYAM && typeof document !== 'undefined') document.body.classList.add('prova-maryam');
 let ajudaAra = false;
 // Les preguntes ja acabades de la prova: en mode guia, les de la Maryam (també les d'abans de reprendre)
 const fetesProva = () => (MODE_GUIA ? dadesRetorn().preguntes : provaLocal);
@@ -201,13 +206,15 @@ function buildLevel() {
 // ---- ACTUALITZAR INTERFÍCIE ----
 function updateHeader() {
     els.sessionDisplay.innerText = `Sessió ${state.currentSession + 1} de ${TOTAL_SESSIONS}`;
-    els.lvlDisplay.innerText = PROVA
-        ? `Prova de nivell · equació ${state.currentOperation + 1}`
-        : `Equació ${state.currentOperation + 1} de ${TOTAL_OPERATIONS}`;
+    els.lvlDisplay.innerText = PROVA_MARYAM
+        ? `Equació ${state.currentOperation + 1}`
+        : PROVA
+          ? `Prova de nivell · equació ${state.currentOperation + 1}`
+          : `Equació ${state.currentOperation + 1} de ${TOTAL_OPERATIONS}`;
     els.scoreDisplay.innerText = `Punts: ${state.sessionScore}`;
     els.attemptsDisplay.innerText = `Intents: ${state.attemptsLeft}`;
     els.attemptsDisplay.className = 'attempts-counter';
-    if (state.attemptsLeft < 5) els.attemptsDisplay.classList.add('danger');
+    if (state.attemptsLeft < 5 && !PROVA_MARYAM) els.attemptsDisplay.classList.add('danger');
 }
 
 function showCurrentStep() {
@@ -449,7 +456,13 @@ function finishEquation(levelPoints) {
     els.stepHint.style.display = 'none';
     // Punts, franja «Molt bé!» / «Intents esgotats» i botó «Següent» (game-core.js). A la prova de nivell, la
     // sessió s'acaba a la primera equació que no surt bé.
-    acabaPregunta(levelPoints, { darrera: PROVA && !Prova.continua(fetesProva()) });
+    const darrera = PROVA && !Prova.continua(fetesProva());
+    const tornada = PROVA_MARYAM && darrera ? botoTornada() : null;
+    acabaPregunta(levelPoints, {
+        darrera,
+        ambPunts: !PROVA_MARYAM,
+        ...(tornada ? { titol: 'Ja està, gràcies!', boto: tornada } : {}),
+    });
 }
 
 // La prova de nivell no posa nota: diu que ja està (i, amb la Maryam, que hi torni)

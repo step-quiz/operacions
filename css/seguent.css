@@ -42,6 +42,14 @@ DEPENDÈNCIES: css/tokens.css.
 .franja-ko .franja-text {
     color: var(--danger);
 }
+/* Ni verd ni vermell (la prova de nivell amb la Maryam: el David, 14/12/2026, «algun alumne es pot desanimar») */
+.franja-final.franja-neutra {
+    border-color: var(--border-heavy, #cbd5e1);
+    background: var(--bg-color, #f8fafc);
+}
+.franja-neutra .franja-text {
+    color: var(--text, #1e293b);
+}
 .franja-titol {
     font-size: 1.2em;
 }

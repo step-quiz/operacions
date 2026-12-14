@@ -52,7 +52,9 @@ import { creaReproductor } from '../pissarra/reproductor.js';
 import { ambLlavor, llegeixLlavor, novaLlavor } from './llavor.js';
 import { ACTIVITATS, TEMES, WEB_ERRADES } from './activitats.js';
 import { mostraNivell } from './mostra.js';
-import { MODE_GUIA, botoTornada } from '../guia.js';
+// El mode guia (la Maryam, ?guia=…): js/guia.js només es carrega llavors (import dinàmic, a inicia). Un import estàtic
+// portaria config.js a aquesta pàgina, que no és una activitat de la base (tests/check-repo.js, apartats 5 i 7)
+const MODE_GUIA = new URLSearchParams(location.search).has('guia');
 import { PROCEDIMENTS_PAU, TEMES_PAU, WEB_PAU } from './pau.js';
 
 const $ = id => document.getElementById(id);
@@ -634,7 +636,7 @@ async function inicia() {
     if (MODE_GUIA) document.body.classList.add('mode-guia');
     fesHoTu.hidden = MODE_GUIA;
     botoProfessor.hidden = MODE_GUIA;
-    const tornada = MODE_GUIA ? botoTornada() : null;
+    const tornada = MODE_GUIA ? (await import('../guia.js')).botoTornada() : null;
     if (tornada) {
         tornada.hidden = true;
         $('final').append(tornada);

@@ -158,7 +158,11 @@ export function startGame() {
     else startSession();
 }
 
-const ACTIVITAT_GUIA = (typeof window !== 'undefined' && window.location ? window.location.pathname.split('/').pop() || 'index' : 'index').replace(/\.html$/, '') || 'index';
+const ACTIVITAT_GUIA =
+    (typeof window !== 'undefined' && window.location
+        ? window.location.pathname.split('/').pop() || 'index'
+        : 'index'
+    ).replace(/\.html$/, '') || 'index';
 
 /**
  * Torna a l'estat desat després de l'última pregunta acabada. Les preguntes ja fetes es tornen a muntar en silenci,
@@ -267,25 +271,40 @@ export function sumaPunts(punts) {
  * @param {Element} [o.lloc]     on va la franja (per defecte, al final de #game-screen)
  * @param {string} [o.titol]     text principal, si no és el de sempre
  * @param {boolean} [o.darrera]  cert si la sessió s'acaba aquí abans d'hora (la prova de nivell d'equacions)
+ * @param {boolean} [o.ambPunts] fals: la franja no diu els punts (la prova de nivell amb la Maryam)
+ * @param {Element} [o.boto]     a l'última pregunta, aquest botó en lloc de «Veure resultats», en una franja neutra
+ *                               (la prova de nivell amb la Maryam: «Torna a la Maryam», sense pantalla final)
  */
-export function acabaPregunta(punts, { encert, alFinal = endSession, alSeguent, lloc, titol, darrera = false } = {}) {
+export function acabaPregunta(
+    punts,
+    { encert, alFinal = endSession, alSeguent, lloc, titol, darrera = false, ambPunts = true, boto = null } = {}
+) {
     const sumats = sumaPunts(punts);
     state.preguntesFetes++;
     const ultima = darrera || state.currentOperation + 1 >= TOTAL_OPERATIONS;
     // Mode guia: la pregunta acabada queda desada, per si l'alumne tanca la pestanya sense voler (js/guia.js)
     desaProgres({
-        act: ACTIVITAT_GUIA, operacions: TOTAL_OPERATIONS, sessions: TOTAL_SESSIONS, seguent: state.currentOperation + 1,
-        punts: state.sessionScore, resultats: state.sessionResults, historial: state.sessionHistory, fetes: state.preguntesFetes,
+        act: ACTIVITAT_GUIA,
+        operacions: TOTAL_OPERATIONS,
+        sessions: TOTAL_SESSIONS,
+        seguent: state.currentOperation + 1,
+        punts: state.sessionScore,
+        resultats: state.sessionResults,
+        historial: state.sessionHistory,
+        fetes: state.preguntesFetes,
         final: ultima,
     });
     state.isTransitioning = true;
     hideCustomKeyboard();
+    const propi = ultima && boto;
     mostraSeguent({
-        punts: sumats,
+        punts: ambPunts ? sumats : null,
         encert: encert ?? sumats > 0,
         ultima,
         lloc,
         titol,
+        boto: propi ? boto : undefined,
+        neutre: !!propi,
         onSeguent: () => {
             if (ultima) {
                 alFinal();

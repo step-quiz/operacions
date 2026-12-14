@@ -10,6 +10,8 @@
  *   2. Es tanca sense voler després de la primera equació i es torna a obrir: continua a la segona.
  *   3. Sense mode guia: la primera malament → s'acaba després d'1 equació.
  *   4. Com l'obre la Maryam (maxintents=2): bé al 2n intent continua; dos intents malament l'acaben.
+ *   Amb testimoni (versió 54 de la guia): només «Equació N», sense «Mira com es resol», punts, sessió ni «Codi», i a
+ *   l'última, «Torna a la Maryam» directament, en una franja neutra.
  *   i cap error a la consola. Si Playwright no hi és, la prova s'omet.
  * ÚS: node tests/navegador/prova-nivell.js
  * ============================================================================
@@ -54,6 +56,13 @@ async function solucioNivell1(pg) {
     return num / coef;
 }
 
+/** Respon el pas i no espera cap «Següent» (l'última equació de la prova amb la Maryam: hi ha «Torna a la Maryam»). */
+async function responSol(pg, valor) {
+    await pg.waitForSelector('#value-input', { timeout: 8000 });
+    await pg.fill('#value-input', String(valor));
+    await pg.press('#value-input', 'Enter');
+}
+
 /** Respon el pas que hi ha a la pantalla i, quan surt la franja, prem el botó. */
 async function respon(pg, valor) {
     await pg.waitForSelector('#value-input', { timeout: 8000 });
@@ -84,18 +93,26 @@ const capcalera = pg => pg.innerText('#lvl-display');
 
         suite('1–2. Amb testimoni: puja mentre surt bé, s\'atura a la primera que no; es pot reprendre');
         let pg = await obre(ctx, PROVA + '&guia=NIVELL01', errors);
-        ok('capçalera: «Prova de nivell · equació 1»', (await capcalera(pg)) === 'Prova de nivell · equació 1', await capcalera(pg));
+        ok('capçalera: només «Equació 1» (versió 54 de la guia)', (await capcalera(pg)) === 'Equació 1', await capcalera(pg));
+        const amagats = [];
+        for (const s of ['#mira-com', '#score-display', '#session-display', '#codi-icona'])
+            if (await pg.isVisible(s)) amagats.push(s);
+        ok('ni «Mira com es resol», ni punts, ni «Sessió 1 de 1», ni «Codi»', !amagats.length, amagats.join(', '));
         ok('«Mira com es resol» porta al nivell 1', (await pg.getAttribute('#mira-com', 'href')).endsWith('nivell=1'));
         await respon(pg, await solucioNivell1(pg));
         await pg.close();
         pg = await obre(ctx, PROVA + '&guia=NIVELL01', errors);
-        ok('tornada a obrir: continua a l\'equació 2', (await capcalera(pg)) === 'Prova de nivell · equació 2', await capcalera(pg));
+        ok('tornada a obrir: continua a l\'equació 2', (await capcalera(pg)) === 'Equació 2', await capcalera(pg));
         await respon(pg, await solucioNivell1(pg));
-        ok('nivell 1 superat: l\'equació 3 és del nivell 2 (dos passos)', (await capcalera(pg)) === 'Prova de nivell · equació 3' &&
+        ok('nivell 1 superat: l\'equació 3 és del nivell 2 (dos passos)', (await capcalera(pg)) === 'Equació 3' &&
             (await pg.getAttribute('#mira-com', 'href')).endsWith('nivell=1'));
-        await respon(pg, 9999); // malament (maxintents=1: fallada)
+        await responSol(pg, 9999); // malament (maxintents=1: fallada)
         await pg.waitForSelector('#btn-maryam', { timeout: 8000 });
         ok('la primera del nivell 2 malament: s\'acaba després de 3 equacions, amb «Torna a la Maryam»', await pg.isVisible('#btn-maryam'));
+        ok('directament: ni «Veure resultats» ni «Intents esgotats», i la franja ni verda ni vermella', !(await pg.$('.btn-next')) &&
+            (await pg.$eval('.franja-final', f => f.className)).includes('franja-neutra') &&
+            (await pg.innerText('.franja-titol')) === 'Ja està, gràcies!' && !(await pg.isVisible('#final-screen')));
+        ok('els intents, sense vermell', !(await pg.$eval('#attempts-display', e => e.classList.contains('danger'))));
         const d = await pg.evaluate(() => import('/js/guia.js').then(m => m.dadesRetorn()));
         ok('porta 3 preguntes, amb els nivells 1, 1, 2', JSON.stringify(d.preguntes.map(p => p.nivell)) === '[1,1,2]', JSON.stringify(d.preguntes.map(p => p.nivell)));
         ok('les dues primeres bé, l\'última no', JSON.stringify(d.preguntes.map(p => p.encert)) === '[true,true,false]');
@@ -110,12 +127,12 @@ const capcalera = pg => pg.innerText('#lvl-display');
         await pg.waitForTimeout(1300); // the wrong-answer pause (penalize, 1 s)
         ok('un primer intent malament: encara es pot respondre', await pg.isVisible('#value-input') && !(await pg.$('.btn-next')));
         await respon(pg, x);
-        ok('bé al 2n intent: continua a l\'equació 2', (await capcalera(pg)) === 'Prova de nivell · equació 2', await capcalera(pg));
+        ok('bé al 2n intent: continua a l\'equació 2', (await capcalera(pg)) === 'Equació 2', await capcalera(pg));
         x = await solucioNivell1(pg);
         await pg.fill('#value-input', '9999');
         await pg.press('#value-input', 'Enter');
         await pg.waitForTimeout(1300); // the wrong-answer pause (penalize, 1 s)
-        await respon(pg, 9998);
+        await responSol(pg, 9998);
         await pg.waitForSelector('#btn-maryam', { timeout: 8000 });
         const d2 = await pg.evaluate(() => import('/js/guia.js').then(m => m.dadesRetorn()));
         ok('dos intents malament: s\'acaba, amb 2 preguntes (la 1a bé al 2n intent)', JSON.stringify(d2.preguntes.map(p => [p.encert, p.intents])) === '[[true,2],[false,2]]', JSON.stringify(d2.preguntes.map(p => [p.encert, p.intents])));
