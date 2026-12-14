@@ -21,7 +21,11 @@ const { ROOT, suite, ok, eq, finish } = require('./harness');
 globalThis.window = globalThis;
 globalThis.location = { search: '?guia=ABCD2345&totaloperations=5', pathname: '/equacions.html' };
 const _mem = {};
-globalThis.localStorage = { getItem: k => (k in _mem ? _mem[k] : null), setItem: (k, v) => (_mem[k] = String(v)), removeItem: k => delete _mem[k] };
+globalThis.localStorage = {
+    getItem: k => (k in _mem ? _mem[k] : null),
+    setItem: (k, v) => (_mem[k] = String(v)),
+    removeItem: k => delete _mem[k],
+};
 
 const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
 
@@ -43,20 +47,39 @@ const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
     r.visible(s(200), false);
     eq('amagada, no compta', JSON.stringify(r.foto(s(500))), JSON.stringify({ visible: 200, pauses: [100, 70] }));
     r.visible(s(800), true);
-    eq('la pausa que dura ja compta', JSON.stringify(r.foto(s(900))), JSON.stringify({ visible: 300, pauses: [100, 70, 100] }));
+    eq(
+        'la pausa que dura ja compta',
+        JSON.stringify(r.foto(s(900))),
+        JSON.stringify({ visible: 300, pauses: [100, 70, 100] })
+    );
     r.toca(s(910));
     r.toca(s(950));
-    eq('40 s no és una pausa', JSON.stringify(r.foto(s(960))), JSON.stringify({ visible: 360, pauses: [100, 70, 110] }));
+    eq(
+        '40 s no és una pausa',
+        JSON.stringify(r.foto(s(960))),
+        JSON.stringify({ visible: 360, pauses: [100, 70, 110] })
+    );
     const h = P.creaRellotge(0, false);
-    eq('una pàgina que s\'obre amagada', JSON.stringify(h.foto(s(100))), JSON.stringify({ visible: 0, pauses: [] }));
+    eq("una pàgina que s'obre amagada", JSON.stringify(h.foto(s(100))), JSON.stringify({ visible: 0, pauses: [] }));
 
     suite("L'adreça de «Torna a la Maryam»");
-    const dades = { tk: 'ABCD2345', act: 'equacions', durada: 431, visible: 402, pauses: [75], preguntes: [{ encert: true, intents: 1, ajuda: false, segons: 40, errors: ['AILLAR_SIGNE'], id: 'àé−' }] };
+    const dades = {
+        tk: 'ABCD2345',
+        act: 'equacions',
+        durada: 431,
+        visible: 402,
+        pauses: [75],
+        preguntes: [{ encert: true, intents: 1, ajuda: false, segons: 40, errors: ['AILLAR_SIGNE'], id: 'àé−' }],
+    };
     const adr = P.adrecaRetorn(dades);
-    ok('https://guia.step-quiz.net/#r1.operacions.<base64url>', /^https:\/\/guia\.step-quiz\.net\/#r1\.operacions\.[A-Za-z0-9_-]+$/.test(adr), adr.slice(0, 60));
+    ok(
+        'https://guia.step-quiz.net/#r1.operacions.<base64url>',
+        /^https:\/\/guia\.step-quiz\.net\/#r1\.operacions\.[A-Za-z0-9_-]+$/.test(adr),
+        adr.slice(0, 60)
+    );
     const tornat = JSON.parse(Buffer.from(adr.split('.').pop(), 'base64url').toString('utf8'));
     eq('es llegeix igual (també els accents i el signe menys)', JSON.stringify(tornat), JSON.stringify(dades));
-    eq('el missatge (millora C) porta el mateix text que l\'adreça', `${P.DESTI}#r1.${P.textRetorn(dades)}`, adr);
+    eq("el missatge (millora C) porta el mateix text que l'adreça", `${P.DESTI}#r1.${P.textRetorn(dades)}`, adr);
     eq('i va només a la Maryam', P.ORIGEN_GUIA, 'https://guia.step-quiz.net');
     // les còpies de GitHub Pages (13/12/2026): cadascuna torna a la Maryam del seu propi domini, i a cap altre lloc
     eq('a GitHub, torna a la Maryam de GitHub', P.destiDe('step-quiz.github.io'), 'https://step-quiz.github.io/guia/');
@@ -87,13 +110,13 @@ const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
         for (const d of q.distractors) comptes[P.tipusTraduccio(q.answer, d)]++;
     }
     ok(
-        'sobre tot el banc: n\'hi ha de tots dos tipus, i n\'hi ha que no en són cap',
+        "sobre tot el banc: n'hi ha de tots dos tipus, i n'hi ha que no en són cap",
         comptes.TRADUCCIO_ORDRE > 300 && comptes.TRADUCCIO_OPERACIO > 1000 && comptes.null > 500,
         JSON.stringify(comptes)
     );
-    eq('la resposta bona comparada amb ella mateixa és «del mateix ordre» (mai no s\'arriba a comparar)', bones, 3000);
+    eq("la resposta bona comparada amb ella mateixa és «del mateix ordre» (mai no s'arriba a comparar)", bones, 3000);
 
-    suite("Equacions: els errors de signe en agrupar i en resoldre");
+    suite('Equacions: els errors de signe en agrupar i en resoldre');
     const { MathEngine } = await load('js/equacions/math-engine.js');
     let nous = 0;
     const dolents = [];
@@ -105,11 +128,16 @@ const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
                 for (const [v, m, etiqueta] of p.errors || []) {
                     nous++;
                     if (v === p.answer || !m) dolents.push(`${p.type}: ${v}`);
-                    if (etiqueta !== (p.type === 'solve' ? 'DIVIDIR_SIGNE' : 'AILLAR_SIGNE')) dolents.push(`${p.type}: ${etiqueta}`);
+                    if (etiqueta !== (p.type === 'solve' ? 'DIVIDIR_SIGNE' : 'AILLAR_SIGNE'))
+                        dolents.push(`${p.type}: ${etiqueta}`);
                 }
             }
         }
-    ok(`${nous} errors reconeguts: mai la resposta bona, i amb l'etiqueta del seu pas`, nous > 3000 && !dolents.length, dolents.slice(0, 3).join('; '));
+    ok(
+        `${nous} errors reconeguts: mai la resposta bona, i amb l'etiqueta del seu pas`,
+        nous > 3000 && !dolents.length,
+        dolents.slice(0, 3).join('; ')
+    );
 
     suite('Mode guia: cada pregunta, i el que es porta a la Maryam');
     const G = await load('js/guia.js');
@@ -123,42 +151,93 @@ const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
     core.recordResult(4);
     const d = G.dadesRetorn();
     eq('tres preguntes', d.preguntes.length, 3);
-    eq('a la segona, amb el seu error', JSON.stringify([d.preguntes[0].encert, d.preguntes[0].intents, d.preguntes[0].errors]), JSON.stringify([true, 2, ['AILLAR_SIGNE']]));
-    eq('a la primera, sense errors', JSON.stringify([d.preguntes[1].encert, d.preguntes[1].intents, d.preguntes[1].errors]), JSON.stringify([true, 1, []]));
-    ok('fallada: encert fals, tots els intents i els dos errors', d.preguntes[2].encert === false && d.preguntes[2].intents >= 1 && d.preguntes[2].errors.length === 2);
-    ok('tk, act (la pàgina), durada, visible, pauses', d.tk === 'ABCD2345' && d.act === 'equacions' && Number.isInteger(d.durada) && Number.isInteger(d.visible) && Array.isArray(d.pauses));
-    ok("cada pregunta diu si s'ha obert «Mira com es resol», i quant ha durat", d.preguntes.every(p => p.ajuda === false && Number.isInteger(p.segons)));
+    eq(
+        'a la segona, amb el seu error',
+        JSON.stringify([d.preguntes[0].encert, d.preguntes[0].intents, d.preguntes[0].errors]),
+        JSON.stringify([true, 2, ['AILLAR_SIGNE']])
+    );
+    eq(
+        'a la primera, sense errors',
+        JSON.stringify([d.preguntes[1].encert, d.preguntes[1].intents, d.preguntes[1].errors]),
+        JSON.stringify([true, 1, []])
+    );
+    ok(
+        'fallada: encert fals, tots els intents i els dos errors',
+        d.preguntes[2].encert === false && d.preguntes[2].intents >= 1 && d.preguntes[2].errors.length === 2
+    );
+    ok(
+        'tk, act (la pàgina), durada, visible, pauses',
+        d.tk === 'ABCD2345' &&
+            d.act === 'equacions' &&
+            Number.isInteger(d.durada) &&
+            Number.isInteger(d.visible) &&
+            Array.isArray(d.pauses)
+    );
+    ok(
+        "cada pregunta diu si s'ha obert «Mira com es resol», i quant ha durat",
+        d.preguntes.every(p => p.ajuda === false && Number.isInteger(p.segons))
+    );
     // La prova de nivell (equacions.html?prova=nivell): cada pregunta porta el seu nivell a la Maryam
     G.marcaPregunta({ nivell: 3 });
     core.recordResult(1);
     G.marcaPregunta({ nivell: 'x' });
     core.recordResult(1);
     const dn = G.dadesRetorn().preguntes;
-    eq('prova de nivell: la pregunta porta el nivell; un nivell que no ho és, no', JSON.stringify([dn[3].nivell, 'nivell' in dn[4]]), JSON.stringify([3, false]));
+    eq(
+        'prova de nivell: la pregunta porta el nivell; un nivell que no ho és, no',
+        JSON.stringify([dn[3].nivell, 'nivell' in dn[4]]),
+        JSON.stringify([3, false])
+    );
 
-    suite("Continuar on ho havia deixat (la pestanya es tanca sense voler)");
+    suite('Continuar on ho havia deixat (la pestanya es tanca sense voler)');
     const { FixedSessions } = await load('js/fixed-sessions.js');
-    ok('en mode guia, la llavor és el testimoni (sense ser una sessió fixa)', FixedSessions && FixedSessions.guia === true && FixedSessions.key === 'GABCD2345');
-    FixedSessions.seed('s0-q2'); const a1 = [Math.random(), Math.random()];
-    FixedSessions.seed('s0-q2'); const a2 = [Math.random(), Math.random()];
+    ok(
+        'en mode guia, la llavor és el testimoni (sense ser una sessió fixa)',
+        FixedSessions && FixedSessions.guia === true && FixedSessions.key === 'GABCD2345'
+    );
+    FixedSessions.seed('s0-q2');
+    const a1 = [Math.random(), Math.random()];
+    FixedSessions.seed('s0-q2');
+    const a2 = [Math.random(), Math.random()];
     eq('la mateixa pregunta, el mateix atzar', JSON.stringify(a1), JSON.stringify(a2));
-    const estat = { act: 'equacions', operacions: 5, sessions: 1, seguent: 3, punts: 18, resultats: [2, 1, 4], historial: [{ q: 'x' }], fetes: 3 };
+    const estat = {
+        act: 'equacions',
+        operacions: 5,
+        sessions: 1,
+        seguent: 3,
+        punts: 18,
+        resultats: [2, 1, 4],
+        historial: [{ q: 'x' }],
+        fetes: 3,
+    };
     G.desaProgres(estat);
     const p = G.llegeixProgres({ act: 'equacions', operacions: 5, sessions: 1 });
     ok('es desa i es llegeix', p && p.seguent === 3 && p.punts === 18 && p.guia.preguntes.length === 5);
-    ok('una altra activitat, o un altre nombre de preguntes: no', !G.llegeixProgres({ act: 'enters', operacions: 5, sessions: 1 }));
+    ok(
+        'una altra activitat, o un altre nombre de preguntes: no',
+        !G.llegeixProgres({ act: 'enters', operacions: 5, sessions: 1 })
+    );
     G.desaProgres(estat);
     ok('', !G.llegeixProgres({ act: 'equacions', operacions: 10, sessions: 1 }));
     G.desaProgres({ ...estat, sessions: 2 });
-    ok('amb més d\'una sessió no es desa', !G.llegeixProgres({ act: 'equacions', operacions: 5, sessions: 1 }));
+    ok("amb més d'una sessió no es desa", !G.llegeixProgres({ act: 'equacions', operacions: 5, sessions: 1 }));
     G.desaProgres(estat);
     const k = Object.keys(_mem)[0];
-    const vell = JSON.parse(_mem[k]); vell.desat -= 13 * 3600 * 1000; _mem[k] = JSON.stringify(vell);
+    const vell = JSON.parse(_mem[k]);
+    vell.desat -= 13 * 3600 * 1000;
+    _mem[k] = JSON.stringify(vell);
     ok('caduca en 12 hores', !G.llegeixProgres({ act: 'equacions', operacions: 5, sessions: 1 }));
-    G.restauraGuia({ inici: Date.now() - 600000, preguntes: [{ encert: true, intents: 1, ajuda: false, segons: 30, errors: [] }], visible: 400, pauses: [70] });
+    G.restauraGuia({
+        inici: Date.now() - 600000,
+        preguntes: [{ encert: true, intents: 1, ajuda: false, segons: 30, errors: [] }],
+        visible: 400,
+        pauses: [70],
+    });
     const d2 = G.dadesRetorn();
-    ok('restaurat: les preguntes d\'abans, el temps d\'abans i la durada des de la primera obertura',
-        d2.preguntes.length === 1 && d2.visible >= 400 && d2.pauses[0] === 70 && d2.durada >= 600);
+    ok(
+        "restaurat: les preguntes d'abans, el temps d'abans i la durada des de la primera obertura",
+        d2.preguntes.length === 1 && d2.visible >= 400 && d2.pauses[0] === 70 && d2.durada >= 600
+    );
 
     finish('Mode guia');
 })();

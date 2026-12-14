@@ -59,7 +59,10 @@ export const MathEngine = (() => {
      * formes (només al nivell 1, mode guia: «un-pas» = ax = b, b = ax; «dos-passos» = ax + b = c, c = ax + b, amb
      * una de cada quatre d'un pas, de repàs: els nivells 1 i 2 de l'escala de la Maryam, el David, 12/12/2026) }
      */
-    function generateEquation(opIndex, { nivell = 0, leftToRight = false, totalOperations = 10, pur = false, prova = false, formes = null } = {}) {
+    function generateEquation(
+        opIndex,
+        { nivell = 0, leftToRight = false, totalOperations = 10, pur = false, prova = false, formes = null } = {}
+    ) {
         // La prova de nivell (prova-nivell.js): la pregunta opIndex és del nivell floor(opIndex / 2) + 1 de l'escala
         // (2 = PER_NIVELL de prova-nivell.js; tests/prova-nivell.test.js comprova que coincideixen)
         if (prova) {
@@ -72,7 +75,9 @@ export const MathEngine = (() => {
         }
         if (nivell === 1 && formes === 'un-pas') return genN1(false, leftToRight ? ['A'] : ['A', 'B']);
         if (nivell === 1 && formes === 'dos-passos')
-            return Math.random() < 0.25 ? genN1(false, leftToRight ? ['A'] : ['A', 'B']) : genN1(false, leftToRight ? ['C'] : ['C', 'D']);
+            return Math.random() < 0.25
+                ? genN1(false, leftToRight ? ['A'] : ['A', 'B'])
+                : genN1(false, leftToRight ? ['C'] : ['C', 'D']);
         if (nivell === 1) return genN1(leftToRight);
         if (pur && nivell === 2) return Math.random() < 0.4 ? genBothSidesX() : genMultiTermX();
         if (pur && nivell === 3) return genParens();
