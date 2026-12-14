@@ -528,12 +528,13 @@ function engegaServidor() {
                 await pagina.$eval('#panel-eso .sub-panel-params .row', r => r.id === 'row-fixed-eso')
             );
             ok(
-                'el dock: el botó, a sobre de les icones, i la petjada, a sota',
+                // (la petjada de l'app es va treure el 02/12/2026: ara, a sota, la fila 2 amb REPÀS i el llibre)
+                'el dock: el botó, a sobre de les icones, i la fila 2 (REPÀS i el llibre), a sota',
                 await pagina.evaluate(() => {
                     const y = s => document.querySelector(s).getBoundingClientRect();
                     return (
                         y('#btn-resolucio').bottom <= y('.dock-icones').top &&
-                        y('.dock-icones').bottom <= y('.petjada-link').top
+                        y('.dock-icones').bottom <= y('.dock-fila2').top
                     );
                 })
             );
