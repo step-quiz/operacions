@@ -58,6 +58,11 @@ const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
     eq('es llegeix igual (també els accents i el signe menys)', JSON.stringify(tornat), JSON.stringify(dades));
     eq('el missatge (millora C) porta el mateix text que l\'adreça', `${P.DESTI}#r1.${P.textRetorn(dades)}`, adr);
     eq('i va només a la Maryam', P.ORIGEN_GUIA, 'https://guia.step-quiz.net');
+    // les còpies de GitHub Pages (13/12/2026): cadascuna torna a la Maryam del seu propi domini, i a cap altre lloc
+    eq('a GitHub, torna a la Maryam de GitHub', P.destiDe('step-quiz.github.io'), 'https://step-quiz.github.io/guia/');
+    eq('i el missatge va a GitHub', P.origenDe('step-quiz.github.io'), 'https://step-quiz.github.io');
+    eq('a step-quiz.net, a guia.step-quiz.net', P.destiDe('step-quiz.net'), 'https://guia.step-quiz.net/');
+    eq('i qualsevol altre domini, també', P.origenDe('exemple.github.io'), 'https://guia.step-quiz.net');
 
     suite('Llenguatge algebraic: quin error és cada opció');
     const casos = [

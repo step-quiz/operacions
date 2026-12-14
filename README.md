@@ -369,6 +369,10 @@ Quan la Maryam obre una activitat, l'adreça porta `&guia=<testimoni>` (8 caràc
   després de cada pregunta acabada es desa el progrés al navegador (`guia:progres:<testimoni>`, 12 hores). Si
   l'alumne tanca la pestanya sense voler i la Maryam li torna a obrir l'activitat, continua on ho havia deixat:
   mateixes preguntes, mateixos punts i el temps d'abans. La pregunta que estava fent torna a començar.
+- **Les còpies de GitHub.** Quan step-quiz.net no està disponible, les activitats es fan servir des de
+  `https://step-quiz.github.io/operacions/`. Llavors «Torna a la Maryam» porta el resultat a la Maryam de GitHub
+  (`https://step-quiz.github.io/guia/`); des de step-quiz.net, a guia.step-quiz.net. Cada activitat torna sempre a la
+  Maryam del seu propi domini (`destiDe`, `origenDe` a `js/guia-pur.js`).
 - Amb `?guia=1` (sense testimoni) només surten els missatges d'error nous.
 - Sense `guia`, res no canvia.
 

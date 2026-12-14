@@ -9,13 +9,23 @@
  *
  *   testimoniValid(v)        → si v és un testimoni que la Maryam pot haver fet (8 caràcters 0-9 A-Z)
  *   creaRellotge(ara, vis)   → { toca(ara), visible(ara, bool), foto(ara) → { visible, pauses } }
- *   adrecaRetorn(dades)      → https://guia.step-quiz.net/#r1.operacions.<base64url del JSON>
+ *   adrecaRetorn(dades)      → https://guia.step-quiz.net/#r1.operacions.<base64url del JSON> (a les còpies de GitHub,
+ *                              https://step-quiz.github.io/guia/#r1.…: destiDe, origenDe)
  *   tipusTraduccio(bona, triada) → 'TRADUCCIO_ORDRE' | 'TRADUCCIO_OPERACIO' | null (llenguatge algebraic)
  * ============================================================================
  */
 
-export const DESTI = 'https://guia.step-quiz.net/';
-export const ORIGEN_GUIA = 'https://guia.step-quiz.net';
+// ── A QUINA MARYAM ES TORNA ──────────────────────────────────────────────────
+// Quan Cloudflare no serveix step-quiz.net (el litigi de la Liga amb Cloudflare), el David fa servir les còpies de
+// GitHub Pages: step-quiz.github.io/operacions/, /repas/, /guia/… Una activitat torna sempre a la Maryam del seu
+// propi domini (decisió del David, 13/12/2026): oberta des de step-quiz.github.io, a step-quiz.github.io/guia/;
+// si no, a guia.step-quiz.net. Res més: el resultat de l'alumne no pot anar a cap altra adreça.
+export const MIRALL = 'step-quiz.github.io';
+export const destiDe = host => (host === MIRALL ? 'https://step-quiz.github.io/guia/' : 'https://guia.step-quiz.net/');
+export const origenDe = host => (host === MIRALL ? 'https://step-quiz.github.io' : 'https://guia.step-quiz.net');
+const HOST = typeof location !== 'undefined' && location ? location.hostname : '';
+export const DESTI = destiDe(HOST);
+export const ORIGEN_GUIA = origenDe(HOST);
 export const testimoniValid = v => typeof v === 'string' && /^[0-9A-Z]{8}$/.test(v);
 
 // ── EL RELLOTGE ──────────────────────────────────────────────────────────────
