@@ -270,7 +270,7 @@ Un alumne pot fer la mateixa prova més d'un cop i enviar cada codi pel formular
 | `tipus` | `reduir`, `monomis`, `distributiva`, `binomis` | totes, una rere l'altra | Tipus d'expressions (expressions algebraiques) |
 | `lletres` | `2` | una (x) | Dues lletres, x i y (expressions algebraiques, identitats notables) |
 | `tipus` | `desenvolupar`, `factoritzar` | primer desenvolupar i després factoritzar | Tipus d'exercici (identitats notables) |
-| `tipus` | `calcul`, `variacio`, `preu`, `part`, `invers`, `encadenats` | segons el nivell | Tipus de problema (percentatges): `preu`, la quantitat d'abans; `part`, quin percentatge representa; `invers`, tots dos barrejats |
+| `tipus` | `calcul`, `variacio`, `preu`, `part`, `invers`, `encadenats`, `decimal` | segons el nivell | Tipus de problema (percentatges): `preu`, la quantitat d'abans; `part`, quin percentatge representa; `invers`, tots dos barrejats; `decimal`, les centèsimes (només per a la Maryam) |
 | `tipus` | `llegir`, `dibuixar`, `dos-punts`, `classificar` | tots, un rere l'altre | Tipus de pregunta (la recta) |
 | `tipus` | `dibuixar`, `llegir` | primer dibuixar i després llegir | Sentit (la paràbola) |
 | `tipus` | `immediates`, `quasi` | totes (meitat i meitat) | Integrals: només immediates (∫xⁿ, ∫axⁿ, ∫e^{kx}) o només quasi-immediates (∫f′·fⁿ, ∫f′/f, ∫f′·e^f, ∫f′·cos f, ∫f′·sin f) |
@@ -388,6 +388,34 @@ auditoria «Maryam i els cinc Aran» E2: amb 2, una equació de sort col·locava
 `js/guia.js`), que en treu el nivell inicial de la temporada. La pantalla final no posa cap nota. Codi:
 `js/equacions/prova-nivell.js` (pur), `math-engine.js` (`prova: true`), `equacions.js` i `acabaPregunta(…, { darrera })`
 de `game-core.js`. Proves: `tests/prova-nivell.test.js` i `tests/navegador/prova-nivell.js`.
+
+### Percentatges amb la Maryam
+
+- **La prova de nivell:** `percentatges.html?prova=nivell&totaloperations=4&maxintents=2&totalsessions=1`. La Maryam hi
+  afegeix `&guia=<testimoni>`. Hi ha un problema per a cada pas provat de l'escala de la Maryam, del més fàcil al més
+  difícil, 4 com a màxim (decisió B1 del David):
+  - pas 2: calcular un percentatge;
+  - pas 3: augments i rebaixes;
+  - pas 5: el preu d'abans;
+  - pas 6: percentatges encadenats.
+
+  Els problemes són de nivell 2. Hi ha un botó «Aquest no el sé». La prova s'atura a la primera pregunta que no surt
+  bé: la regla de la Maryam, al 1r o al 2n intent. «Aquest no el sé» també l'atura. Cada pregunta porta el seu pas a
+  la Maryam (`marcaPregunta`). Oberta per la Maryam, no mostra punts ni la sessió, i no té «Mira com es resol».
+  Codi: `js/percentatges/prova-nivell.js` (pur) i `percentatges.js`. Al joc de passos comú, les opcions `darrera`,
+  `ambPunts`, `noElSe` i `capcalera` de `iniciaJocPassos`; sense elles, res no canvia.
+- **Les centèsimes:** `percentatges.html?tipus=decimal`, una activitat curta per a qui oblida dividir per 100
+  (decisió D1). Hi ha una cosa per pregunta:
+  - 4 % = 0,04;
+  - puja un 4 % → × 1,04;
+  - baixa un 4 % → × 0,96;
+  - × 1,07 → puja un 7 %.
+
+  Els percentatges són sovint d'una xifra. Les respostes falses són les errades ÷100, i `DECIMAL_5` diagnostica
+  0,4 i × 1,4. És només per a la Maryam: el generador d'enllaços d'`index.html` no l'ofereix (`NOMES_MARYAM_PE`).
+- **Un percentatge d'una xifra:** amb `guia`, la segona pregunta de cada tanda de càlcul o de variació de nivell 2
+  porta un percentatge d'una xifra (decisió C3). Sense `guia`, l'atzar és el de sempre.
+- **Proves:** `tests/percentatges-guia.test.js`.
 
 Els capítols de la Maryam separen els nivells 1 i 2 de l'escala amb `equacions.html?nivell=1&formes=un-pas` (només
 `ax = b` i `b = ax`) i `&formes=dos-passos` (`ax + b = c` i `c = ax + b`, amb una de cada quatre d'un pas, de repàs).

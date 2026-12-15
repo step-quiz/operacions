@@ -47,9 +47,19 @@ export const TEXTOS_PE = {
         ],
         encadenats: ({ canvi1, p1, canvi2, p2 }) =>
             `El preu d'un producte ${canvi1} un ${p1} % i, després, ${canvi2} un ${p2} %. Quina és la variació total?`,
+        // ?tipus=decimal: les centèsimes (l'activitat curta de la Maryam)
+        decimal: ({ p }) => `Quin nombre decimal és el ${p} %?`,
+        indexAugment: ({ p }) => `Un preu puja un ${p} %. Per quin nombre es multiplica?`,
+        indexRebaixa: ({ p }) => `Un preu baixa un ${p} %. Per quin nombre es multiplica?`,
+        lectura: ({ i }) => `Un preu es multiplica per ${i}. Quant puja o baixa, en percentatge?`,
     },
     // L'enllaç a la resolució pas a pas (resolucio.html), sota el problema
     enllac: 'Mira com es resol un problema com aquest ↗',
+    // ?prova=nivell (la prova de nivell de la Maryam)
+    noElSe: 'Aquest no el sé',
+    provaFeta: 'Ja has acabat la prova de nivell.',
+    provaTorna: 'Torna a la Maryam: amb això, ja sap per on començar.',
+    provaGracies: 'Gràcies!',
     puja: 'puja',
     baixa: 'baixa',
 
@@ -66,6 +76,7 @@ export const TEXTOS_PE = {
         percent: 'Passa-ho a percentatge.',
         total: 'Els índexs encadenats es multipliquen.',
         variacio: 'Quina és la variació total?',
+        lectura: 'Quin percentatge puja o baixa?',
     },
     nomPas: {
         decimal: 'percentatge en decimal',
@@ -80,5 +91,6 @@ export const TEXTOS_PE = {
         percent: 'percentatge',
         total: 'índex total',
         variacio: 'variació total',
+        lectura: 'variació',
     },
 };

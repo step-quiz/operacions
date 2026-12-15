@@ -34,6 +34,7 @@ const TESTS = [
     ['Identitats notables (racionals, preguntes i errors)', 'tests/identitats-notables.test.js'],
     ['Fracció, decimal i percentatge (decimals, targetes i errors)', 'tests/fraccio-decimal-percentatge.test.js'],
     ['Percentatges (problemes, índexs i errors)', 'tests/percentatges.test.js'],
+    ['Percentatges amb la Maryam (prova de nivell, centèsimes, una xifra)', 'tests/percentatges-guia.test.js'],
     ['La recta (quadrícula, punts i errors)', 'tests/recta.test.js'],
     ['La paràbola (paràboles, punts notables i errors)', 'tests/parabola.test.js'],
     ['Sistemes: «Mira-ho a la gràfica» (rectes i punt de tall)', 'tests/sistemes-grafica.test.js'],

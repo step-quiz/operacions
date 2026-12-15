@@ -5,32 +5,79 @@
  * ROL: Controlador de «Percentatges» (percentatges.html): diu al joc de passos comú
  *      (js/passos/joc-passos.js) quin problema toca i com es diagnostiquen els errors.
  * PARÀMETRES: ?tipus= (buit: segons el nivell · calcul · variacio · preu · part ·
- *      invers, els dos inversos · encadenats) i ?nivell=1-3 (0 o absent: progressiu).
+ *      invers, els dos inversos · encadenats · decimal, les centèsimes) i ?nivell=1-3 (0 o absent:
+ *      progressiu). ?prova=nivell: la prova de nivell de la Maryam (prova-nivell.js), un problema dels
+ *      passos 2, 3, 5 i 6 de la seva escala, amb «Aquest no el sé».
+ *      Amb la Maryam (?guia=, js/guia.js), cada tanda de càlcul o de variació de nivell 2 porta almenys
+ *      un percentatge d'una xifra (decisió C3 del David): la segona pregunta. Sense ?guia=, res no canvia.
  * DEPENDÈNCIES: Mòdul ES (<script type="module">). KaTeX (global, vendor/).
  * ============================================================================
  */
 
 import { urlParams } from '../config.js';
+import { fixaResumFinal } from '../game-core.js';
+import { MODE_GUIA, TESTIMONI, dadesRetorn, marcaPregunta } from '../guia.js';
 import { iniciaJocPassos } from '../passos/joc-passos.js';
 import { diagnosticaPE } from './errors.js';
 import { TIPUS_PE, generaPreguntaPE, textRespostaPE, tipusPE } from './math-engine.js';
+import * as Prova from './prova-nivell.js';
 import { TEXTOS_PE } from './strings.js';
 
 const tipusUrl = urlParams.get('tipus') || '';
 const OPCIO = Object.prototype.hasOwnProperty.call(TIPUS_PE, tipusUrl) ? tipusUrl : '';
 
+const PROVA = urlParams.get('prova') === 'nivell';
+// La prova oberta per la Maryam: ni punts ni «Sessió 1 de 1» (percentatges.html, .prova-maryam)
+const PROVA_MARYAM = PROVA && MODE_GUIA && !!TESTIMONI;
+if (PROVA_MARYAM) document.body.classList.add('prova-maryam');
+const provaLocal = []; // sense mode guia, les preguntes de la prova: { encert, intents, ajuda }
+// Les preguntes ja acabades de la prova: en mode guia, les de la Maryam (també les d'abans de reprendre)
+const fetesProva = () => (MODE_GUIA ? dadesRetorn().preguntes : provaLocal);
+
+/** «Mira com es resol»: el nivell de la pissarra de cada tipus (decisió 33); decimal no en té. */
+const PISSARRA = { calcul: 1, variacio: 2, inversPreu: 3, inversPart: 4, encadenats: 5 };
+
 iniciaJocPassos({
     element: TEXTOS_PE.element,
-    generaPregunta({ nivell }) {
+    generaPregunta({ nivell, index, total }) {
+        if (PROVA) {
+            marcaPregunta({ nivell: Prova.pasDe(index) }); // el pas de l'escala va amb la pregunta a la Maryam
+            return generaPreguntaPE(Prova.tipusDe(index), Prova.NIVELL);
+        }
         const tipus = tipusPE(OPCIO, nivell);
-        const pregunta = generaPreguntaPE(tipus, nivell);
-        // «Mira com es resol»: la pissarra del mateix tipus (decisió 33)
-        const n = { calcul: 1, variacio: 2, inversPreu: 3, inversPart: 4, encadenats: 5 }[tipus] || 1;
-        pregunta.enllac = { href: `resolucio.html?activitat=percentatges&nivell=${n}`, text: TEXTOS_PE.enllac };
+        // (generaPreguntaPE només en fa cas a calcul i variacio de nivell 2)
+        const unaXifra = MODE_GUIA && index === Math.min(1, total - 1);
+        const pregunta = generaPreguntaPE(tipus, nivell, { unaXifra });
+        if (PISSARRA[tipus])
+            pregunta.enllac = {
+                href: `resolucio.html?activitat=percentatges&nivell=${PISSARRA[tipus]}`,
+                text: TEXTOS_PE.enllac,
+            };
         return pregunta;
     },
     diagnostica: diagnosticaPE,
     textResposta: textRespostaPE,
     // Decimals: el teclat numèric porta la coma (i no el signe menys)
     teclat: { decimalComma: true },
+    ...(PROVA
+        ? {
+              // La prova s'acaba a la primera pregunta que no surt bé, o després de l'última
+              darrera(codi) {
+                  if (!MODE_GUIA) provaLocal.push({ encert: codi <= 3, intents: codi, ajuda: false });
+                  return !Prova.continua(fetesProva());
+              },
+              ambPunts: !PROVA_MARYAM,
+              noElSe: TEXTOS_PE.noElSe,
+              capcalera: i => `${TEXTOS_PE.element} ${i + 1}`,
+          }
+        : {}),
 });
+
+// La prova de nivell no posa nota: diu que ja està (i, amb la Maryam, que hi torni)
+if (PROVA)
+    fixaResumFinal(
+        () =>
+            `<p class="prova-feta" style="font-size:1.1em;line-height:1.5;max-width:28em;">${TEXTOS_PE.provaFeta} ${
+                MODE_GUIA ? TEXTOS_PE.provaTorna : TEXTOS_PE.provaGracies
+            }</p>`
+    );

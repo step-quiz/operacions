@@ -59,19 +59,13 @@ separately.
   were first placed in §3 and consumed random numbers, which made two §3 cases fail; they now sit at the end of §4.
   Never add RNG-consuming checks before §3.
 
-## 4. Still pending in `operacions` (not started, waits on David's answers)
+## 4. Done after this handoff (guia session, 2026-12-14)
 
-- `percentatges.html?prova=nivell` — the level test for Maryam's chapter 0 (artifact point B1: 2 problems per step,
-  steps 1–6, max 12, stop at the first failed step; step 7 asked to the student). Model it on
-  `js/equacions/prova-nivell.js` (`PER_NIVELL`, `continua`, `assolit`), `acabaPregunta(…, { darrera })`,
-  `marcaPregunta` in `js/guia.js`, `body.prova-maryam`, and `tests/prova-nivell.test.js` /
-  `tests/navegador/prova-nivell.js`. Open issue: step 1 lives in a different page
-  (`fraccio-decimal-percentatge.html`), so a single-page test needs a step-1 generator inside `percentatges` or a
-  two-page test; ask David.
-- Error codes for the teacher analyser (D4: map the 17 `ERRORS_PE` to ~10 Maryam codes) — mostly guia work, but
-  `anotaError` tagging lives in `js/passos/joc-passos.js`.
-- Everything else in the artifact's «Feina que vindrà després» is in `step-quiz/guia` (`temes.json`,
-  `resources.json`, `skills.json`, `errors.json`, `primer-dia.json`, end of season, tests) and out of scope here.
+The level test, the hundredths micro-activity and the one-digit rule are built (README «Percentatges amb la Maryam»;
+`PROJECTS-TECHNICAL-REFERENCE.md` changelog). David narrowed the test to **one problem each of steps 2, 3, 5, 6**
+(max 4, «Aquest no el sé»), which also settles the step-1 issue. The ÷100 error is the existing `DECIMAL_5`.
+The error mapping (D4) is in `step-quiz/guia` (`content/errors.json`). Step 1's «Mira com es resol» is David's own
+work (guia `docs/percentatges/OPERACIONS-percentatges.md`, Part A).
 
 ## 5. How to verify
 

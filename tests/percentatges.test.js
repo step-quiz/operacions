@@ -242,7 +242,10 @@ suite("4. Generador d'enllaços");
                   .sort()
                   .join()
             : '',
-        Object.keys(TIPUS_PE).sort().join()
+        Object.keys(TIPUS_PE)
+            .filter(k => !w.NOMES_MARYAM_PE.includes(k))
+            .sort()
+            .join()
     );
     // (al final: no canvia l'atzar sembrat dels problemes de les seccions d'abans)
     const perTipus = t => [...new Set(Array.from({ length: 300 }, () => w.tipusPE(t, 3)))].sort().join();

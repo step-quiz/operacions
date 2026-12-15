@@ -90,6 +90,12 @@
  *     desplacament: true,   // opcional: després de cada encert, es veuen les dues últimes línies i el pas
  *     plegaAntigues: true,  // opcional: en pantalles baixes, amb més de 4 línies en una fase, les del mig
  *                           //   es pleguen (es veuen la primera i les dues últimes)
+ *     // Opcionals, per a una prova de nivell (percentatges.html?prova=nivell); sense, res no canvia:
+ *     darrera: codi => bool,  // en acabar una pregunta (codi de recordResult: 1–3 encertada, 4 no): si la sessió
+ *                             //   s'acaba aquí abans d'hora
+ *     ambPunts: false,        // la franja no diu els punts
+ *     noElSe: 'Aquest no el sé',  // un botó al costat de «Comprova»: la pregunta compta com a no feta (codi 4)
+ *     capcalera: index => text,   // el text de #lvl-display (per defecte, «Problema 2 de 5»)
  *   });
  *   La pàgina ha de tenir la capçalera habitual (#session-display, #lvl-display,
  *   #score-display, #attempts-display) i un <div id="jp-joc"></div> dins de #game-screen.
@@ -173,6 +179,7 @@ export function iniciaJocPassos(config) {
     let triantOpcional = false; // l'alumne tria si fa els passos opcionals
     let ambOpcionals = false; // ha triat fer-los
     let errorsAbans = 0; // els errors abans dels passos opcionals (els punts de pregunta.opcional.punts)
+    let noElSe = null; // el botó «Aquest no el sé» (config.noElSe), al costat de «Comprova»
 
     // ---- BUILD LEVEL (cridat per game-core; les sessions fixes el sembren) ----
     function buildLevel() {
@@ -216,7 +223,9 @@ export function iniciaJocPassos(config) {
 
     function actualitzaCapcalera() {
         els.sessionDisplay.innerText = `${ui.sessio} ${state.currentSession + 1} ${ui.de} ${TOTAL_SESSIONS}`;
-        els.lvlDisplay.innerText = `${config.element} ${state.currentOperation + 1} ${ui.de} ${TOTAL_OPERATIONS}`;
+        els.lvlDisplay.innerText = config.capcalera
+            ? config.capcalera(state.currentOperation)
+            : `${config.element} ${state.currentOperation + 1} ${ui.de} ${TOTAL_OPERATIONS}`;
         els.scoreDisplay.innerText = `${ui.punts}: ${state.sessionScore}`;
         els.attemptsDisplay.innerText = `${ui.intents}: ${state.attemptsLeft}`;
         els.attemptsDisplay.classList.toggle('danger', state.attemptsLeft <= 1);
@@ -781,6 +790,7 @@ export function iniciaJocPassos(config) {
         els.nota.textContent = nota;
         els.nota.hidden = !nota;
         els.ok.hidden = esTria;
+        if (noElSe) noElSe.hidden = false;
         els.pas.hidden = false;
         mostraDiagnostic('');
 
@@ -987,27 +997,38 @@ export function iniciaJocPassos(config) {
         marcades = [];
     }
 
+    /** Les opcions d'acabaPregunta d'una prova de nivell (config.darrera, config.ambPunts); sense prova, cap. */
+    function opcionsFinal(codi) {
+        const o = {};
+        if (config.darrera) o.darrera = !!config.darrera(codi);
+        if (config.ambPunts === false) o.ambPunts = false;
+        return o;
+    }
+
     /** Pregunta resolta: la franja «Molt bé! +N punts» i el botó «Següent» (game-core.js). */
     function acaba() {
         triantOpcional = false;
-        recordResult(Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3));
+        const codi = Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3);
+        recordResult(codi);
         els.pas.hidden = true;
+        const final = opcionsFinal(codi);
         const repartiment = pregunta.opcional && pregunta.opcional.punts;
         if (!repartiment) {
-            acabaPregunta(puntsDeLaPregunta());
+            acabaPregunta(puntsDeLaPregunta(), final);
             return;
         }
         const errors = MAX_INTENTS - state.attemptsLeft;
         acabaPregunta(
             ambOpcionals
                 ? puntsAmbPartOpcional(errorsAbans, errors - errorsAbans, repartiment)
-                : puntsAmbPartOpcional(errors, null, repartiment)
+                : puntsAmbPartOpcional(errors, null, repartiment),
+            final
         );
     }
 
-    // Intents esgotats: s'escriu la resta de la resolució i l'alumne continua quan vol
-    // (la franja «Intents esgotats · 0 punts» i el botó «Següent», de game-core.js)
-    function esgota() {
+    // Intents esgotats (o «Aquest no el sé», renuncia): s'escriu la resta de la resolució i l'alumne continua quan
+    // vol (la franja «Intents esgotats · 0 punts» i el botó «Següent», de game-core.js)
+    function esgota(renuncia = false) {
         recordResult(4);
         desmarca();
         const fi = pregunta.opcional && !ambOpcionals ? pregunta.opcional.desDe : passos.length;
@@ -1021,8 +1042,10 @@ export function iniciaJocPassos(config) {
         els.nota.hidden = true;
         els.ok.hidden = true;
         els.comptador.hidden = true;
-        els.enunciat.textContent = avisos.esgotat;
-        acabaPregunta(0, { encert: false });
+        if (noElSe) noElSe.hidden = true;
+        els.diag.hidden = true;
+        els.enunciat.textContent = renuncia ? '' : avisos.esgotat;
+        acabaPregunta(0, { encert: false, ...opcionsFinal(4) });
     }
 
     // game-core.js crida buildLevel (les sessions fixes el substitueixen per una versió que sembra
@@ -1046,6 +1069,17 @@ export function iniciaJocPassos(config) {
     });
     els.ok.addEventListener('click', comprova);
     els.ok.textContent = ui.ok;
+    // «Aquest no el sé» (config.noElSe): només a la prova de nivell
+    if (config.noElSe) {
+        noElSe = document.createElement('button');
+        noElSe.type = 'button';
+        noElSe.className = 'btn-submit jp-no-el-se';
+        noElSe.textContent = config.noElSe;
+        noElSe.addEventListener('click', () => {
+            if (!state.isTransitioning && !penalitzant) esgota(true);
+        });
+        els.ok.after(noElSe);
+    }
 
     injectSharedHTML();
     validateConfig();

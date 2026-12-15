@@ -1,0 +1,142 @@
+/**
+ * ============================================================================
+ * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
+ * FITXER: tests/percentatges-guia.test.js
+ * ROL: El que «Percentatges» fa per a la Maryam (repositori guia, tema «Percentatges»): la prova de nivell
+ *      (js/percentatges/prova-nivell.js), les preguntes de les centèsimes (?tipus=decimal, math-engine.js
+ *      decimalPE) i el percentatge d'una xifra de les tandes de la Maryam (generaPreguntaPE amb { unaXifra }).
+ * ARQUITECTURA: un fitxer a part de tests/percentatges.test.js perquè l'atzar amb llavor d'aquell no canviï.
+ *      Cada solució es recalcula aquí, amb els nombres de les dades del problema.
+ * ÚS: node tests/percentatges-guia.test.js
+ * ============================================================================
+ */
+'use strict';
+const path = require('path');
+const { pathToFileURL } = require('url');
+const { ROOT, suite, ok, eq, finish, loadModule } = require('./harness');
+
+const w = loadModule(
+    [
+        'js/utils.js',
+        'js/algebra/racionals.js',
+        'js/passos/correccio.js',
+        'js/percentatges/strings.js',
+        'js/percentatges/math-engine.js',
+        'js/percentatges/errors.js',
+    ],
+    { seed: 20261214 }
+);
+const num = c => (Array.isArray(c) ? c[0] / c[1] : c);
+const quasi = (u, v) => Math.abs(u - v) < 1e-9 * (1 + Math.abs(u));
+const BAD_TEXT = /\bundefined\b|\bNaN\b|\bInfinity\b|\[object Object\]|\bnull\b|\.\d/;
+
+(async () => {
+    const P = await import(pathToFileURL(path.join(ROOT, 'js/percentatges/prova-nivell.js')).href);
+    const B = { encert: true, intents: 1, ajuda: false };
+    const B2 = { encert: true, intents: 2, ajuda: false };
+    const M3 = { encert: true, intents: 3, ajuda: false };
+    const F = { encert: false, intents: 3, ajuda: false };
+
+    suite('1. La prova de nivell: un problema dels passos 2, 3, 5 i 6 (decisió B1)');
+    eq('4 problemes com a màxim', P.MAX_PREGUNTES, 4);
+    eq('pas de cada pregunta', JSON.stringify([0, 1, 2, 3].map(P.pasDe)), '[2,3,5,6]');
+    eq(
+        'tipus de cada pregunta',
+        JSON.stringify([0, 1, 2, 3].map(P.tipusDe)),
+        '["calcul","variacio","inversPreu","encadenats"]'
+    );
+    eq('una pregunta de més és de l’últim pas', P.pasDe(7), 6);
+    ok('comença', P.continua([]));
+    ok('continua després d’una de bona (1r o 2n intent)', P.continua([B]) && P.continua([B, B2]));
+    ok('s’atura a la primera fallada («Aquest no el sé» també ho és)', !P.continua([F]) && !P.continua([B, F]));
+    ok('s’atura amb el 3r intent', !P.continua([B, M3]));
+    ok('s’atura amb «Mira com es resol»', !P.continua([{ ...B, ajuda: true }]));
+    ok('s’atura després de 4', !P.continua([B, B, B, B]));
+    eq('cap de bona → 0', P.assolit([F]), 0);
+    eq('la primera bona → pas 2', P.assolit([B, F]), 2);
+    eq('tres bones → pas 5', P.assolit([B, B2, B, F]), 5);
+    eq('les quatre → pas 6', P.assolit([B, B, B, B]), 6);
+    eq('el nivell dels problemes (C3)', P.NIVELL, 2);
+    for (const t of P.TIPUS) ok(`${t} és un tipus de math-engine.js`, Object.values(w.TIPUS_PE).flat().includes(t));
+
+    suite('2. ?tipus=decimal: les centèsimes (decisió D1)');
+    {
+        eq('?tipus=decimal', JSON.stringify(w.TIPUS_PE.decimal), '["decimal"]');
+        eq('tipusPE(decimal)', w.tipusPE('decimal', 2), 'decimal');
+        const formes = {};
+        let unaXifra = 0;
+        const errors = [];
+        const N = 3000;
+        for (let i = 0; i < N && errors.length < 5; i++) {
+            const q = w.generaPreguntaPE('decimal', 2);
+            const { forma, p, signe } = q.dades;
+            const err = m => errors.push(`${q.enunciat}: ${m}`);
+            formes[forma] = (formes[forma] || 0) + 1;
+            if (p <= 9) unaXifra++;
+            if (q.passos.length !== 1) err('un sol pas');
+            if (BAD_TEXT.test(q.enunciat) || !q.passos[0].enunciat || /undefined|NaN/.test(q.passos[0].linia))
+                err('escriptura');
+            const pas = q.passos[0];
+            const [camp] = Object.keys(pas.camps);
+            const sol = num(pas.solucio[camp]);
+            const esperat =
+                forma === 'decimal'
+                    ? p / 100
+                    : forma === 'lectura'
+                      ? p
+                      : 1 + ((forma === 'augment' ? 1 : -1) * p) / 100;
+            if (!quasi(sol, esperat)) err(`solució ${sol} ≠ ${esperat}`);
+            if (forma === 'lectura' && !q.passos[0].linia.includes(signe > 0 ? 'puja' : 'baixa')) err('puja o baixa');
+            const fals = pas.dades.distractors[camp];
+            if (fals.some(([v]) => quasi(num(v), sol))) err('un valor fals és el bo');
+            // L'errada ÷100: amb un percentatge d'una xifra, sempre hi és (0,4 per 4 %, × 1,4 per +4 %, 40 per × 1,04)
+            if (p <= 9 && !fals.some(([, e]) => e === 'DECIMAL_5')) err('sense l’errada ÷100');
+            for (const [v, e] of fals)
+                if (w.diagnosticaPE(pas, { [camp]: v })?.errorType !== e) err(`el diagnòstic de ${e}`);
+        }
+        eq(`${N} preguntes sense errors`, errors.join(' | '), '');
+        ok(
+            'surten les quatre formes',
+            ['decimal', 'augment', 'rebaixa', 'lectura'].every(f => formes[f] > N / 8),
+            JSON.stringify(formes)
+        );
+        ok('la majoria, d’una xifra', unaXifra > N / 2, String(unaXifra));
+    }
+
+    suite('3. L’errada ÷100 als índexs (el codi DECIMAL_5, el que la Maryam aplega amb «5 % = 0,5»)');
+    {
+        const q = { passos: [] };
+        for (let i = 0; i < 500 && !q.passos.length; i++) {
+            const g = w.generaPreguntaPE('decimal', 2);
+            if (g.dades.forma === 'augment' && g.dades.p === 4) Object.assign(q, g);
+        }
+        ok('hi ha un «puja un 4 %»', q.passos.length === 1);
+        if (q.passos.length) {
+            const pas = q.passos[0];
+            eq('× 1,4 per +4 % → DECIMAL_5', w.diagnosticaPE(pas, { i: [7, 5] })?.errorType, 'DECIMAL_5');
+            eq('× 0,04 per +4 % → INDEX_SENSE_1', w.diagnosticaPE(pas, { i: [1, 25] })?.errorType, 'INDEX_SENSE_1');
+        }
+    }
+
+    suite('4. Un percentatge d’una xifra a les tandes de la Maryam (decisió C3)');
+    for (const tipus of ['calcul', 'variacio']) {
+        const errors = [];
+        for (let i = 0; i < 1000 && errors.length < 3; i++) {
+            const q = w.generaPreguntaPE(tipus, 2, { unaXifra: true });
+            const { p, q: Q, r } = q.dades;
+            if (!(Number.isInteger(p) && p >= 2 && p <= 9)) errors.push(`p = ${p}`);
+            const esperat = tipus === 'calcul' ? (p * Q) / 100 : Q * (1 + (q.dades.signe * p) / 100);
+            if (!quasi(num(r), esperat)) errors.push(`resultat de ${q.enunciat}`);
+        }
+        eq(`${tipus}, nivell 2: sempre d'una xifra, i el resultat bé`, errors.join(' | '), '');
+        let grans = 0;
+        for (let i = 0; i < 300; i++) if (w.generaPreguntaPE(tipus, 2).dades.p >= 10) grans++;
+        ok(`${tipus} sense l’opció: com sempre (també de dues xifres)`, grans > 100, String(grans));
+        let altres = 0;
+        for (let i = 0; i < 300; i++) if (w.generaPreguntaPE(tipus, 3, { unaXifra: true }).dades.p >= 10) altres++;
+        ok(`${tipus}, nivell 3: l’opció no hi fa res`, altres > 50, String(altres));
+    }
+    ok('preu: l’opció no hi fa res', w.generaPreguntaPE('inversPreu', 2, { unaXifra: true }).passos.length === 2);
+
+    finish('Percentatges amb la Maryam');
+})();

@@ -14,9 +14,15 @@
  *               inversPreu  la quantitat d'abans d'un augment o d'una rebaixa (dividir per l'índex)
  *               inversPart  quin tant per cent representa una part
  *               encadenats  dos canvis seguits (es multipliquen els índexs)
+ *               decimal     el percentatge com a decimal i l'índex de variació, una cosa per pregunta
+ *                           (4 % = 0,04; puja un 4 % → × 1,04): l'activitat curta de la Maryam per a qui
+ *                           oblida dividir per 100 (decisió D1 del David); no surt a l'índex d'operacions
  *   ?tipus=     '' segons el nivell (1: calcul · 2: calcul i variacio · 3: la resta) ·
  *               calcul · variacio · preu (inversPreu) · part (inversPart) ·
- *               invers (els dos inversos, barrejats) · encadenats
+ *               invers (els dos inversos, barrejats) · encadenats · decimal
+ *   unaXifra    (opció de generaPreguntaPE, només per a calcul i variacio de nivell 2) un percentatge d'una
+ *               xifra: el mode guia en posa almenys un a cada tanda (decisió C3); sense l'opció, l'atzar
+ *               es consumeix com sempre
  *
  * DEPENDÈNCIES: utils.js, algebra/racionals.js, passos/textos.js i strings.js.
  * ============================================================================
@@ -44,7 +50,10 @@ export const TIPUS_PE = {
     'part': ['inversPart'],
     'invers': ['inversPreu', 'inversPart'],
     'encadenats': ['encadenats'],
+    'decimal': ['decimal'],
 };
+/** Els ?tipus= només per a la Maryam: el generador d'enllaços d'index.html no els ofereix (decisió O2 del David). */
+export const NOMES_MARYAM_PE = Object.freeze(['decimal']);
 
 /** El tipus d'una pregunta: el de ?tipus= o, si no n'hi ha, el que toca al nivell. */
 export function tipusPE(opcio, nivell) {
@@ -113,7 +122,7 @@ function pasIndexPE(id, p, signe, camp = 'i') {
 }
 
 // ── Els cinc tipus ───────────────────────────────────────────────────────────
-function calculPE(nivell) {
+function calculPE(nivell, { unaXifra = false } = {}) {
     for (;;) {
         let p, q;
         if (nivell === 1) {
@@ -121,7 +130,7 @@ function calculPE(nivell) {
             q = (100 / gcd(p, 100)) * randInt(1, 8);
             if (q < 10 || q > 400) continue;
         } else if (nivell === 2) {
-            p = randInt(1, 95);
+            p = unaXifra ? randInt(2, 9) : randInt(1, 95);
             q = randInt(2, 80) * 5;
         } else {
             p = pick([150, 120, 200, coeficient(5, 2), coeficient(25, 2), coeficient(1, 2), randInt(1, 99)]);
@@ -185,13 +194,15 @@ function calculPE(nivell) {
     }
 }
 
-function variacioPE(nivell) {
+function variacioPE(nivell, { unaXifra = false } = {}) {
     for (;;) {
         const p =
             nivell === 1
                 ? pick([10, 20, 25, 50])
                 : nivell === 2
-                  ? randInt(2, 60)
+                  ? unaXifra
+                      ? randInt(2, 9)
+                      : randInt(2, 60)
                   : pick([randInt(1, 9), randInt(10, 90)]);
         const signe = pick([1, -1]);
         const prod = pick(TEXTOS_PE.productes);
@@ -361,21 +372,86 @@ function encadenatsPE() {
     }
 }
 
+/**
+ * Una pregunta d'un sol pas sobre les centèsimes: el percentatge com a decimal, l'índex d'un augment o d'una
+ * rebaixa, o el percentatge que diu un índex. Els percentatges, sovint d'una xifra (on es nota si es divideix per
+ * 100: 4 % = 0,04 i no 0,4; × 1,04 i no × 1,4).
+ */
+function decimalPE() {
+    const forma = pick(['decimal', 'augment', 'rebaixa', 'lectura']);
+    const p = randInt(1, 100) <= 70 ? randInt(1, 9) : randInt(10, 60);
+    if (forma === 'decimal')
+        return {
+            enunciat: TEXTOS_PE.problema.decimal({ p: tt(p) }),
+            clau: `dd${p}`,
+            dades: { forma, p },
+            passos: [
+                pasPE(
+                    'decimal',
+                    [{ tex: `${tx(p)}\\,\\% =` }, { camp: 'd' }],
+                    'd',
+                    cent(p),
+                    [
+                        [p, 'SENSE_100'],
+                        [entre(p, 10), 'DECIMAL_5'],
+                        [entre(p, 1000), 'COMA'],
+                    ],
+                    `${tx(p)}\\,\\% = ${tx(cent(p))}`
+                ),
+            ],
+        };
+    const signe = forma === 'rebaixa' ? -1 : forma === 'augment' ? 1 : pick([1, -1]);
+    const index = indexPE(p, signe);
+    if (forma !== 'lectura')
+        return {
+            enunciat: TEXTOS_PE.problema[signe > 0 ? 'indexAugment' : 'indexRebaixa']({ p: tt(p) }),
+            clau: `d${forma}${p}`,
+            dades: { forma, p, signe, index },
+            passos: [pasIndexPE('index', p, signe)],
+        };
+    const paraula = signe > 0 ? TEXTOS_PE.puja : TEXTOS_PE.baixa;
+    return {
+        enunciat: TEXTOS_PE.problema.lectura({ i: tt(index) }),
+        clau: `dl${signe * p}`,
+        dades: { forma, p, signe, index },
+        passos: [
+            pasPE(
+                'lectura',
+                [
+                    { tex: `\\times ${tx(index)} \\;\\Rightarrow\\; \\text{${paraula} un}` },
+                    { camp: 'v' },
+                    { tex: '\\%' },
+                ],
+                'v',
+                p,
+                [
+                    [per(index, 100), 'INDEX_COM_PERCENT'],
+                    [cent(p), 'PER_100'],
+                    [per(p, 10), 'DECIMAL_5'],
+                ],
+                `\\times ${tx(index)} \\;\\Rightarrow\\; \\text{${paraula} un } ${tx(p)}\\,\\%`
+            ),
+        ],
+    };
+}
+
 const GENERADORS_PE = {
     calcul: calculPE,
     variacio: variacioPE,
     inversPreu: inversPreuPE,
     inversPart: inversPartPE,
     encadenats: encadenatsPE,
+    decimal: decimalPE,
 };
 
 /**
  * Una pregunta nova: { tipus, tex: '', enunciat, text, clau, passos, dades } (dades: els nombres del problema, per a la
  * resolució pas a pas, js/percentatges/resolucio.js).
  */
-export function generaPreguntaPE(tipus, nivell) {
+export function generaPreguntaPE(tipus, nivell, opcions = {}) {
     const n = Math.min(3, Math.max(1, nivell));
-    const q = GENERADORS_PE[tipus](n);
+    const unaXifra = !!opcions.unaXifra && n === 2 && (tipus === 'calcul' || tipus === 'variacio');
+    const q = unaXifra ? GENERADORS_PE[tipus](n, { unaXifra }) : GENERADORS_PE[tipus](n);
     return { tipus, tex: '', text: q.enunciat, ...q };
 }
 
