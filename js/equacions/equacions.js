@@ -32,7 +32,7 @@ import {
     fixaResumFinal,
 } from '../game-core.js';
 import { MathEngine } from './math-engine.js';
-import { MODE_GUIA, TESTIMONI, anotaError, dadesRetorn, marcaPregunta } from '../guia.js';
+import { MODE_GUIA, TESTIMONI, anotaError, anotaMostra, dadesRetorn, marcaPregunta } from '../guia.js';
 import * as Prova from './prova-nivell.js';
 import { Renderer } from './renderer.js';
 
@@ -92,12 +92,13 @@ const els = {
 //       { k:'n', v:<valor> }             → v
 //       { k:'p', c:<extern>, n:<intern> } → extern·(x + intern)
 let equation = null;
+let textEquacio = ''; // l'equació en text pla, tal com es veu: per a l'exemple d'errada del mode guia
 let steps = [];
 let currentStepIndex = 0;
 let isPenalizing = false;
 // La matemàtica és a math-engine.js; l'HTML dels termes, a renderer.js
 const { xT, nT, determineSteps } = MathEngine;
-const { renderTerms } = Renderer;
+const { renderTerms, textTerms } = Renderer;
 
 // ?prova=nivell: la prova de nivell, el capítol 0 d'una temporada de la Maryam (prova-nivell.js). Tres equacions per
 // nivell, de l'1 al 5; s'atura a la primera equació que no es fa bé. La Maryam l'obre amb totaloperations=15 i
@@ -205,6 +206,7 @@ function buildLevel() {
     const origLeft = equation.swapInitial ? equation.dispRight : equation.dispLeft;
     const origRight = equation.swapInitial ? equation.dispLeft : equation.dispRight;
     addEquationToHistory(origLeft, origRight, 'eq-original');
+    textEquacio = textTerms(origLeft) + ' = ' + textTerms(origRight);
     actualitzaMiraCom();
 
     updateHeader();
@@ -401,7 +403,12 @@ function checkValue() {
         const diagnosi = (step.errors || []).find(([v]) => v === userAnswer);
         if (diagnosi && diagnosi[2]) anotaError(diagnosi[2]);
         // el pas que falla (i, als denominadors, quin error): només en mode guia, per a l'analitzador de la Maryam
-        for (const t of MathEngine.etiquetesError(step, userAnswer)) anotaError(t);
+        const etiquetes = MathEngine.etiquetesError(step, userAnswer);
+        for (const t of etiquetes) anotaError(t);
+        // l'exemple per a l'analitzador del docent: l'etiqueta més concreta (la de l'error típic o la dels
+        // denominadors), si no, la del pas
+        const concreta = (diagnosi && diagnosi[2]) || etiquetes.find(t => t.startsWith('DEN_')) || etiquetes[0];
+        if (concreta) anotaMostra({ eq: textEquacio, etiqueta: concreta, escrit: userAnswer, bo: step.answer });
         const mostra = diagnosi && (!diagnosi[2] || MODE_GUIA);
         if (els.diagnosi) els.diagnosi.textContent = mostra ? diagnosi[1] : '';
         els.btnSubmitVal.classList.add('error-shake');

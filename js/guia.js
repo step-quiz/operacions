@@ -28,7 +28,7 @@ let rellotge = null;
 const preguntes = [];
 // El que ja portava d'una obertura anterior de la mateixa activitat (la pestanya es va tancar): temps i pauses
 let previ = { visible: 0, pauses: [] };
-let actual = { errors: [], ajuda: false, t: inici };
+let actual = { errors: [], mostres: [], ajuda: false, t: inici };
 let marca = null; // el que l'activitat diu de la pregunta actual: { nivell } a la prova de nivell d'equacions
 
 if (MODE_GUIA && typeof document !== 'undefined') {
@@ -53,6 +53,18 @@ export function anotaError(etiqueta) {
     actual.errors.push(etiqueta);
 }
 
+/**
+ * Un exemple d'una resposta errònia (equacions): { eq, etiqueta, escrit, bo }. Va a l'analitzador del docent de la
+ * Maryam («Per comentar a classe»), mai per decidir. Com a màxim 2 per pregunta, els primers. Sense mode guia, res.
+ */
+export function anotaMostra(m) {
+    if (!MODE_GUIA || !m || actual.mostres.length >= 2) return;
+    const eq = String(m.eq || '').slice(0, 80);
+    const bo = v => Number.isInteger(v) && Math.abs(v) <= 1e6;
+    if (!eq || !/^[A-Z][A-Z0-9_]{0,39}$/.test(m.etiqueta || '') || !bo(m.escrit) || !bo(m.bo)) return;
+    actual.mostres.push({ eq, etiqueta: m.etiqueta, escrit: m.escrit, bo: m.bo });
+}
+
 /** El nivell de la pregunta actual (la prova de nivell d'equacions): va amb la pregunta a la Maryam. */
 export function marcaPregunta(dades) {
     marca =
@@ -72,9 +84,10 @@ export function tancaPregunta(codi) {
         ajuda: actual.ajuda,
         segons: Math.min(86400, Math.max(0, Math.round((ara - actual.t) / 1000))),
         errors: actual.errors,
+        ...(actual.mostres.length ? { mostres: actual.mostres } : {}),
         ...(marca || {}),
     });
-    actual = { errors: [], ajuda: false, t: ara };
+    actual = { errors: [], mostres: [], ajuda: false, t: ara };
 }
 
 /** El que «Torna a la Maryam» li porta (guia, ARCHITECTURE.md §7.2). */
@@ -175,7 +188,7 @@ export function restauraGuia(g) {
         visible: Math.max(0, Math.round(g.visible || 0)),
         pauses: Array.isArray(g.pauses) ? g.pauses.slice(0, 1000) : [],
     };
-    actual = { errors: [], ajuda: false, t: Date.now() };
+    actual = { errors: [], mostres: [], ajuda: false, t: Date.now() };
 }
 
 function esborraProgres() {

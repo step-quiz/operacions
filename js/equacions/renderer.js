@@ -99,5 +99,29 @@ export const Renderer = (() => {
         return html;
     }
 
-    return { renderOneToken, renderTerms };
+    // ---- TEXT PLA ----
+    // textTerms(arr) → els termes en text pla («3(x − 2) + 4», «(2x + 1)/3»), per a l'exemple d'errada que va a la
+    // Maryam en mode guia (l'analitzador del docent, «Per comentar a classe»). Mateixes regles que renderTerms.
+    function textTerms(arr) {
+        const net = h => h.replace(/<[^>]+>/g, '');
+        const filtered = arr.filter(t => (t.k === 'n' ? t.v !== 0 : t.k === 'x' ? t.c !== 0 : true));
+        if (filtered.length === 0) return '0';
+        return filtered
+            .map((t, i) => {
+                let cos, neg;
+                if (t.k === 'f') {
+                    const num = textTerms(t.b === 0 ? [{ k: 'x', c: t.a }] : [{ k: 'x', c: t.a }, { k: 'n', v: t.b }]);
+                    cos = t.b === 0 && t.a > 0 ? `${num}/${t.d}` : `(${num})/${t.d}`;
+                    neg = t.s < 0;
+                } else {
+                    const p = renderOneToken(t);
+                    cos = net(p.html);
+                    neg = p.isNegative;
+                }
+                return i === 0 ? (neg ? '−' : '') + cos : (neg ? ' − ' : ' + ') + cos;
+            })
+            .join('');
+    }
+
+    return { renderOneToken, renderTerms, textTerms };
 })();

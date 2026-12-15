@@ -86,6 +86,7 @@ const TESTS = [
     ['Resolució pas a pas al navegador (si hi ha Playwright)', 'tests/navegador/prova-pissarra.js'],
     ['Activitats jugades al navegador (si hi ha Playwright)', 'tests/navegador/prova-activitats.js'],
     ['Mode guia al navegador (si hi ha Playwright)', 'tests/navegador/prova-guia.js'],
+    ['Exemples d’errades al navegador (si hi ha Playwright)', 'tests/navegador/prova-mostres.js'],
     ['Resolució amb la Maryam al navegador (si hi ha Playwright)', 'tests/navegador/prova-resolucio-guia.js'],
     ["Prova de nivell d'equacions al navegador (si hi ha Playwright)", 'tests/navegador/prova-nivell.js'],
     ["Estudi d'una funció al navegador (si hi ha Playwright)", 'tests/navegador/prova-estudi-funcio.js'],

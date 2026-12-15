@@ -415,7 +415,7 @@ suite('2. Resolució pas a pas (resolucio.html): el guió de cada equació');
 // ─────────────────────────────────────────────────────────────────────────────
 suite('3. Mode guia: el nivell de cada equació, la quota del nivell i el pas que falla');
 {
-    const w = loadModule(['js/utils.js', 'js/equacions/math-engine.js'], { seed: 4242 });
+    const w = loadModule(['js/utils.js', 'js/equacions/math-engine.js', 'js/equacions/renderer.js'], { seed: 4242 });
     const { MathEngine } = w;
     // l'activitat (nivell, formes) → el nivell de l'escala de la Maryam de les equacions «pures» d'aquell nivell
     const casos = [
@@ -494,6 +494,20 @@ suite('3. Mode guia: el nivell de cada equació, la quota del nivell i el pas qu
         eq('−3·(… + 2): el número amb el seu signe', MathEngine.errorsParentesi(-3, 2)[0][1], 'El −3 multiplica tots els termes del parèntesi, també aquest.');
         eq('reduir 5x − 2x: sense els signes, 7', MathEngine.errorsReduir([5, -2]).map(([v, , t]) => `${v} ${t}`).join(), '7 REDUIR_SIGNES');
         eq('reduir 2 + 3: tots positius, cap missatge', MathEngine.errorsReduir([2, 3]).length, 0);
+        // A3: l'equació en text pla, per a l'exemple d'errada que va a la Maryam (mode guia)
+        const { Renderer } = w;
+        const T = a => Renderer.textTerms(a);
+        eq('text pla: parèntesi i signes', T([MathEngine.pT(3, -2), MathEngine.nT(4)]) + ' = ' + T([MathEngine.xT(1), MathEngine.nT(-5)]), '3(x − 2) + 4 = x − 5');
+        eq('text pla: fraccions', T([MathEngine.fT(1, 2, 1, 3), MathEngine.fT(-1, 1, 0, 2)]), '(2x + 1)/3 − x/2');
+        eq('text pla: un menys davant i el zero', T([MathEngine.pT(-1, 4)]) + ' = ' + T([MathEngine.nT(0)]), '−(x + 4) = 0');
+        let maxim = 0, html = 0;
+        for (let k = 0; k < 400; k++) {
+            const e = MathEngine.generateEquation(k % 10);
+            const t = T(e.dispLeft) + ' = ' + T(e.dispRight);
+            maxim = Math.max(maxim, t.length);
+            if (/[<>]/.test(t)) html++;
+        }
+        ok('text pla: cap equació passa de 80 caràcters ni porta HTML', maxim <= 80 && html === 0, `màxim ${maxim}`);
         const mal = [];
         const vistes = new Set();
         for (const nivell of [3, 4, 5])

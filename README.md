@@ -446,4 +446,9 @@ res no canvia (ni equacions, ni missatges, ni sorteig).
   multiplicat (−2)·(−2).»), i amb un menys sol davant no hi ha missatge de sumar (decisió del David); reduir termes semblants, sumant sense els signes
   (`REDUIR_SIGNES`). Com que porten etiqueta, només surten en mode guia, i l'etiqueta va a la Maryam. Codi:
   `errorsParentesi` i `errorsReduir` de `math-engine.js`.
-- **Proves:** `tests/equacions.test.js`, grup 3.
+- **Exemples d'errades per al docent (A3, decisió del David):** en mode guia, cada pregunta porta, de les dues
+  primeres respostes errònies, un exemple (`mostres`: `{ eq, etiqueta, escrit, bo }`): l'equació tal com es veu, en
+  text pla (`Renderer.textTerms`), l'etiqueta més concreta de l'errada (la del missatge, si no la dels denominadors,
+  si no la del pas), el valor escrit i el bo. Va a l'analitzador de la Maryam («Per comentar a classe»), mai per
+  decidir. Codi: `anotaMostra` de `js/guia.js`, cridada des de `checkValue` d'`equacions.js`. Sense `guia=`, res.
+- **Proves:** `tests/equacions.test.js`, grup 3; `tests/navegador/prova-mostres.js` (al navegador).
