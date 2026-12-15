@@ -30,6 +30,36 @@ import { randIntNonZero } from '../utils.js';
 const ERROR_SIGNE_PASSAR = "Atenció, recorda: quan un terme passa a l'altre costat, canvia de signe.";
 const ERROR_SIGNE_DIVIDIR = 'Recorda: quan divideixis, aplica la regla dels signes.';
 
+/**
+ * Les errades conegudes en treure un parèntesi i en reduir termes semblants (decisió A4 del David, 15/12/2026), en el
+ * format de `errors`: [valor que dona l'errada, missatge, etiqueta]. Com que porten etiqueta, el missatge només surt
+ * en mode guia (com AILLAR_SIGNE); sense `guia`, res no canvia. Cap no és la resposta bona, i un valor que dues errades
+ * donarien surt un sol cop, amb la primera. Purs.
+ *   c · (… + n): la resposta és c · n
+ */
+function errorsParentesi(c, n) {
+    const bo = c * n;
+    const f = (x) => (x < 0 ? `(−${-x})` : `${x}`);
+    const e = [];
+    if (c === -1) e.push([n, 'El signe "−" que veus canvia el signe de cada terme de dins.', 'PARENTESI_MENYS']);
+    else e.push([n, `El ${String(c).replace('-', '−')} multiplica tots els termes del parèntesi, també aquest.`, 'PARENTESI_UN_TERME']);
+    // When adding and flipping the sign give the same value (−2·(… − 2) → −4), the sign slip is the likelier
+    // cause (David's decision); a bare minus has no number to add.
+    const coincideix = bo !== 0 && c + n === -bo;
+    if (coincideix) e.push([-bo, `Sembla ser que t'has equivocat quan has multiplicat ${f(c)}·${f(n)}.`, 'PARENTESI_SIGNE']);
+    else {
+        if (c !== -1) e.push([c + n, 'No has de sumar, perquè el número de fora multiplica cada terme de dins.', 'PARENTESI_SUMA']);
+        if (bo !== 0) e.push([-bo, "Compte amb el signe: has d'aplicar la regla dels signes.", 'PARENTESI_SIGNE']);
+    }
+    return e.filter(([x], k, arr) => x !== bo && arr.findIndex(([y]) => y === x) === k);
+}
+/** Reduir: sumar els valors sense els signes. */
+function errorsReduir(valors) {
+    const bo = valors.reduce((s, v) => s + v, 0);
+    const sense = valors.reduce((s, v) => s + Math.abs(v), 0);
+    return sense !== bo ? [[sense, 'Repassa els signes, perquè cada terme porta el seu signe positiu o negatiu.', 'REDUIR_SIGNES']] : [];
+}
+
 export const MathEngine = (() => {
     // Constructors curts per termes
     const xT = c => ({ k: 'x', c });
@@ -518,6 +548,7 @@ export const MathEngine = (() => {
                 distIdx: idx,
                 distOuter: paren.c,
                 distInner: paren.n,
+                errors: errorsParentesi(paren.c, paren.n),
                 dispLeftBefore: dispL,
                 dispRightBefore: dispR.slice(),
                 dispLeftAfter: newDispL,
@@ -542,6 +573,7 @@ export const MathEngine = (() => {
                 distIdx: idx,
                 distOuter: paren.c,
                 distInner: paren.n,
+                errors: errorsParentesi(paren.c, paren.n),
                 dispLeftBefore: dispL.slice(),
                 dispRightBefore: dispR,
                 dispLeftAfter: dispL.slice(),
@@ -572,6 +604,7 @@ export const MathEngine = (() => {
                     instruction: `Suma els termes amb x del costat esquerre`,
                     answer: sum,
                     label: 'Coeficient de x',
+                    errors: errorsReduir(xs.map(t => t.c)),
                     dispLeftBefore: dispL,
                     dispRightBefore: dispR.slice(),
                     dispLeftAfter: newDispL,
@@ -603,6 +636,7 @@ export const MathEngine = (() => {
                     instruction: `Suma els termes independents del costat esquerre`,
                     answer: sum,
                     label: 'Terme independent',
+                    errors: errorsReduir(ns.map(t => t.v)),
                     dispLeftBefore: dispL,
                     dispRightBefore: dispR.slice(),
                     dispLeftAfter: newDispL,
@@ -634,6 +668,7 @@ export const MathEngine = (() => {
                     instruction: `Suma els termes amb x del costat dret`,
                     answer: sum,
                     label: 'Coeficient de x',
+                    errors: errorsReduir(xs.map(t => t.c)),
                     dispLeftBefore: dispL.slice(),
                     dispRightBefore: dispR,
                     dispLeftAfter: dispL.slice(),
@@ -665,6 +700,7 @@ export const MathEngine = (() => {
                     instruction: `Suma els termes independents del costat dret`,
                     answer: sum,
                     label: 'Terme independent',
+                    errors: errorsReduir(ns.map(t => t.v)),
                     dispLeftBefore: dispL.slice(),
                     dispRightBefore: dispR,
                     dispLeftAfter: dispL.slice(),
@@ -798,5 +834,5 @@ export const MathEngine = (() => {
         return t;
     }
 
-    return { xT, nT, pT, fT, generateEquation, determineSteps, nivellEscala, etiquetesError };
+    return { xT, nT, pT, fT, generateEquation, determineSteps, nivellEscala, etiquetesError, errorsParentesi, errorsReduir };
 })();

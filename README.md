@@ -438,4 +438,12 @@ res no canvia (ni equacions, ni missatges, ni sorteig).
   `formes=dos-passos`, sense cap d'un pas); les altres segueixen la barreja de sempre. Una tanda de 5 de nivell 4 en
   porta, doncs, com a mínim 3 amb parèntesis. Codi: `pur` a `generateEquation` (`equacions.js`, per la posició de la
   pregunta: una sessió amb llavor dona sempre les mateixes equacions).
+- **Missatges dels parèntesis i de reduir (A4, textos aprovats pel David):** amb una resposta concreta, un missatge
+  que orienta sense dir la solució, com els dels denominadors. Parèntesi: sense multiplicar el terme de dins
+  (`PARENTESI_UN_TERME`), sumant en lloc de multiplicar (`PARENTESI_SUMA`), amb el signe canviat (`PARENTESI_SIGNE`),
+  amb un menys davant sense canviar el signe (`PARENTESI_MENYS`). Si sumar i canviar el signe donen el mateix número
+  (−2·(… − 2) → −4), surt només el del signe, amb els números del cas («Sembla ser que t'has equivocat quan has
+  multiplicat (−2)·(−2).»), i amb un menys sol davant no hi ha missatge de sumar (decisió del David); reduir termes semblants, sumant sense els signes
+  (`REDUIR_SIGNES`). Com que porten etiqueta, només surten en mode guia, i l'etiqueta va a la Maryam. Codi:
+  `errorsParentesi` i `errorsReduir` de `math-engine.js`.
 - **Proves:** `tests/equacions.test.js`, grup 3.

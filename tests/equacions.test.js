@@ -485,6 +485,31 @@ suite('3. Mode guia: el nivell de cada equació, la quota del nivell i el pas qu
         ok('cada pas: cap etiqueta si és bona; la del tipus de pas si no ho és', !mal.length, mal.slice(0, 5).join('\n      → '));
         eq('els cinc tipus de pas', [...tipus].sort().join(' '), 'PAS_AILLAR PAS_DENOMINADOR PAS_PARENTESI PAS_REDUIR PAS_TRANSPOSAR');
     }
+    // A4: els missatges dels parèntesis i de reduir (amb etiqueta: només en mode guia)
+    {
+        eq('2·(… + 3): sense multiplicar, sumant i amb el signe canviat', MathEngine.errorsParentesi(2, 3).map(([v, , t]) => `${v} ${t}`).join(' · '), '3 PARENTESI_UN_TERME · 5 PARENTESI_SUMA · -6 PARENTESI_SIGNE');
+        eq('−(… − 4): el menys de davant, sense «sumar»', MathEngine.errorsParentesi(-1, -4).map(([v, , t]) => `${v} ${t}`).join(' · '), '-4 PARENTESI_MENYS');
+        eq('−2·(… − 2): sumar i canviar el signe donen −4, el missatge del signe', MathEngine.errorsParentesi(-2, -2).map(([v, m, t]) => `${v} ${t} ${m}`).join(' · '), "-2 PARENTESI_UN_TERME El −2 multiplica tots els termes del parèntesi, també aquest. · -4 PARENTESI_SIGNE Sembla ser que t'has equivocat quan has multiplicat (−2)·(−2).");
+        eq('el menys de davant, amb el signe tipogràfic', MathEngine.errorsParentesi(-1, 3)[0][1], 'El signe "−" que veus canvia el signe de cada terme de dins.');
+        eq('−3·(… + 2): el número amb el seu signe', MathEngine.errorsParentesi(-3, 2)[0][1], 'El −3 multiplica tots els termes del parèntesi, també aquest.');
+        eq('reduir 5x − 2x: sense els signes, 7', MathEngine.errorsReduir([5, -2]).map(([v, , t]) => `${v} ${t}`).join(), '7 REDUIR_SIGNES');
+        eq('reduir 2 + 3: tots positius, cap missatge', MathEngine.errorsReduir([2, 3]).length, 0);
+        const mal = [];
+        const vistes = new Set();
+        for (const nivell of [3, 4, 5])
+            for (let i = 0; i < 200; i++)
+                for (const st of MathEngine.determineSteps(MathEngine.generateEquation(i, { nivell, totalOperations: 10 }))) {
+                    if (!/^(distribute|simplify)/.test(st.type)) continue;
+                    for (const [v, m, t] of st.errors) {
+                        vistes.add(t);
+                        if (v === st.answer) mal.push(`${st.type}: ${t} dona la bona (${v})`);
+                        if (!t || !m) mal.push(`${st.type}: sense etiqueta o sense missatge`);
+                    }
+                    if (new Set(st.errors.map(([v]) => v)).size !== st.errors.length) mal.push(`${st.type}: un valor repetit`);
+                }
+        ok('cap missatge per a la resposta bona, cap valor repetit, tots amb etiqueta', !mal.length, mal.slice(0, 5).join('\n      → '));
+        ok('a les tandes surten els missatges de parèntesis i de reduir', ['PARENTESI_UN_TERME', 'PARENTESI_SUMA', 'PARENTESI_SIGNE', 'REDUIR_SIGNES'].every((t) => vistes.has(t)), [...vistes].join(' '));
+    }
 }
 
 finish('TESTS D’EQUACIONS');
