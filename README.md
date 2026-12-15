@@ -378,13 +378,13 @@ Quan la Maryam obre una activitat, l'adreça porta `&guia=<testimoni>` (8 caràc
 
 ### La prova de nivell d'equacions (el capítol 0 de la Maryam)
 
-`equacions.html?prova=nivell&totaloperations=10&maxintents=2&totalsessions=1` (la Maryam hi afegeix
-`&guia=<testimoni>`): una escala de 5 nivells, 2 equacions per nivell (fins a 10, el `totaloperations` màxim de
-`js/config.js`), del més fàcil al més difícil: 1 un pas (`ax = b`), 2 dos passos (`ax + b = c`), 3 la x als dos
+`equacions.html?prova=nivell&totaloperations=15&maxintents=2&totalsessions=1` (la Maryam hi afegeix
+`&guia=<testimoni>`): una escala de 5 nivells, 3 equacions per nivell (fins a 15: `js/config.js` permet
+`totaloperations` fins a 15 només amb `?prova=nivell`, `MAX_PREGUNTES_PROVA`; a la resta, fins a 10), del més fàcil al més difícil: 1 un pas (`ax = b`), 2 dos passos (`ax + b = c`), 3 la x als dos
 costats, 4 parèntesis, 5 un denominador. Puja mentre l'alumne fa bé les equacions i s'atura a la primera que no fa bé:
-un nivell se supera amb les dues ben fetes. «Bé» = al 1r o al 2n intent i sense «Mira com es resol», la mateixa regla
-que la Maryam; per això la Maryam l'obre amb dos intents. Del 13/12 al 14/12/2026 en van ser 3 per nivell; el David
-la va tornar a 2 perquè sigui curta (versió 52 de la guia: alumnes amb poca autoestima). Oberta per la Maryam (amb testimoni), des de la versió 54 de la guia només hi ha l'equació i els intents (sense vermell): ni «Codi», ni «Mira com es resol», ni punts, ni la sessió; i a l'última, «Torna a la Maryam» directament, en una franja neutra. Cada pregunta porta el seu nivell a la Maryam (`marcaPregunta` de
+un nivell se supera amb les tres ben fetes. «Bé» = al 1r o al 2n intent i sense «Mira com es resol», la mateixa regla
+que la Maryam; per això la Maryam l'obre amb dos intents. Des del 15/12/2026 en són 3 per nivell (versió 62 de la guia,
+auditoria «Maryam i els cinc Aran» E2: amb 2, una equació de sort col·locava massa alumnes per sobre del seu nivell). Oberta per la Maryam (amb testimoni), des de la versió 54 de la guia només hi ha l'equació i els intents (sense vermell): ni «Codi», ni «Mira com es resol», ni punts, ni la sessió; i a l'última, «Torna a la Maryam» directament, en una franja neutra. Cada pregunta porta el seu nivell a la Maryam (`marcaPregunta` de
 `js/guia.js`), que en treu el nivell inicial de la temporada. La pantalla final no posa cap nota. Codi:
 `js/equacions/prova-nivell.js` (pur), `math-engine.js` (`prova: true`), `equacions.js` i `acabaPregunta(…, { darrera })`
 de `game-core.js`. Proves: `tests/prova-nivell.test.js` i `tests/navegador/prova-nivell.js`.

@@ -99,9 +99,9 @@ let isPenalizing = false;
 const { xT, nT, determineSteps } = MathEngine;
 const { renderTerms } = Renderer;
 
-// ?prova=nivell: la prova de nivell, el capítol 0 d'una temporada de la Maryam (prova-nivell.js). Dues equacions per
-// nivell, de l'1 al 5; s'atura a la primera equació que no es fa bé. La Maryam l'obre amb totaloperations=10 i
-// maxintents=2 (des del 14/12/2026).
+// ?prova=nivell: la prova de nivell, el capítol 0 d'una temporada de la Maryam (prova-nivell.js). Tres equacions per
+// nivell, de l'1 al 5; s'atura a la primera equació que no es fa bé. La Maryam l'obre amb totaloperations=15 i
+// maxintents=2.
 const PROVA = (() => {
     try {
         return new URLSearchParams(window.location.search).get('prova') === 'nivell';

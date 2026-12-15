@@ -4,9 +4,9 @@
  * FITXER: tests/navegador/prova-nivell.js
  * ROL: La prova de nivell d'equacions (equacions.html?prova=nivell, el capítol 0 de la Maryam) en un navegador de
  *      debò (Chromium amb Playwright):
- *   1. Amb testimoni: les dues equacions del nivell 1 bé, la primera del nivell 2 malament → s'acaba després de 3
- *      equacions, amb «Torna a la Maryam»; cada pregunta porta el seu nivell (1, 1, 2). (2 per nivell, amb
- *      totaloperations=10, des del 14/12/2026; s'atura a la primera que no surt bé.)
+ *   1. Amb testimoni: les tres equacions del nivell 1 bé, la primera del nivell 2 malament → s'acaba després de 4
+ *      equacions, amb «Torna a la Maryam»; cada pregunta porta el seu nivell (1, 1, 1, 2). (3 per nivell, amb
+ *      totaloperations=15, des del 15/12/2026; s'atura a la primera que no surt bé.)
  *   2. Es tanca sense voler després de la primera equació i es torna a obrir: continua a la segona.
  *   3. Sense mode guia: la primera malament → s'acaba després d'1 equació.
  *   4. Com l'obre la Maryam (maxintents=2): bé al 2n intent continua; dos intents malament l'acaben.
@@ -33,7 +33,7 @@ try {
 
 const PORT = 8800 + Math.floor(Math.random() * 90);
 const BASE = `http://localhost:${PORT}`;
-const PROVA = '/equacions.html?prova=nivell&totaloperations=10&totalsessions=1&maxintents=1';
+const PROVA = '/equacions.html?prova=nivell&totaloperations=15&totalsessions=1&maxintents=1';
 
 function engegaServidor() {
     const p = spawn(process.execPath, [path.join(ROOT, 'tools/servidor.js'), String(PORT)], { stdio: 'ignore' });
@@ -112,14 +112,16 @@ const capcalera = pg => pg.innerText('#lvl-display');
         pg = await obre(ctx, PROVA + '&guia=NIVELL01', errors);
         ok("tornada a obrir: continua a l'equació 2", (await capcalera(pg)) === 'Equació 2', await capcalera(pg));
         await respon(pg, await solucioNivell1(pg));
+        ok("l'equació 3, encara del nivell 1", (await capcalera(pg)) === 'Equació 3', await capcalera(pg));
+        await respon(pg, await solucioNivell1(pg));
         ok(
-            "nivell 1 superat: l'equació 3 és del nivell 2 (dos passos)",
-            (await capcalera(pg)) === 'Equació 3' && (await pg.getAttribute('#mira-com', 'href')).endsWith('nivell=1')
+            "nivell 1 superat: l'equació 4 és del nivell 2 (dos passos)",
+            (await capcalera(pg)) === 'Equació 4' && (await pg.getAttribute('#mira-com', 'href')).endsWith('nivell=1')
         );
         await responSol(pg, 9999); // malament (maxintents=1: fallada)
         await pg.waitForSelector('#btn-maryam', { timeout: 8000 });
         ok(
-            "la primera del nivell 2 malament: s'acaba després de 3 equacions, amb «Torna a la Maryam»",
+            "la primera del nivell 2 malament: s'acaba després de 4 equacions, amb «Torna a la Maryam»",
             await pg.isVisible('#btn-maryam')
         );
         ok(
@@ -132,15 +134,18 @@ const capcalera = pg => pg.innerText('#lvl-display');
         ok('els intents, sense vermell', !(await pg.$eval('#attempts-display', e => e.classList.contains('danger'))));
         const d = await pg.evaluate(() => import('/js/guia.js').then(m => m.dadesRetorn()));
         ok(
-            'porta 3 preguntes, amb els nivells 1, 1, 2',
-            JSON.stringify(d.preguntes.map(p => p.nivell)) === '[1,1,2]',
+            'porta 4 preguntes, amb els nivells 1, 1, 1, 2',
+            JSON.stringify(d.preguntes.map(p => p.nivell)) === '[1,1,1,2]',
             JSON.stringify(d.preguntes.map(p => p.nivell))
         );
-        ok("les dues primeres bé, l'última no", JSON.stringify(d.preguntes.map(p => p.encert)) === '[true,true,false]');
+        ok(
+            "les tres primeres bé, l'última no",
+            JSON.stringify(d.preguntes.map(p => p.encert)) === '[true,true,true,false]'
+        );
         await pg.close();
 
         suite("4. Com l'obre la Maryam (versió 52 de la guia): maxintents=2");
-        const MARYAM = '/equacions.html?prova=nivell&totaloperations=10&maxintents=2&totalsessions=1&guia=NIVELL02';
+        const MARYAM = '/equacions.html?prova=nivell&totaloperations=15&maxintents=2&totalsessions=1&guia=NIVELL02';
         pg = await obre(ctx, MARYAM, errors);
         let x = await solucioNivell1(pg);
         await pg.fill('#value-input', '9999');
