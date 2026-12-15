@@ -96,6 +96,7 @@ const TESTS = [
         'tests/navegador/prova-complexos-polar.js',
     ],
     ['Logaritmes al navegador (si hi ha Playwright)', 'tests/navegador/prova-logaritmes.js'],
+    ['La tria de la prova dels logaritmes (milers d’equacions)', 'tests/logaritmes-tria.test.js'],
     ['Equacions dels logaritmes al navegador (si hi ha Playwright)', 'tests/navegador/prova-logaritmes-equacions.js'],
     [
         'Inequacions de 2n grau i racionals al navegador (si hi ha Playwright)',

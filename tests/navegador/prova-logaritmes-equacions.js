@@ -6,7 +6,8 @@
  *      amb Playwright), al Chromebook tàctil de 1366×768: una sessió de cada nivell, de
  *      cap a cap. La prova llegeix l'equació i les opcions de la pantalla (el TeX de
  *      KaTeX), en busca les solucions amb el model independent (tests/equacions-model.js)
- *      i respon: l'opció les solucions de la qual contenen les de l'equació, les
+ *      i respon: l'opció bona segons tests/logaritmes-tria.js (provada sense navegador amb milers d'equacions
+ *      a tests/logaritmes-tria.test.js), les
  *      solucions de segon grau, la x i les comprovacions (substituint). 10 punts a cada
  *      exercici, el subtítol de les equacions i cap error a la consola. Sense codi.
  * - Si Playwright no hi és (p. ex. a GitHub), la prova s'omet i no falla.
@@ -17,7 +18,8 @@
 const path = require('path');
 const { spawn } = require('child_process');
 const { ROOT, suite, ok, finish } = require('../harness');
-const { compila, equacio, solucions, expressioEQ, llistaX } = require('../equacions-model');
+const { solucions, expressioEQ } = require('../equacions-model');
+const { triaBones } = require('../logaritmes-tria');
 
 let chromium;
 try {
@@ -52,8 +54,6 @@ function fraccio(x) {
     throw new Error(`no és una fracció senzilla: ${x}`);
 }
 
-const mateix = (a, b, tol = 1e-6) => a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) <= tol);
-const conte = (gran, petit) => petit.every(x => gran.some(y => Math.abs(x - y) < 1e-6));
 
 (async () => {
     const servidor = await engegaServidor();
@@ -77,8 +77,6 @@ const conte = (gran, petit) => petit.every(x => gran.some(y => Math.abs(x - y) <
                 const tex = await pagina.$eval('.jp-original annotation', a => a.textContent);
                 const eq = expressioEQ(tex);
                 const reals = solucions(eq, { lo: -20, hi: 120 });
-                const { esq, dre } = equacio(eq);
-                const log = /\\log|\\ln/.test(eq);
                 for (let guarda = 0; guarda < 8; guarda++) {
                     if (await pagina.$('.franja-final')) break;
                     const opcions = await pagina.$$('#jp-opcions .jp-opcio:not([disabled])');
@@ -87,44 +85,7 @@ const conte = (gran, petit) => petit.every(x => gran.some(y => Math.abs(x - y) <
                         const textos = [];
                         for (const o of opcions)
                             textos.push((await o.getAttribute('aria-label')) || (await o.textContent()).trim());
-                        let bones = [];
-                        if (textos.some(t => /^Sí, és solució/.test(t))) {
-                            // Comprovar: substituir x a l'equació inicial
-                            const x = compila(enunciat[0].split('=')[1])({});
-                            const e = esq(x);
-                            const d = dre(x);
-                            let motiu = /^Sí/;
-                            if (!(Number.isFinite(e) && Number.isFinite(d) && Math.abs(e - d) < 1e-9))
-                                motiu = log
-                                    ? Number.isFinite(e)
-                                        ? /no són iguals/
-                                        : /logaritme/
-                                    : Number.isFinite(e)
-                                      ? /segon membre/
-                                      : /radicand/;
-                            bones = textos.filter(t => motiu.test(t));
-                        } else if (textos.every(t => /^(x = -?[\d/]+( i x = -?[\d/]+)*|No té cap solució)$/.test(t))) {
-                            bones = textos.filter(t => mateix(llistaX(t), reals));
-                        } else {
-                            // Una transformació: la que té (com a mínim) les solucions de l'equació
-                            const base = /t = (\d+)\^\{x\}/.exec(enunciat.join(' '));
-                            for (const t of textos) {
-                                let s;
-                                try {
-                                    s = /t/.test(t.replace(/\\[a-z]+/g, ''))
-                                        ? solucions(t, { lletra: 't', lo: -40, hi: 40 })
-                                              .filter(v => v > 0)
-                                              .map(v => Math.log(v) / Math.log(Number(base[1])))
-                                        : solucions(t, { lo: -20, hi: 120 });
-                                } catch {
-                                    continue;
-                                }
-                                if (conte(s, reals) && s.length) bones.push(t);
-                            }
-                            // Si n'hi ha més d'una, la que no en té de sobres
-                            if (bones.length > 1)
-                                bones = bones.filter(t => mateix(solucions(t, { lo: -20, hi: 120 }), reals));
-                        }
+                        const bones = triaBones({ textos, enunciat, eq });
                         if (bones.length !== 1) {
                             malament.push(`${bones.length} opcions bones (${textos.join(' | ')}): ${tex}`);
                             break;
