@@ -420,3 +420,22 @@ de `game-core.js`. Proves: `tests/prova-nivell.test.js` i `tests/navegador/prova
 Els capítols de la Maryam separen els nivells 1 i 2 de l'escala amb `equacions.html?nivell=1&formes=un-pas` (només
 `ax = b` i `b = ax`) i `&formes=dos-passos` (`ax + b = c` i `c = ax + b`, amb una de cada quatre d'un pas, de repàs).
 Només en mode guia: sense `guia`, `formes` no fa res. Codi: `formes` de `MathEngine.generateEquation`.
+
+### Equacions amb la Maryam: el nivell de cada equació i el pas que falla
+
+Des de la versió 65 de la guia (revisió de pedagogia, decisions A1, A2 i B1 del David). Només amb `guia`; sense,
+res no canvia (ni equacions, ni missatges, ni sorteig).
+
+- **El nivell de cada equació (A2):** a les tandes (fora de la prova), cada pregunta porta a la Maryam el nivell de
+  l'escala que té la seva forma (`MathEngine.nivellEscala`: 5 amb denominador, 4 amb parèntesis, 3 amb la x als dos
+  costats o més d'una x, 2 dos passos, 1 un pas). Una tanda barreja nivells: cada equació porta el seu.
+- **El pas que falla (A1):** cada resposta equivocada a un pas afegeix a les etiquetes d'error el tipus de pas
+  (`PAS_DENOMINADOR`, `PAS_PARENTESI`, `PAS_REDUIR`, `PAS_TRANSPOSAR`, `PAS_AILLAR`) i, en treure denominadors, quina
+  de les errades conegudes és (`DEN_UN_TERME`, `DEN_SUMA`, `DEN_DIVIDEIX`, `DEN_SIGNE`: els mateixos valors que els
+  missatges que ja surten). Codi: `MathEngine.etiquetesError`. La Maryam no en treu cap decisió: les llegeix el seu
+  analitzador («On s'equivoca»).
+- **La quota del nivell (B1):** la 1a, la 3a i la 5a equació de cada tanda són sempre del nivell de la tanda (amb
+  `formes=dos-passos`, sense cap d'un pas); les altres segueixen la barreja de sempre. Una tanda de 5 de nivell 4 en
+  porta, doncs, com a mínim 3 amb parèntesis. Codi: `pur` a `generateEquation` (`equacions.js`, per la posició de la
+  pregunta: una sessió amb llavor dona sempre les mateixes equacions).
+- **Proves:** `tests/equacions.test.js`, grup 3.

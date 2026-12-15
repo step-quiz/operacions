@@ -74,8 +74,9 @@ export const MathEngine = (() => {
             return genDenominador();
         }
         if (nivell === 1 && formes === 'un-pas') return genN1(false, leftToRight ? ['A'] : ['A', 'B']);
+        // pur (el mode guia, una de cada dues equacions de la tanda): només les de dos passos, sense la d'un pas de repàs
         if (nivell === 1 && formes === 'dos-passos')
-            return Math.random() < 0.25
+            return !pur && Math.random() < 0.25
                 ? genN1(false, leftToRight ? ['A'] : ['A', 'B'])
                 : genN1(false, leftToRight ? ['C'] : ['C', 'D']);
         if (nivell === 1) return genN1(leftToRight);
@@ -746,5 +747,56 @@ export const MathEngine = (() => {
         return result;
     }
 
-    return { xT, nT, pT, fT, generateEquation, determineSteps };
+    /**
+     * El nivell de l'escala de la Maryam d'una equació generada (el mode guia: va amb cada pregunta, perquè una tanda
+     * barreja equacions de nivells d'abans): 5 amb un denominador, 4 amb parèntesis, 3 amb la x als dos costats o en
+     * més d'un terme, 2 amb un nombre al costat de la x (ax + b = c), 1 la resta (ax = b). Pur: no sorteja res.
+     */
+    function nivellEscala(eq) {
+        const tots = [...(eq.dispLeft || []), ...(eq.dispRight || [])];
+        if (tots.some(t => t.k === 'f')) return 5;
+        if (tots.some(t => t.k === 'p')) return 4;
+        const xs = c => (c || []).filter(t => t.k === 'x').length;
+        const xL = xs(eq.dispLeft);
+        const xR = xs(eq.dispRight);
+        if ((xL && xR) || xL > 1 || xR > 1) return 3;
+        const costatX = xL ? eq.dispLeft : eq.dispRight;
+        return (costatX || []).some(t => t.k === 'n') ? 2 : 1;
+    }
+
+    /** L'etiqueta de cada tipus de pas (el mode guia: quin pas falla). */
+    const PAS = {
+        clear_den: 'PAS_DENOMINADOR',
+        distribute_left: 'PAS_PARENTESI',
+        distribute_right: 'PAS_PARENTESI',
+        simplify_left_x: 'PAS_REDUIR',
+        simplify_left_n: 'PAS_REDUIR',
+        simplify_right_x: 'PAS_REDUIR',
+        simplify_right_n: 'PAS_REDUIR',
+        group_x: 'PAS_TRANSPOSAR',
+        group_num: 'PAS_TRANSPOSAR',
+        solve: 'PAS_AILLAR',
+    };
+
+    /**
+     * Les etiquetes d'una resposta equivocada a un pas (el mode guia; la Maryam les guarda tal com arriben): el tipus
+     * de pas i, a treure denominadors, quin dels errors coneguts és (els mateixos valors, i en el mateix ordre, que els
+     * missatges de clear_den). Pur.
+     */
+    function etiquetesError(step, valor) {
+        const t = [];
+        if (!step || valor === step.answer) return t;
+        if (PAS[step.type]) t.push(PAS[step.type]);
+        if (step.type === 'clear_den' && step.denominador) {
+            const d = step.denominador;
+            const v = step.answer / d;
+            if (valor === v) t.push('DEN_UN_TERME');
+            else if (valor === v + d) t.push('DEN_SUMA');
+            else if (v % d === 0 && valor === v / d) t.push('DEN_DIVIDEIX');
+            else if (v !== 0 && valor === -v * d) t.push('DEN_SIGNE');
+        }
+        return t;
+    }
+
+    return { xT, nT, pT, fT, generateEquation, determineSteps, nivellEscala, etiquetesError };
 })();

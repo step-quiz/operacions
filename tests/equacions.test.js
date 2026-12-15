@@ -412,4 +412,79 @@ suite('2. Resolució pas a pas (resolucio.html): el guió de cada equació');
     );
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+suite('3. Mode guia: el nivell de cada equació, la quota del nivell i el pas que falla');
+{
+    const w = loadModule(['js/utils.js', 'js/equacions/math-engine.js'], { seed: 4242 });
+    const { MathEngine } = w;
+    // l'activitat (nivell, formes) → el nivell de l'escala de la Maryam de les equacions «pures» d'aquell nivell
+    const casos = [
+        [1, 'un-pas', 1],
+        [1, 'dos-passos', 2],
+        [2, null, 3],
+        [3, null, 4],
+        [4, null, 5],
+    ];
+    for (const [nivell, formes, escala] of casos) {
+        let mal = 0;
+        for (let i = 0; i < 400; i++) {
+            const e = MathEngine.generateEquation(i, { nivell, formes, pur: true, totalOperations: 5 });
+            if (MathEngine.nivellEscala(e) !== escala) mal++;
+        }
+        eq(`nivell ${nivell}${formes ? ' ' + formes : ''} pur: 400 equacions del nivell ${escala} de l'escala`, mal, 0);
+    }
+    // la barreja (sense pur) té nivells d'abans, i tots són entre l'1 i el de la tanda
+    {
+        const vistos = new Set();
+        let fora = 0;
+        for (let i = 0; i < 600; i++) {
+            const n = MathEngine.nivellEscala(MathEngine.generateEquation(i, { nivell: 3, totalOperations: 5 }));
+            vistos.add(n);
+            if (n < 1 || n > 4) fora++;
+        }
+        ok('nivell 3 amb barreja: hi surten nivells 1–4 de l\'escala i cap altre', fora === 0 && vistos.size >= 3);
+    }
+    // la quota: amb pur a la 1a, 3a i 5a, una tanda de 5 del nivell 3 porta com a mínim 3 equacions amb parèntesis
+    {
+        let pitjor = 5;
+        for (let t = 0; t < 300; t++) {
+            let n = 0;
+            for (let i = 0; i < 5; i++)
+                if (MathEngine.nivellEscala(MathEngine.generateEquation(i, { nivell: 3, pur: i % 2 === 0, totalOperations: 5 })) === 4) n++;
+            pitjor = Math.min(pitjor, n);
+        }
+        ok(`la quota: 300 tandes de 5 del nivell 3, com a mínim 3 amb parèntesis (la pitjor: ${pitjor})`, pitjor >= 3);
+    }
+    // el pas que falla: una resposta bona no porta etiqueta; una d'equivocada, la del seu tipus de pas
+    {
+        const tipus = new Set();
+        const mal = [];
+        for (const nivell of [1, 2, 3, 4, 5])
+            for (let i = 0; i < 60; i++) {
+                const e = MathEngine.generateEquation(i, { nivell, totalOperations: 10 });
+                for (const st of MathEngine.determineSteps(e)) {
+                    if (MathEngine.etiquetesError(st, st.answer).length) mal.push(`${st.type}: la bona porta etiqueta`);
+                    const t = MathEngine.etiquetesError(st, st.answer + 1000);
+                    if (!/^PAS_[A-Z]+$/.test(t[0] || '')) mal.push(`${st.type}: sense etiqueta de pas`);
+                    tipus.add(t[0]);
+                    // els errors coneguts dels denominadors: cada missatge, la seva etiqueta
+                    if (st.type === 'clear_den')
+                        for (const [valor, missatge] of st.errors || []) {
+                            const d = MathEngine.etiquetesError(st, valor)[1];
+                            const esperada = /també aquest/.test(missatge)
+                                ? 'DEN_UN_TERME'
+                                : /No sumis/.test(missatge)
+                                  ? 'DEN_SUMA'
+                                  : /No divideixis/.test(missatge)
+                                    ? 'DEN_DIVIDEIX'
+                                    : 'DEN_SIGNE';
+                            if (d !== esperada) mal.push(`clear_den ${valor}: ${d} en lloc de ${esperada}`);
+                        }
+                }
+            }
+        ok('cada pas: cap etiqueta si és bona; la del tipus de pas si no ho és', !mal.length, mal.slice(0, 5).join('\n      → '));
+        eq('els cinc tipus de pas', [...tipus].sort().join(' '), 'PAS_AILLAR PAS_DENOMINADOR PAS_PARENTESI PAS_REDUIR PAS_TRANSPOSAR');
+    }
+}
+
 finish('TESTS D’EQUACIONS');

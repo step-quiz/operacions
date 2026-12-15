@@ -152,6 +152,10 @@ function generateEquation(opIndex) {
         totalOperations: TOTAL_OPERATIONS,
         prova: PROVA,
         formes: FORMES,
+        // El mode guia (les tandes de la Maryam): la 1a, la 3a i la 5a equació són sempre del nivell, i les altres
+        // segueixen la barreja de l'activitat. Així una tanda de 5 en porta com a mínim 3 del nivell (i una de 3, 2):
+        // sense això, al nivell 3 (parèntesis, el 40 %) una tanda de cada tres en portava una o cap.
+        pur: MODE_GUIA && !PROVA && opIndex % 2 === 0,
     });
 }
 
@@ -188,7 +192,7 @@ function buildLevel() {
     if (PROVA) {
         ajudaAra = false;
         marcaPregunta({ nivell: Prova.nivellDe(state.currentOperation) }); // va amb la pregunta a la Maryam
-    }
+    } else if (MODE_GUIA) marcaPregunta({ nivell: MathEngine.nivellEscala(equation) }); // el nivell de l'escala de la Maryam
     steps = determineSteps(equation);
     currentStepIndex = 0;
 
@@ -396,6 +400,8 @@ function checkValue() {
         // passar un terme o en dividir) són del mode guia: només llavors es veuen, i l'etiqueta va a la Maryam.
         const diagnosi = (step.errors || []).find(([v]) => v === userAnswer);
         if (diagnosi && diagnosi[2]) anotaError(diagnosi[2]);
+        // el pas que falla (i, als denominadors, quin error): només en mode guia, per a l'analitzador de la Maryam
+        for (const t of MathEngine.etiquetesError(step, userAnswer)) anotaError(t);
         const mostra = diagnosi && (!diagnosi[2] || MODE_GUIA);
         if (els.diagnosi) els.diagnosi.textContent = mostra ? diagnosi[1] : '';
         els.btnSubmitVal.classList.add('error-shake');
