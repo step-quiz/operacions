@@ -7,7 +7,8 @@
  *      (js/sistemes-equacions/resolucio.js, decisió 41) els pugui fer servir. L'activitat no canvia.
  * ARQUITECTURA: cap DOM; l'atzar, a través de utils.js (les sessions fixes el poden sembrar).
  *   genRepte1(opIdx)  substitució: una lletra amb coeficient ±1 (isoEq, isoVar, isoCoef)
- *   genRepte2(opIdx)  reducció: 'direct' (coeficients oposats) o 'multiply' (una equació per factor)
+ *   genRepte2(opIdx, opcions?)  reducció: 'direct' (coeficients oposats) o 'multiply' (una equació per factor);
+ *                     opcions.tipus el fixa
  *   genRepte3(opIdx)  igualació: la mateixa lletra amb coeficient ±1 a les dues equacions
  *   Cada sistema: a1x + b1y = c1, a2x + b2y = c2, compatible determinat, solució entera (x0, y0).
  * DEPENDÈNCIES: utils.js.
@@ -78,11 +79,15 @@ export function genRepte1(opIdx) {
 }
 
 // ── Repte 2: Reducció ───────────────────────────────────
-export function genRepte2(opIdx) {
+// opcions.tipus ('direct' | 'multiply') fixa el tipus: la Maryam vol només sistemes on cal multiplicar una equació
+// (?tipus=multiplica en mode guia, i la prova de nivell). Sense opcions, el de sempre (el 1r directe, després 1 de 3
+// multiplicant) i la mateixa seqüència d'atzar.
+export function genRepte2(opIdx, opcions) {
+    var fixat = opcions && (opcions.tipus === 'direct' || opcions.tipus === 'multiply') ? opcions.tipus : null;
     var x0 = randIntNonZero(-5, 5);
     var y0 = randIntNonZero(-5, 5);
     var elimVar = pick(['x', 'y']);
-    var tipus = opIdx === 0 ? 'direct' : pick(['direct', 'direct', 'multiply']);
+    var tipus = fixat || (opIdx === 0 ? 'direct' : pick(['direct', 'direct', 'multiply']));
 
     var a1,
         b1,
@@ -138,7 +143,7 @@ export function genRepte2(opIdx) {
     }
 
     var det = a1 * b2 - a2 * b1;
-    if (det === 0) return genRepte2(opIdx);
+    if (det === 0) return genRepte2(opIdx, opcions);
 
     return {
         type: 'reduc',

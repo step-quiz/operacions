@@ -28,9 +28,12 @@ import {
     startGame,
     validateConfig,
     acabaPregunta,
+    fixaResumFinal,
 } from '../game-core.js';
+import { MODE_GUIA, TESTIMONI, dadesRetorn, marcaPregunta } from '../guia.js';
 import { posaBotoGrafica } from './grafica.js'; // botó «Mira-ho a la gràfica» en acabar cada sistema
 import { genRepte1, genRepte2, genRepte3 } from './math-engine.js';
+import * as Prova from './prova-nivell.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
 // window només les que es criden des de fora: game-core.js (buildLevel, checkCurrentCell) i els onclick de l'HTML.
@@ -76,6 +79,20 @@ let currentSteps = [];
 let currentStepIdx = 0;
 let selectedOption = null;
 let stepPoints = 10; // punts del problema actual (màx 10, −2 per error, mínim 0)
+
+// ?prova=nivell: la prova de nivell, el capítol 0 de la temporada «Sistemes d'equacions» de la Maryam
+// (prova-nivell.js): substitució i després reducció multiplicant, s'atura al primer sistema que no surt bé. Oberta per
+// la Maryam: ni punts ni «Sessió 1 de 1», sense «Mira com es resol» ni «Mira-ho a la gràfica», i a l'últim sistema
+// «Torna a la Maryam» en una franja neutra (game-core.js, acabaPregunta), com la prova d'equacions.
+const PROVA = urlParams.get('prova') === 'nivell';
+const PROVA_MARYAM = PROVA && MODE_GUIA && !!TESTIMONI;
+if (PROVA_MARYAM) document.body.classList.add('prova-maryam');
+const provaLocal = []; // sense mode guia, les preguntes de la prova: { encert, intents, ajuda }
+// Les preguntes ja acabades de la prova: en mode guia, les de la Maryam (també les d'abans de reprendre)
+const fetesProva = () => (MODE_GUIA ? dadesRetorn().preguntes : provaLocal);
+// ?metode=reduccio&tipus=multiplica, només en mode guia (com formes= a equacions.html): el nivell «reducció» de la
+// Maryam fa només sistemes on cal multiplicar una equació (decisió E3 del David). Sense guia=, no fa res.
+const NOMES_MULTIPLICA = MODE_GUIA && (urlParams.get('tipus') || '').toLowerCase() === 'multiplica';
 
 // ══════════════════════════════════════════════════════════
 // HELPERS KATEX I MATEMÀTICS
@@ -1472,7 +1489,9 @@ function finalizeProblem(forcedPoints) {
     // Aquí no es gasten intents: cada error treu 2 punts del problema (stepPoints), i
     // d'aquí surten els errors per al codi (1 = sense errors, 2 = un error, 3 = més)
     var errors = (10 - stepPoints) / 2;
-    recordResult(forcedPoints === 0 ? 4 : Math.min(errors + 1, 3));
+    var codi = forcedPoints === 0 ? 4 : Math.min(errors + 1, 3);
+    recordResult(codi);
+    if (PROVA && !MODE_GUIA) provaLocal.push({ encert: codi <= 3, intents: codi, ajuda: false });
     state.isTransitioning = true;
     hideCustomKeyboard();
     els.currentStep.classList.remove('active');
@@ -1480,10 +1499,24 @@ function finalizeProblem(forcedPoints) {
 
     var pts = forcedPoints !== null ? forcedPoints : stepPoints;
     if (pts === 0) showCorrectAnswer(currentProblem);
-    posaBotoGrafica(currentProblem, els.expressionBox); // les dues rectes i el punt de tall
+    if (!PROVA) posaBotoGrafica(currentProblem, els.expressionBox); // les dues rectes i el punt de tall
 
-    acabaPregunta(pts, { encert: forcedPoints !== 0 });
+    // A la prova de nivell, la sessió s'acaba al primer sistema que no surt bé
+    acabaPregunta(pts, {
+        encert: forcedPoints !== 0,
+        darrera: PROVA && !Prova.continua(fetesProva()),
+        ambPunts: !PROVA_MARYAM,
+    });
 }
+
+// La prova de nivell no posa nota: diu que ja està (i, amb la Maryam, que hi torni)
+if (PROVA)
+    fixaResumFinal(
+        () =>
+            `<p class="prova-feta" style="font-size:1.1em;line-height:1.5;max-width:28em;">Ja has acabat la prova de nivell. ${
+                MODE_GUIA ? 'Torna a la Maryam: amb això, ja sap per on començar.' : 'Gràcies!'
+            }</p>`
+    );
 
 function selectRepte(n) {
     selectedRepte = n;
@@ -1492,12 +1525,31 @@ function selectRepte(n) {
 
 function updateUI() {
     els.sessionDisplay.innerText = 'Sessió ' + (state.currentSession + 1) + ' de ' + TOTAL_SESSIONS;
-    els.lvlDisplay.innerText = 'Exercici ' + (state.currentOperation + 1) + ' de ' + TOTAL_OPERATIONS;
+    // la prova s'atura abans d'hora: no diu de quants
+    els.lvlDisplay.innerText = PROVA
+        ? 'Sistema ' + (state.currentOperation + 1)
+        : 'Exercici ' + (state.currentOperation + 1) + ' de ' + TOTAL_OPERATIONS;
     els.scoreDisplay.innerText = 'Punts: ' + state.sessionScore; // el total de la sessió
 }
 
 function buildLevel() {
     var p, key;
+    // La prova de nivell: el mètode de cada pregunta el diu l'escala (prova-nivell.js), i el seu nivell va amb la
+    // pregunta a la Maryam
+    if (PROVA) {
+        selectedRepte = Prova.repteDe(state.currentOperation).repte;
+        marcaPregunta({ nivell: Prova.nivellDe(state.currentOperation) });
+    }
+    function genera() {
+        var i = state.currentOperation;
+        if (PROVA) {
+            var r = Prova.repteDe(i);
+            return r.repte === 1 ? genRepte1(i) : genRepte2(i, { tipus: r.tipus });
+        }
+        if (selectedRepte === 1) return genRepte1(i);
+        if (selectedRepte === 2) return genRepte2(i, NOMES_MULTIPLICA ? { tipus: 'multiply' } : undefined);
+        return genRepte3(i);
+    }
 
     // Comprova si un problema és matemàticament vàlid per al mètode escollit,
     // independentment del tipus amb el qual va ser generat.
@@ -1531,12 +1583,7 @@ function buildLevel() {
     } else {
         var tries = 0;
         do {
-            p =
-                selectedRepte === 1
-                    ? genRepte1(state.currentOperation)
-                    : selectedRepte === 2
-                      ? genRepte2(state.currentOperation)
-                      : genRepte3(state.currentOperation);
+            p = genera();
             key = JSON.stringify({ t: p.type, x: p.x0, y: p.y0, a1: p.a1, b1: p.b1 });
             tries++;
         } while (usedProblems.has(key) && tries < 30);
@@ -1549,8 +1596,9 @@ function buildLevel() {
 
     renderSistema(p);
     // «Mira com es resol»: substitució → nivell 1; reducció directa → 2; multiplicant → 3; igualació, sense pissarra
+    // (la prova no el mostra: obrir-lo faria que el sistema no comptés com a ben fet)
     if (els.miraCom) {
-        const n = p.type === 'subst' ? 1 : p.type === 'reduc' ? (p.tipus === 'direct' ? 2 : 3) : 0;
+        const n = PROVA ? 0 : p.type === 'subst' ? 1 : p.type === 'reduc' ? (p.tipus === 'direct' ? 2 : 3) : 0;
         els.miraCom.hidden = !n;
         if (n) els.miraCom.href = `resolucio.html?activitat=sistemes-equacions&nivell=${n}`;
     }
@@ -1630,13 +1678,16 @@ injectSharedHTML();
 initCustomKeyboard({ allowNegative: true });
 registerScreens(['selection-screen', 'game-screen', 'session-end-screen', 'final-screen']);
 
-// Routing per paràmetre ?metode=substitucio|reduccio|igualacio
+// La prova de nivell (?prova=nivell) comença de seguida; el mètode de cada sistema el tria buildLevel
+// Routing per paràmetre ?metode=substitucio|reduccio|igualacio (amb ?tipus=multiplica en mode guia: NOMES_MULTIPLICA)
 var metodeParam = (urlParams.get('metode') || '')
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
 
-if (metodeParam === 'substitucio') {
+if (PROVA) {
+    selectRepte(Prova.repteDe(0).repte);
+} else if (metodeParam === 'substitucio') {
     selectRepte(1);
 } else if (metodeParam === 'reduccio') {
     selectRepte(2);

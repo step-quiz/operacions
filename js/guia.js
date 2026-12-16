@@ -8,6 +8,8 @@
  *        el temps i les etiquetes dels errors; i, per a tota l'activitat, el temps visible i les pauses.
  *      · Només amb un testimoni de debò (8 caràcters 0-9 A-Z), la pantalla final té «Torna a la Maryam», que porta
  *        aquesta mateixa pestanya a la Maryam amb el resultat. ?guia=1 dona els missatges sense el botó.
+ *      · Amb testimoni, la pàgina no mostra «Codi», «Mira com es resol» ni «Sessió 1 de 1» (body.amb-maryam,
+ *        css/shared.css): ho vol el David per a totes les activitats que obre la Maryam.
  *      · Sense guia=, aquest mòdul no fa res: ni escolta la pàgina ni canvia el codi de verificació.
  *      El contracte és el del repositori guia, ARCHITECTURE.md §7 (el resultat: §7.2; el rellotge: §7.3).
  * QUI EL CRIDA: game-core.js (recordResult → tancaPregunta; la pantalla final → botoTornada) i les activitats que
@@ -30,6 +32,12 @@ const preguntes = [];
 let previ = { visible: 0, pauses: [] };
 let actual = { errors: [], mostres: [], ajuda: false, t: inici };
 let marca = null; // el que l'activitat diu de la pregunta actual: { nivell } a la prova de nivell d'equacions
+
+// Una activitat oberta per la Maryam (amb testimoni): sense «Codi», «Mira com es resol» ni «Sessió 1 de 1»
+// (css/shared.css, .amb-maryam). Decisió del David (versió 56 de la guia per a les equacions; M1, 16/12/2026, per a
+// totes): «Ho voldré SEMPRE». La Maryam ja proposa ella «Mira com es resol» abans de cada nivell nou, i no li cal cap
+// codi: el resultat li arriba amb «Torna a la Maryam».
+if (TESTIMONI && typeof document !== 'undefined' && document.body) document.body.classList.add('amb-maryam');
 
 if (MODE_GUIA && typeof document !== 'undefined') {
     rellotge = creaRellotge(inici, document.visibilityState === 'visible');

@@ -150,8 +150,8 @@ suite('3. L’activitat crida el botó');
         /import \{ posaBotoGrafica \} from '\.\/grafica\.js';/.test(ctrl)
     );
     ok(
-        'en acabar un sistema (també amb els intents esgotats, després de la solució), el botó surt abans de la franja «Següent»',
-        /if \(pts === 0\) showCorrectAnswer\(currentProblem\);\s*posaBotoGrafica\(currentProblem, els\.expressionBox\);[^\n]*\n\s*acabaPregunta\(/.test(
+        'en acabar un sistema (també amb els intents esgotats, després de la solució), el botó surt abans de la franja «Següent» (no a la prova de nivell)',
+        /if \(pts === 0\) showCorrectAnswer\(currentProblem\);\s*if \(!PROVA\) posaBotoGrafica\(currentProblem, els\.expressionBox\);[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*acabaPregunta\(/.test(
             ctrl
         )
     );

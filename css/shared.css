@@ -616,3 +616,13 @@ input[type='number'] {
     text-align: center;
     margin-top: 18px;
 }
+
+/* ── Una activitat oberta per la Maryam (js/guia.js, body.amb-maryam) ─────────────────────────────────────────
+   Decisió del David (versió 56 de la guia per a les equacions; M1, 16/12/2026, per a totes, «Ho voldré SEMPRE»):
+   ni «Codi», ni «Mira com es resol» (el de cada activitat i el del joc de passos), ni «Sessió 1 de 1». */
+.amb-maryam #codi-icona,
+.amb-maryam #mira-com,
+.amb-maryam .jp-enllac,
+.amb-maryam #session-display {
+    display: none !important;
+}

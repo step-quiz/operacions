@@ -3,12 +3,15 @@
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: js/fraccions/fraccions.js
  * ROL: Joc «Operacions amb Fraccions» (fraccions.html). Abans era dins de l'HTML.
+ *      ?tipus=suma&nivell=1|2|3 o ?tipus=producte: comença sense el menú (l'arrencada, al final del fitxer).
+ *      ?prova=nivell&tipus=suma|producte: la prova de nivell d'un dels dos temes de fraccions de la Maryam
+ *      (prova-nivell.js).
  * DEPENDÈNCIES: Mòdul ES (<script type="module">). Importa game-core.js, utils.js, config.js
  *      i errors-fraccions.js.
  * ============================================================================
  */
 
-import { MAX_INTENTS, TOTAL_OPERATIONS, TOTAL_SESSIONS } from '../config.js';
+import { MAX_INTENTS, TOTAL_OPERATIONS, TOTAL_SESSIONS, urlParams } from '../config.js';
 import { randInt } from '../utils.js';
 import {
     state,
@@ -26,9 +29,12 @@ import {
     startGame,
     validateConfig,
     acabaPregunta,
+    fixaResumFinal,
     puntsDeLaPregunta,
 } from '../game-core.js';
+import { MODE_GUIA, TESTIMONI, dadesRetorn, marcaPregunta } from '../guia.js';
 import { diagnostica } from './errors-fraccions.js';
+import * as Prova from './prova-nivell.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
 // window només les que es criden des de fora: game-core.js (buildLevel…) i els onclick de l'HTML.
@@ -67,17 +73,32 @@ let finalResN = 0,
     finalResD = 0;
 let isPenalizing = false;
 
+// ?prova=nivell (amb ?tipus=suma o producte): la prova de nivell d'un dels dos temes de fraccions de la Maryam
+// (prova-nivell.js): s'atura a la primera operació que no surt bé. Oberta per la Maryam: ni punts ni «Sessió 1 de 1»,
+// sense «Mira com es resol», i a l'última operació «Torna a la Maryam» en una franja neutra (game-core.js,
+// acabaPregunta), com la prova d'equacions.
+const PROVA = urlParams.get('prova') === 'nivell';
+const TIPUS_PROVA = Prova.tipusDe((urlParams.get('tipus') || '').toLowerCase());
+const PROVA_MARYAM = PROVA && MODE_GUIA && !!TESTIMONI;
+if (PROVA_MARYAM) document.body.classList.add('prova-maryam');
+const provaLocal = []; // sense mode guia, les preguntes de la prova: { encert, intents, ajuda }
+// Les preguntes ja acabades de la prova: en mode guia, les de la Maryam (també les d'abans de reprendre)
+const fetesProva = () => (MODE_GUIA ? dadesRetorn().preguntes : provaLocal);
+
 // ---- MENÚ DE SELECCIÓ ----
-function selectMode(mode) {
+// `nivell` (1–3, la suma i la resta) ve de l'adreça (?tipus=suma&nivell=); des del menú, del desplegable.
+function selectMode(mode, nivell) {
     currentMode = mode;
     if (mode === 'addsub') {
-        currentLevelSelection = parseInt(document.getElementById('addsub-level').value);
+        currentLevelSelection = nivell || parseInt(document.getElementById('addsub-level').value);
         els.mainSubtitle.innerText = 'Suma o resta de fraccions pas a pas';
     } else {
         els.mainSubtitle.innerText = 'Producte o divisió de fraccions pas a pas';
     }
-    // «Mira com es resol»: el nivell de la resolució pas a pas (1–3, els de la suma i la resta; 4, producte o divisió)
-    if (els.miraCom) {
+    // «Mira com es resol»: el nivell de la resolució pas a pas (1–3, els de la suma i la resta; 4, producte o divisió);
+    // la prova no el mostra (obrir-lo faria que l'operació no comptés com a ben feta)
+    if (els.miraCom) els.miraCom.style.display = PROVA ? 'none' : '';
+    if (els.miraCom && !PROVA) {
         const nivell = mode === 'addsub' ? currentLevelSelection : 4;
         els.miraCom.href = `resolucio.html?activitat=fraccions&nivell=${nivell}`;
     }
@@ -233,7 +254,10 @@ function showStep(id) {
 // ---- UI ----
 function updateUI() {
     els.sessionDisplay.innerText = `Sessió ${state.currentSession + 1} de ${TOTAL_SESSIONS}`;
-    els.lvlDisplay.innerText = `Operació ${state.currentOperation + 1} de ${TOTAL_OPERATIONS}`;
+    // la prova s'atura abans d'hora: no diu de quantes
+    els.lvlDisplay.innerText = PROVA
+        ? `Operació ${state.currentOperation + 1}`
+        : `Operació ${state.currentOperation + 1} de ${TOTAL_OPERATIONS}`;
     els.scoreDisplay.innerText = `Punts: ${state.sessionScore}`;
     els.attemptsDisplay.innerText = `Intents: ${state.attemptsLeft}`;
     els.attemptsDisplay.className = 'attempts-counter';
@@ -246,6 +270,12 @@ function buildLevel() {
     state.isTransitioning = false;
     resetWarnings();
     mostraDiagnostic(null);
+    // La prova de nivell: el nivell de cada operació el diu l'escala (prova-nivell.js), i va amb la pregunta a la Maryam
+    if (PROVA) {
+        const nivell = Prova.nivellDe(TIPUS_PROVA, state.currentOperation);
+        if (currentMode === 'addsub') currentLevelSelection = nivell;
+        marcaPregunta({ nivell });
+    }
 
     generateProblem();
 
@@ -607,16 +637,31 @@ function finishSuccess() {
 }
 
 function triggerMiniVictory(isSuccess, points) {
-    recordResult(isSuccess ? Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3) : 4);
+    const codi = isSuccess ? Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3) : 4;
+    recordResult(codi);
+    if (PROVA && !MODE_GUIA) provaLocal.push({ encert: codi <= 3, intents: codi, ajuda: false });
     document.querySelectorAll('.step-container').forEach(s => s.classList.remove('active'));
+    // A la prova de nivell, la sessió s'acaba a la primera operació que no surt bé
+    const prova = PROVA ? { darrera: !Prova.continua(TIPUS_PROVA, fetesProva()), ambPunts: !PROVA_MARYAM } : {};
     if (isSuccess) {
-        acabaPregunta(points, { encert: true });
+        acabaPregunta(points, { encert: true, ...prova });
+    } else if (PROVA) {
+        acabaPregunta(0, prova); // la prova no corregeix: «Ja està, gràcies!», com la d'equacions
     } else {
         // Sense intents: la franja diu la solució (abans la deia la finestra)
         const solucio = finalResD === 1 ? `${finalResN}` : `${finalResN}/${finalResD}`;
         acabaPregunta(0, { titol: `Intents esgotats. Solució: ${solucio}` });
     }
 }
+
+// La prova de nivell no posa nota: diu que ja està (i, amb la Maryam, que hi torni)
+if (PROVA)
+    fixaResumFinal(
+        () =>
+            `<p class="prova-feta" style="font-size:1.1em;line-height:1.5;max-width:28em;">Ja has acabat la prova de nivell. ${
+                MODE_GUIA ? 'Torna a la Maryam: amb això, ja sap per on començar.' : 'Gràcies!'
+            }</p>`
+    );
 
 // ---- TECLAT FÍSIC ----
 document.querySelectorAll('.step-btn').forEach(btn => btn.addEventListener('click', checkValue));
@@ -680,14 +725,24 @@ function checkCurrentCell() {
     checkValue();
 }
 
-// ---- ARRENCADA: mostrem el menú (el joc s'inicia quan l'usuari tria mode) ----
+// ---- ARRENCADA: el menú (el joc s'inicia quan l'usuari tria mode), o el mode de l'adreça ----
 injectSharedHTML();
 validateConfig();
 initCustomKeyboard({ allowNegative: true });
 
 // [CANVI 2] Eliminat bloc redundant de detecció tàctil manual:
 // showCustomKeyboard ja gestiona inputmode/readonly i _kbDirectTapBound.
-showScreen('menu-screen');
+
+// ?tipus=suma&nivell=1|2|3 (1 mateix denominador, 2 un múltiple de l'altre, 3 qualssevol; sense nivell, el 3) i
+// ?tipus=producte: sense el menú, de seguida (la Maryam hi envia cada nivell del tema «Fraccions»). Sense ?tipus=, el
+// menú de sempre.
+const MODES_URL = { suma: 'addsub', producte: 'muldiv' };
+const modeUrl = MODES_URL[(urlParams.get('tipus') || '').toLowerCase()];
+const nivellUrl = [1, 2, 3].find(n => String(n) === urlParams.get('nivell')) || 3;
+// la prova de nivell també comença de seguida, amb el seu tipus (prova-nivell.js; el nivell, el de cada pregunta)
+if (PROVA) selectMode(TIPUS_PROVA === 'producte' ? 'muldiv' : 'addsub', Prova.nivellDe(TIPUS_PROVA, 0));
+else if (modeUrl) selectMode(modeUrl, modeUrl === 'addsub' ? nivellUrl : undefined);
+else showScreen('menu-screen');
 
 window.addEventListener('load', () => {
     const levelSelect = document.getElementById('addsub-level');

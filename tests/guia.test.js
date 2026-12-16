@@ -239,5 +239,38 @@ const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
         d2.preguntes.length === 1 && d2.visible >= 400 && d2.pauses[0] === 70 && d2.durada >= 600
     );
 
+    suite('Les activitats que obre la Maryam: sense «Codi», «Mira com es resol» ni «Sessió 1 de 1» (M1, 16/12/2026)');
+    {
+        const fs = require('fs');
+        const llig = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+        ok(
+            "js/guia.js marca la pàgina (body.amb-maryam) quan la Maryam l'obre amb un testimoni",
+            /if \(TESTIMONI && typeof document !== 'undefined' && document\.body\) document\.body\.classList\.add\('amb-maryam'\);/.test(
+                llig('js/guia.js')
+            )
+        );
+        const css = llig('css/shared.css');
+        ok(
+            'css/shared.css hi amaga «Codi», els dos «Mira com es resol» i la sessió',
+            ['#codi-icona', '#mira-com', '.jp-enllac', '#session-display'].every(x =>
+                new RegExp(`\\.amb-maryam ${x.replace('.', '\\.')}[,\\s]`).test(css)
+            ) && /display: none !important;/.test(css)
+        );
+        // every page Maryam opens (content/resources.json of guia) carries css/shared.css
+        const pagines = [
+            'equacions',
+            'enters',
+            'llenguatge-algebraic',
+            'expressions-algebraiques',
+            'fraccio-decimal-percentatge',
+            'percentatges',
+            'sistemes-equacions',
+            'fraccions',
+            'mcd-mcm',
+        ];
+        const sense = pagines.filter(p => !/href="css\/shared\.css"/.test(llig(`${p}.html`)));
+        ok('totes les pàgines que obre la Maryam enllacen css/shared.css', !sense.length, sense.join(', '));
+    }
+
     finish('Mode guia');
 })();

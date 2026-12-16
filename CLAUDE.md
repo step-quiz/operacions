@@ -37,6 +37,13 @@ repositori, si n'hi ha més avall, manen sobre aquestes quan diuen una altra cos
 - [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - [`PROJECTS-TECHNICAL-REFERENCE.md`](PROJECTS-TECHNICAL-REFERENCE.md)
 
+**Activitats que obre la Maryam (guia.step-quiz.net, `?guia=<testimoni>`)** — decisió permanent del David
+(16/12/2026, «Ho voldré SEMPRE»): cap activitat oberta per la Maryam no mostra «Codi», «Mira com es resol» ni
+«Sessió 1 de 1». Ho fa `js/guia.js` (`body.amb-maryam`) amb les regles de `css/shared.css`; una pàgina nova que obri
+la Maryam ha d'enllaçar `css/shared.css` i fer servir els ids `#codi-icona`, `#mira-com` (o `.jp-enllac`) i
+`#session-display` (`tests/guia.test.js`). Tot el que és només per a la Maryam va darrere de `?guia=`: sense, la pàgina
+fa el de sempre.
+
 Proves (des de l'arrel del repositori):
 
 ```

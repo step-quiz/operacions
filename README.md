@@ -272,6 +272,9 @@ Un alumne pot fer la mateixa prova més d'un cop i enviar cada codi pel formular
 | `tipus` | `desenvolupar`, `factoritzar` | primer desenvolupar i després factoritzar | Tipus d'exercici (identitats notables) |
 | `tipus` | `calcul`, `variacio`, `preu`, `part`, `invers`, `encadenats`, `decimal` | segons el nivell | Tipus de problema (percentatges): `preu`, la quantitat d'abans; `part`, quin percentatge representa; `invers`, tots dos barrejats; `decimal`, les centèsimes (només per a la Maryam) |
 | `tipus` | `llegir`, `dibuixar`, `dos-punts`, `classificar` | tots, un rere l'altre | Tipus de pregunta (la recta) |
+| `tipus` | `suma`, `producte` | el menú | Fraccions: comença sense el menú; amb `suma`, `nivell` 1, 2 o 3 (sense, el 3) |
+| `metode` | `substitucio`, `reduccio`, `igualacio` | el menú | Sistemes d'equacions: comença amb aquest mètode. Amb `guia`, `metode=reduccio&tipus=multiplica` només fa sistemes on cal multiplicar una equació |
+| `prova` | `nivell` | — | La prova de nivell de la Maryam (equacions, percentatges, sistemes d'equacions) |
 | `tipus` | `dibuixar`, `llegir` | primer dibuixar i després llegir | Sentit (la paràbola) |
 | `tipus` | `immediates`, `quasi` | totes (meitat i meitat) | Integrals: només immediates (∫xⁿ, ∫axⁿ, ∫e^{kx}) o només quasi-immediates (∫f′·fⁿ, ∫f′/f, ∫f′·e^f, ∫f′·cos f, ∫f′·sin f) |
 | `constant` | `exacta`, `ajust` | progressiu (1a meitat `exacta`, 2a `ajust`) | Integrals quasi-immediates: nivell 1, l'integrand porta f′ sencera (∫2x(x²+1)³dx); nivell 2, f′ llevat d'una constant (∫x·e^{x²}dx = ½e^{x²}) |
@@ -373,6 +376,10 @@ Quan la Maryam obre una activitat, l'adreça porta `&guia=<testimoni>` (8 caràc
   `https://step-quiz.github.io/operacions/`. Llavors «Torna a la Maryam» porta el resultat a la Maryam de GitHub
   (`https://step-quiz.github.io/guia/`); des de step-quiz.net, a guia.step-quiz.net. Cada activitat torna sempre a la
   Maryam del seu propi domini (`destiDe`, `origenDe` a `js/guia-pur.js`).
+- **Oberta per la Maryam (amb testimoni), cap activitat no mostra «Codi», «Mira com es resol» ni «Sessió 1 de 1»**
+  (`body.amb-maryam`, que posa `js/guia.js`; les regles són a `css/shared.css`). Decisió del David (16/12/2026):
+  ho vol sempre, a totes. Una pàgina nova que obri la Maryam ha d'enllaçar `css/shared.css` i fer servir aquests ids
+  (`#codi-icona`, `#mira-com` o `.jp-enllac`, `#session-display`); `tests/guia.test.js` ho comprova.
 - Amb `?guia=1` (sense testimoni) només surten els missatges d'error nous.
 - Sense `guia`, res no canvia.
 
@@ -416,6 +423,36 @@ de `game-core.js`. Proves: `tests/prova-nivell.test.js` i `tests/navegador/prova
 - **Un percentatge d'una xifra:** amb `guia`, la segona pregunta de cada tanda de càlcul o de variació de nivell 2
   porta un percentatge d'una xifra (decisió C3). Sense `guia`, l'atzar és el de sempre.
 - **Proves:** `tests/percentatges-guia.test.js`.
+
+### Sistemes d'equacions amb la Maryam
+
+- **La prova de nivell:** `sistemes-equacions.html?prova=nivell&totaloperations=4&totalsessions=1` (la Maryam hi
+  afegeix `&guia=<testimoni>`). Dos nivells, 2 sistemes per nivell (4 com a màxim): 1 substitució, 2 reducció
+  multiplicant una equació. Comença sense el menú i s'atura al primer sistema que no surt bé. Aquí un error no gasta
+  cap intent: «bé» vol dir amb un error com a molt (codi 1 o 2) i sense «Mira com es resol». Cada pregunta porta el seu
+  nivell a la Maryam (`marcaPregunta`). Oberta per la Maryam, no mostra punts ni la sessió; la prova no té «Mira com
+  es resol» ni «Mira-ho a la gràfica», i la pantalla final no posa nota. Codi: `js/sistemes-equacions/prova-nivell.js`
+  (pur) i `sistemes-equacions.js`.
+- **Només reducció multiplicant:** `sistemes-equacions.html?metode=reduccio&tipus=multiplica`, només en mode guia (com
+  `formes=`): tots els sistemes de reducció són dels que cal multiplicar una equació (`genRepte2(opIdx, { tipus:
+  'multiply' })`). Sense `guia`, `tipus` no fa res.
+- **Proves:** `tests/sistemes-guia.test.js`.
+
+### Fraccions amb la Maryam
+
+La Maryam en fa dos temes del tot independents (decisió del David): «Sumar i restar fraccions» i «Multiplicar i dividir
+fraccions».
+
+- **Cada nivell per l'adreça:** `fraccions.html?tipus=suma&nivell=1|2|3` (1 mateix denominador, 2 un denominador
+  múltiple de l'altre, 3 denominadors qualssevol; sense `nivell`, el 3) i `fraccions.html?tipus=producte` comencen de
+  seguida, sense el menú (públics, com `?metode=` dels sistemes). Sense `tipus`, el menú de sempre.
+- **Les dues proves de nivell:** `fraccions.html?prova=nivell&tipus=suma&totaloperations=9&maxintents=2&totalsessions=1`
+  (3 nivells, 3 operacions per nivell) i `…&tipus=producte&totaloperations=3…` (un nivell, 3 productes i divisions).
+  S'aturen a la primera operació que no surt bé (al 1r o al 2n intent, sense «Mira com es resol»), i cada pregunta porta
+  el seu nivell a la Maryam. Oberta per la Maryam, sense punts ni sessió, i una fallada no diu la solució: «Ja està,
+  gràcies!» i «Torna a la Maryam», com la prova d'equacions. Codi: `js/fraccions/prova-nivell.js` (pur) i
+  `fraccions.js`.
+- **Proves:** `tests/fraccions-guia.test.js`.
 
 Els capítols de la Maryam separen els nivells 1 i 2 de l'escala amb `equacions.html?nivell=1&formes=un-pas` (només
 `ax = b` i `b = ax`) i `&formes=dos-passos` (`ax + b = c` i `c = ax + b`, amb una de cada quatre d'un pas, de repàs).
