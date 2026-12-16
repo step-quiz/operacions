@@ -37,25 +37,26 @@ const BAD_TEXT = /\bundefined\b|\bNaN\b|\bInfinity\b|\[object Object\]|\bnull\b|
     const M3 = { encert: true, intents: 3, ajuda: false };
     const F = { encert: false, intents: 3, ajuda: false };
 
-    suite('1. La prova de nivell: un problema dels passos 2, 3, 5 i 6 (decisió B1)');
-    eq('4 problemes com a màxim', P.MAX_PREGUNTES, 4);
-    eq('pas de cada pregunta', JSON.stringify([0, 1, 2, 3].map(P.pasDe)), '[2,3,5,6]');
+    suite('1. La prova de nivell: dos problemes dels passos 2 i 3, un del 5 i un del 6 (decisions B1 i del 16/12/2026)');
+    eq('6 problemes com a màxim', P.MAX_PREGUNTES, 6);
+    eq('pas de cada pregunta', JSON.stringify([0, 1, 2, 3, 4, 5].map(P.pasDe)), '[2,2,3,3,5,6]');
     eq(
         'tipus de cada pregunta',
-        JSON.stringify([0, 1, 2, 3].map(P.tipusDe)),
-        '["calcul","variacio","inversPreu","encadenats"]'
+        JSON.stringify([0, 1, 2, 3, 4, 5].map(P.tipusDe)),
+        '["calcul","calcul","variacio","variacio","inversPreu","encadenats"]'
     );
-    eq('una pregunta de més és de l’últim pas', P.pasDe(7), 6);
+    eq('una pregunta de més és de l’últim pas', P.pasDe(9), 6);
     ok('comença', P.continua([]));
     ok('continua després d’una de bona (1r o 2n intent)', P.continua([B]) && P.continua([B, B2]));
     ok('s’atura a la primera fallada («Aquest no el sé» també ho és)', !P.continua([F]) && !P.continua([B, F]));
     ok('s’atura amb el 3r intent', !P.continua([B, M3]));
     ok('s’atura amb «Mira com es resol»', !P.continua([{ ...B, ajuda: true }]));
-    ok('s’atura després de 4', !P.continua([B, B, B, B]));
+    ok('s’atura després de 6', !P.continua([B, B, B, B, B, B]));
     eq('cap de bona → 0', P.assolit([F]), 0);
-    eq('la primera bona → pas 2', P.assolit([B, F]), 2);
-    eq('tres bones → pas 5', P.assolit([B, B2, B, F]), 5);
-    eq('les quatre → pas 6', P.assolit([B, B, B, B]), 6);
+    eq('una sola bona del pas 2 → 0', P.assolit([B, F]), 0);
+    eq('les dues del pas 2 → pas 2', P.assolit([B, B2, F]), 2);
+    eq('fins al pas 5 → 5', P.assolit([B, B2, B, B, B, F]), 5);
+    eq('les sis → pas 6', P.assolit([B, B, B, B, B, B]), 6);
     eq('el nivell dels problemes (C3)', P.NIVELL, 2);
     for (const t of P.TIPUS) ok(`${t} és un tipus de math-engine.js`, Object.values(w.TIPUS_PE).flat().includes(t));
 

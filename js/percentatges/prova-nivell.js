@@ -19,12 +19,17 @@
  */
 export const PASSOS = Object.freeze([2, 3, 5, 6]);
 export const TIPUS = Object.freeze(['calcul', 'variacio', 'inversPreu', 'encadenats']);
-export const MAX_PREGUNTES = PASSOS.length;
+/** Problemes de cada pas (el David, 16/12/2026): dos als passos 2 i 3, on es col·loca la majoria; un sol problema de
+ *  sort o de mala sort ja no col·loca l'alumne. La guia ho llegeix a content/temes.json, provaEscala.perPas. */
+export const PER_PAS = Object.freeze([2, 2, 1, 1]);
+/** El pas (índex de PASSOS) de cada pregunta, en ordre: 0, 0, 1, 1, 2, 3. */
+const ORDRE = Object.freeze(PER_PAS.flatMap((n, k) => Array.from({ length: n }, () => k)));
+export const MAX_PREGUNTES = ORDRE.length;
 /** El nivell de math-engine.js dels problemes de la prova (el de les tandes de la Maryam, decisió C3). */
 export const NIVELL = 2;
 
-const fita = i => Math.min(Math.max(0, i), MAX_PREGUNTES - 1);
-/** El pas de l'escala de la Maryam de la pregunta i (0, 1, 2, 3 → 2, 3, 5, 6). */
+const fita = i => ORDRE[Math.min(Math.max(0, i), MAX_PREGUNTES - 1)];
+/** El pas de l'escala de la Maryam de la pregunta i (0, 1, 2, 3, 4, 5 → 2, 2, 3, 3, 5, 6). */
 export const pasDe = i => PASSOS[fita(i)];
 /** El tipus de problema (math-engine.js) de la pregunta i. */
 export const tipusDe = i => TIPUS[fita(i)];
@@ -39,9 +44,13 @@ export function continua(preguntes) {
     return n === 0 || bona(preguntes[n - 1]);
 }
 
-/** El pas provat més alt superat (0: cap), si tots els d'abans també ho són. */
+/** El pas provat més alt superat (0: cap): tots els seus problemes ben fets, i els de tots els passos d'abans. */
 export function assolit(preguntes) {
     let n = 0;
-    for (let i = 0; i < MAX_PREGUNTES && bona(preguntes[i]); i++) n = PASSOS[i];
+    for (let k = 0, i = 0; k < PASSOS.length; i += PER_PAS[k], k++) {
+        const del = preguntes.slice(i, i + PER_PAS[k]);
+        if (del.length < PER_PAS[k] || !del.every(bona)) break;
+        n = PASSOS[k];
+    }
     return n;
 }
