@@ -41,8 +41,10 @@ repositori, si n'hi ha més avall, manen sobre aquestes quan diuen una altra cos
 (16/12/2026, «Ho voldré SEMPRE»): cap activitat oberta per la Maryam no mostra «Codi», «Mira com es resol» ni
 «Sessió 1 de 1». Ho fa `js/guia.js` (`body.amb-maryam`) amb les regles de `css/shared.css`; una pàgina nova que obri
 la Maryam ha d'enllaçar `css/shared.css` i fer servir els ids `#codi-icona`, `#mira-com` (o `.jp-enllac`) i
-`#session-display` (`tests/guia.test.js`). Tot el que és només per a la Maryam va darrere de `?guia=`: sense, la pàgina
-fa el de sempre.
+`#session-display` (`tests/guia.test.js`). I **sempre dos intents per pregunta** (decisió del David, «SEMPRE», per
+a qualsevol activitat d'ara o futura): amb `?guia=`, `js/config.js` fixa `MAX_INTENTS = INTENTS_GUIA = 2`, digui el que
+digui `?maxintents=` (`tests/intents-guia.test.js`); una activitat nova ha de llegir els intents de `MAX_INTENTS`. Tot el
+que és només per a la Maryam va darrere de `?guia=`: sense, la pàgina fa el de sempre.
 
 Proves (des de l'arrel del repositori):
 

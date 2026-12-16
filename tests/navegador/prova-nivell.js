@@ -118,7 +118,10 @@ const capcalera = pg => pg.innerText('#lvl-display');
             "nivell 1 superat: l'equació 4 és del nivell 2 (dos passos)",
             (await capcalera(pg)) === 'Equació 4' && (await pg.getAttribute('#mira-com', 'href')).endsWith('nivell=1')
         );
-        await responSol(pg, 9999); // malament (maxintents=1: fallada)
+        // malament dues vegades: amb ?guia= sempre hi ha dos intents (js/config.js INTENTS_GUIA), digui el que digui maxintents
+        await responSol(pg, 9999);
+        await pg.waitForTimeout(1300); // the wrong-answer pause (penalize, 1 s)
+        await responSol(pg, 9998);
         await pg.waitForSelector('#btn-maryam', { timeout: 8000 });
         ok(
             "la primera del nivell 2 malament: s'acaba després de 4 equacions, amb «Torna a la Maryam»",

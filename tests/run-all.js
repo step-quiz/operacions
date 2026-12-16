@@ -40,6 +40,7 @@ const TESTS = [
     ['La paràbola (paràboles, punts notables i errors)', 'tests/parabola.test.js'],
     ['Sistemes: «Mira-ho a la gràfica» (rectes i punt de tall)', 'tests/sistemes-grafica.test.js'],
     ['Sistemes amb la Maryam (prova de nivell, reducció multiplicant)', 'tests/sistemes-guia.test.js'],
+    ['Intents amb la Maryam (sempre 2)', 'tests/intents-guia.test.js'],
     ['Gràfics estadístics (gràfic comú, preguntes i errors)', 'tests/grafics-estadistics.test.js'],
     ['Gràfiques en context (gràfica comuna, històries i errors)', 'tests/grafiques-context.test.js'],
     ["Canvi d'unitats (escala, passos i errors)", 'tests/canvi-unitats.test.js'],

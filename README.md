@@ -260,7 +260,7 @@ Un alumne pot fer la mateixa prova més d'un cop i enviar cada codi pel formular
 |-----------|--------|-------------|------------|
 | `totalsessions` | 1-5 | Definit per cada joc | Nombre de sessions |
 | `totaloperations` | 1-10 | Definit per cada joc | Preguntes per sessió |
-| `maxintents` | 1-10 | Definit per cada joc | Intents per pregunta |
+| `maxintents` | 1-10 | Definit per cada joc | Intents per pregunta (amb `guia`, sempre 2) |
 | `maxenllocmitjana` | 0-1 | Definit per cada joc | 0=nota mitjana, 1=nota màxima |
 | `nivell` | 1-3 | 0 | Dificultat (jocs amb nivells) |
 | `fixed` | A, B, C | — | Sessió fixa: tots els alumnes reben els mateixos exercicis (sense codi) |

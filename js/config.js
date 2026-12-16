@@ -56,13 +56,13 @@ export const TOTAL_OPERATIONS = getIntParam(
     LIMITS.totaloperations.min,
     LIMITS.totaloperations.max
 );
-export const MAX_INTENTS = getIntParam(
-    urlParams,
-    'maxintents',
-    DEFAULT_MAX_INTENTS,
-    LIMITS.maxintents.min,
-    LIMITS.maxintents.max
-);
+// Una activitat oberta per la Maryam (?guia=) dona SEMPRE dos intents per pregunta, digui el que digui
+// l'adreça (?maxintents=): és la regla de «ben feta» de la Maryam (1r o 2n intent). Decisió del David, per a
+// totes les activitats d'ara i les que vinguin.
+export const INTENTS_GUIA = 2;
+export const MAX_INTENTS = urlParams.has('guia')
+    ? INTENTS_GUIA
+    : getIntParam(urlParams, 'maxintents', DEFAULT_MAX_INTENTS, LIMITS.maxintents.min, LIMITS.maxintents.max);
 export const MAX_ENLLOC_MITJANA = getIntParam(
     urlParams,
     'maxenllocmitjana',
