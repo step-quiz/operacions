@@ -13,7 +13,7 @@
  * ============================================================================
  */
 
-import { TOTAL_OPERATIONS, TOTAL_SESSIONS, urlParams } from '../config.js';
+import { TOTAL_OPERATIONS, TOTAL_SESSIONS, INTENTS_GUIA, urlParams } from '../config.js';
 import {
     state,
     hideCustomKeyboard,
@@ -79,6 +79,9 @@ let currentSteps = [];
 let currentStepIdx = 0;
 let selectedOption = null;
 let stepPoints = 10; // punts del problema actual (màx 10, −2 per error, mínim 0)
+// Amb la Maryam (?guia=), dos intents per cada pas (decisió del David): al segon error d'un mateix pas, el sistema
+// compta com a no fet i se'n veu la solució, com quan s'acaben els punts.
+let errorsPas = 0;
 
 // ?prova=nivell: la prova de nivell, el capítol 0 de la temporada «Sistemes d'equacions» de la Maryam
 // (prova-nivell.js): substitució i després reducció multiplicant, s'atura al primer sistema que no surt bé. Oberta per
@@ -1428,8 +1431,9 @@ function checkStep() {
         var hasSoftWarning = els.stepFeedback && els.stepFeedback.innerText !== '';
         if (!hasSoftWarning) {
             stepPoints = Math.max(0, stepPoints - 2);
+            errorsPas++;
 
-            if (stepPoints === 0) {
+            if (stepPoints === 0 || (MODE_GUIA && errorsPas >= INTENTS_GUIA)) {
                 // Intents esgotats: bloquejem interacció, mostrem solució i passem endavant
                 isPenalizing = true;
                 flashError();
@@ -1458,6 +1462,7 @@ function checkStep() {
 
     if (step.onCorrect) step.onCorrect();
     currentStepIdx++;
+    errorsPas = 0;
 
     if (currentStepIdx >= currentSteps.length) {
         finalizeProblem();
@@ -1593,6 +1598,7 @@ function buildLevel() {
     usedProblems.add(key);
     currentProblem = p;
     stepPoints = 10; // reinicia els punts per a aquest problema
+    errorsPas = 0;
 
     renderSistema(p);
     // «Mira com es resol»: substitució → nivell 1; reducció directa → 2; multiplicant → 3; igualació, sense pissarra

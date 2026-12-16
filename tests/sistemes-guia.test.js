@@ -120,6 +120,12 @@ function multiplicant(p) {
         );
         ok('la prova comença sense el menú', /if \(PROVA\) \{\s*selectRepte\(/.test(act));
         ok(
+            'amb la Maryam, dos intents per pas: al segon error del pas, el sistema no surt (i es reinicia a cada pas)',
+            /stepPoints === 0 \|\| \(MODE_GUIA && errorsPas >= INTENTS_GUIA\)/.test(act) &&
+                /currentStepIdx\+\+;\s*errorsPas = 0;/.test(act) &&
+                /stepPoints = 10;[^\n]*\n\s*errorsPas = 0;/.test(act)
+        );
+        ok(
             'la prova no mostra «Mira com es resol» ni «Mira-ho a la gràfica»',
             /const n = PROVA \? 0 :/.test(act) && /if \(!PROVA\) posaBotoGrafica\(/.test(act)
         );
