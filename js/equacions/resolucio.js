@@ -573,6 +573,53 @@ export const Resolucio = (() => {
         return null; // ajuntar els nombres d'un costat: no en té
     }
 
+    // ---- EL CÀLCUL SENSE FER (mode guia, la Maryam) ----
+    //
+    // Només a l'últim pas, una línia abans del resultat: x = 12/(−6) (aïllar la x) o x = −6 − 3 (passar el nombre
+    // a la dreta). Torna { linia, op (moviments des de la línia d'abans), text, acaba } o null (un altre pas).
+
+    function calculSenseFer(pas) {
+        if (pas.type !== 'solve' && pas.type !== 'group_num') return null;
+        const vL = visibles(pas.dispLeftBefore);
+        const dretaAbans = costatDe(visibles(pas.dispRightBefore), 'R');
+        const mou = Object.fromEntries(dretaAbans.map(p => [p.id, p.id]));
+        if (pas.type === 'solve') {
+            const { t, i } = vL[0];
+            const den = [];
+            if (t.c < 0) {
+                den.push(pc('Ds', '−'));
+                mou.Ds = `L${i}s`;
+            }
+            den.push(pc('Dc', Math.abs(t.c)));
+            mou.Dc = Math.abs(t.c) === 1 ? `L${i}x` : `L${i}c`;
+            if (mou.Dc === `L${i}x`) delete mou.Dc; // −x = 5: l'1 no hi era escrit
+            mou.L0x = `L${i}x`;
+            const fraccio = { id: 'F', fraccio: [dretaAbans, den] };
+            return {
+                linia: linia([pc('L0x', 'x', 'x')], [fraccio]),
+                op: { mou },
+                text: `\\dfrac{${tex(textDe(dretaAbans))}}{${tex(textDe(den))}}`,
+                acaba: { mou: { L0x: 'L0x' }, fusiona: { R0n: [...dretaAbans, ...den].map(p => p.id) } },
+            };
+        }
+        const eN = vL.find(e => e.t.k === 'n');
+        const eX = vL.find(e => e.t.k === 'x');
+        const esquerra = costatDe([eX], 'L');
+        const dreta = [...dretaAbans, pc('Rgs', eN.t.v > 0 ? '−' : '+', 'op'), pc('Rgn', Math.abs(eN.t.v))];
+        for (const p of esquerra) mou[p.id] = p.id;
+        mou.Rgn = `L${eN.i}n`;
+        if (eN !== vL[0] || eN.t.v < 0) mou.Rgs = `L${eN.i}s`;
+        return {
+            linia: linia(esquerra, dreta),
+            op: { mou },
+            text: tex(textDe(dreta)),
+            acaba: {
+                mou: { L0x: `L${eX.i}x` },
+                fusiona: { R0n: dreta.map(p => p.id) },
+            },
+        };
+    }
+
     // ---- LA PISSARRA ----
 
     /** Les peces d'una línia (la forma de sempre o una del detall). */
@@ -709,14 +756,15 @@ export const Resolucio = (() => {
 
     /** Les files de la pissarra d'una equació: totes les línies, amb tots els passos oberts (i la comprovació). */
     const files = (eq, etapes = etapesPissarra(eq)) =>
-        3 + etapes.reduce((n, p) => n + 1 + (detallPas(p) ? detallPas(p).subpassos.length : 0), 0);
+        4 + etapes.reduce((n, p) => n + 1 + (detallPas(p) ? detallPas(p).subpassos.length : 0), 0);
 
     /**
      * El guió d'una equació (math-engine.js): la primera línia i una línia per pas, cadascun amb la seva frase.
      * oberts: els passos (els seus id, '2', '3'…) que s'escriuen amb el detall; mentre es fan els subpassos,
-     * la línia del pas es veu en gris com a objectiu.
+     * la línia del pas es veu en gris com a objectiu. intermedi (mode guia): l'últim pas, abans del resultat,
+     * escriu el càlcul sense fer (calculSenseFer).
      */
-    function passos(eq, { oberts = new Set() } = {}) {
+    function passos(eq, { oberts = new Set(), intermedi = false } = {}) {
         const etapes = etapesPissarra(eq);
         const g = guio(files(eq, etapes));
         const H = historial(g, { prefix: 'E', pinta: pintaTex, oberts, objectiu: true });
@@ -729,6 +777,14 @@ export const Resolucio = (() => {
             const op = Object.assign(pas.type === 'clear_den' ? movimentsDenominador(pas, inicial) : moviments(pas), {
                 final,
             });
+            const calcul = intermedi && final ? calculSenseFer(pas) : null;
+            if (calcul) {
+                H.escriu(calcul.linia, frase(pas), calcul.op);
+                const fes = pas.type === 'solve' ? 'Fes la divisió' : 'Fes el càlcul';
+                const resultat = `${fes}: $${calcul.text} = ${tex(ambSigne(eq.xSol))}$.`;
+                H.escriu(linia, resultat + solucio, { ...calcul.acaba, final });
+                return;
+            }
             const det = detallPas(pas);
             if (det)
                 Object.assign(op, {

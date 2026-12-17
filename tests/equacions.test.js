@@ -365,10 +365,38 @@ suite('2. Resolució pas a pas (resolucio.html): el guió de cada equació');
     ok('les frases són en segona persona', !plurals.length, plurals.join('\n      → '));
     ok('l’últim pas té el resultat ressaltat (classe «final»)', !senseFinal.length, senseFinal.join(', '));
 
+    // Mode guia (la Maryam): abans del resultat, el càlcul sense fer (x = 12/(−6), x = −6 − 3)
+    const { comprovaGuio, comprovaDetall } = w;
+    const malCalcul = [];
+    let calculs = 0;
+    for (const nivell of Resolucio.NIVELLS)
+        for (let k = 0; k < 600; k++) {
+            const eqn = Resolucio.exercici(nivell);
+            const on = `nivell ${nivell}, equació ${k} (mode guia)`;
+            const sense = Resolucio.passos(eqn);
+            const amb = Resolucio.passos(eqn, { intermedi: true });
+            const nota = t => malCalcul.length < 5 && malCalcul.push(`${on}: ${t}`);
+            if (amb.length !== sense.length + 1) nota(`${amb.length} passos en lloc de ${sense.length + 1}`);
+            for (const e of comprovaGuio(amb, Resolucio.files(eqn), on, { text: true })) nota(e);
+            for (const p of amb)
+                for (const fila of p.files.filter(Boolean)) {
+                    const s = solucio(textPla(fila));
+                    if (s && (s.n !== BigInt(eqn.xSol) || s.d !== 1n))
+                        nota(`${textPla(fila)} no té solució x = ${eqn.xSol}`);
+                }
+            const penultima = textPla(amb[amb.length - 2].files.filter(Boolean).pop());
+            if (!/^\s*x\s*=/.test(penultima)) nota(`la línia del càlcul és ${penultima}`);
+            calculs++;
+        }
+    ok(
+        `mode guia (${calculs} equacions): l'últim pas escriu primer el càlcul sense fer`,
+        !malCalcul.length,
+        malCalcul.join('\n      → ')
+    );
+
     // Decisió 30 (B1): «Vull comprovar la solució». L'últim pas porta la marca (el botó); amb «comprova» oberta, dos
     // passos més: l'enunciat amb la solució substituïda (els dos costats valen el que diu l'enunciat a x = solució)
     // i els dos membres calculats (iguals). El guió sencer passa la revisió, i també amb tot el detall obert.
-    const { comprovaGuio, comprovaDetall } = w;
     const malComprova = [];
     let comprovades = 0;
     for (const nivell of Resolucio.NIVELLS)

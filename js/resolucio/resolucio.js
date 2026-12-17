@@ -759,7 +759,7 @@ async function inicia() {
         const exercici = ambLlavor(n, () =>
             activitat.opcions ? procediment.exercici(nivell, opcions) : procediment.exercici(nivell)
         );
-        reproductor.carrega(oberts => ambLlavor(n, () => procediment.passos(exercici, { oberts })));
+        reproductor.carrega(oberts => ambLlavor(n, () => procediment.passos(exercici, { oberts, intermedi: MODE_GUIA })));
         triaNivell.posa(nivell);
         if (triaGrup) triaGrup.posa(grupDe(nivell));
         if (botoSeguent) botoSeguent.hidden = posicio() >= nivells.length - 1;
