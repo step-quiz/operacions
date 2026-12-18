@@ -37,15 +37,15 @@ const BAD_TEXT = /\bundefined\b|\bNaN\b|\bInfinity\b|\[object Object\]|\bnull\b|
     const M3 = { encert: true, intents: 3, ajuda: false };
     const F = { encert: false, intents: 3, ajuda: false };
 
-    suite('1. La prova de nivell: dos problemes dels passos 1 i 2, un del 3 i un del 4 (l’ordre del David, 18/12/2026)');
+    suite('1. La prova de nivell: dos problemes dels passos 1 i 3, un del 4 i un del 6 (l’escala de 7 passos, revisió «Coherència», 18/12/2026)');
     eq('6 problemes com a màxim', P.MAX_PREGUNTES, 6);
-    eq('pas de cada pregunta', JSON.stringify([0, 1, 2, 3, 4, 5].map(P.pasDe)), '[1,1,2,2,3,4]');
+    eq('pas de cada pregunta', JSON.stringify([0, 1, 2, 3, 4, 5].map(P.pasDe)), '[1,1,3,3,4,6]');
     eq(
         'tipus de cada pregunta',
         JSON.stringify([0, 1, 2, 3, 4, 5].map(P.tipusDe)),
         '["calcul","calcul","variacio","variacio","variacio","encadenats"]'
     );
-    eq('una pregunta de més és de l’últim pas', P.pasDe(9), 4);
+    eq('una pregunta de més és de l’últim pas', P.pasDe(9), 6);
     eq('signe de cada pregunta', JSON.stringify([0, 1, 2, 3, 4, 5].map(P.signeDe)), '[0,0,1,1,-1,0]');
     ok('comença', P.continua([]));
     ok('continua després d’una de bona (1r o 2n intent)', P.continua([B]) && P.continua([B, B2]));
@@ -56,8 +56,9 @@ const BAD_TEXT = /\bundefined\b|\bNaN\b|\bInfinity\b|\[object Object\]|\bnull\b|
     eq('cap de bona → 0', P.assolit([F]), 0);
     eq('una sola bona del pas 1 → 0', P.assolit([B, F]), 0);
     eq('les dues del pas 1 → pas 1', P.assolit([B, B2, F]), 1);
-    eq('fins al pas 3 → 3', P.assolit([B, B2, B, B, B, F]), 3);
-    eq('les sis → pas 4', P.assolit([B, B, B, B, B, B]), 4);
+    eq('fins als augments → pas 3', P.assolit([B, B2, B, B, F]), 3);
+    eq('fins a les rebaixes → pas 4', P.assolit([B, B2, B, B, B, F]), 4);
+    eq('les sis → pas 6', P.assolit([B, B, B, B, B, B]), 6);
     eq('el nivell dels problemes (C3)', P.NIVELL, 2);
     {
         // la Maryam: ?signe= fixa augments o rebaixes, i dosCamins demana només el resultat (sense imposar l'índex)

@@ -399,13 +399,14 @@ de `game-core.js`. Proves: `tests/prova-nivell.test.js` i `tests/navegador/prova
 
 ### Percentatges amb la Maryam
 
-- **La prova de nivell:** `percentatges.html?prova=nivell&totaloperations=4&maxintents=2&totalsessions=1`. La Maryam hi
-  afegeix `&guia=<testimoni>`. Hi ha un problema per a cada pas provat de l'escala de la Maryam, del més fàcil al més
-  difícil, 4 com a màxim (decisió B1 del David):
-  - pas 2: calcular un percentatge;
-  - pas 3: augments i rebaixes;
-  - pas 5: el preu d'abans;
-  - pas 6: percentatges encadenats.
+- **La prova de nivell:** `percentatges.html?prova=nivell&totaloperations=6&maxintents=2&totalsessions=1`. La Maryam hi
+  afegeix `&guia=<testimoni>`. Prova quatre passos de l'escala de set de la Maryam (revisió «Coherència», 18/12/2026:
+  1 calcular, 2 quin % és, 3 augments, 4 rebaixes, 5 preu d'abans, 6 encadenats, 7 problemes), del més fàcil al més
+  difícil, 6 problemes com a màxim (decisió B1 del David; dos dels dos primers, 16/12/2026):
+  - pas 1: calcular un percentatge (2 problemes);
+  - pas 3: augments (2 problemes);
+  - pas 4: rebaixes (1);
+  - pas 6: percentatges encadenats (1).
 
   Els problemes són de nivell 2. Hi ha un botó «Aquest no el sé». La prova s'atura a la primera pregunta que no surt
   bé: la regla de la Maryam, al 1r o al 2n intent. «Aquest no el sé» també l'atura. Cada pregunta porta el seu pas a

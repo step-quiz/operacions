@@ -8,16 +8,18 @@
  *      Un problema per pas de l'escala de la Maryam, del més fàcil al més difícil, i prou (decisió B1 del David:
  *      «la prova de nivell NO pot tenir 12 problemes, perquè llavors bloquegem i perdem l'alumne que té inseguretat
  *      i que està fart de les matemàtiques»):
- *        pas 1 calcular un percentatge    pas 2 augments (+21 % IVA)
- *        pas 3 rebaixes                   pas 4 percentatges encadenats
- *      (l'ordre del David, 18/12/2026). Els passos 5–7 no es proven: es treballen a la temporada.
+ *        pas 1 calcular un percentatge    pas 3 augments (+21 % IVA)
+ *        pas 4 rebaixes                   pas 6 percentatges encadenats
+ *      (l'escala de 7 passos del David, revisió «Coherència», 18/12/2026: 1 calcular, 2 quin % és, 3 augments,
+ *      4 rebaixes, 5 preu d'abans, 6 encadenats, 7 problemes). Els passos 2, 5 i 7 no es proven: un pas no provat
+ *      es dona per superat quan se supera el pas provat següent (la regla de la Maryam).
  *      La prova s'atura a la primera pregunta que no surt «bé» (també amb «Aquest no el sé»): un sol problema per
  *      pas, una errada és el final. «Bé» = la regla de la Maryam (guia, js/io/retorn.js, INTENTS_BONA = 2): resolta
  *      al 1r o al 2n intent i sense «Mira com es resol» (la prova no el mostra).
  *      La pregunta i (des de 0) és sempre del pas PASSOS[i]: es pot reprendre i refer sense estat.
  * ============================================================================
  */
-export const PASSOS = Object.freeze([1, 2, 3, 4]);
+export const PASSOS = Object.freeze([1, 3, 4, 6]);
 export const TIPUS = Object.freeze(['calcul', 'variacio', 'variacio', 'encadenats']);
 /** El signe de les variacions de cada pas: 1 augments, −1 rebaixes (0: no és una variació). */
 export const SIGNES = Object.freeze([0, 1, -1, 0]);
@@ -31,7 +33,7 @@ export const MAX_PREGUNTES = ORDRE.length;
 export const NIVELL = 2;
 
 const fita = i => ORDRE[Math.min(Math.max(0, i), MAX_PREGUNTES - 1)];
-/** El pas de l'escala de la Maryam de la pregunta i (0, 1, 2, 3, 4, 5 → 1, 1, 2, 2, 3, 4). */
+/** El pas de l'escala de la Maryam de la pregunta i (0, 1, 2, 3, 4, 5 → 1, 1, 3, 3, 4, 6). */
 export const pasDe = i => PASSOS[fita(i)];
 /** El tipus de problema (math-engine.js) de la pregunta i. */
 export const tipusDe = i => TIPUS[fita(i)];
