@@ -25,6 +25,10 @@ import { TEXTOS_PE } from './strings.js';
 
 const tipusUrl = urlParams.get('tipus') || '';
 const OPCIO = Object.prototype.hasOwnProperty.call(TIPUS_PE, tipusUrl) ? tipusUrl : '';
+// Amb la Maryam: ?signe=1 només augments, ?signe=-1 només rebaixes; i les variacions admeten els dos camins (el tant
+// per cent i sumar o restar, o l'índex). Sense ?guia=, com sempre.
+const SIGNE = MODE_GUIA ? Number(urlParams.get('signe')) : 0;
+const DOS_CAMINS = MODE_GUIA;
 
 const PROVA = urlParams.get('prova') === 'nivell';
 // La prova oberta per la Maryam: ni punts ni «Sessió 1 de 1» (percentatges.html, .prova-maryam)
@@ -42,12 +46,12 @@ iniciaJocPassos({
     generaPregunta({ nivell, index, total }) {
         if (PROVA) {
             marcaPregunta({ nivell: Prova.pasDe(index) }); // el pas de l'escala va amb la pregunta a la Maryam
-            return generaPreguntaPE(Prova.tipusDe(index), Prova.NIVELL);
+            return generaPreguntaPE(Prova.tipusDe(index), Prova.NIVELL, { signe: Prova.signeDe(index), dosCamins: MODE_GUIA });
         }
         const tipus = tipusPE(OPCIO, nivell);
         // (generaPreguntaPE només en fa cas a calcul i variacio de nivell 2)
         const unaXifra = MODE_GUIA && index === Math.min(1, total - 1);
-        const pregunta = generaPreguntaPE(tipus, nivell, { unaXifra });
+        const pregunta = generaPreguntaPE(tipus, nivell, { unaXifra, signe: SIGNE, dosCamins: DOS_CAMINS });
         if (PISSARRA[tipus])
             pregunta.enllac = {
                 href: `resolucio.html?activitat=percentatges&nivell=${PISSARRA[tipus]}`,

@@ -8,19 +8,21 @@
  *      Un problema per pas de l'escala de la Maryam, del més fàcil al més difícil, i prou (decisió B1 del David:
  *      «la prova de nivell NO pot tenir 12 problemes, perquè llavors bloquegem i perdem l'alumne que té inseguretat
  *      i que està fart de les matemàtiques»):
- *        pas 2 calcular un percentatge    pas 3 augments i rebaixes
- *        pas 5 el preu d'abans            pas 6 percentatges encadenats
- *      Els passos 1 i 4 no es proven: la Maryam els dona per superats si se supera el pas provat següent.
+ *        pas 1 calcular un percentatge    pas 2 augments (+21 % IVA)
+ *        pas 3 rebaixes                   pas 4 percentatges encadenats
+ *      (l'ordre del David, 18/12/2026). Els passos 5–7 no es proven: es treballen a la temporada.
  *      La prova s'atura a la primera pregunta que no surt «bé» (també amb «Aquest no el sé»): un sol problema per
  *      pas, una errada és el final. «Bé» = la regla de la Maryam (guia, js/io/retorn.js, INTENTS_BONA = 2): resolta
  *      al 1r o al 2n intent i sense «Mira com es resol» (la prova no el mostra).
  *      La pregunta i (des de 0) és sempre del pas PASSOS[i]: es pot reprendre i refer sense estat.
  * ============================================================================
  */
-export const PASSOS = Object.freeze([2, 3, 5, 6]);
-export const TIPUS = Object.freeze(['calcul', 'variacio', 'inversPreu', 'encadenats']);
-/** Problemes de cada pas (el David, 16/12/2026): dos als passos 2 i 3, on es col·loca la majoria; un sol problema de
- *  sort o de mala sort ja no col·loca l'alumne. La guia ho llegeix a content/temes.json, provaEscala.perPas. */
+export const PASSOS = Object.freeze([1, 2, 3, 4]);
+export const TIPUS = Object.freeze(['calcul', 'variacio', 'variacio', 'encadenats']);
+/** El signe de les variacions de cada pas: 1 augments, −1 rebaixes (0: no és una variació). */
+export const SIGNES = Object.freeze([0, 1, -1, 0]);
+/** Problemes de cada pas: dos als dos primers, on es col·loca la majoria; un sol problema de sort o de mala sort ja
+ *  no col·loca l'alumne. La guia ho llegeix a content/temes.json, provaEscala.perPas. */
 export const PER_PAS = Object.freeze([2, 2, 1, 1]);
 /** El pas (índex de PASSOS) de cada pregunta, en ordre: 0, 0, 1, 1, 2, 3. */
 const ORDRE = Object.freeze(PER_PAS.flatMap((n, k) => Array.from({ length: n }, () => k)));
@@ -29,10 +31,12 @@ export const MAX_PREGUNTES = ORDRE.length;
 export const NIVELL = 2;
 
 const fita = i => ORDRE[Math.min(Math.max(0, i), MAX_PREGUNTES - 1)];
-/** El pas de l'escala de la Maryam de la pregunta i (0, 1, 2, 3, 4, 5 → 2, 2, 3, 3, 5, 6). */
+/** El pas de l'escala de la Maryam de la pregunta i (0, 1, 2, 3, 4, 5 → 1, 1, 2, 2, 3, 4). */
 export const pasDe = i => PASSOS[fita(i)];
 /** El tipus de problema (math-engine.js) de la pregunta i. */
 export const tipusDe = i => TIPUS[fita(i)];
+/** El signe de la variació de la pregunta i (0 si no és una variació). */
+export const signeDe = i => SIGNES[fita(i)];
 
 /** Una pregunta «ben feta»: { encert, intents, ajuda }. */
 export const bona = p => !!(p && p.encert && p.intents <= 2 && !p.ajuda);

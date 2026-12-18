@@ -37,15 +37,16 @@ const BAD_TEXT = /\bundefined\b|\bNaN\b|\bInfinity\b|\[object Object\]|\bnull\b|
     const M3 = { encert: true, intents: 3, ajuda: false };
     const F = { encert: false, intents: 3, ajuda: false };
 
-    suite('1. La prova de nivell: dos problemes dels passos 2 i 3, un del 5 i un del 6 (decisions B1 i del 16/12/2026)');
+    suite('1. La prova de nivell: dos problemes dels passos 1 i 2, un del 3 i un del 4 (l’ordre del David, 18/12/2026)');
     eq('6 problemes com a màxim', P.MAX_PREGUNTES, 6);
-    eq('pas de cada pregunta', JSON.stringify([0, 1, 2, 3, 4, 5].map(P.pasDe)), '[2,2,3,3,5,6]');
+    eq('pas de cada pregunta', JSON.stringify([0, 1, 2, 3, 4, 5].map(P.pasDe)), '[1,1,2,2,3,4]');
     eq(
         'tipus de cada pregunta',
         JSON.stringify([0, 1, 2, 3, 4, 5].map(P.tipusDe)),
-        '["calcul","calcul","variacio","variacio","inversPreu","encadenats"]'
+        '["calcul","calcul","variacio","variacio","variacio","encadenats"]'
     );
-    eq('una pregunta de més és de l’últim pas', P.pasDe(9), 6);
+    eq('una pregunta de més és de l’últim pas', P.pasDe(9), 4);
+    eq('signe de cada pregunta', JSON.stringify([0, 1, 2, 3, 4, 5].map(P.signeDe)), '[0,0,1,1,-1,0]');
     ok('comença', P.continua([]));
     ok('continua després d’una de bona (1r o 2n intent)', P.continua([B]) && P.continua([B, B2]));
     ok('s’atura a la primera fallada («Aquest no el sé» també ho és)', !P.continua([F]) && !P.continua([B, F]));
@@ -53,11 +54,19 @@ const BAD_TEXT = /\bundefined\b|\bNaN\b|\bInfinity\b|\[object Object\]|\bnull\b|
     ok('s’atura amb «Mira com es resol»', !P.continua([{ ...B, ajuda: true }]));
     ok('s’atura després de 6', !P.continua([B, B, B, B, B, B]));
     eq('cap de bona → 0', P.assolit([F]), 0);
-    eq('una sola bona del pas 2 → 0', P.assolit([B, F]), 0);
-    eq('les dues del pas 2 → pas 2', P.assolit([B, B2, F]), 2);
-    eq('fins al pas 5 → 5', P.assolit([B, B2, B, B, B, F]), 5);
-    eq('les sis → pas 6', P.assolit([B, B, B, B, B, B]), 6);
+    eq('una sola bona del pas 1 → 0', P.assolit([B, F]), 0);
+    eq('les dues del pas 1 → pas 1', P.assolit([B, B2, F]), 1);
+    eq('fins al pas 3 → 3', P.assolit([B, B2, B, B, B, F]), 3);
+    eq('les sis → pas 4', P.assolit([B, B, B, B, B, B]), 4);
     eq('el nivell dels problemes (C3)', P.NIVELL, 2);
+    {
+        // la Maryam: ?signe= fixa augments o rebaixes, i dosCamins demana només el resultat (sense imposar l'índex)
+        const a = w.generaPreguntaPE('variacio', 2, { signe: 1, dosCamins: true });
+        const r = w.generaPreguntaPE('variacio', 2, { signe: -1, dosCamins: true });
+        ok('signe 1: un augment', a.dades.signe === 1 && r.dades.signe === -1);
+        ok('dos camins: un sol pas, el resultat', a.passos.length === 1 && a.passos[0].id === 'final');
+        ok('sense opcions, com sempre: l’índex i el resultat', w.generaPreguntaPE('variacio', 2).passos.length === 2);
+    }
     for (const t of P.TIPUS) ok(`${t} és un tipus de math-engine.js`, Object.values(w.TIPUS_PE).flat().includes(t));
 
     suite('2. ?tipus=decimal: les centèsimes (decisió D1)');

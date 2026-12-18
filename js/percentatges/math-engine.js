@@ -194,7 +194,7 @@ function calculPE(nivell, { unaXifra = false } = {}) {
     }
 }
 
-function variacioPE(nivell, { unaXifra = false } = {}) {
+function variacioPE(nivell, { unaXifra = false, signe: signeFix = 0, dosCamins = false } = {}) {
     for (;;) {
         const p =
             nivell === 1
@@ -204,7 +204,7 @@ function variacioPE(nivell, { unaXifra = false } = {}) {
                       ? randInt(2, 9)
                       : randInt(2, 60)
                   : pick([randInt(1, 9), randInt(10, 90)]);
-        const signe = pick([1, -1]);
+        const signe = signeFix === 1 || signeFix === -1 ? signeFix : pick([1, -1]);
         const prod = pick(TEXTOS_PE.productes);
         const q = randInt(prod.preu[0], prod.preu[1]);
         const index = indexPE(p, signe);
@@ -215,9 +215,11 @@ function variacioPE(nivell, { unaXifra = false } = {}) {
                 ? TEXTOS_PE.problema.rebaixa({ prod, p: tt(p), q: tt(q, true) })
                 : TEXTOS_PE.problema.augment({ p: tt(p), q: tt(q, true) });
         const variacio = per(q, cent(p));
+        // dosCamins (la Maryam): només el resultat, sense imposar l'índex: val calcular el tant per cent i sumar-lo o
+        // restar-lo (dos passos) o multiplicar per l'índex (un pas). Decisió del David, 18/12/2026.
         const final = pasPE(
             'final',
-            [{ tex: `${tx(q)} \\cdot ${tx(index)} =` }, { camp: 'r' }, EUR],
+            dosCamins ? [{ camp: 'r' }, EUR] : [{ tex: `${tx(q)} \\cdot ${tx(index)} =` }, { camp: 'r' }, EUR],
             'r',
             r,
             [
@@ -230,7 +232,7 @@ function variacioPE(nivell, { unaXifra = false } = {}) {
         return {
             enunciat,
             clau: `v${p}${signe}-${q}`,
-            passos: [pasIndexPE('index', p, signe), final],
+            passos: dosCamins ? [final] : [pasIndexPE('index', p, signe), final],
             dades: { p, signe, q, r, index, prod },
         };
     }
@@ -451,7 +453,11 @@ const GENERADORS_PE = {
 export function generaPreguntaPE(tipus, nivell, opcions = {}) {
     const n = Math.min(3, Math.max(1, nivell));
     const unaXifra = !!opcions.unaXifra && n === 2 && (tipus === 'calcul' || tipus === 'variacio');
-    const q = unaXifra ? GENERADORS_PE[tipus](n, { unaXifra }) : GENERADORS_PE[tipus](n);
+    const opc = unaXifra ? { unaXifra } : {};
+    // signe (1 augment, −1 rebaixa) i dosCamins: només variacio, i només si es demanen (la Maryam)
+    if (tipus === 'variacio' && (opcions.signe === 1 || opcions.signe === -1)) opc.signe = opcions.signe;
+    if (tipus === 'variacio' && opcions.dosCamins) opc.dosCamins = true;
+    const q = Object.keys(opc).length ? GENERADORS_PE[tipus](n, opc) : GENERADORS_PE[tipus](n);
     return { tipus, tex: '', text: q.enunciat, ...q };
 }
 
