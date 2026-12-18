@@ -21,6 +21,7 @@ const TESTS = [
     ['Tests del mode guia (Torna a la Maryam)', 'tests/guia.test.js'],
     ['Contracte amb la Maryam (els casos de prova de la guia)', 'tests/contracte-guia.test.js'],
     ["Prova de nivell d'equacions (capítol 0 de la Maryam)", 'tests/prova-nivell.test.js'],
+    ['Potències i Pitàgores per a la Maryam (prova de nivell genèrica)', 'tests/maryam-potencies-pitagores.test.js'],
     ['Punts de cada pregunta', 'tests/punts.test.js'],
     ['Lletra de control dels codis', 'tests/codi-verificacio.test.js'],
     ['Lector de codis (analitzador)', 'tests/llegeix-codi.test.js'],

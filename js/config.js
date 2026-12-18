@@ -60,8 +60,14 @@ export const TOTAL_OPERATIONS = getIntParam(
 // l'adreça (?maxintents=): és la regla de «ben feta» de la Maryam (1r o 2n intent). Decisió del David, per a
 // totes les activitats d'ara i les que vinguin.
 export const INTENTS_GUIA = 2;
+// L'única excepció (decisió del David, 18/12/2026, com les preguntes d'opcions de repas): una activitat de preguntes
+// d'opció múltiple (APP_CONFIG.opcions: triangle-rectangle.html) en dona UN: amb quatre opcions a la vista, un segon
+// intent seria triar a l'atzar entre tres.
+export const INTENTS_GUIA_OPCIONS = 1;
 export const MAX_INTENTS = urlParams.has('guia')
-    ? INTENTS_GUIA
+    ? window.APP_CONFIG?.opcions === true
+        ? INTENTS_GUIA_OPCIONS
+        : INTENTS_GUIA
     : getIntParam(urlParams, 'maxintents', DEFAULT_MAX_INTENTS, LIMITS.maxintents.min, LIMITS.maxintents.max);
 export const MAX_ENLLOC_MITJANA = getIntParam(
     urlParams,

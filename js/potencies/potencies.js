@@ -8,12 +8,16 @@
  *      científica (× i :). La matemàtica dels reptes 4 i 5 és a reptes-nous.js (pur,
  *      amb la correcció i els missatges dels errors); aquí, passosNous() la converteix
  *      en passos d'aquest joc.
- * DEPENDÈNCIES: Mòdul ES (<script type="module">). Importa game-core.js, config.js,
+ * ADREÇA (la Maryam, guia.step-quiz.net): ?repte=1–5 comença de seguida aquell repte, sense el menú;
+ *      ?prova=nivell&escala=1,2,4,3,5&per=2 és la prova de nivell del tema «Potències» de la Maryam (el mòdul genèric
+ *      js/prova-nivell.js; sense escala vàlida, aquesta): s'atura a la primera pregunta que no surt bé, sense «Mira com
+ *      es resol», i cada pregunta diu el seu graó a la Maryam.
+ * DEPENDÈNCIES: Mòdul ES (<script type="module">). Importa game-core.js, config.js, guia.js, prova-nivell.js,
  *      reptes-nous.js i math-engine.js (els reptes 1–3, compartits amb la resolució pas a pas).
  * ============================================================================
  */
 
-import { MAX_INTENTS, TOTAL_OPERATIONS, TOTAL_SESSIONS } from '../config.js';
+import { MAX_INTENTS, TOTAL_OPERATIONS, TOTAL_SESSIONS, urlParams } from '../config.js';
 import {
     state,
     hideCustomKeyboard,
@@ -28,8 +32,11 @@ import {
     startGame,
     validateConfig,
     acabaPregunta,
+    fixaResumFinal,
     puntsDeLaPregunta,
 } from '../game-core.js';
+import { MODE_GUIA, TESTIMONI, dadesRetorn, marcaPregunta } from '../guia.js';
+import * as Prova from '../prova-nivell.js';
 import { comprova, generaRepte4, generaRepte5 } from './reptes-nous.js';
 import { genRepte1, genRepte2, genRepte3 } from './math-engine.js';
 
@@ -69,6 +76,21 @@ let currentProblem = null;
 let currentSteps = [];
 let currentStepIdx = 0;
 let selectedOption = null; // per als passos de botons
+
+// ?repte=1–5: aquell repte de seguida, sense el menú (la Maryam hi envia cada nivell del tema «Potències»)
+const REPTES = [1, 2, 3, 4, 5];
+const repteUrl = REPTES.find(n => String(n) === urlParams.get('repte')) || 0;
+// ?prova=nivell: la prova de nivell (js/prova-nivell.js). L'escala per defecte és la del tema de la Maryam (decisió
+// del David, 18/12/2026): propietats, base negativa, exponent zero i negatiu, notació científica, operacions en
+// notació científica (l'exponent negatiu abans de la notació científica, que ja el fa servir), 2 preguntes de cada.
+const PROVA = urlParams.get('prova') === 'nivell';
+const ESCALA = PROVA
+    ? Prova.escalaDe(urlParams, REPTES) || Prova.escalaDe(new URLSearchParams('escala=1,2,4,3,5&per=2'), REPTES)
+    : null;
+const PROVA_MARYAM = PROVA && MODE_GUIA && !!TESTIMONI;
+if (PROVA_MARYAM) document.body.classList.add('prova-maryam');
+const provaLocal = []; // sense mode guia, les preguntes de la prova: { encert, intents, ajuda }
+const fetesProva = () => (MODE_GUIA ? dadesRetorn().preguntes : provaLocal);
 
 // ================================================================
 // UTILITATS MATEMÀTIQUES
@@ -859,7 +881,10 @@ function afegeixBotonsMenu() {
 
 function updateUI() {
     els.sessionDisplay.innerText = `Sessió ${state.currentSession + 1} de ${TOTAL_SESSIONS}`;
-    els.lvlDisplay.innerText = `Exercici ${state.currentOperation + 1} de ${TOTAL_OPERATIONS}`;
+    // la prova s'atura abans d'hora: no diu de quants
+    els.lvlDisplay.innerText = PROVA
+        ? `Exercici ${state.currentOperation + 1}`
+        : `Exercici ${state.currentOperation + 1} de ${TOTAL_OPERATIONS}`;
     els.scoreDisplay.innerText = `Punts: ${state.sessionScore}`;
     els.attemptsDisplay.innerText = `Intents: ${state.attemptsLeft}`;
     els.attemptsDisplay.className = 'attempts-counter';
@@ -872,18 +897,24 @@ function buildLevel() {
     isPenalizing = false;
 
     if (state.currentOperation === 0) usedProblems = new Set();
+    // La prova de nivell: el repte de cada pregunta el diu l'escala, i el graó va amb la pregunta a la Maryam
+    if (PROVA) {
+        selectedRepte = Prova.nivellDe(ESCALA, state.currentOperation);
+        marcaPregunta({ nivell: Prova.passDe(ESCALA, state.currentOperation) });
+    }
 
     // Color de fons progressiu
 
-    // Genera el problema
+    // Genera el problema (a la prova, cada nivell comença com un repte nou: la seva primera pregunta, la 0)
+    const opIdx = PROVA ? Prova.dinsDelNivell(ESCALA, state.currentOperation) : state.currentOperation;
     let p, key;
     let tries = 0;
     do {
-        if (selectedRepte === 1) p = genRepte1(state.currentOperation);
-        else if (selectedRepte === 2) p = genRepte2(state.currentOperation);
-        else if (selectedRepte === 3) p = genRepte3(state.currentOperation);
+        if (selectedRepte === 1) p = genRepte1(opIdx);
+        else if (selectedRepte === 2) p = genRepte2(opIdx);
+        else if (selectedRepte === 3) p = genRepte3(opIdx);
         else {
-            p = (selectedRepte === 4 ? generaRepte4 : generaRepte5)(state.currentOperation);
+            p = (selectedRepte === 4 ? generaRepte4 : generaRepte5)(opIdx);
             p.type = 'nou';
         }
         key = p.type === 'nou' ? p.text : JSON.stringify({ t: p.type, ...p });
@@ -893,7 +924,9 @@ function buildLevel() {
     currentProblem = p;
     // «Mira com es resol»: el nivell de la resolució pas a pas (repte 1: producte 1, quocient 2, potència d'una
     // potència 3; repte 2 → 4; 3 → 5; 4 → 6; 5 → 7)
-    if (els.miraCom) {
+    // (la prova no el mostra: obrir-lo faria que la pregunta no comptés com a ben feta)
+    if (els.miraCom) els.miraCom.style.display = PROVA ? 'none' : '';
+    if (els.miraCom && !PROVA) {
         const nivell = selectedRepte === 1 ? { prod: 1, quot: 2, powpow: 3 }[p.type] : selectedRepte + 2;
         els.miraCom.href = `resolucio.html?activitat=potencies&nivell=${nivell}`;
     }
@@ -959,7 +992,9 @@ function showCorrectAnswer(p) {
 
 function finalizeProblem(forcedPoints) {
     if (forcedPoints === undefined) forcedPoints = null;
-    recordResult(forcedPoints === 0 ? 4 : Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3));
+    const codi = forcedPoints === 0 ? 4 : Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3);
+    recordResult(codi);
+    if (PROVA && !MODE_GUIA) provaLocal.push({ encert: codi <= 3, intents: codi, ajuda: false });
     state.isTransitioning = true;
     hideCustomKeyboard();
     els.currentStep.classList.remove('active');
@@ -967,11 +1002,27 @@ function finalizeProblem(forcedPoints) {
 
     const pts = forcedPoints !== null ? forcedPoints : puntsDeLaPregunta();
 
+    // A la prova de nivell, la sessió s'acaba a la primera pregunta que no surt bé, i no es corregeix
+    if (PROVA) {
+        const prova = { darrera: !Prova.continua(ESCALA, fetesProva()), ambPunts: !PROVA_MARYAM };
+        acabaPregunta(pts, { ...(forcedPoints !== 0 ? { encert: true } : {}), ...prova });
+        return;
+    }
+
     // [ROUND 4 — si intents esgotats (pts=0), mostra la solució correcta en verd]
     if (pts === 0) showCorrectAnswer(currentProblem);
 
     acabaPregunta(pts, { encert: forcedPoints !== 0 });
 }
+
+// La prova de nivell no posa nota: diu que ja està (i, amb la Maryam, que hi torni)
+if (PROVA)
+    fixaResumFinal(
+        () =>
+            `<p class="prova-feta" style="font-size:1.1em;line-height:1.5;max-width:28em;">Ja has acabat la prova de nivell. ${
+                MODE_GUIA ? 'Torna a la Maryam: amb això, ja sap per on començar.' : 'Gràcies!'
+            }</p>`
+    );
 
 // ================================================================
 // TECLAT
@@ -1009,7 +1060,10 @@ function checkCurrentCell() {
 // ================================================================
 registerScreens(['selection-screen', 'game-screen', 'session-end-screen', 'final-screen']);
 injectSharedHTML();
-afegeixBotonsMenu();
+// obert amb un repte o com a prova, el menú no s'hi veu mai (tornar-hi el tornaria a obrir igual)
+if (!PROVA && !repteUrl) afegeixBotonsMenu();
 validateConfig();
 initCustomKeyboard({ allowNegative: true });
-showScreen('selection-screen');
+if (PROVA) selectRepte(Prova.nivellDe(ESCALA, 0));
+else if (repteUrl) selectRepte(repteUrl);
+else showScreen('selection-screen');

@@ -43,7 +43,9 @@ repositori, si n'hi ha més avall, manen sobre aquestes quan diuen una altra cos
 la Maryam ha d'enllaçar `css/shared.css` i fer servir els ids `#codi-icona`, `#mira-com` (o `.jp-enllac`) i
 `#session-display` (`tests/guia.test.js`). I **sempre dos intents per pregunta** (decisió del David, «SEMPRE», per
 a qualsevol activitat d'ara o futura): amb `?guia=`, `js/config.js` fixa `MAX_INTENTS = INTENTS_GUIA = 2`, digui el que
-digui `?maxintents=` (`tests/intents-guia.test.js`); una activitat nova ha de llegir els intents de `MAX_INTENTS`. Una
+digui `?maxintents=` (`tests/intents-guia.test.js`); una activitat nova ha de llegir els intents de `MAX_INTENTS`. L'única excepció (David, 18/12/2026): una activitat de preguntes d'opció múltiple
+(`APP_CONFIG.opcions: true`, ara `triangle-rectangle.html`) en dona UN (`INTENTS_GUIA_OPCIONS`), com les preguntes
+d'opcions de repas. Una
 activitat que no gasta intents sinó punts (Sistemes) dona dos intents per pas amb `INTENTS_GUIA`: al segon error d'un
 mateix pas, la pregunta no surt i se'n veu la solució. Tot el
 que és només per a la Maryam va darrere de `?guia=`: sense, la pàgina fa el de sempre.

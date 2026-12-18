@@ -455,6 +455,29 @@ fraccions».
   `fraccions.js`.
 - **Proves:** `tests/fraccions-guia.test.js`.
 
+### Potències i Teorema de Pitàgores amb la Maryam
+
+Dos temes de la Maryam (decisions del David del 18/12/2026). La seva prova de nivell és la **genèrica** (T3 de la
+revisió «Propostes de canvis»: un sol mòdul, l'escala a l'adreça), `js/prova-nivell.js` (pur):
+`?prova=nivell&escala=<nivells de la pàgina, en l'ordre de la prova>&per=<preguntes per nivell, 1–5>[&passos=…]`.
+S'atura a la primera pregunta que no surt bé (1r o 2n intent, sense «Mira com es resol»), cada pregunta porta a la
+Maryam el seu graó (la posició a l'escala, o el de `passos`), i com a molt 15 preguntes. Les proves d'equacions,
+percentatges, sistemes i fraccions continuen amb la seva.
+
+- **Potències:** `potencies.html?repte=1–5` comença de seguida aquell repte (sense el menú; sense `repte`, el menú de
+  sempre). La prova: `potencies.html?prova=nivell&escala=1,2,4,3,5&per=2&totaloperations=10&maxintents=2&totalsessions=1`
+  (propietats, base negativa, exponent zero i negatiu, notació científica, operacions en notació científica: l'exponent
+  negatiu abans de la notació científica, que ja el fa servir; 2 de cada). Cada nivell de la prova comença com un
+  repte nou (`dinsDelNivell`).
+- **Teorema de Pitàgores:** `triangle-rectangle.html?nivell=1|2|3` només problemes d'aquell nivell, amb nombres nous
+  (1 la hipotenusa i 2 un catet, enters: ternes pitagòriques; 3 amb arrels, simplificades: √13, 2√3), i les opcions amb
+  coma decimal i les arrels simplificades; sense `nivell`, els 20 problemes de sempre, igual que sempre. Codi pur:
+  `js/triangle-rectangle/problemes.js`. La prova: `triangle-rectangle.html?prova=nivell&escala=1,2,3&per=3&totaloperations=9&maxintents=1&totalsessions=1`,
+  sense «Mira com es resol» ni «Ajuda». **Un sol intent per pregunta amb la Maryam** (`APP_CONFIG.opcions` de la pàgina,
+  `INTENTS_GUIA_OPCIONS` de `js/config.js`): quatre opcions a la vista, un segon intent seria triar a l'atzar entre tres
+  (decisió del David, com les preguntes d'opcions de repas).
+- **Proves:** `tests/maryam-potencies-pitagores.test.js`, `tests/intents-guia.test.js`.
+
 Els capítols de la Maryam separen els nivells 1 i 2 de l'escala amb `equacions.html?nivell=1&formes=un-pas` (només
 `ax = b` i `b = ax`) i `&formes=dos-passos` (`ax + b = c` i `c = ax + b`, amb una de cada quatre d'un pas, de repàs).
 Només en mode guia: sense `guia`, `formes` no fa res. Codi: `formes` de `MathEngine.generateEquation`.

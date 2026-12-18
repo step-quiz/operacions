@@ -16,10 +16,16 @@
  *   oposat (l'angle recte, la de la hipotenusa).
  * ENLLAÇ: «Mira com es resol» (#mira-com) porta a resolucio.html?activitat=triangle-rectangle amb el nivell del
  *   problema (1 la hipotenusa, 2 un catet, 3 si hi ha alguna arrel) i la mateixa opció de les lletres.
+ * ADREÇA (la Maryam, tema «Teorema de Pitàgores»): ?nivell=1|2|3 només problemes d'aquell nivell, amb nombres nous
+ *   (problemes.js); ?prova=nivell&escala=1,2,3&per=3 la prova de nivell (el mòdul genèric js/prova-nivell.js; sense
+ *   escala vàlida, aquesta): s'atura a la primera pregunta que no surt bé, sense «Mira com es resol» ni «Ajuda».
+ *   Un sol intent per pregunta amb la Maryam (?guia=): quatre opcions a la vista, un segon intent seria triar a l'atzar
+ *   entre tres (decisió del David, 18/12/2026; APP_CONFIG.opcions, js/config.js).
+ * PROBLEMES: problemes.js (purs).
  * ============================================================================
  */
 
-import { MAX_INTENTS, TOTAL_OPERATIONS, TOTAL_SESSIONS } from '../config.js';
+import { MAX_INTENTS, TOTAL_OPERATIONS, TOTAL_SESSIONS, urlParams } from '../config.js';
 import {
     state,
     injectSharedHTML,
@@ -28,8 +34,19 @@ import {
     startGame,
     validateConfig,
     acabaPregunta,
+    fixaResumFinal,
     puntsDeLaPregunta,
 } from '../game-core.js';
+import { MODE_GUIA, TESTIMONI, dadesRetorn, marcaPregunta } from '../guia.js';
+import * as Prova from '../prova-nivell.js';
+import {
+    NIVELLS,
+    PROBLEMS,
+    evalVal,
+    generateDistractors,
+    nivellDelProblema,
+    problemaDeNivell,
+} from './problemes.js';
 
 // Colors del tema (css/temes.css) i d'estat (css/tokens.css) per al dibuix: un canvas o un atribut
 // SVG no entenen var(--x), i així la figura té sempre el mateix color que el text de la pàgina.
@@ -42,183 +59,6 @@ Object.assign(window, { buildLevel, toggleHelp });
 
 /* ── CONFIGURACIÓ DEL JOC ───────────────────────────────────────────────── */
 
-/* ── PROBLEMES ──────────────────────────────────────────────────────────── */
-/*
- * Cada problema té:
- *   find   : 'a' | 'b' | 'c'  — valor a trobar
- *   given  : { a?, b?, c? }   — valors coneguts (strings)
- *   answer : string            — resposta correcta
- *   distractors : [string x3]  — opcions incorrectes
- *   hint   : string            — pas a pas per a l'ajuda
- */
-const PROBLEMS = [
-    /* ── Troba la hipotenusa (a = √(b²+c²)) ────────────────────────────── */
-    {
-        id: 0,
-        find: 'a',
-        given: { b: '3', c: '4' },
-        answer: '5',
-        distractors: ['7', '√7', '2√2'],
-        hint: 'a = √(3² + 4²) = √(9 + 16) = √25 = 5',
-    },
-    {
-        id: 1,
-        find: 'a',
-        given: { b: '5', c: '12' },
-        answer: '13',
-        distractors: ['17', '11', '√119'],
-        hint: 'a = √(5² + 12²) = √(25 + 144) = √169 = 13',
-    },
-    {
-        id: 2,
-        find: 'a',
-        given: { b: '6', c: '8' },
-        answer: '10',
-        distractors: ['14', '√28', '7'],
-        hint: 'a = √(6² + 8²) = √(36 + 64) = √100 = 10',
-    },
-    {
-        id: 3,
-        find: 'a',
-        given: { b: '1', c: '1' },
-        answer: '√2',
-        distractors: ['2', '√3', '1'],
-        hint: 'a = √(1² + 1²) = √(1 + 1) = √2',
-    },
-    {
-        id: 4,
-        find: 'a',
-        given: { b: '1', c: '2' },
-        answer: '√5',
-        distractors: ['3', '√3', '√7'],
-        hint: 'a = √(1² + 2²) = √(1 + 4) = √5',
-    },
-    {
-        id: 5,
-        find: 'a',
-        given: { b: '2', c: '2' },
-        answer: '2√2',
-        distractors: ['4', '√6', '2√3'],
-        hint: 'a = √(2² + 2²) = √(4 + 4) = √8 = 2√2',
-    },
-    {
-        id: 6,
-        find: 'a',
-        given: { b: '8', c: '15' },
-        answer: '17',
-        distractors: ['23', '16', '√161'],
-        hint: 'a = √(8² + 15²) = √(64 + 225) = √289 = 17',
-    },
-    {
-        id: 7,
-        find: 'a',
-        given: { b: '3', c: '3' },
-        answer: '3√2',
-        distractors: ['6', '√15', '9'],
-        hint: 'a = √(3² + 3²) = √(9 + 9) = √18 = 3√2',
-    },
-    {
-        id: 8,
-        find: 'a',
-        given: { b: '7', c: '24' },
-        answer: '25',
-        distractors: ['31', '√527', '24'],
-        hint: 'a = √(7² + 24²) = √(49 + 576) = √625 = 25',
-    },
-
-    /* ── Troba el catet b (b = √(a²−c²)) ───────────────────────────────── */
-    {
-        id: 9,
-        find: 'b',
-        given: { a: '5', c: '4' },
-        answer: '3',
-        distractors: ['1', '√41', '6'],
-        hint: 'b = √(a² − c²) = √(25 − 16) = √9 = 3',
-    },
-    {
-        id: 10,
-        find: 'b',
-        given: { a: '13', c: '12' },
-        answer: '5',
-        distractors: ['1', '7', '√119'],
-        hint: 'b = √(a² − c²) = √(169 − 144) = √25 = 5',
-    },
-    {
-        id: 11,
-        find: 'b',
-        given: { a: '10', c: '6' },
-        answer: '8',
-        distractors: ['4', '√164', '√136'],
-        hint: 'b = √(a² − c²) = √(100 − 36) = √64 = 8',
-    },
-    {
-        id: 12,
-        find: 'b',
-        given: { a: '√2', c: '1' },
-        answer: '1',
-        distractors: ['√3', '2', '√5'],
-        hint: 'b = √(a² − c²) = √(2 − 1) = √1 = 1',
-    },
-    {
-        id: 13,
-        find: 'b',
-        given: { a: '√5', c: '1' },
-        answer: '2',
-        distractors: ['4', '√6', '√3'],
-        hint: 'b = √(a² − c²) = √(5 − 1) = √4 = 2',
-    },
-    {
-        id: 14,
-        find: 'b',
-        given: { a: '17', c: '8' },
-        answer: '15',
-        distractors: ['9', '7', '√353'],
-        hint: 'b = √(a² − c²) = √(289 − 64) = √225 = 15',
-    },
-
-    /* ── Troba el catet c (c = √(a²−b²)) ───────────────────────────────── */
-    {
-        id: 15,
-        find: 'c',
-        given: { a: '5', b: '3' },
-        answer: '4',
-        distractors: ['2', '√34', '6'],
-        hint: 'c = √(a² − b²) = √(25 − 9) = √16 = 4',
-    },
-    {
-        id: 16,
-        find: 'c',
-        given: { a: '13', b: '5' },
-        answer: '12',
-        distractors: ['8', '√194', '10'],
-        hint: 'c = √(a² − b²) = √(169 − 25) = √144 = 12',
-    },
-    {
-        id: 17,
-        find: 'c',
-        given: { a: '15', b: '9' },
-        answer: '12',
-        distractors: ['6', '√306', '10'],
-        hint: 'c = √(a² − b²) = √(225 − 81) = √144 = 12',
-    },
-    {
-        id: 18,
-        find: 'c',
-        given: { a: '25', b: '7' },
-        answer: '24',
-        distractors: ['18', '26', '23'],
-        hint: 'c = √(a² − b²) = √(625 − 49) = √576 = 24',
-    },
-    {
-        id: 19,
-        find: 'c',
-        given: { a: '√8', b: '2' },
-        answer: '2',
-        distractors: ['4', '√12', '√6'],
-        hint: 'c = √(a² − b²) = √(8 − 4) = √4 = 2',
-    },
-];
-
 /* ── LES LLETRES DELS COSTATS (?hipotenusa=c, decisió 34) ───────────────── */
 // clau interna → lletra que veu l'alumne (a hipotenusa, b vertical, c horitzontal)
 const HIPOTENUSA_C = new URLSearchParams(location.search).get('hipotenusa') === 'c';
@@ -229,6 +69,20 @@ let deck = [];
 let deckPos = 0;
 let isPenalizing = false;
 let currentProblem = null;
+let usats = new Set(); // ?nivell= i la prova: els problemes ja sortits en aquesta sessió
+
+// ?nivell=1|2|3 (problemes.js) i ?prova=nivell (js/prova-nivell.js; per defecte, els tres nivells, 3 preguntes de cada)
+const nivellUrl = NIVELLS.find(n => String(n) === urlParams.get('nivell')) || 0;
+const PROVA = urlParams.get('prova') === 'nivell';
+const ESCALA = PROVA
+    ? Prova.escalaDe(urlParams, NIVELLS) || Prova.escalaDe(new URLSearchParams('escala=1,2,3&per=3'), NIVELLS)
+    : null;
+const PROVA_MARYAM = PROVA && MODE_GUIA && !!TESTIMONI;
+// les adreces noves (?nivell=, la prova): sense, la pàgina fa exactament el de sempre
+const MARYAM = !!nivellUrl || PROVA;
+if (PROVA_MARYAM) document.body.classList.add('prova-maryam');
+const provaLocal = []; // sense mode guia, les preguntes de la prova: { encert, intents, ajuda }
+const fetesProva = () => (MODE_GUIA ? dadesRetorn().preguntes : provaLocal);
 
 /* ── CACHE DOM ──────────────────────────────────────────────────────────── */
 const els = {
@@ -247,120 +101,6 @@ const els = {
     valueButtons: document.getElementById('value-buttons'),
     miraCom: document.getElementById('mira-com'), // «Mira com es resol» (resolucio.html)
 };
-
-/* ── UTILITATS NUMÈRIQUES ───────────────────────────────────────────────── */
-/**
- * Avalua un string de valor matemàtic a un número.
- * Accepta: '5', '√2', '2√3', '3√2', etc.
- */
-function evalVal(s) {
-    if (s == null || s === '') return 0;
-    // Format n√m  o  √m
-    const m = String(s).match(/^(\d*\.?\d*)√(\d+)$/);
-    if (m) {
-        const coef = m[1] !== '' ? parseFloat(m[1]) : 1;
-        return coef * Math.sqrt(parseInt(m[2], 10));
-    }
-    return parseFloat(s);
-}
-
-/**
- * Formata un número com a string matemàtic llegible.
- * Retorna: '5', '√2', '3√2', '2√5', etc.
- */
-function formatVal(n) {
-    if (!isFinite(n) || n <= 0) return null;
-    // Enter exacte?
-    const ri = Math.round(n);
-    if (Math.abs(ri - n) < 0.001 && ri > 0) return String(ri);
-    // Forma k√m (k enter 1..20, m enter 2..300)?
-    for (let k = 1; k <= 20; k++) {
-        const m = (n * n) / (k * k);
-        const mR = Math.round(m);
-        if (Math.abs(mR - m) < 0.001 && mR >= 2 && mR <= 300) {
-            if (Math.abs(k * Math.sqrt(mR) - n) < 0.001) {
-                return k === 1 ? `√${mR}` : `${k}√${mR}`;
-            }
-        }
-    }
-    // Decimal amb 1 xifra
-    return n.toFixed(1);
-}
-
-/**
- * Genera dinàmicament 3 distractors intel·ligents per a un problema:
- *   A (sempre)   — fórmula errònia (suma↔resta invertida)
- *   B (40%)      — la solució al quadrat
- *   C (40%)      — suma catets (si cerquem hipotenusa) o
- *                  hipotenusa − catet conegut (si cerquem un catet)
- * Els buits restants s'omplen amb els distractors originals del problema
- * i, si cal, amb variacions numèriques simples.
- */
-function generateDistractors(p) {
-    const ans = evalVal(p.answer);
-    const chosen = []; // strings ja triats
-
-    // Afegeix un valor si és vàlid, diferent de la resposta i no duplicat
-    function add(val) {
-        if (val == null) return false;
-        const s = String(val);
-        const n = evalVal(s);
-        if (!isFinite(n) || n <= 0) return false;
-        if (Math.abs(n - ans) < 0.001) return false; // igual a la resposta
-        if (chosen.some(c => Math.abs(evalVal(c) - n) < 0.001)) return false; // duplicat
-        chosen.push(s);
-        return true;
-    }
-
-    // ── A. Fórmula errònia (sempre present) ──────────────────────────────
-    let dA = null;
-    if (p.find === 'a') {
-        // Calien b²+c²; en canvi: √(max²−min²)
-        const bN = evalVal(p.given.b),
-            cN = evalVal(p.given.c);
-        const diff = Math.abs(bN * bN - cN * cN);
-        if (diff > 0.001) dA = formatVal(Math.sqrt(diff));
-    } else {
-        // Calia a²−x²; en canvi: √(a²+x²)
-        const aN = evalVal(p.given.a);
-        const xN = p.find === 'b' ? evalVal(p.given.c) : evalVal(p.given.b);
-        dA = formatVal(Math.sqrt(aN * aN + xN * xN));
-    }
-    if (!add(dA)) add(p.distractors[0]); // fallback si dA = 0 o coincideix
-
-    // ── B. Solució al quadrat (40%) ───────────────────────────────────────
-    if (Math.random() < 0.4) {
-        add(formatVal(ans * ans));
-    }
-
-    // ── C. Suma catets / Resta hipotenusa−catet (40%) ─────────────────────
-    if (Math.random() < 0.4) {
-        let dC;
-        if (p.find === 'a') {
-            dC = formatVal(evalVal(p.given.b) + evalVal(p.given.c));
-        } else if (p.find === 'b') {
-            dC = formatVal(evalVal(p.given.a) - evalVal(p.given.c));
-        } else {
-            dC = formatVal(evalVal(p.given.a) - evalVal(p.given.b));
-        }
-        add(dC);
-    }
-
-    // ── Farcit amb distractors originals ─────────────────────────────────
-    for (const d of p.distractors) {
-        if (chosen.length >= 3) break;
-        add(d);
-    }
-
-    // ── Farcit amb variacions numèriques si encara en falten ─────────────
-    const extras = [ans + 2, ans + 4, ans - 2, ans * 2, ans + 6, ans + 1];
-    for (const e of extras) {
-        if (chosen.length >= 3) break;
-        add(formatVal(e));
-    }
-
-    return chosen.slice(0, 3);
-}
 
 /**
  * Retorna les dimensions numèriques dels dos catets (aN, bN).
@@ -398,6 +138,12 @@ function shuffleDeck() {
 }
 
 function selectProblem() {
+    if (state.currentOperation === 0) usats = new Set();
+    if (PROVA) {
+        marcaPregunta({ nivell: Prova.passDe(ESCALA, state.currentOperation) });
+        return problemaDeNivell(Prova.nivellDe(ESCALA, state.currentOperation), usats);
+    }
+    if (nivellUrl) return problemaDeNivell(nivellUrl, usats);
     if (deckPos >= deck.length) shuffleDeck();
     return PROBLEMS[deck[deckPos++]];
 }
@@ -527,7 +273,10 @@ function buildLevel() {
     drawRightTriangle(currentProblem);
 
     els.sessionDisplay.innerText = `Sessió ${state.currentSession + 1} de ${TOTAL_SESSIONS}`;
-    els.lvlDisplay.innerText = `Problema ${state.currentOperation + 1} de ${TOTAL_OPERATIONS}`;
+    // la prova s'atura abans d'hora: no diu de quants
+    els.lvlDisplay.innerText = PROVA
+        ? `Problema ${state.currentOperation + 1}`
+        : `Problema ${state.currentOperation + 1} de ${TOTAL_OPERATIONS}`;
     els.scoreDisplay.innerText = `Punts: ${state.sessionScore}`;
     els.attemptsDisplay.innerText = `Intents: ${state.attemptsLeft}`;
     els.attemptsDisplay.className = 'attempts-counter';
@@ -540,10 +289,12 @@ function buildLevel() {
     els.stepInstruction.innerHTML = `Quant val ${findLabel}?`;
 
     // «Mira com es resol»: el nivell de la resolució pas a pas (1 la hipotenusa, 2 un catet, 3 amb arrels)
-    if (els.miraCom) {
+    // La prova no mostra ni «Mira com es resol» ni «Ajuda» (la fórmula): la pregunta ja no diria què en sap
+    if (els.miraCom) els.miraCom.style.display = PROVA ? 'none' : '';
+    if (els.helpBtn) els.helpBtn.style.display = PROVA ? 'none' : '';
+    if (els.miraCom && !PROVA) {
         const p = currentProblem;
-        const ambArrel = [p.answer, ...Object.values(p.given)].some(v => String(v).includes('√'));
-        const nivell = ambArrel ? 3 : p.find === 'a' ? 1 : 2;
+        const nivell = nivellDelProblema(p);
         els.miraCom.href = `resolucio.html?activitat=triangle-rectangle&nivell=${nivell}${HIPOTENUSA_C ? '&hipotenusa=c' : ''}`;
     }
 
@@ -563,7 +314,8 @@ function buildLevel() {
 /* ── BOTONS DE VALOR (4 opcions múltiples barrejades) ───────────────────── */
 function buildValueButtons() {
     const p = currentProblem;
-    const options = [p.answer, ...generateDistractors(p)];
+    // amb ?nivell= o la prova (la Maryam): els distractors simplificats com les respostes (√40 → 2√10)
+    const options = [p.answer, ...generateDistractors(p, MARYAM)];
 
     // Fisher–Yates shuffle
     for (let i = options.length - 1; i > 0; i--) {
@@ -575,8 +327,9 @@ function buildValueButtons() {
     options.forEach(val => {
         const btn = document.createElement('button');
         btn.className = 'btn-value';
-        btn.textContent = val;
-        btn.setAttribute('aria-label', val);
+        // amb ?nivell= o la prova, la coma decimal, com s'escriu en català (el valor no canvia: la comparació, igual)
+        btn.textContent = MARYAM ? val.replace('.', ',') : val;
+        btn.setAttribute('aria-label', btn.textContent);
         btn.onclick = () => checkValue(val, btn);
         els.valueButtons.appendChild(btn);
     });
@@ -630,10 +383,26 @@ function _finishOp(points) {
         .map(([l, v]) => `${l}=${v}`)
         .join(', ');
     recordAnswerToHistory(`${labelMap[p.find]} del triangle (${dades})`, p.answer, points > 0);
-    recordResult(points > 0 ? Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3) : 4);
+    const codi = points > 0 ? Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3) : 4;
+    recordResult(codi);
+    if (PROVA && !MODE_GUIA) provaLocal.push({ encert: codi <= 3, intents: codi, ajuda: false });
 
+    // A la prova de nivell, la sessió s'acaba a la primera pregunta que no surt bé
+    if (PROVA) {
+        acabaPregunta(points, { darrera: !Prova.continua(ESCALA, fetesProva()), ambPunts: !PROVA_MARYAM });
+        return;
+    }
     acabaPregunta(points);
 }
+
+// La prova de nivell no posa nota: diu que ja està (i, amb la Maryam, que hi torni)
+if (PROVA)
+    fixaResumFinal(
+        () =>
+            `<p class="prova-feta" style="font-size:1.1em;line-height:1.5;max-width:28em;">Ja has acabat la prova de nivell. ${
+                MODE_GUIA ? 'Torna a la Maryam: amb això, ja sap per on començar.' : 'Gràcies!'
+            }</p>`
+    );
 
 /* ── AJUDA (pistes pas a pas) ────────────────────────────────────────────── */
 function toggleHelp() {
