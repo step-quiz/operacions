@@ -122,7 +122,10 @@ function getMCM(a, b) {
     return Math.abs(a * b) / getMCD(a, b);
 }
 
+// Amb la Maryam (?guia=) mai no es demana simplificar ni la fracció irreductible: qualsevol fracció equivalent al
+// resultat és bona (decisió del David, 18/12/2026). Sense ?guia=, com sempre: la casella de la pàgina.
 function isIrreducibleRequired() {
+    if (MODE_GUIA) return false;
     const cb = document.getElementById('irreducible-toggle');
     return cb ? cb.checked : true;
 }
@@ -475,8 +478,9 @@ function checkValue() {
                 hideCustomKeyboard();
                 showStep('step-4');
             }
-        } else if (resN === finalResN && resD === finalResD) {
-            appendToExpression(`<span class="operator">=</span>${formatFraction(finalResN, finalResD)}`);
+        } else if ((resN === finalResN && resD === finalResD) || (!requireIrred && resD > 0 && resN * finalResD === resD * finalResN)) {
+            // with Maryam, any fraction equal to the result is right (simplified or not)
+            appendToExpression(`<span class="operator">=</span>${formatFraction(resN, resD)}`);
             finishSuccess();
         } else {
             processFailure(diagnostica('step-3', { op, u1: userNum1, u2: userNum2, den: userDen, resN, resD }));
@@ -576,8 +580,9 @@ function checkValue() {
                 hideCustomKeyboard();
                 showStep('step-md-3');
             }
-        } else if (resN === finalResN && resD === finalResD) {
-            appendToExpression(`<span class="operator">=</span>${formatFraction(finalResN, finalResD)}`);
+        } else if ((resN === finalResN && resD === finalResD) || (!requireIrred && resD > 0 && resN * finalResD === resD * finalResN)) {
+            // with Maryam, any fraction equal to the result is right (simplified or not)
+            appendToExpression(`<span class="operator">=</span>${formatFraction(resN, resD)}`);
             finishSuccess();
         } else {
             // a/b · c/e: a la divisió, la segona fracció ja està invertida
