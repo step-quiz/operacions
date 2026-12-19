@@ -332,6 +332,15 @@ Amb `?esvaiment=1`, l'alumne comença mirant un exercici **resolt**: els passos 
 - `inici=N` fa començar l'alumne fent els N últims passos. Es pot combinar amb `fixed=A/B/C`.
 - Al generador d'enllaços és la fila «Esvaïment». Ara l'admet `prioritat` (sempre en «Pas a pas»); `equacions` i `fraccions` vindran després.
 
+**Percentatges, només amb la Maryam** (B1 de la revisió «L'Aran i la coherència tutorial», 19/12/2026): el joc de
+passos comú (`js/passos/joc-passos.js`) també admet l'esvaïment, de moment només a `percentatges.html` i només amb
+`?guia=<testimoni>` (`SUPORTA_ESVAIMENT_GUIA`; el generador d'enllaços no l'ofereix). Els passos resolts surten d'un en
+un amb la seva consigna i l'etiqueta «exemple»; una resposta equivocada no resta cap intent: s'escriu la línia bona
+«amb ajuda» i es continua amb «Continua». Sense punts (★ i «Fas tu: k de n» a la capçalera) i mai la franja vermella.
+Per a la Maryam, una pregunta amb passos resolts o amb ajuda és «amb ajuda» (`marcaAjuda` de `js/guia.js`). Per
+provar-ho: `percentatges.html?tipus=calcul&nivell=2&esvaiment=1&guia=PROVAESV`. Prova al navegador:
+`tests/navegador/prova-esvaiment-percentatges.js`.
+
 El motor és a [`js/esvaiment.js`](js/esvaiment.js) i les proves a `tests/esvaiment.test.js`. Està basat en la recerca sobre exemples resolts amb esvaïment cap enrere (Renkl, Atkinson i col·laboradors, 2002–2003).
 
 ## Tests

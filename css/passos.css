@@ -786,3 +786,14 @@ h1 {
     fill: var(--text-muted);
     font-size: 12px;
 }
+
+/* ---- MODE ESVAÏMENT (?esvaiment=1, js/esvaiment.js; B1, 19/12/2026): passos resolts que es van esvaint ---- */
+.jp-esv-perque { margin: 10px 0 2px; color: var(--text-muted); font-size: 0.95em; }
+.jp-esv-nota {
+    display: inline-block; margin-left: 10px; padding: 1px 8px; border-radius: 10px;
+    font-size: 0.75rem; font-family: inherit; vertical-align: middle;
+    background: var(--bg-soft-alt); color: var(--text-soft); border: 1px solid var(--border-heavy);
+}
+.jp-linia.jp-esv-ajuda .jp-esv-nota { background: var(--warning-light); color: var(--warning-dark); border-color: var(--warning-border); }
+.jp-diag.jp-esv-info { background: var(--bg-soft); color: var(--text-soft); border-color: var(--border-heavy); }
+.jp-esv-boto { margin-top: 10px; }

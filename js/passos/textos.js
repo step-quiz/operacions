@@ -11,6 +11,23 @@
  */
 
 export const TEXTOS_PASSOS = {
+    // El mode «Esvaïment» (?esvaiment=1, js/esvaiment.js): exemples resolts que es van esvaint (B1, 19/12/2026)
+    esv: {
+        mira: 'Mira com es resol. Toca «Següent pas».',
+        seguent: 'Següent pas',
+        continua: 'Continua',
+        araTu: n => (n === 1 ? 'Ara fes tu l’últim pas.' : `Ara fes tu els ${n} últims passos.`),
+        exemple: 'exemple',
+        ajuda: 'amb ajuda',
+        resultatBo: 'No és així. Fixa’t en la línia bona i continua.',
+        fetSencer: 'Has vist l’exemple sencer.',
+        totSol: 'Ja ho fas tot sol!',
+        beFet: n => (n === 1 ? 'Molt bé! Has fet l’últim pas sense ajuda.' : `Molt bé! Has fet ${n} passos sense ajuda.`),
+        ambAjuda: 'Has acabat amb una mica d’ajuda.',
+        puja: 'Al pròxim, faràs un pas més tu.',
+        baixa: 'Al pròxim, un pas menys: anirà millor.',
+        capcalera: (nAlumne, nPassos) => `Fas tu: ${nAlumne} de ${nPassos}`,
+    },
     ui: {
         pas: 'Pas',
         de: 'de',

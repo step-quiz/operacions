@@ -30,6 +30,13 @@
 
 /** Pàgines que admeten ?esvaiment=1 (nom del fitxer HTML sense «.html»). */
 export const SUPORTA_ESVAIMENT = ['prioritat'];
+/**
+ * Pàgines que l'admeten només obertes per la Maryam (?guia=<testimoni>, js/guia.js): la tanda guiada de la revisió
+ * «L'Aran i la coherència tutorial» (B1, David 19/12/2026), al joc de passos comú (js/passos/joc-passos.js). El
+ * generador d'enllaços (index.html) no les ofereix: el David les prova primer amb un testimoni qualsevol.
+ */
+export const SUPORTA_ESVAIMENT_GUIA = ['percentatges'];
+const TESTIMONI = /^[0-9A-Z]{8}$/;
 
 export const Esvaiment = (() => {
     const ENCERTS_PER_PUJAR = 2;
@@ -48,7 +55,8 @@ export const Esvaiment = (() => {
         } catch (e) {
             return { actiu: false, inici: 0 };
         }
-        const actiu = params.get('esvaiment') === '1' && SUPORTA_ESVAIMENT.includes(pagina);
+        const ambGuia = SUPORTA_ESVAIMENT_GUIA.includes(pagina) && TESTIMONI.test(params.get('guia') || '');
+        const actiu = params.get('esvaiment') === '1' && (SUPORTA_ESVAIMENT.includes(pagina) || ambGuia);
         const raw = params.get('inici');
         const n = raw === null ? 0 : Number(raw);
         const inici = Number.isInteger(n) && n >= 0 && n <= INICI_MAX ? n : 0;

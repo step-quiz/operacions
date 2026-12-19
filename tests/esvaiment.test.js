@@ -36,6 +36,11 @@ suite('1. Motor de nivells (js/esvaiment.js): paràmetres de la URL');
     eq('?inici=99 → 0 (fora de rang)', L('?esvaiment=1&inici=99').inici, 0);
     eq('URL buida o null no peta', L(null).actiu, false);
     eq('URL plena de soroll no peta', L('?%%%&&=&esvaiment').actiu, false);
+    // B1 (19/12/2026): percentatges només oberta per la Maryam (?guia=<testimoni>), i el generador no l'ofereix
+    ok('SUPORTA_ESVAIMENT_GUIA: percentatges', w.SUPORTA_ESVAIMENT_GUIA.includes('percentatges') && !SUPORTA_ESVAIMENT.includes('percentatges'));
+    eq('percentatges amb testimoni → actiu', L('?esvaiment=1&guia=PROVAESV', 'percentatges').actiu, true);
+    eq('percentatges sense testimoni → no actiu', L('?esvaiment=1', 'percentatges').actiu, false);
+    eq('percentatges amb un testimoni dolent → no actiu', L('?esvaiment=1&guia=1', 'percentatges').actiu, false);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

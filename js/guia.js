@@ -81,6 +81,14 @@ export function marcaPregunta(dades) {
             : null;
 }
 
+/**
+ * Aquesta pregunta s'ha fet amb ajuda (B1, 19/12/2026: el mode «Esvaïment» del joc de passos, amb passos resolts o una
+ * línia donada): no és «ben feta» per a la Maryam, com quan s'obre «Mira com es resol».
+ */
+export function marcaAjuda() {
+    actual.ajuda = true;
+}
+
 /** La pregunta acaba: el codi de recordResult (1, 2, 3: encertada al 1r, 2n, 3r intent o més; 4: fallada). */
 export function tancaPregunta(codi) {
     if (!MODE_GUIA || preguntes.length >= 100) return;

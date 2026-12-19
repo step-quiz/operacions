@@ -95,6 +95,7 @@ const TESTS = [
     ['Resolució amb la Maryam al navegador (si hi ha Playwright)', 'tests/navegador/prova-resolucio-guia.js'],
     ['Percentatges amb la Maryam al navegador (si hi ha Playwright)', 'tests/navegador/prova-percentatges-guia.js'],
     ["Prova de nivell d'equacions al navegador (si hi ha Playwright)", 'tests/navegador/prova-nivell.js'],
+    ['Tanda guiada de percentatges al navegador (si hi ha Playwright)', 'tests/navegador/prova-esvaiment-percentatges.js'],
     ["Estudi d'una funció al navegador (si hi ha Playwright)", 'tests/navegador/prova-estudi-funcio.js'],
     ['Distribució binomial al navegador (si hi ha Playwright)', 'tests/navegador/prova-binomial.js'],
     [

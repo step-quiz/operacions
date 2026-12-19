@@ -107,7 +107,8 @@
  * ============================================================================
  */
 
-import { anotaError } from '../guia.js';
+import { anotaError, marcaAjuda } from '../guia.js';
+import { ESVAIMENT } from '../esvaiment.js';
 import { MAX_INTENTS, TOTAL_OPERATIONS, TOTAL_SESSIONS } from '../config.js';
 import { nivellProgressiu } from '../utils.js';
 import {
@@ -145,10 +146,11 @@ const MARCAT = `
         <div class="jp-nota" id="jp-nota" hidden></div>
         <div class="jp-diag" id="jp-diag" role="status" hidden></div>
         <button type="button" class="btn-submit" id="jp-ok"></button>
+        <button type="button" class="btn-submit jp-esv-boto" id="jp-esv" hidden></button>
     </div>`;
 
 export function iniciaJocPassos(config) {
-    const { ui, avisos } = TEXTOS_PASSOS;
+    const { ui, avisos, esv: tEsv } = TEXTOS_PASSOS;
     const textDeResposta = config.textResposta || textResposta;
     document.getElementById('jp-joc').innerHTML = MARCAT;
     const $ = id => document.getElementById(id);
@@ -168,6 +170,7 @@ export function iniciaJocPassos(config) {
         nota: $('jp-nota'),
         diag: $('jp-diag'),
         ok: $('jp-ok'),
+        esv: $('jp-esv'),
     };
 
     let pregunta = null;
@@ -184,6 +187,12 @@ export function iniciaJocPassos(config) {
     let errorsAbans = 0; // els errors abans dels passos opcionals (els punts de pregunta.opcional.punts)
     let noElSe = null; // el botó «Aquest no el sé» (config.noElSe), al costat de «Comprova»
     let errorsLliure = 0; // les respostes equivocades al pas lliure (pas.lliure) d'aquesta pregunta
+    // El mode «Esvaïment» (?esvaiment=1, js/esvaiment.js; B1 de la revisió «L'Aran i la coherència tutorial»): els
+    // primers passos es mostren resolts, d'un en un («Següent pas»), i l'alumne fa els últims. Si s'equivoca, la línia
+    // bona s'escriu «amb ajuda» i continua quan toca «Continua». Sense intents ni punts.
+    // esv = { nPassos, nAlumne, nExemple, errors } per a la pregunta d'ara, o null
+    let esv = null;
+    let accioEsv = null;
 
     // ---- BUILD LEVEL (cridat per game-core; les sessions fixes el sembren) ----
     function buildLevel() {
@@ -222,8 +231,63 @@ export function iniciaJocPassos(config) {
         }
         if (pregunta.svg) afegeixSvg(pregunta.svg, 'jp-figura-pregunta');
         if (pregunta.tex) afegeixLinia(pregunta.tex, 'jp-original');
+        esv = null;
+        if (ESVAIMENT && !pregunta.opcional) {
+            const nPassos = passos.length;
+            const nAlumne = ESVAIMENT.passosAlumne(nPassos);
+            esv = { nPassos, nAlumne, nExemple: nPassos - nAlumne, errors: false };
+            if (esv.nExemple > 0) marcaAjuda(); // amb passos resolts, la pregunta no és «ben feta» per a la Maryam
+        }
+        botoEsv(null);
         actualitzaCapcalera();
-        mostraPas();
+        if (esv && esv.nExemple > 0) mostraExemple();
+        else mostraPas();
+    }
+
+    // ---- ESVAÏMENT ----
+    /** El botó del mode esvaïment (Següent pas, Continua) al lloc de «Comprova», o cap (text null). */
+    function botoEsv(text, accio) {
+        accioEsv = text ? accio : null;
+        els.esv.hidden = !text;
+        if (text) {
+            els.esv.textContent = text;
+            els.ok.hidden = true;
+            els.esv.focus({ preventScroll: true });
+        }
+    }
+
+    /** Un pas resolt de l'exemple, per veure: la consigna (per què es fa) i, en tocar «Següent pas», la línia. */
+    function mostraExemple() {
+        els.comptador.hidden = true;
+        els.enunciat.textContent = tEsv.mira;
+        els.plantilla.innerHTML = '';
+        els.plantilla.hidden = true;
+        els.fitxes.hidden = true;
+        els.opcions.hidden = true;
+        els.nota.hidden = true;
+        if (noElSe) noElSe.hidden = true;
+        mostraDiagnostic('');
+        hideCustomKeyboard();
+        els.pas.hidden = false;
+        botoEsv(tEsv.seguent, revelaPas);
+    }
+
+    function revelaPas() {
+        const pas = passos[index];
+        const per = paragraf(pas.formules ? '' : pas.enunciat, 'jp-esv-perque');
+        if (pas.formules) pintaAmbFormules(per, pas.enunciat);
+        zona.appendChild(per);
+        encerta(pas.solucio, {
+            classe: 'jp-esv-exemple',
+            nota: tEsv.exemple,
+            despres: () => {
+                if (index < esv.nExemple) return mostraExemple();
+                botoEsv(null);
+                mostraPas();
+                mostraDiagnostic(tEsv.araTu(esv.nAlumne));
+                els.diag.classList.add('jp-esv-info');
+            },
+        });
     }
 
     function actualitzaCapcalera() {
@@ -231,6 +295,13 @@ export function iniciaJocPassos(config) {
         els.lvlDisplay.innerText = config.capcalera
             ? config.capcalera(state.currentOperation)
             : `${config.element} ${state.currentOperation + 1} ${ui.de} ${TOTAL_OPERATIONS}`;
+        if (esv) {
+            // l'esvaïment: les estrelles (exercicis sense errors) i quants passos fa l'alumne, sense intents
+            els.scoreDisplay.innerText = `★ ${ESVAIMENT.estrelles()}`;
+            els.attemptsDisplay.innerText = tEsv.capcalera(esv.nAlumne, esv.nPassos);
+            els.attemptsDisplay.classList.remove('danger');
+            return;
+        }
         els.scoreDisplay.innerText = `${ui.punts}: ${state.sessionScore}`;
         els.attemptsDisplay.innerText = `${ui.intents}: ${state.attemptsLeft}`;
         els.attemptsDisplay.classList.toggle('danger', state.attemptsLeft <= 1);
@@ -739,6 +810,7 @@ export function iniciaJocPassos(config) {
     function mostraDiagnostic(text, avis = false) {
         els.diag.textContent = text || '';
         els.diag.classList.toggle('jp-avis', avis);
+        els.diag.classList.remove('jp-esv-info');
         els.diag.hidden = !text;
     }
 
@@ -939,6 +1011,19 @@ export function iniciaJocPassos(config) {
                 .querySelectorAll(`.jp-taula[data-nom="${nom}"]`)
                 .forEach(t => t.dispatchEvent(new CustomEvent('jp-corregeix', { detail: { sol: pas.solucio[nom] } })));
         });
+        if (esv) {
+            // L'esvaïment: cap intent menys; la línia bona s'escriu «amb ajuda» i es continua quan l'alumne vol
+            esv.errors = true;
+            marcaAjuda();
+            mostraDiagnostic(`${diag ? diag.missatge + ' ' : ''}${tEsv.resultatBo}`);
+            els.opcions.querySelectorAll('button').forEach(b => (b.disabled = true));
+            hideCustomKeyboard();
+            botoEsv(tEsv.continua, () => {
+                botoEsv(null);
+                encerta(pas.solucio, { classe: 'jp-esv-ajuda', nota: tEsv.ajuda });
+            });
+            return;
+        }
         if (pas.lliure) {
             // Un pas de lectura: cap intent menys; a la segona resposta equivocada, la línia es dona i es continua
             errorsLliure++;
@@ -974,7 +1059,9 @@ export function iniciaJocPassos(config) {
         }, 1000);
     }
 
-    function encerta(valors) {
+    // opcions (l'esvaïment): classe, una classe més per a la línia; nota, una etiqueta al costat («exemple», «amb
+    // ajuda»); despres, què ve si no és l'últim pas (per defecte, el pas següent)
+    function encerta(valors, { classe: mesClasse = '', nota: notaLinia = '', despres = null } = {}) {
         // L'activitat pot refer els passos que queden a partir de la resposta de l'alumne
         const nous = config.enEncertar ? config.enEncertar(pregunta, passos[index], valors) : null;
         if (nous) passos = nous;
@@ -991,9 +1078,15 @@ export function iniciaJocPassos(config) {
                 katex.render(pas.marcaAnterior, ultima, { throwOnError: false });
             }
         }
-        const classe = final || fiFase ? 'jp-final' : '';
+        const classe = [final || fiFase ? 'jp-final' : '', mesClasse].filter(Boolean).join(' ');
         // Un pas sense línia (només deixa un dibuix, svgResolt) no escriu res
         const div = pas.linia ? afegeixLinia(pas.liniaMarcada || pas.linia, classe, pas.linia) : null;
+        if (div && notaLinia) {
+            const n = document.createElement('span');
+            n.className = 'jp-esv-nota';
+            n.textContent = notaLinia;
+            div.appendChild(n);
+        }
         if (div && pas.liniaMarcada) marcades.push({ div, tex: pas.linia });
         if (pas.svgResolt) afegeixSvg(pas.svgResolt);
         hideCustomKeyboard();
@@ -1004,7 +1097,8 @@ export function iniciaJocPassos(config) {
             return;
         }
         if (!final) {
-            mostraPas();
+            if (despres) despres();
+            else mostraPas();
             return;
         }
         desmarca();
@@ -1028,6 +1122,10 @@ export function iniciaJocPassos(config) {
     /** Pregunta resolta: la franja «Molt bé! +N punts» i el botó «Següent» (game-core.js). */
     function acaba() {
         triantOpcional = false;
+        if (esv) {
+            acabaEsv();
+            return;
+        }
         const codi = Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3);
         recordResult(codi);
         els.pas.hidden = true;
@@ -1044,6 +1142,28 @@ export function iniciaJocPassos(config) {
                 : puntsAmbPartOpcional(errors, null, repartiment),
             final
         );
+    }
+
+    /** L'esvaïment: el missatge (com a prioritat.html), les estrelles i «Següent», sense punts. */
+    function acabaEsv() {
+        const senseErrors = !esv.errors;
+        const canvi = ESVAIMENT.acabaItem({ senseErrors, nPassos: esv.nPassos });
+        recordResult(senseErrors ? 1 : 4);
+        els.pas.hidden = true;
+        botoEsv(null);
+        let msg;
+        if (!senseErrors) msg = tEsv.ambAjuda;
+        else if (esv.nAlumne === 0) msg = tEsv.fetSencer;
+        else if (canvi.totSol) msg = tEsv.totSol;
+        else msg = tEsv.beFet(esv.nAlumne);
+        const seguent = canvi.pujat && !canvi.totSol ? tEsv.puja : canvi.baixat ? tEsv.baixa : '';
+        acabaPregunta(0, {
+            ...opcionsFinal(senseErrors ? 1 : 4),
+            ambPunts: false,
+            encert: true, // una tanda guiada: mai la franja vermella, també amb ajuda (el missatge ja ho diu)
+            titol: seguent ? `${msg} ${seguent}` : msg,
+        });
+        els.scoreDisplay.innerText = `★ ${ESVAIMENT.estrelles()}`; // (acabaPregunta hi escriu els punts)
     }
 
     // Intents esgotats (o «Aquest no el sé», renuncia): s'escriu la resta de la resolució i l'alumne continua quan
@@ -1088,6 +1208,9 @@ export function iniciaJocPassos(config) {
         els.fitxes.appendChild(fitxa);
     });
     els.ok.addEventListener('click', comprova);
+    els.esv.addEventListener('click', () => {
+        if (accioEsv && !state.isTransitioning) accioEsv();
+    });
     els.ok.textContent = ui.ok;
     // «Aquest no el sé» (config.noElSe): només a la prova de nivell
     if (config.noElSe) {
