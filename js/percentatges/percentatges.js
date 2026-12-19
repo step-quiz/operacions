@@ -29,6 +29,16 @@ const OPCIO = Object.prototype.hasOwnProperty.call(TIPUS_PE, tipusUrl) ? tipusUr
 // per cent i sumar o restar, o l'índex). Sense ?guia=, com sempre.
 const SIGNE = MODE_GUIA ? Number(urlParams.get('signe')) : 0;
 const DOS_CAMINS = MODE_GUIA;
+// Amb la Maryam (revisió «Coherència» de la guia, 18/12/2026): ?formes=calcul|variacio a les centèsimes (M4, en
+// context); a cada tanda de variació, la primera pregunta demana el factor (M2) i, als augments i al preu d'abans, la
+// tercera és d'IVA (P3); i els textos diuen «factor multiplicador» (M3).
+const FORMES = MODE_GUIA ? urlParams.get('formes') : null;
+const textGuia = t => (MODE_GUIA && typeof t === 'string' ? TEXTOS_PE.alFactor(t) : t);
+function ambFactor(pregunta) {
+    if (!MODE_GUIA) return pregunta;
+    pregunta.passos = pregunta.passos.map(p => ({ ...p, enunciat: textGuia(p.enunciat), nom: textGuia(p.nom) }));
+    return pregunta;
+}
 
 const PROVA = urlParams.get('prova') === 'nivell';
 // La prova oberta per la Maryam: ni punts ni «Sessió 1 de 1» (percentatges.html, .prova-maryam)
@@ -46,12 +56,29 @@ iniciaJocPassos({
     generaPregunta({ nivell, index, total }) {
         if (PROVA) {
             marcaPregunta({ nivell: Prova.pasDe(index) }); // el pas de l'escala va amb la pregunta a la Maryam
-            return generaPreguntaPE(Prova.tipusDe(index), Prova.NIVELL, { signe: Prova.signeDe(index), dosCamins: MODE_GUIA });
+            return ambFactor(
+                generaPreguntaPE(Prova.tipusDe(index), Prova.NIVELL, {
+                    signe: Prova.signeDe(index),
+                    dosCamins: MODE_GUIA,
+                    resultatPrimer: MODE_GUIA,
+                })
+            );
         }
         const tipus = tipusPE(OPCIO, nivell);
         // (generaPreguntaPE només en fa cas a calcul i variacio de nivell 2)
         const unaXifra = MODE_GUIA && index === Math.min(1, total - 1);
-        const pregunta = generaPreguntaPE(tipus, nivell, { unaXifra, signe: SIGNE, dosCamins: DOS_CAMINS });
+        const ambIva = MODE_GUIA && index === 2 && ((tipus === 'variacio' && SIGNE === 1) || tipus === 'inversPreu');
+        const pregunta = ambFactor(
+            generaPreguntaPE(tipus, nivell, {
+                unaXifra,
+                signe: SIGNE,
+                dosCamins: DOS_CAMINS && index !== 0,
+                iva: ambIva,
+                formes: FORMES,
+                // la Maryam: primer el resultat, pel camí que vulgui; després, el decimal (David, 18/12/2026)
+                resultatPrimer: MODE_GUIA,
+            })
+        );
         if (PISSARRA[tipus])
             pregunta.enllac = {
                 href: `resolucio.html?activitat=percentatges&nivell=${PISSARRA[tipus]}`,
@@ -59,7 +86,10 @@ iniciaJocPassos({
             };
         return pregunta;
     },
-    diagnostica: diagnosticaPE,
+    diagnostica: (pas, valors) => {
+        const d = diagnosticaPE(pas, valors);
+        return d && MODE_GUIA ? { ...d, etiqueta: textGuia(d.etiqueta), missatge: textGuia(d.missatge) } : d;
+    },
     textResposta: textRespostaPE,
     // Decimals: el teclat numèric porta la coma (i no el signe menys)
     teclat: { decimalComma: true },

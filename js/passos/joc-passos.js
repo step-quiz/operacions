@@ -65,6 +65,9 @@
  *                 si el pas només deixa un dibuix, svgResolt)
  *     liniaMarcada (opcional) la mateixa línia amb el que es mou en color: es veu així fins que un pas
  *                 posterior comença una altra operació (marcaAnterior) o no en porta (llavors, linia)
+ *     lliure      (opcional) true: un pas de lectura (percentatges amb la Maryam: (12 · 30)/100 = ▢ · 30). Una
+ *                 resposta equivocada s'explica i s'apunta (anotaError), però no resta cap intent; a la segona, la
+ *                 línia es dona i la pregunta continua.
  *     marcaAnterior (opcional) TeX que substitueix l'última línia escrita en resoldre el pas (la mateixa
  *                 amb el que es mourà en color); abans es tornen a escriure normals les línies marcades
  *
@@ -180,12 +183,14 @@ export function iniciaJocPassos(config) {
     let ambOpcionals = false; // ha triat fer-los
     let errorsAbans = 0; // els errors abans dels passos opcionals (els punts de pregunta.opcional.punts)
     let noElSe = null; // el botó «Aquest no el sé» (config.noElSe), al costat de «Comprova»
+    let errorsLliure = 0; // les respostes equivocades al pas lliure (pas.lliure) d'aquesta pregunta
 
     // ---- BUILD LEVEL (cridat per game-core; les sessions fixes el sembren) ----
     function buildLevel() {
         state.attemptsLeft = MAX_INTENTS;
         state.isTransitioning = false;
         penalitzant = false;
+        errorsLliure = 0;
 
         const opcions = {
             nivell: nivellProgressiu(state.currentDifficulty || 0, state.currentOperation, TOTAL_OPERATIONS),
@@ -934,6 +939,21 @@ export function iniciaJocPassos(config) {
                 .querySelectorAll(`.jp-taula[data-nom="${nom}"]`)
                 .forEach(t => t.dispatchEvent(new CustomEvent('jp-corregeix', { detail: { sol: pas.solucio[nom] } })));
         });
+        if (pas.lliure) {
+            // Un pas de lectura: cap intent menys; a la segona resposta equivocada, la línia es dona i es continua
+            errorsLliure++;
+            if (errorsLliure >= 2) {
+                penalitzant = true;
+                setTimeout(() => {
+                    penalitzant = false;
+                    encerta(pas.solucio);
+                }, 1600);
+                return;
+            }
+            const [primera] = r.malament.flatMap(casellesDe);
+            if (primera) enfoca(primera, true);
+            return;
+        }
         penalitza(r.malament);
     }
 

@@ -52,6 +52,15 @@ export const TEXTOS_PE = {
         indexAugment: ({ p }) => `Un preu puja un ${p} %. Per quin nombre es multiplica?`,
         indexRebaixa: ({ p }) => `Un preu baixa un ${p} %. Per quin nombre es multiplica?`,
         lectura: ({ i }) => `Un preu es multiplica per ${i}. Quant puja o baixa, en percentatge?`,
+        // Amb la Maryam (?guia=, revisió «Coherència» de la guia, 18/12/2026): l'IVA (P3) i les centèsimes en context (M4)
+        iva: ({ prod, q }) =>
+            `${majuscula(prod.nom)} ${prod.pl ? 'costen' : 'costa'} ${q} € sense IVA. Amb l’IVA del 21 %, quant ${prod.pl ? 'costen' : 'costa'}?`,
+        ivaInclos: ({ prod, f }) =>
+            `${majuscula(prod.nom)} ${prod.pl ? 'costen' : 'costa'} ${f} € amb l’IVA del 21 % inclòs. Quant ${prod.pl ? 'costen' : 'costa'} sense IVA?`,
+        decimalContext: ({ p, q }) => `Per calcular el ${p} % de ${q} €, per quin nombre decimal multipliques ${q}?`,
+        indexAugmentContext: ({ p, q }) => `Un preu de ${q} € puja un ${p} %. Per quin nombre el multipliques per tenir el preu nou?`,
+        indexRebaixaContext: ({ p, q }) => `Un preu de ${q} € baixa un ${p} %. Per quin nombre el multipliques per tenir el preu nou?`,
+        lecturaContext: ({ i, q }) => `Un preu de ${q} € es multiplica per ${i}. Quant puja o baixa, en percentatge?`,
     },
     // L'enllaç a la resolució pas a pas (resolucio.html), sota el problema
     enllac: 'Mira com es resol un problema com aquest ↗',
@@ -71,6 +80,12 @@ export const TEXTOS_PE = {
         index1: 'Índex de variació del primer canvi:',
         index2: 'Índex de variació del segon canvi:',
         final: 'Multiplica per l’índex.',
+        // (la frase del David, revisió dels textos del bloc 2: «O la rebaixa, segons pertoqui»)
+        finalLliureAugment: "Calcula el preu nou, després d'haver aplicat l'augment.",
+        finalLliureRebaixa: "Calcula el preu nou, després d'haver aplicat la rebaixa.",
+        // la Maryam, el pas 1: primer el resultat (consigna «resultat»), després la lectura (resultatPrimer)
+        decimalLectura: 'El mateix càlcul, amb un decimal: per quin nombre es multiplica?',
+        fraccioLectura: 'El mateix càlcul, amb una fracció irreductible: per quina es multiplica?',
         inicial: 'Desfés el canvi: divideix per l’índex.',
         quocient: 'Divideix la part entre el total.',
         percent: 'Passa-ho a percentatge.',
@@ -78,6 +93,23 @@ export const TEXTOS_PE = {
         variacio: 'Quina és la variació total?',
         lectura: 'Quin percentatge puja o baixa?',
     },
+    /**
+     * Amb la Maryam, el nom de la Maryam: «factor multiplicador», no «índex de variació» (revisió «Coherència», M3).
+     * S'aplica als textos que veu l'alumne (consignes, noms dels passos, diagnòstics, pissarra) només amb ?guia=.
+     */
+    alFactor: t =>
+        String(t)
+            .replace(/[Ll][’']índex de variació/g, m => (m[0] === 'L' ? 'El' : 'el') + ' factor multiplicador')
+            .replace(/Índex de variació/g, 'Factor multiplicador')
+            .replace(/índex de variació/g, 'factor multiplicador')
+            .replace(/Els índexs/g, 'Els factors')
+            .replace(/els índexs/g, 'els factors')
+            .replace(/índexs/g, 'factors')
+            .replace(/L’índex|L'índex/g, 'El factor')
+            .replace(/per l’índex|per l'índex/g, 'pel factor')
+            .replace(/l’índex|l'índex/g, 'el factor')
+            .replace(/Índex/g, 'Factor')
+            .replace(/índex/g, 'factor'),
     nomPas: {
         decimal: 'percentatge en decimal',
         fraccio: 'percentatge en fracció',

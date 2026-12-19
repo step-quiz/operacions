@@ -424,7 +424,27 @@ de `game-core.js`. Proves: `tests/prova-nivell.test.js` i `tests/navegador/prova
   0,4 i × 1,4. És només per a la Maryam: el generador d'enllaços d'`index.html` no l'ofereix (`NOMES_MARYAM_PE`).
 - **Un percentatge d'una xifra:** amb `guia`, la segona pregunta de cada tanda de càlcul o de variació de nivell 2
   porta un percentatge d'una xifra (decisió C3). Sense `guia`, l'atzar és el de sempre.
-- **Proves:** `tests/percentatges-guia.test.js`.
+- **La revisió «Coherència» de la guia (18/12/2026), tot amb `guia`:**
+  - les centèsimes en context, `?tipus=decimal&formes=calcul` (el decimal dins d'un càlcul: «Per calcular el 4 % de
+    250 €, per quin nombre decimal multipliques 250?») o `&formes=variacio` (el factor d'un preu que puja o baixa, o
+    llegir-lo); sense `formes`, com sempre (M4);
+  - a cada tanda de variació, la primera pregunta demana el factor («Per quant es multiplica?»), i les altres només el
+    preu nou, amb la consigna «Calcula el preu nou, després d'haver aplicat l'augment.» (o «… la rebaixa.»), que no
+    tria cap camí (M2; frases del David);
+  - el tant per cent d'una quantitat (`tipus=calcul`, també a la prova de nivell): primer el resultat, pel camí que
+    vulgui l'alumne («12 % de 30 = ▢»), i després la lectura, (12 · 30)/100 = ▢ · 30, un pas lliure (`pas.lliure` de
+    `js/passos/joc-passos.js`): l'error s'explica i s'apunta, però no resta intents, i a la segona es dona la línia
+    (David, 18/12/2026: l'Aran pot saber fer (12 · 30)/100 sense saber que 12 % = 0,12; `resultatPrimer`);
+  - la tercera pregunta d'una tanda d'augments (`signe=1`) o del preu d'abans és d'IVA: el preu amb l'IVA del 21 %, o
+    el preu sense IVA a partir del preu amb l'IVA inclòs (P3);
+  - consignes, noms dels passos i diagnòstics diuen «factor multiplicador» (`TEXTOS_PE.alFactor`, M3);
+  - «Mira com es resol» (`resolucio.html?activitat=percentatges`): `&signe=1|-1` tria augment o rebaixa al nivell 2,
+    i `&maryam=1` (que només val amb `guia`) diu «factor multiplicador» i fa servir els nombres de la tanda; al
+    nivell 1, com la tanda: la proporció, (12 · 30)/100, i al final «Expressa 12 % com un decimal: 0,12» (R2, M1);
+  - «Mira com es resol» d'equacions: `&formes=un-pas|dos-passos` al nivell 1, com les tandes (R2).
+- **Proves:** `tests/percentatges-guia.test.js`, `tests/percentatges-pissarra.test.js` (també les variants de la
+  Maryam), `tests/equacions.test.js` (les formes de la pissarra) i, al navegador,
+  `tests/navegador/prova-percentatges-guia.js` (el pas lliure).
 
 ### Sistemes d'equacions amb la Maryam
 

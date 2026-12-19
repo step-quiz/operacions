@@ -816,7 +816,14 @@ export const Resolucio = (() => {
     }
 
     /** Una equació nova del nivell (1 a 5, com els de l'activitat; 4 i 5 amb un denominador, decisió 54). */
-    const exercici = nivell => MathEngine.generateEquation(0, { nivell, totalOperations: 10, pur: true });
+    // &formes=un-pas|dos-passos (la Maryam, nivell 1): només les equacions d'un pas o de dos, com les seves tandes
+    const exercici = (nivell, opcions = {}) =>
+        MathEngine.generateEquation(0, {
+            nivell,
+            totalOperations: 10,
+            pur: true,
+            formes: ['un-pas', 'dos-passos'].includes(opcions && opcions.formes) ? opcions.formes : null,
+        });
 
     // Els ajudants de les peces, per a les inequacions (js/inequacions/resolucio.js), que en fan servir el motor
     const ajudants = Object.freeze({ pc, IGUAL, tex, ambSigne, factor, escriuComprovacio, ambComprova });

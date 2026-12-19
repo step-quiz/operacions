@@ -675,6 +675,8 @@ async function inicia() {
     const opcions = Object.fromEntries(
         (activitat.opcions || []).map(k => [k, parametres.get(k)]).filter(([, v]) => v !== null && v !== '')
     );
+    // &maryam=1 (percentatges) només val amb la Maryam: sense ?guia=, la pissarra de sempre
+    if (!MODE_GUIA) delete opcions.maryam;
     const ambOpcions = Object.entries(opcions)
         .map(([k, v]) => `&${k}=${encodeURIComponent(v)}`)
         .join('');

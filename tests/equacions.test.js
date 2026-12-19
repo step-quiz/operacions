@@ -554,4 +554,18 @@ suite('3. Mode guia: el nivell de cada equació, la quota del nivell i el pas qu
     }
 }
 
+suite('La pissarra del nivell 1 amb la Maryam: &formes=un-pas|dos-passos (revisió «Coherència» de la guia, R2)');
+{
+    const w = loadModule(
+        ['js/utils.js', 'js/equacions/math-engine.js', 'js/pissarra/formules.js', 'js/pissarra/comprova.js', 'js/equacions/resolucio.js'],
+        { seed: 20261218 }
+    );
+    const { Resolucio } = w;
+    const formes = f => Array.from({ length: 200 }, () => Resolucio.exercici(1, { formes: f }));
+    ok('un pas: ax = b o b = ax (sense nombre sol a la banda de la x)', formes('un-pas').every(e => e.leftB === 0));
+    ok('dos passos: ax + b = c o c = ax + b', formes('dos-passos').every(e => e.leftB !== 0));
+    ok('sense formes, com sempre: les dues', ['un-pas', 'dos-passos'].every(f => Array.from({ length: 200 }, () => Resolucio.exercici(1)).some(e => (f === 'un-pas') === (e.leftB === 0))));
+    ok('les dues formes es poden resoldre a la pissarra', ['un-pas', 'dos-passos'].every(f => Resolucio.passos(Resolucio.exercici(1, { formes: f })).length >= 2));
+}
+
 finish('TESTS D’EQUACIONS');

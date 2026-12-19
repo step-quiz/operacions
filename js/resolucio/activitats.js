@@ -174,6 +174,8 @@ export const ACTIVITATS = Object.freeze({
         ]),
         enllac: nivell =>
             `percentatges.html?tipus=${{ 1: 'calcul', 2: 'variacio', 3: 'preu', 4: 'part', 5: 'encadenats' }[nivell] || 'calcul'}`,
+        // La Maryam (revisió «Coherència», R2, M1, M3): &signe=1|-1 (augment o rebaixa) i &maryam=1 (només amb ?guia=)
+        opcions: Object.freeze(['signe', 'maryam']),
         // L'exercici de mostra (el primer pas només diu «Llegeix el problema»): l'enunciat
         mostra: ex => ({ text: ex.enunciat }),
         carrega: () => import('../percentatges/resolucio.js').then(m => m.ResolucioPE),
@@ -192,6 +194,8 @@ export const ACTIVITATS = Object.freeze({
         ]),
         // Localitza l'errada: el nivell 1 hi és sense parèntesis; el 2, amb equacions més llargues
         errada: nivell => `equacions.html?nivell=${nivell === 1 ? 1 : 2}`,
+        // La Maryam (revisió «Coherència», R2): &formes=un-pas|dos-passos al nivell 1, com les seves tandes
+        opcions: Object.freeze(['formes']),
         carrega: () => import('../equacions/resolucio.js').then(m => m.Resolucio),
     }),
     'fraccions': Object.freeze({

@@ -20,6 +20,15 @@
  *   ?tipus=     '' segons el nivell (1: calcul · 2: calcul i variacio · 3: la resta) ·
  *               calcul · variacio · preu (inversPreu) · part (inversPart) ·
  *               invers (els dos inversos, barrejats) · encadenats · decimal
+ *   iva         (opció, la Maryam: variacio i inversPreu) un augment del 21 % d'IVA: el preu amb IVA, o el preu sense
+ *               IVA a partir del preu amb l'IVA inclòs (revisió «Coherència» de la guia, P3)
+ *   formes      (opció de decimal, la Maryam) 'calcul': el percentatge com a decimal, dins d'un càlcul (4 % de 250 € →
+ *               × 0,04); 'variacio': el factor d'un augment o d'una rebaixa d'un preu, o llegir-lo (revisió «Coherència»,
+ *               M4: sempre en context, mai en abstracte)
+ *   resultatPrimer (opció de calcul, la Maryam) primer el resultat, pel camí que vulgui l'alumne (p. ex. (12 · 30)/100),
+ *               i després la lectura: (12 · 30)/100 = ▢ · 30, el decimal (o, al nivell 1, la fracció). La lectura és un
+ *               pas lliure (pas.lliure, js/passos/joc-passos.js): l'error s'explica i s'apunta, però no resta intents
+ *               (David, 18/12/2026: l'Aran pot saber calcular-lo sense saber que 12 % = 0,12)
  *   unaXifra    (opció de generaPreguntaPE, només per a calcul i variacio de nivell 2) un percentatge d'una
  *               xifra: el mode guia en posa almenys un a cada tanda (decisió C3); sense l'opció, l'atzar
  *               es consumeix com sempre
@@ -122,7 +131,7 @@ function pasIndexPE(id, p, signe, camp = 'i') {
 }
 
 // ── Els cinc tipus ───────────────────────────────────────────────────────────
-function calculPE(nivell, { unaXifra = false } = {}) {
+function calculPE(nivell, { unaXifra = false, resultatPrimer = false } = {}) {
     for (;;) {
         let p, q;
         if (nivell === 1) {
@@ -185,35 +194,82 @@ function calculPE(nivell, { unaXifra = false } = {}) {
             ],
             `${tx(p)}\\,\\% \\text{ de } ${tx(q)} = ${factor} \\cdot ${tx(q)} = ${tx(r, botiga)}${botiga ? '\\text{ €}' : ''}`
         );
+        const unitatTex = botiga ? '\\text{ €}' : '';
+        const lectura = () => {
+            const de = `${tx(p)}\\,\\% \\text{ de } ${tx(q)}`;
+            const directe = pasPE(
+                'resultat',
+                [{ tex: `${de} =` }, { camp: 'r' }, ...unitat],
+                'r',
+                r,
+                [
+                    [menys(q, p), 'RESTA_PERCENT'],
+                    [per(p, q), 'SENSE_100'],
+                    [menys(q, r), 'COMPLEMENT'],
+                    [per(r, 10), 'COMA'],
+                    [entre(r, 10), 'COMA'],
+                ],
+                `${de} = ${tx(r, botiga)}${unitatTex}`
+            );
+            const ll = ambFraccio
+                ? pasPE(
+                      'fraccio',
+                      [{ tex: `${de} =` }, { camp: 'f' }, { tex: `\\cdot ${tx(q)}` }],
+                      'f',
+                      cent(p),
+                      [
+                          [[1, p], 'PERCENT_DEN'],
+                          [p, 'SENSE_100'],
+                      ],
+                      `${de} = \\dfrac{${fraccio[0]}}{${fraccio[1]}} \\cdot ${tx(q)}`,
+                      'fraccioLectura'
+                  )
+                : pasPE(
+                      'decimal',
+                      [{ tex: `\\dfrac{${tx(p)} \\cdot ${tx(q)}}{100} =` }, { camp: 'd' }, { tex: `\\cdot ${tx(q)}` }],
+                      'd',
+                      cent(p),
+                      [
+                          [p, 'SENSE_100'],
+                          [entre(p, 10), 'DECIMAL_5'],
+                          [entre(p, 1000), 'COMA'],
+                      ],
+                      `\\dfrac{${tx(p)} \\cdot ${tx(q)}}{100} = ${tx(cent(p))} \\cdot ${tx(q)}`,
+                      'decimalLectura'
+                  );
+            return [directe, { ...ll, lliure: true }];
+        };
         return {
             enunciat,
             clau: `c${tt(p)}-${q}`,
-            passos: [primer, segon],
+            passos: resultatPrimer ? lectura() : [primer, segon],
             dades: { p, q, r, botiga, prod, ambFraccio },
         };
     }
 }
 
-function variacioPE(nivell, { unaXifra = false, signe: signeFix = 0, dosCamins = false } = {}) {
+function variacioPE(nivell, { unaXifra = false, signe: signeFix = 0, dosCamins = false, iva = false } = {}) {
     for (;;) {
-        const p =
-            nivell === 1
+        const p = iva
+            ? 21
+            : nivell === 1
                 ? pick([10, 20, 25, 50])
                 : nivell === 2
                   ? unaXifra
                       ? randInt(2, 9)
                       : randInt(2, 60)
                   : pick([randInt(1, 9), randInt(10, 90)]);
-        const signe = signeFix === 1 || signeFix === -1 ? signeFix : pick([1, -1]);
+        const signe = iva ? 1 : signeFix === 1 || signeFix === -1 ? signeFix : pick([1, -1]);
         const prod = pick(TEXTOS_PE.productes);
         const q = randInt(prod.preu[0], prod.preu[1]);
         const index = indexPE(p, signe);
         const r = per(q, index);
         if (!decimalsMax(r)) continue;
-        const enunciat =
-            signe < 0
-                ? TEXTOS_PE.problema.rebaixa({ prod, p: tt(p), q: tt(q, true) })
-                : TEXTOS_PE.problema.augment({ p: tt(p), q: tt(q, true) });
+        const enunciat = iva
+            ? TEXTOS_PE.problema.iva({ prod, q: tt(q, true) })
+            : signe < 0
+              ? TEXTOS_PE.problema.rebaixa({ prod, p: tt(p), q: tt(q, true) })
+              : TEXTOS_PE.problema.augment({ p: tt(p), q: tt(q, true) });
         const variacio = per(q, cent(p));
         // dosCamins (la Maryam): només el resultat, sense imposar l'índex: val calcular el tant per cent i sumar-lo o
         // restar-lo (dos passos) o multiplicar per l'índex (un pas). Decisió del David, 18/12/2026.
@@ -227,30 +283,33 @@ function variacioPE(nivell, { unaXifra = false, signe: signeFix = 0, dosCamins =
                 [mes(q, per(signe, p)), 'SUMA_PERCENT'],
                 [per(q, indexPE(p, -signe)), 'INDEX_SIGNE'],
             ],
-            `${tx(q)} \\cdot ${tx(index)} = ${tx(r, true)}\\text{ €}`
+            `${tx(q)} \\cdot ${tx(index)} = ${tx(r, true)}\\text{ €}`,
+            // els dos camins: la consigna no en tria cap (revisió «Coherència», M2)
+            dosCamins ? (signe < 0 ? 'finalLliureRebaixa' : 'finalLliureAugment') : 'final'
         );
         return {
             enunciat,
             clau: `v${p}${signe}-${q}`,
             passos: dosCamins ? [final] : [pasIndexPE('index', p, signe), final],
-            dades: { p, signe, q, r, index, prod },
+            dades: { p, signe, q, r, index, prod, iva },
         };
     }
 }
 
-function inversPreuPE() {
+function inversPreuPE(nivell, { iva = false } = {}) {
     for (;;) {
-        const signe = randInt(1, 100) <= 70 ? -1 : 1;
-        const p = signe < 0 ? pick([10, 15, 20, 25, 30, 40, 50]) : pick([10, 20, 25, 50]);
+        const signe = iva ? 1 : randInt(1, 100) <= 70 ? -1 : 1;
+        const p = iva ? 21 : signe < 0 ? pick([10, 15, 20, 25, 30, 40, 50]) : pick([10, 20, 25, 50]);
         const prod = pick(TEXTOS_PE.productes);
         const q = randInt(prod.preu[0], prod.preu[1]);
         const index = indexPE(p, signe);
         const f = per(q, index);
         if (!decimalsMax(f)) continue;
-        const enunciat =
-            signe < 0
-                ? TEXTOS_PE.problema.abansRebaixa({ prod, p: tt(p), f: tt(f, true) })
-                : TEXTOS_PE.problema.abansAugment({ p: tt(p), f: tt(f, true) });
+        const enunciat = iva
+            ? TEXTOS_PE.problema.ivaInclos({ prod, f: tt(f, true) })
+            : signe < 0
+              ? TEXTOS_PE.problema.abansRebaixa({ prod, p: tt(p), f: tt(f, true) })
+              : TEXTOS_PE.problema.abansAugment({ p: tt(p), f: tt(f, true) });
         const inicial = pasPE(
             'inicial',
             [
@@ -271,7 +330,7 @@ function inversPreuPE() {
             enunciat,
             clau: `i${p}${signe}-${q}`,
             passos: [pasIndexPE('index', p, signe), inicial],
-            dades: { p, signe, q, f, index, prod },
+            dades: { p, signe, q, f, index, prod, iva },
         };
     }
 }
@@ -379,12 +438,22 @@ function encadenatsPE() {
  * rebaixa, o el percentatge que diu un índex. Els percentatges, sovint d'una xifra (on es nota si es divideix per
  * 100: 4 % = 0,04 i no 0,4; × 1,04 i no × 1,4).
  */
-function decimalPE() {
-    const forma = pick(['decimal', 'augment', 'rebaixa', 'lectura']);
+function decimalPE(nivell, { formes = null } = {}) {
+    // amb la Maryam, en context (M4): 'calcul' només el decimal d'un càlcul; 'variacio' el factor d'un preu, o llegir-lo
+    const forma =
+        formes === 'calcul'
+            ? 'decimal'
+            : formes === 'variacio'
+              ? pick(['augment', 'rebaixa', 'lectura'])
+              : pick(['decimal', 'augment', 'rebaixa', 'lectura']);
     const p = randInt(1, 100) <= 70 ? randInt(1, 9) : randInt(10, 60);
+    const context = formes === 'calcul' || formes === 'variacio';
+    const q = context ? randInt(2, 80) * 5 : null;
     if (forma === 'decimal')
         return {
-            enunciat: TEXTOS_PE.problema.decimal({ p: tt(p) }),
+            enunciat: context
+                ? TEXTOS_PE.problema.decimalContext({ p: tt(p), q: tt(q) })
+                : TEXTOS_PE.problema.decimal({ p: tt(p) }),
             clau: `dd${p}`,
             dades: { forma, p },
             passos: [
@@ -406,14 +475,18 @@ function decimalPE() {
     const index = indexPE(p, signe);
     if (forma !== 'lectura')
         return {
-            enunciat: TEXTOS_PE.problema[signe > 0 ? 'indexAugment' : 'indexRebaixa']({ p: tt(p) }),
+            enunciat: context
+                ? TEXTOS_PE.problema[signe > 0 ? 'indexAugmentContext' : 'indexRebaixaContext']({ p: tt(p), q: tt(q) })
+                : TEXTOS_PE.problema[signe > 0 ? 'indexAugment' : 'indexRebaixa']({ p: tt(p) }),
             clau: `d${forma}${p}`,
             dades: { forma, p, signe, index },
             passos: [pasIndexPE('index', p, signe)],
         };
     const paraula = signe > 0 ? TEXTOS_PE.puja : TEXTOS_PE.baixa;
     return {
-        enunciat: TEXTOS_PE.problema.lectura({ i: tt(index) }),
+        enunciat: context
+            ? TEXTOS_PE.problema.lecturaContext({ i: tt(index), q: tt(q) })
+            : TEXTOS_PE.problema.lectura({ i: tt(index) }),
         clau: `dl${signe * p}`,
         dades: { forma, p, signe, index },
         passos: [
@@ -457,6 +530,10 @@ export function generaPreguntaPE(tipus, nivell, opcions = {}) {
     // signe (1 augment, −1 rebaixa) i dosCamins: només variacio, i només si es demanen (la Maryam)
     if (tipus === 'variacio' && (opcions.signe === 1 || opcions.signe === -1)) opc.signe = opcions.signe;
     if (tipus === 'variacio' && opcions.dosCamins) opc.dosCamins = true;
+    if (tipus === 'calcul' && opcions.resultatPrimer) opc.resultatPrimer = true;
+    // iva: variacio i inversPreu; formes: decimal (la Maryam, revisió «Coherència» P3 i M4)
+    if ((tipus === 'variacio' || tipus === 'inversPreu') && opcions.iva) opc.iva = true;
+    if (tipus === 'decimal' && (opcions.formes === 'calcul' || opcions.formes === 'variacio')) opc.formes = opcions.formes;
     const q = Object.keys(opc).length ? GENERADORS_PE[tipus](n, opc) : GENERADORS_PE[tipus](n);
     return { tipus, tex: '', text: q.enunciat, ...q };
 }

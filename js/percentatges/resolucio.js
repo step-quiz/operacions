@@ -18,6 +18,11 @@
  *   la drecera: el percentatge com a decimal (20 % = 0,20, amb «Vull més detall»: 20/100) o l'índex de
  *   variació (−20 % ⇒ × 0,80), i el mateix resultat. Encadenats: només els índexs (1,20 · 0,80 = 0,96), amb
  *   un avís quan sumar els percentatges donaria un altre resultat.
+ * - Amb la Maryam (revisió «Coherència» de la guia, 18/12/2026; opcions de l'adreça &signe=1|-1 i &maryam=1, aquesta
+ *   només amb ?guia=): &signe tria augment o rebaixa al nivell 2; &maryam=1 fa servir els nombres de la tanda
+ *   (nivell 2, sense fraccions) i diu «factor multiplicador» (TEXTOS_PE.alFactor). Al nivell 1 segueix la tanda
+ *   (David, 18/12/2026: primer el resultat, després el decimal): la proporció, (12 · 30)/100, i al final
+ *   «Expressa 12 % com un decimal: 0,12», la frase revisada pel David.
  * - files(ex): les files del guió amb el detall obert.
  * DEPENDÈNCIES: pissarra/formules.js, algebra/racionals.js, percentatges/math-engine.js i strings.js.
  * ============================================================================
@@ -40,14 +45,19 @@ export const ResolucioPE = (() => {
     const NIVELLS = Object.freeze([1, 2, 3, 4, 5]);
     const TIPUS = { 1: 'calcul', 2: 'variacio', 3: 'inversPreu', 4: 'inversPart', 5: 'encadenats' };
 
-    function exercici(nivell = 1) {
+    function exercici(nivell = 1, opcions = {}) {
         const nv = Math.min(Math.max(Number(nivell) || 1, 1), 5);
-        // Els nombres: els del nivell 2 de l'activitat (al nivell 1, també els del nivell 1, que porten fraccions)
-        const n = nv === 1 ? randInt(1, 2) : nv === 5 ? 3 : 2;
+        const maryam = String(opcions.maryam || '') === '1';
+        const signe = Number(opcions.signe);
+        // Els nombres: els del nivell 2 de l'activitat (al nivell 1, també els del nivell 1, que porten fraccions; amb la
+        // Maryam, els de la tanda: el nivell 2)
+        const nAtzar = nv === 1 ? randInt(1, 2) : nv === 5 ? 3 : 2;
+        const n = maryam && nv === 1 ? 2 : nAtzar;
+        const opc = signe === 1 || signe === -1 ? { signe } : {};
         for (;;) {
-            const q = generaPreguntaPE(TIPUS[nv], n);
+            const q = generaPreguntaPE(TIPUS[nv], n, opc);
             // (un percentatge amb decimals, 2,5 %, no fa la barra més clara: el generador del nivell 2 no en dona)
-            return { nivell: nv, tipus: TIPUS[nv], enunciat: q.enunciat, dades: q.dades };
+            return { nivell: nv, tipus: TIPUS[nv], enunciat: q.enunciat, dades: q.dades, maryam };
         }
     }
 
@@ -129,9 +139,20 @@ export const ResolucioPE = (() => {
 
     // ---- EL GUIÓ ----
 
+    /** Amb la Maryam, cada frase dels passos (i dels detalls) diu «factor multiplicador». */
+    function ambParaules(H, f) {
+        const op = o => (o && o.detall ? { ...o, detall: D => o.detall(ambParaules(D, f)) } : o);
+        return {
+            ...H,
+            escriu: (l, t, o) => H.escriu(l, f(t), op(o)),
+            ...(H.acaba ? { acaba: (t, o) => H.acaba(f(t), o) } : {}),
+        };
+    }
+
     function guioDe(ex, oberts, nFiles) {
         const g = guio(nFiles);
-        const H = historial(g, { prefix: 'P', pinta, oberts, objectiu: true });
+        const H0 = historial(g, { prefix: 'P', pinta, oberts, objectiu: true });
+        const H = ex.maryam ? ambParaules(H0, TEXTOS_PE.alFactor) : H0;
         const d = ex.dades;
         const titol = 'Llegeix el problema.';
         if (ex.tipus === 'encadenats') return (encadenats(H, ex, d, titol), g);
@@ -244,6 +265,9 @@ export const ResolucioPE = (() => {
         }
         H.escriu(barra({ ple, part: pcPart, etiquetes }), textB, { mou: mouB });
 
+        // Amb la Maryam, el nivell 1 segueix la tanda (David, 18/12/2026): primer el resultat, (12 · 30)/100, i al
+        // final el decimal, 0,12 · 30 (la «drecera», amb la frase revisada pel David)
+
         // 2. La proporció: cada quantitat sobre el seu percentatge
         let esq, dre; // [num, den] de cada costat (peces)
         const N = (id, v) => Object.assign(P(id, typeof v === 'string' ? v : tx(v)), { valor: v });
@@ -332,7 +356,9 @@ export const ResolucioPE = (() => {
                 lin1,
                 ambFr
                     ? `Drecera: el $${tx(d.p)}\\,\\%$ és la fracció $${texDec}$.`
-                    : `Drecera: el $${tx(d.p)}\\,\\%$ com a decimal, $${tx(dec)}$ (divideix entre $100$: la coma salta dues xifres a l’esquerra).`,
+                    : ex.maryam
+                      ? `Expressa $${tx(d.p)}\\,\\%$ com un decimal: $${tx(dec)}$ (divideix entre $100$: la coma salta dues xifres a l’esquerra).`
+                      : `Drecera: el $${tx(d.p)}\\,\\%$ com a decimal, $${tx(dec)}$ (divideix entre $100$: la coma salta dues xifres a l’esquerra).`,
                 {
                     mou: { dp: 'ep@6' },
                     detall: ambFr
@@ -457,6 +483,10 @@ export const ResolucioPE = (() => {
         }
     }
 
+    /**
+     * El nivell 1 amb la Maryam (revisió «Coherència», M1): el percentatge com a decimal (amb el detall de dividir entre
+     * 100), i multiplicar; a «Vull més detall» d'aquest darrer pas, l'altre camí: la proporció, en creu i aïllant la x.
+     */
     /** Percentatges encadenats (E1): només els índexs de variació. */
     function encadenats(H, ex, d, titol) {
         const paraula = s => (s > 0 ? TEXTOS_PE.puja : TEXTOS_PE.baixa);
