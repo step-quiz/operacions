@@ -384,6 +384,26 @@ Quan la Maryam obre una activitat, l'adreça porta `&guia=<testimoni>` (8 caràc
 - Amb `?guia=1` (sense testimoni) només surten els missatges d'error nous.
 - Sense `guia`, res no canvia.
 
+### Les paraules i les pissarres de la Maryam a tots els temes
+
+Revisió «Coherència de tots els temes» de la guia (David, 19/12/2026), perquè operacions, les pissarres i repas
+expliquin cada tema igual:
+
+- **Paraules (T1, T2), només amb `guia`:** `js/paraules-maryam.js` canvia el text de cada pas de qualsevol pissarra
+  (`js/resolucio/resolucio.js`) i la consigna i el diagnòstic de l'activitat d'equacions: «costat esquerre», «costat
+  dret», «els dos costats», mai «membre»; «MCD» en lloc de «mcd» (el «mcm» es queda). La pissarra d'equacions
+  (`passos(eq, { maryam })`) acaba cada detall amb el pont «És el que en diem «passar el 4 a l'altre costat
+  restant»» (o «sumant», o «dividint»).
+- **Fraccions (F1, T2), amb `guia`:** el comú denominador és «un múltiple comú de 7 i 8; el més petit és el mcm», com
+  l'activitat, que n'accepta qualsevol; la fórmula del detall de simplificar diu `\text{MCD}`.
+- **Teorema de Pitàgores (P1), amb `guia`:** al nivell 3, només arrels que no es poden simplificar (√13, √29…), també
+  als distractors (`problemaDeNivell(n, usats, { arrelsSimples })`): ningú no ha ensenyat a fer √8 = 2√2.
+- **Potències (PT1, per a tothom, el David ho va decidir):** el menú de `potencies.html` i les pissarres posen
+  l'exponent zero i negatiu (repte 4, pissarra 6) abans de la notació científica (repte 3, pissarra 5), que el fa
+  servir; els números de `selectRepte`, `?repte=` i `&nivell=` no canvien. **PT2:** la pissarra del quocient mai no té
+  el divisor a la 1 («Tatxa 1 factors»).
+- **Proves:** `tests/coherencia-maryam.test.js`.
+
 ### La prova de nivell d'equacions (el capítol 0 de la Maryam)
 
 `equacions.html?prova=nivell&totaloperations=15&maxintents=2&totalsessions=1` (la Maryam hi afegeix

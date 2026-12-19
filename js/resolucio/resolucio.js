@@ -56,6 +56,7 @@ import { mostraNivell } from './mostra.js';
 // portaria config.js a aquesta pàgina, que no és una activitat de la base (tests/check-repo.js, apartats 5 i 7)
 const MODE_GUIA = new URLSearchParams(location.search).has('guia');
 import { PROCEDIMENTS_PAU, TEMES_PAU, WEB_PAU } from './pau.js';
+import { paraulesMaryam } from '../paraules-maryam.js';
 
 const $ = id => document.getElementById(id);
 const zona = $('pissarra');
@@ -761,7 +762,13 @@ async function inicia() {
         const exercici = ambLlavor(n, () =>
             activitat.opcions ? procediment.exercici(nivell, opcions) : procediment.exercici(nivell)
         );
-        reproductor.carrega(oberts => ambLlavor(n, () => procediment.passos(exercici, { oberts, intermedi: MODE_GUIA })));
+        // Amb la Maryam, les seves paraules a tots els temes («costat», mai «membre»; «MCD»): js/paraules-maryam.js
+        const ambParaules = ps => (MODE_GUIA ? ps.map(p => ({ ...p, text: paraulesMaryam(p.text) })) : ps);
+        reproductor.carrega(oberts =>
+            ambLlavor(n, () =>
+                ambParaules(procediment.passos(exercici, { oberts, intermedi: MODE_GUIA, maryam: MODE_GUIA }))
+            )
+        );
         triaNivell.posa(nivell);
         if (triaGrup) triaGrup.posa(grupDe(nivell));
         if (botoSeguent) botoSeguent.hidden = posicio() >= nivells.length - 1;

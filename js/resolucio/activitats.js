@@ -276,8 +276,9 @@ export const ACTIVITATS = Object.freeze({
             [2, 'Quocient de potències'],
             [3, "Potència d'una potència"],
             [4, 'Base negativa'],
-            [5, 'Notació científica'],
+            // l'exponent negatiu abans de la notació científica, que el fa servir (PT1, 19/12/2026): els valors no canvien
             [6, 'Exponent zero i negatiu'],
+            [5, 'Notació científica'],
             [7, 'Operacions en notació científica'],
         ]),
         // L'activitat té cinc reptes en un menú (sense nivells a l'adreça)

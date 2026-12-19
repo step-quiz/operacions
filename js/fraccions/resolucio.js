@@ -97,15 +97,23 @@ export const Resolucio = (() => {
             .map(String)
             .join(', ');
 
+    /**
+     * Amb la Maryam (passos(ex, { maryam })), revisió «Coherència de tots els temes» (David, 19/12/2026): F1, la
+     * pissarra diu el mateix que l'activitat, que demana «un múltiple comú dels denominadors» i n'accepta qualsevol (el
+     * més petit és el mcm); T2, «MCD» (el text, js/paraules-maryam.js; la fórmula, aquí).
+     */
+    let ambMaryam = false;
+
     /** El detall del comú denominador: mcm(d1, d2) = m; cada fracció que canvia, ampliada; i les dues amb el m. */
     function detallComu(a, op, b, m) {
         const [g, h] = a.d >= b.d ? [a.d, b.d] : [b.d, a.d];
         const subpassos = [];
         const textMcm =
-            g === m
+            (ambMaryam ? `Un denominador comú és un múltiple de ${a.d} i de ${b.d}; el més petit és el mcm. ` : '') +
+            (g === m
                 ? `Busca el mcm de ${a.d} i ${b.d}: ${g}, el més gran, ja és múltiple de ${h}. El mcm és ${m}.`
                 : `Busca el mcm de ${a.d} i ${b.d}: dels múltiples de ${g}, el més gran (${multiples(g, m)}…), ` +
-                  `el primer que també és múltiple de ${h} és el ${m}.`;
+                  `el primer que també és múltiple de ${h} és el ${m}.`);
         subpassos.push({
             linia: [
                 s('mf', '\\text{mcm}'),
@@ -171,7 +179,7 @@ export const Resolucio = (() => {
             subpassos: [
                 {
                     linia: [
-                        s('mf', '\\text{mcd}'),
+                        s('mf', ambMaryam ? '\\text{MCD}' : '\\text{mcd}'),
                         s('ma', '('),
                         s('mx', r.n),
                         s('mc', ','),
@@ -244,7 +252,10 @@ export const Resolucio = (() => {
                 out.push({
                     tipus: 'comu',
                     linia: operacio(a2, op, b2),
-                    text: `Redueix les fraccions a comú denominador: el mcm de ${a.d} i ${b.d} és ${m}.`,
+                    text: ambMaryam
+                        ? `Redueix les fraccions a comú denominador: busca un múltiple comú de ${a.d} i ${b.d}. ` +
+                          `El més petit és el mcm, ${m}.`
+                        : `Redueix les fraccions a comú denominador: el mcm de ${a.d} i ${b.d} és ${m}.`,
                     mou: { an: 'an', ad: 'ad', o: 'o', bn: 'bn', bd: 'bd' },
                     detall: detallComu(a, op, b, m),
                 });
@@ -308,7 +319,8 @@ export const Resolucio = (() => {
      * oberts: els passos (els seus id, '2', '3'…) que s'escriuen amb el detall; mentre es fan els subpassos,
      * la línia del pas es veu en gris com a objectiu.
      */
-    function passos(ex, { oberts = new Set() } = {}) {
+    function passos(ex, { oberts = new Set(), maryam = false } = {}) {
+        ambMaryam = maryam;
         const llista = etapes(ex);
         const g = guio(files(ex));
         const H = historial(g, { prefix: 'F', pinta: pintaTex, oberts, objectiu: true });

@@ -64,11 +64,11 @@ const importa = f => import(pathToFileURL(path.join(ROOT, f)).href);
     suite('3. triangle-rectangle.html per a la Maryam');
     const tr = llegeix('js/triangle-rectangle/triangle-rectangle.js');
     const trh = llegeix('triangle-rectangle.html');
-    ok('?nivell=1|2|3', /const nivellUrl = NIVELLS\.find\(n => String\(n\) === urlParams\.get\('nivell'\)\) \|\| 0;/.test(tr) && tr.includes('if (nivellUrl) return problemaDeNivell(nivellUrl, usats);'));
+    ok('?nivell=1|2|3', /const nivellUrl = NIVELLS\.find\(n => String\(n\) === urlParams\.get\('nivell'\)\) \|\| 0;/.test(tr) && tr.includes('if (nivellUrl) return problemaDeNivell(nivellUrl, usats, { arrelsSimples: MODE_GUIA });'));
     ok('la prova: l\'escala de l\'adreça o 1, 2, 3 amb 3 de cada', tr.includes("Prova.escalaDe(new URLSearchParams('escala=1,2,3&per=3'), NIVELLS)"));
     ok('la prova, sense «Mira com es resol» ni «Ajuda»', tr.includes("els.helpBtn.style.display = PROVA ? 'none' : '';") && tr.includes("els.miraCom.style.display = PROVA ? 'none' : '';"));
     ok('opcions: un sol intent amb la Maryam', /opcions:\s+true/.test(trh) && /\? window\.APP_CONFIG\?\.opcions === true\s*\? INTENTS_GUIA_OPCIONS/.test(llegeix('js/config.js')));
-    ok('la coma decimal a les opcions (només amb les adreces noves)', tr.includes("btn.textContent = MARYAM ? val.replace('.', ',') : val;") && tr.includes('generateDistractors(p, MARYAM)'));
+    ok('la coma decimal a les opcions (només amb les adreces noves)', tr.includes("btn.textContent = MARYAM ? val.replace('.', ',') : val;") && tr.includes('generateDistractors(p, MARYAM && !MODE_GUIA)'));
 
     suite('4. Els problemes de cada nivell (problemes.js)');
     const T = await importa('js/triangle-rectangle/problemes.js');

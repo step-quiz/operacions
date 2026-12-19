@@ -33,6 +33,7 @@ import {
 } from '../game-core.js';
 import { MathEngine } from './math-engine.js';
 import { MODE_GUIA, TESTIMONI, anotaError, anotaMostra, dadesRetorn, marcaPregunta } from '../guia.js';
+import { paraulesMaryam } from '../paraules-maryam.js';
 import * as Prova from './prova-nivell.js';
 import { Renderer } from './renderer.js';
 
@@ -237,7 +238,8 @@ function showCurrentStep() {
 
     els.resolutionPanel.style.display = 'flex';
     els.stepCounter.innerText = `Pas ${currentStepIndex + 1} de ${steps.length}`;
-    els.stepInstruction.innerHTML = step.instruction;
+    // Amb la Maryam, «costat», mai «membre» (js/paraules-maryam.js)
+    els.stepInstruction.innerHTML = MODE_GUIA ? paraulesMaryam(step.instruction) : step.instruction;
 
     renderStepHint(step);
 
@@ -410,7 +412,7 @@ function checkValue() {
         const concreta = (diagnosi && diagnosi[2]) || etiquetes.find(t => t.startsWith('DEN_')) || etiquetes[0];
         if (concreta) anotaMostra({ eq: textEquacio, etiqueta: concreta, escrit: userAnswer, bo: step.answer });
         const mostra = diagnosi && (!diagnosi[2] || MODE_GUIA);
-        if (els.diagnosi) els.diagnosi.textContent = mostra ? diagnosi[1] : '';
+        if (els.diagnosi) els.diagnosi.textContent = mostra ? paraulesMaryam(diagnosi[1]) : '';
         els.btnSubmitVal.classList.add('error-shake');
         setTimeout(() => els.btnSubmitVal.classList.remove('error-shake'), 200);
 

@@ -33,13 +33,21 @@ import { generaRepte4, generaRepte5 } from './reptes-nous.js';
 import { comRacional, textDecimal } from '../algebra/racionals.js';
 
 export const ResolucioPT = (() => {
-    const NIVELLS = Object.freeze([1, 2, 3, 4, 5, 6, 7]);
+    // en l'ordre de la Maryam: l'exponent negatiu (6) abans de la notació científica (5), que el fa servir (PT1)
+    const NIVELLS = Object.freeze([1, 2, 3, 4, 6, 5, 7]);
 
     // ---- ELS EXERCICIS ----
 
     function exercici(nivell = 1) {
         const nv = Math.min(Math.max(Number(nivell) || 1, 1), 7);
-        if (nv <= 3) return { nivell: nv, p: genRepte1(2, ['prod', 'quot', 'powpow'][nv - 1]) };
+        if (nv <= 3) {
+            // El quocient, mai amb el divisor a la 1 (2⁴ : 2¹ és una manera estranya d'escriure el 2 i deia «Tatxa 1
+            // factors»: revisió de la Maryam, PT2, David 19/12/2026)
+            let p;
+            do p = genRepte1(2, ['prod', 'quot', 'powpow'][nv - 1]);
+            while (p.type === 'quot' && p.n === 1);
+            return { nivell: nv, p };
+        }
         if (nv === 4) {
             // Els quatre casos de l'activitat i, només aquí, −(−t)ⁿ (C1)
             const forma = pick(['par', 'par', 'fora', 'fora', 'dobl']);
@@ -228,7 +236,7 @@ export const ResolucioPT = (() => {
                     },
                 }
             );
-            D.escriu(L({ frac: [num, den] }), `Tatxa ${n} factors a dalt i ${n} a baix: en queden ${m - n}.`, {
+            D.escriu(L({ frac: [num, den] }), `Tatxa ${n} ${n === 1 ? 'factor' : 'factors'} a dalt i ${n} a baix: en ${m - n === 1 ? 'queda' : 'queden'} ${m - n}.`, {
                 mou: Object.fromEntries([
                     ...Array.from({ length: m }, (_, i) => ['f' + i, 'f' + i]),
                     ...Array.from({ length: n }, (_, i) => ['g' + i, 'g' + i]),

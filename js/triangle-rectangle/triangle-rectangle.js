@@ -141,9 +141,10 @@ function selectProblem() {
     if (state.currentOperation === 0) usats = new Set();
     if (PROVA) {
         marcaPregunta({ nivell: Prova.passDe(ESCALA, state.currentOperation) });
-        return problemaDeNivell(Prova.nivellDe(ESCALA, state.currentOperation), usats);
+        return problemaDeNivell(Prova.nivellDe(ESCALA, state.currentOperation), usats, { arrelsSimples: MODE_GUIA });
     }
-    if (nivellUrl) return problemaDeNivell(nivellUrl, usats);
+    // amb la Maryam, al nivell 3 només arrels que no es poden simplificar (P1, 19/12/2026)
+    if (nivellUrl) return problemaDeNivell(nivellUrl, usats, { arrelsSimples: MODE_GUIA });
     if (deckPos >= deck.length) shuffleDeck();
     return PROBLEMS[deck[deckPos++]];
 }
@@ -315,7 +316,8 @@ function buildLevel() {
 function buildValueButtons() {
     const p = currentProblem;
     // amb ?nivell= o la prova (la Maryam): els distractors simplificats com les respostes (√40 → 2√10)
-    const options = [p.answer, ...generateDistractors(p, MARYAM)];
+    // amb la Maryam (mode guia), cap arrel simplificada tampoc als distractors: √40, no 2√10 (P1)
+    const options = [p.answer, ...generateDistractors(p, MARYAM && !MODE_GUIA)];
 
     // Fisher–Yates shuffle
     for (let i = options.length - 1; i > 0; i--) {

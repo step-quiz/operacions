@@ -341,8 +341,12 @@ function terna() {
     return Math.random() < 0.5 ? [x * k, y * k, z * k] : [y * k, x * k, z * k];
 }
 
-/** Un problema nou del nivell 1–3 (el format dels de PROBLEMS: id negatiu, distractors buits, la pista). */
-export function genera(nivell) {
+/**
+ * Un problema nou del nivell 1–3 (el format dels de PROBLEMS: id negatiu, distractors buits, la pista).
+ * arrelsSimples (la Maryam, revisió «Coherència de tots els temes», P1, David 19/12/2026): al nivell 3, només arrels
+ * que no es poden simplificar (√13, √29…), com la pissarra; mai 2√2 o 3√5, que ningú no ha ensenyat a treure.
+ */
+export function genera(nivell, { arrelsSimples = false } = {}) {
     if (nivell === 1) {
         const [b, c, a] = terna();
         return { id: -1, find: 'a', given: { b: String(b), c: String(c) }, answer: String(a), distractors: [],
@@ -361,13 +365,13 @@ export function genera(nivell) {
         if (Math.random() < 0.5) {
             const b = enter(1, 7), c = enter(1, 7);
             const q = b * b + c * c;
-            if (quadrat(q)) continue;
+            if (quadrat(q) || (arrelsSimples && arrel(q).includes('√') && !arrel(q).startsWith('√'))) continue;
             return { id: -1, find: 'a', given: { b: String(b), c: String(c) }, answer: arrel(q), distractors: [],
                 hint: `a = √(b² + c²) = √(${b * b} + ${c * c}) = √${q}` };
         }
         const a = enter(3, 9), x = enter(1, a - 1);
         const q = a * a - x * x;
-        if (quadrat(q)) continue;
+        if (quadrat(q) || (arrelsSimples && !arrel(q).startsWith('√'))) continue;
         const find = Math.random() < 0.5 ? 'b' : 'c';
         const altre = find === 'b' ? 'c' : 'b';
         return { id: -1, find, given: { a: String(a), [altre]: String(x) }, answer: arrel(q), distractors: [],
@@ -382,11 +386,14 @@ export const clau = p => `${p.find}|${['a', 'b', 'c'].map(k => p.given[k] ?? '')
  * Un problema del nivell 1–3 que no sigui a `usats` (un Set de claus, que s'hi afegeix): de vegades un dels 20 de
  * sempre d'aquell nivell, sovint un de nou.
  */
-export function problemaDeNivell(nivell, usats) {
-    const fixos = PROBLEMS.filter(p => nivellDelProblema(p) === nivell);
+export function problemaDeNivell(nivell, usats, { arrelsSimples = false } = {}) {
+    // arrelsSimples (la Maryam, P1): dels de sempre, només els que tenen la resposta sense simplificar (un enter o √m)
+    const fixos = PROBLEMS.filter(
+        p => nivellDelProblema(p) === nivell && (!arrelsSimples || /^(\d+|√\d+)$/.test(p.answer))
+    );
     let p = null;
     for (let i = 0; i < 40; i++) {
-        p = Math.random() < 0.3 ? tria(fixos) : genera(nivell);
+        p = Math.random() < 0.3 && fixos.length ? tria(fixos) : genera(nivell, { arrelsSimples });
         if (!usats.has(clau(p))) break;
     }
     usats.add(clau(p));

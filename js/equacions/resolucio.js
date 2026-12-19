@@ -395,11 +395,20 @@ export const Resolucio = (() => {
             : { mou: { [A('x')]: 'Lgx' }, fusiona: {} };
         const desti = Math.abs(coefNou) !== 1 ? A('c') : A('x');
         if (dinsCoef.length) acaba.fusiona[desti] = [...(acaba.fusiona[desti] || []), ...dinsCoef];
-        const textAcaba = eL
-            ? `Fes la suma: $${tex(monomi(eL.t.c))} ${rC > 0 ? '-' : '+'} ${tex(monomi(k))} = ${tex(monomi(coefNou))}$.`
-            : "Ja tens les x a l'esquerra.";
+        const textAcaba =
+            (eL
+                ? `Fes la suma: $${tex(monomi(eL.t.c))} ${rC > 0 ? '-' : '+'} ${tex(monomi(k))} = ${tex(monomi(coefNou))}$.`
+                : "Ja tens les x a l'esquerra.") + pont(tex(monomi(rC)), rC > 0 ? 'restant' : 'sumant');
         return { titol: "Detall: passar les x a l'esquerra", textAcaba, subpassos, acaba };
     }
+
+    /**
+     * Amb la Maryam (revisió «Coherència de tots els temes», T1, David, 19/12/2026), cada detall acaba dient que el que
+     * s’ha fet als dos costats és el que en diem «passar»: el pont entre el detall i el pas («Passa els nombres a la
+     * dreta») i els missatges de la Maryam, que diuen «passa a l’altre costat restant».
+     */
+    let ambPont = false;
+    const pont = (terme, com) => (ambPont ? ` (És el que en diem «passar el $${terme}$ a l’altre costat ${com}».)` : '');
 
     /** 2x + 4 = 10: resta 4 als dos membres; 4 − 4 = 0; sumar 0 no canvia res. */
     function detallPassaNombres(pas) {
@@ -451,7 +460,9 @@ export const Resolucio = (() => {
         const resultat = despres.length ? despres[0].t.v : 0;
         return {
             titol: 'Detall: passar els nombres a la dreta',
-            textAcaba: `Fes el càlcul: $${tex(textDe(dreta))} = ${tex(ambSigne(resultat))}$.`,
+            textAcaba:
+                `Fes el càlcul: $${tex(textDe(dreta))} = ${tex(ambSigne(resultat))}$.` +
+                pont(tex(ambSigne(lB)), lB > 0 ? 'restant' : 'sumant'),
             subpassos,
             acaba: { fusiona: { [desti]: dreta.map(p => p.id) } },
         };
@@ -473,7 +484,9 @@ export const Resolucio = (() => {
         const b = vR.length ? vR[0].t.v : 0;
         return {
             titol: 'Detall: aïllar la x',
-            textAcaba: `Fes la divisió: $${tex(ambSigne(b))} : ${tex(factor(a))} = ${tex(ambSigne(b / a))}$.`,
+            textAcaba:
+                `Fes la divisió: $${tex(ambSigne(b))} : ${tex(factor(a))} = ${tex(ambSigne(b / a))}$.` +
+                pont(tex(ambSigne(a)), 'dividint'),
             subpassos: [
                 {
                     linia: linia(esquerra, dreta),
@@ -764,7 +777,8 @@ export const Resolucio = (() => {
      * la línia del pas es veu en gris com a objectiu. intermedi (mode guia): l'últim pas, abans del resultat,
      * escriu el càlcul sense fer (calculSenseFer).
      */
-    function passos(eq, { oberts = new Set(), intermedi = false } = {}) {
+    function passos(eq, { oberts = new Set(), intermedi = false, maryam = false } = {}) {
+        ambPont = maryam;
         const etapes = etapesPissarra(eq);
         const g = guio(files(eq, etapes));
         const H = historial(g, { prefix: 'E', pinta: pintaTex, oberts, objectiu: true });
