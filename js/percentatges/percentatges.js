@@ -55,10 +55,13 @@ iniciaJocPassos({
     element: TEXTOS_PE.element,
     generaPregunta({ nivell, index, total }) {
         if (PROVA) {
-            marcaPregunta({ nivell: Prova.pasDe(index) }); // el pas de l'escala va amb la pregunta a la Maryam
+            // la posició de l'escala, els problemes ben fets fins ara (la segona ocasió repeteix la posició: un
+            // problema de reserva del mateix pas, js/prova-reserva.js)
+            const i = Prova.posicio(fetesProva());
+            marcaPregunta({ nivell: Prova.pasDe(i) }); // el pas de l'escala va amb la pregunta a la Maryam
             return ambFactor(
-                generaPreguntaPE(Prova.tipusDe(index), Prova.NIVELL, {
-                    signe: Prova.signeDe(index),
+                generaPreguntaPE(Prova.tipusDe(i), Prova.NIVELL, {
+                    signe: Prova.signeDe(i),
                     dosCamins: MODE_GUIA,
                     resultatPrimer: MODE_GUIA,
                 })
@@ -95,7 +98,8 @@ iniciaJocPassos({
     teclat: { decimalComma: true },
     ...(PROVA
         ? {
-              // La prova s'acaba a la primera pregunta que no surt bé, o després de l'última
+              // La prova s'acaba a la segona pregunta que no surt bé (la primera té una de reserva), o quan totes les
+              // posicions de l'escala estan ben fetes (js/prova-reserva.js)
               darrera(codi) {
                   if (!MODE_GUIA) provaLocal.push({ encert: codi <= 3, intents: codi, ajuda: false });
                   return !Prova.continua(fetesProva());

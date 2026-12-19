@@ -4,12 +4,14 @@
  * FITXER: tests/navegador/prova-nivell.js
  * ROL: La prova de nivell d'equacions (equacions.html?prova=nivell, el capítol 0 de la Maryam) en un navegador de
  *      debò (Chromium amb Playwright):
- *   1. Amb testimoni: les tres equacions del nivell 1 bé, la primera del nivell 2 malament → s'acaba després de 4
- *      equacions, amb «Torna a la Maryam»; cada pregunta porta el seu nivell (1, 1, 1, 2). (3 per nivell, amb
- *      totaloperations=15, des del 15/12/2026; s'atura a la primera que no surt bé.)
+ *   1. Amb testimoni: les tres equacions del nivell 1 bé, la primera del nivell 2 malament → ve la de reserva, del
+ *      nivell 2; malament també → s'acaba després de 5 equacions, amb «Torna a la Maryam»; cada pregunta porta el seu
+ *      nivell (1, 1, 1, 2, 2). (3 per nivell; segona ocasió des del 19/12/2026, js/prova-reserva.js:
+ *      totaloperations=16, s'atura a la segona que no surt bé.)
  *   2. Es tanca sense voler després de la primera equació i es torna a obrir: continua a la segona.
- *   3. Sense mode guia: la primera malament → s'acaba després d'1 equació.
- *   4. Com l'obre la Maryam (maxintents=2): bé al 2n intent continua; dos intents malament l'acaben.
+ *   3. Sense mode guia: la primera malament → la de reserva; malament també → s'acaba després de 2 equacions.
+ *   4. Com l'obre la Maryam (maxintents=2): bé al 2n intent continua; dues equacions amb els dos intents malament
+ *      l'acaben.
  *   5. Una tanda de la Maryam (versió 56 de la guia): sense «Codi», «Mira com es resol» ni «Sessió 1 de 1»;
  *      «Intents: 2» sense vermell.
  *   Amb testimoni (versió 54 de la guia): només «Equació N», sense «Mira com es resol», punts, sessió ni «Codi», i a
@@ -33,7 +35,7 @@ try {
 
 const PORT = 8800 + Math.floor(Math.random() * 90);
 const BASE = `http://localhost:${PORT}`;
-const PROVA = '/equacions.html?prova=nivell&totaloperations=15&totalsessions=1&maxintents=1';
+const PROVA = '/equacions.html?prova=nivell&totaloperations=16&totalsessions=1&maxintents=1';
 
 function engegaServidor() {
     const p = spawn(process.execPath, [path.join(ROOT, 'tools/servidor.js'), String(PORT)], { stdio: 'ignore' });
@@ -95,7 +97,7 @@ const capcalera = pg => pg.innerText('#lvl-display');
         const ctx = await navegador.newContext({ viewport: { width: 1200, height: 900 } });
         const errors = [];
 
-        suite("1–2. Amb testimoni: puja mentre surt bé, s'atura a la primera que no; es pot reprendre");
+        suite("1–2. Amb testimoni: puja mentre surt bé, s'atura a la segona que no; es pot reprendre");
         let pg = await obre(ctx, PROVA + '&guia=NIVELL01', errors);
         ok(
             'capçalera: només «Equació 1» (versió 54 de la guia)',
@@ -122,9 +124,20 @@ const capcalera = pg => pg.innerText('#lvl-display');
         await responSol(pg, 9999);
         await pg.waitForTimeout(1300); // the wrong-answer pause (penalize, 1 s)
         await responSol(pg, 9998);
+        await pg.waitForSelector('.btn-next', { timeout: 8000 });
+        ok("la primera del nivell 2 malament: la prova continua (segona ocasió)", !(await pg.isVisible('#btn-maryam')));
+        await pg.click('.btn-next');
+        await pg.waitForTimeout(400);
+        ok(
+            "l'equació 5, de reserva: també del nivell 2",
+            (await capcalera(pg)) === 'Equació 5' && (await pg.getAttribute('#mira-com', 'href')).endsWith('nivell=1')
+        );
+        await responSol(pg, 9999);
+        await pg.waitForTimeout(1300);
+        await responSol(pg, 9998);
         await pg.waitForSelector('#btn-maryam', { timeout: 8000 });
         ok(
-            "la primera del nivell 2 malament: s'acaba després de 4 equacions, amb «Torna a la Maryam»",
+            "la de reserva malament també: s'acaba després de 5 equacions, amb «Torna a la Maryam»",
             await pg.isVisible('#btn-maryam')
         );
         ok(
@@ -137,18 +150,18 @@ const capcalera = pg => pg.innerText('#lvl-display');
         ok('els intents, sense vermell', !(await pg.$eval('#attempts-display', e => e.classList.contains('danger'))));
         const d = await pg.evaluate(() => import('/js/guia.js').then(m => m.dadesRetorn()));
         ok(
-            'porta 4 preguntes, amb els nivells 1, 1, 1, 2',
-            JSON.stringify(d.preguntes.map(p => p.nivell)) === '[1,1,1,2]',
+            'porta 5 preguntes, amb els nivells 1, 1, 1, 2, 2',
+            JSON.stringify(d.preguntes.map(p => p.nivell)) === '[1,1,1,2,2]',
             JSON.stringify(d.preguntes.map(p => p.nivell))
         );
         ok(
-            "les tres primeres bé, l'última no",
-            JSON.stringify(d.preguntes.map(p => p.encert)) === '[true,true,true,false]'
+            "les tres primeres bé, les dues últimes no",
+            JSON.stringify(d.preguntes.map(p => p.encert)) === '[true,true,true,false,false]'
         );
         await pg.close();
 
         suite("4. Com l'obre la Maryam (versió 52 de la guia): maxintents=2");
-        const MARYAM = '/equacions.html?prova=nivell&totaloperations=15&maxintents=2&totalsessions=1&guia=NIVELL02';
+        const MARYAM = '/equacions.html?prova=nivell&totaloperations=16&maxintents=2&totalsessions=1&guia=NIVELL02';
         pg = await obre(ctx, MARYAM, errors);
         let x = await solucioNivell1(pg);
         await pg.fill('#value-input', '9999');
@@ -160,16 +173,23 @@ const capcalera = pg => pg.innerText('#lvl-display');
         );
         await respon(pg, x);
         ok("bé al 2n intent: continua a l'equació 2", (await capcalera(pg)) === 'Equació 2', await capcalera(pg));
-        x = await solucioNivell1(pg);
-        await pg.fill('#value-input', '9999');
-        await pg.press('#value-input', 'Enter');
-        await pg.waitForTimeout(1300); // the wrong-answer pause (penalize, 1 s)
-        await responSol(pg, 9998);
+        for (const k of [2, 3]) {
+            await pg.fill('#value-input', '9999');
+            await pg.press('#value-input', 'Enter');
+            await pg.waitForTimeout(1300); // the wrong-answer pause (penalize, 1 s)
+            await responSol(pg, 9998);
+            if (k === 2) {
+                await pg.waitForSelector('.btn-next', { timeout: 8000 });
+                await pg.click('.btn-next');
+                await pg.waitForTimeout(400);
+                ok("dos intents malament: no s'acaba, ve l'equació 3 (la de reserva)", (await capcalera(pg)) === 'Equació 3', await capcalera(pg));
+            }
+        }
         await pg.waitForSelector('#btn-maryam', { timeout: 8000 });
         const d2 = await pg.evaluate(() => import('/js/guia.js').then(m => m.dadesRetorn()));
         ok(
-            "dos intents malament: s'acaba, amb 2 preguntes (la 1a bé al 2n intent)",
-            JSON.stringify(d2.preguntes.map(p => [p.encert, p.intents])) === '[[true,2],[false,2]]',
+            "la segona amb dos intents malament: s'acaba, amb 3 preguntes (la 1a bé al 2n intent)",
+            JSON.stringify(d2.preguntes.map(p => [p.encert, p.intents])) === '[[true,2],[false,2],[false,2]]',
             JSON.stringify(d2.preguntes.map(p => [p.encert, p.intents]))
         );
         await pg.close();
@@ -225,8 +245,10 @@ const capcalera = pg => pg.innerText('#lvl-display');
         suite('3. Sense mode guia');
         pg = await obre(ctx, PROVA, errors);
         await respon(pg, 9999);
+        ok("la primera malament: ve la de reserva, l'equació 2", /equació 2$/i.test(await capcalera(pg)), await capcalera(pg));
+        await respon(pg, 9999);
         await pg.waitForSelector('#final-screen', { state: 'visible', timeout: 8000 });
-        ok("la primera malament: s'acaba després d'1 equació", await pg.isVisible('#final-screen'));
+        ok("la segona malament: s'acaba després de 2 equacions", await pg.isVisible('#final-screen'));
         ok('i no hi ha «Torna a la Maryam»', !(await pg.$('#btn-maryam')));
         await pg.close();
 

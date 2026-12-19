@@ -406,11 +406,13 @@ expliquin cada tema igual:
 
 ### La prova de nivell d'equacions (el capítol 0 de la Maryam)
 
-`equacions.html?prova=nivell&totaloperations=15&maxintents=2&totalsessions=1` (la Maryam hi afegeix
-`&guia=<testimoni>`): una escala de 5 nivells, 3 equacions per nivell (fins a 15: `js/config.js` permet
-`totaloperations` fins a 15 només amb `?prova=nivell`, `MAX_PREGUNTES_PROVA`; a la resta, fins a 10), del més fàcil al més difícil: 1 un pas (`ax = b`), 2 dos passos (`ax + b = c`), 3 la x als dos
-costats, 4 parèntesis, 5 un denominador. Puja mentre l'alumne fa bé les equacions i s'atura a la primera que no fa bé:
-un nivell se supera amb les tres ben fetes. «Bé» = al 1r o al 2n intent i sense «Mira com es resol», la mateixa regla
+`equacions.html?prova=nivell&totaloperations=16&maxintents=2&totalsessions=1` (la Maryam hi afegeix
+`&guia=<testimoni>`): una escala de 5 nivells, 3 equacions per nivell i una de reserva (fins a 16: `js/config.js` permet
+`totaloperations` fins a 16 només amb `?prova=nivell`, `MAX_PREGUNTES_PROVA`; a la resta, fins a 10), del més fàcil al més difícil: 1 un pas (`ax = b`), 2 dos passos (`ax + b = c`), 3 la x als dos
+costats, 4 parèntesis, 5 un denominador. Puja mentre l'alumne fa bé les equacions. **Segona ocasió** (decisió del
+David, 19/12/2026, a totes les proves de nivell; `js/prova-reserva.js`): la primera equació que no surt bé no l'atura, la
+següent és de reserva, del mateix nivell, i la prova s'atura a la segona que no surt bé; un nivell se supera amb tres
+ben fetes, la de reserva inclosa. «Bé» = al 1r o al 2n intent i sense «Mira com es resol», la mateixa regla
 que la Maryam; per això la Maryam l'obre amb dos intents. Des del 15/12/2026 en són 3 per nivell (versió 62 de la guia,
 auditoria «Maryam i els cinc Aran» E2: amb 2, una equació de sort col·locava massa alumnes per sobre del seu nivell). Oberta per la Maryam (amb testimoni), des de la versió 54 de la guia només hi ha l'equació i els intents (sense vermell): ni «Codi», ni «Mira com es resol», ni punts, ni la sessió; i a l'última, «Torna a la Maryam» directament, en una franja neutra. Cada pregunta porta el seu nivell a la Maryam (`marcaPregunta` de
 `js/guia.js`), que en treu el nivell inicial de la temporada. La pantalla final no posa cap nota. Codi:
@@ -428,8 +430,11 @@ de `game-core.js`. Proves: `tests/prova-nivell.test.js` i `tests/navegador/prova
   - pas 4: rebaixes (1);
   - pas 6: percentatges encadenats (1).
 
-  Els problemes són de nivell 2. Hi ha un botó «Aquest no el sé». La prova s'atura a la primera pregunta que no surt
-  bé: la regla de la Maryam, al 1r o al 2n intent. «Aquest no el sé» també l'atura. Cada pregunta porta el seu pas a
+  Els problemes són de nivell 2. Hi ha un botó «Aquest no el sé». La prova s'atura a la segona pregunta que no surt
+  bé (la regla de la Maryam, al 1r o al 2n intent); la primera té un problema de reserva del mateix pas (segona
+  ocasió, 19/12/2026, `js/prova-reserva.js`). «Aquest no el sé» compta com una que no surt bé. Fins a 7 problemes.
+  «Aquest no el sé» es queda, de moment, només a Percentatges (decisió del David, revisió «L'Aran i la coherència
+  tutorial», A5, 19/12/2026). Cada pregunta porta el seu pas a
   la Maryam (`marcaPregunta`). Oberta per la Maryam, no mostra punts ni la sessió, i no té «Mira com es resol».
   Codi: `js/percentatges/prova-nivell.js` (pur) i `percentatges.js`. Al joc de passos comú, les opcions `darrera`,
   `ambPunts`, `noElSe` i `capcalera` de `iniciaJocPassos`; sense elles, res no canvia.
@@ -501,8 +506,9 @@ fraccions».
 Dos temes de la Maryam (decisions del David del 18/12/2026). La seva prova de nivell és la **genèrica** (T3 de la
 revisió «Propostes de canvis»: un sol mòdul, l'escala a l'adreça), `js/prova-nivell.js` (pur):
 `?prova=nivell&escala=<nivells de la pàgina, en l'ordre de la prova>&per=<preguntes per nivell, 1–5>[&passos=…]`.
-S'atura a la primera pregunta que no surt bé (1r o 2n intent, sense «Mira com es resol»), cada pregunta porta a la
-Maryam el seu graó (la posició a l'escala, o el de `passos`), i com a molt 15 preguntes. Les proves d'equacions,
+S'atura a la segona pregunta que no surt bé (1r o 2n intent, sense «Mira com es resol»; la primera té una de reserva
+del mateix nivell, `js/prova-reserva.js`, 19/12/2026), cada pregunta porta a la Maryam el seu graó (la posició a
+l'escala, o el de `passos`), i com a molt 15 posicions i la de reserva. Les proves d'equacions,
 percentatges, sistemes i fraccions continuen amb la seva.
 
 - **Potències:** `potencies.html?repte=1–5` comença de seguida aquell repte (sense el menú; sense `repte`, el menú de

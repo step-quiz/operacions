@@ -275,7 +275,8 @@ function buildLevel() {
     mostraDiagnostic(null);
     // La prova de nivell: el nivell de cada operació el diu l'escala (prova-nivell.js), i va amb la pregunta a la Maryam
     if (PROVA) {
-        const nivell = Prova.nivellDe(TIPUS_PROVA, state.currentOperation);
+        // la posició de l'escala, les ben fetes fins ara (la segona ocasió la repeteix, js/prova-reserva.js)
+        const nivell = Prova.nivellDe(TIPUS_PROVA, Prova.posicio(fetesProva()));
         if (currentMode === 'addsub') currentLevelSelection = nivell;
         marcaPregunta({ nivell });
     }

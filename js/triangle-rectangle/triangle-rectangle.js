@@ -140,8 +140,10 @@ function shuffleDeck() {
 function selectProblem() {
     if (state.currentOperation === 0) usats = new Set();
     if (PROVA) {
-        marcaPregunta({ nivell: Prova.passDe(ESCALA, state.currentOperation) });
-        return problemaDeNivell(Prova.nivellDe(ESCALA, state.currentOperation), usats, { arrelsSimples: MODE_GUIA });
+        // la posició de l'escala, les ben fetes fins ara (la segona ocasió la repeteix, js/prova-reserva.js)
+        const posicio = Prova.posicio(fetesProva());
+        marcaPregunta({ nivell: Prova.passDe(ESCALA, posicio) });
+        return problemaDeNivell(Prova.nivellDe(ESCALA, posicio), usats, { arrelsSimples: MODE_GUIA });
     }
     // amb la Maryam, al nivell 3 només arrels que no es poden simplificar (P1, 19/12/2026)
     if (nivellUrl) return problemaDeNivell(nivellUrl, usats, { arrelsSimples: MODE_GUIA });

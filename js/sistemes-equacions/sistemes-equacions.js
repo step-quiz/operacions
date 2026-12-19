@@ -1541,14 +1541,16 @@ function buildLevel() {
     var p, key;
     // La prova de nivell: el mètode de cada pregunta el diu l'escala (prova-nivell.js), i el seu nivell va amb la
     // pregunta a la Maryam
+    // (la posició de l'escala, les ben fetes fins ara: la segona ocasió repeteix la posició, js/prova-reserva.js)
+    var posicio = PROVA ? Prova.posicio(fetesProva()) : 0;
     if (PROVA) {
-        selectedRepte = Prova.repteDe(state.currentOperation).repte;
-        marcaPregunta({ nivell: Prova.nivellDe(state.currentOperation) });
+        selectedRepte = Prova.repteDe(posicio).repte;
+        marcaPregunta({ nivell: Prova.nivellDe(posicio) });
     }
     function genera() {
         var i = state.currentOperation;
         if (PROVA) {
-            var r = Prova.repteDe(i);
+            var r = Prova.repteDe(posicio);
             return r.repte === 1 ? genRepte1(i) : genRepte2(i, { tipus: r.tipus });
         }
         if (selectedRepte === 1) return genRepte1(i);

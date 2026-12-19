@@ -13,17 +13,21 @@
  *        per     quantes preguntes de cada nivell (1–5; per defecte 3)
  *        passos  el nivell que la pregunta diu a la Maryam, un per a cada nivell de l'escala (per defecte 1, 2, 3…:
  *                la posició a l'escala, que és el graó de l'escala de la Maryam)
- *      En total, escala × per preguntes (com a molt MAX_PREGUNTES_PROVA, 15, de config.js).
+ *      En total, escala × per posicions (com a molt 15) i una pregunta de reserva (MAX_PREGUNTES_PROVA, 16, de config.js).
  *
- *      La prova puja mentre l'alumne fa «bé» les preguntes i s'atura a la primera que no fa bé: un nivell se supera
- *      amb totes les seves ben fetes. «Bé» = la regla de la Maryam (guia, js/io/retorn.js): al 1r o al 2n intent i
- *      sense «Mira com es resol» (la prova no el mostra). La pregunta i (des de 0) és sempre del mateix nivell: es pot
- *      reprendre i refer sense estat.
+ *      La prova puja mentre l'alumne fa «bé» les preguntes i s'atura a la segona que no fa bé (la primera té una
+ *      pregunta de reserva del mateix nivell: segona ocasió, David, 19/12/2026, js/prova-reserva.js): un nivell se
+ *      supera amb `per` preguntes ben fetes. «Bé» = la regla de la Maryam (guia, js/io/retorn.js): al 1r o al 2n intent i
+ *      sense «Mira com es resol» (la prova no el mostra). La pregunta següent és de la posició posicio(preguntes) (les
+ *      ben fetes fins ara): depèn només de les respostes d'abans, es pot reprendre i refer sense estat.
  * ============================================================================
  */
+import * as Reserva from './prova-reserva.js';
+
 export const PER_DEFECTE = 3;
 export const MAX_NIVELLS = 8;
-export const MAX_PREGUNTES = 15; // = config.js MAX_PREGUNTES_PROVA
+export const MAX_POSICIONS = 15;
+export const MAX_PREGUNTES = Reserva.maxim(MAX_POSICIONS); // = config.js MAX_PREGUNTES_PROVA
 
 const llista = s =>
     String(s || '')
@@ -43,45 +47,39 @@ export function escalaDe(params, permesos) {
     if (!escala.every(n => permesos.includes(n))) return null;
     const p = params.get('per');
     const per = p === null ? PER_DEFECTE : Number(p);
-    if (!enters([per], 1, 5) || escala.length * per > MAX_PREGUNTES) return null;
+    if (!enters([per], 1, 5) || escala.length * per > MAX_POSICIONS) return null;
     const ps = params.has('passos') ? llista(params.get('passos')) : escala.map((_, k) => k + 1);
     if (ps.length !== escala.length || !enters(ps, 1, 99) || new Set(ps).size !== ps.length) return null;
     return Object.freeze({ escala: Object.freeze(escala), per, passos: Object.freeze(ps) });
 }
 
-/** Quantes preguntes té la prova, com a màxim. */
-export const maxPreguntes = e => e.escala.length * e.per;
+/** Les posicions de l'escala, i quantes preguntes té la prova com a màxim (amb la de reserva). */
+export const posicions = e => e.escala.length * e.per;
+export const maxPreguntes = e => Reserva.maxim(posicions(e));
 
-/** La posició a l'escala de la pregunta i (0, 1… per nivell); més enllà de l'última, la del nivell més alt. */
-const posicio = (e, i) => Math.min(Math.max(Math.floor(i / e.per), 0), e.escala.length - 1);
+/** La posició de l'escala de la pregunta següent: les ben fetes fins ara (js/prova-reserva.js). */
+export const posicio = Reserva.posicio;
 
-/** El nivell de la pàgina per a la pregunta i (el que ha de generar). */
-export const nivellDe = (e, i) => e.escala[posicio(e, i)];
+/** El nivell (0, 1… a l'escala) de la posició i; més enllà de l'última, el nivell més alt. */
+const lloc = (e, i) => Math.min(Math.max(Math.floor(i / e.per), 0), e.escala.length - 1);
+
+/** El nivell de la pàgina per a la posició i (el que ha de generar; la de la pregunta següent és posicio(preguntes)). */
+export const nivellDe = (e, i) => e.escala[lloc(e, i)];
 
 /** La pregunta i, comptada dins del seu nivell (0, 1…): el generador la fa com la primera, la segona… d'aquell nivell. */
-export const dinsDelNivell = (e, i) => Math.max(0, i - posicio(e, i) * e.per);
+export const dinsDelNivell = (e, i) => Math.max(0, i - lloc(e, i) * e.per);
 
 /** El nivell que la pregunta i diu a la Maryam (marcaPregunta({ nivell })). */
-export const passDe = (e, i) => e.passos[posicio(e, i)];
+export const passDe = (e, i) => e.passos[lloc(e, i)];
 
 /** Una pregunta «ben feta»: { encert, intents, ajuda }. */
 export const bona = p => !!(p && p.encert && p.intents <= 2 && !p.ajuda);
 
-/** Si la prova continua després d'aquestes preguntes (en ordre): s'atura a la primera que no és ben feta. */
-export function continua(e, preguntes) {
-    const n = preguntes.length;
-    if (n >= maxPreguntes(e)) return false;
-    return n === 0 || bona(preguntes[n - 1]);
-}
+/** Si la prova continua després d'aquestes preguntes (en ordre): fins a la segona que no és ben feta. */
+export const continua = (e, preguntes) => Reserva.continua(preguntes, posicions(e));
 
-/** El nivell assolit (en passos de la Maryam): l'últim amb totes les preguntes ben fetes, i els d'abans també (0: cap). */
+/** El nivell assolit (en passos de la Maryam): el que omplen les preguntes ben fetes, `per` cada nivell (0: cap). */
 export function assolit(e, preguntes) {
-    let n = 0;
-    e.escala.every((_, k) => {
-        const del = preguntes.slice(k * e.per, (k + 1) * e.per);
-        if (del.length < e.per || !del.every(bona)) return false;
-        n = e.passos[k];
-        return true;
-    });
-    return n;
+    const k = Math.min(Math.floor(Reserva.bones(preguntes) / e.per), e.escala.length);
+    return k ? e.passos[k - 1] : 0;
 }

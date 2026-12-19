@@ -178,7 +178,7 @@ function actualitzaMiraCom() {
     if (!els.miraCom) return;
     const triat = typeof state.currentDifficulty === 'number' ? state.currentDifficulty : 0;
     const nivell = PROVA
-        ? Prova.nivellActivitat(Prova.nivellDe(state.currentOperation))
+        ? Prova.nivellActivitat(Prova.nivellDe(Prova.posicio(fetesProva())))
         : triat >= 1 && triat <= 5
           ? triat
           : Math.min(3, 1 + Math.floor((3 * state.currentOperation) / Math.max(1, TOTAL_OPERATIONS)));
@@ -190,10 +190,12 @@ function buildLevel() {
     state.attemptsLeft = MAX_INTENTS;
     state.isTransitioning = false;
 
-    equation = generateEquation(state.currentOperation);
+    // la prova de nivell: la posició de l'escala, les ben fetes fins ara (la segona ocasió repeteix la posició: una
+    // equació de reserva del mateix nivell, js/prova-reserva.js)
+    equation = generateEquation(PROVA ? Prova.posicio(fetesProva()) : state.currentOperation);
     if (PROVA) {
         ajudaAra = false;
-        marcaPregunta({ nivell: Prova.nivellDe(state.currentOperation) }); // va amb la pregunta a la Maryam
+        marcaPregunta({ nivell: Prova.nivellDe(Prova.posicio(fetesProva())) }); // va amb la pregunta a la Maryam
     } else if (MODE_GUIA) marcaPregunta({ nivell: MathEngine.nivellEscala(equation) }); // el nivell de l'escala de la Maryam
     steps = determineSteps(equation);
     currentStepIndex = 0;

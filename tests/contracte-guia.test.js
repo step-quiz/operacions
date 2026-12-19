@@ -32,6 +32,7 @@ const json = JSON.stringify;
     eq('preguntes de la prova de nivell', N.MAX_PREGUNTES, C.constants.PROVA_PREGUNTES);
     eq('preguntes per nivell', N.PER_NIVELL, C.constants.PROVA_PER_NIVELL);
     eq('nivells', N.NIVELLS, C.constants.PROVA_NIVELLS);
+    eq('preguntes de reserva (la segona ocasió, 19/12/2026)', N.MAX_PREGUNTES - N.POSICIONS, C.constants.PROVA_RESERVA);
 
     suite('El testimoni i a quina Maryam es torna');
     for (const t of C.testimonis.valids) ok(`${t}: sí`, P.testimoniValid(t));
@@ -62,10 +63,12 @@ const json = JSON.stringify;
     suite('La prova de nivell');
     for (const b of C.bona) eq(`${json(b.pregunta)}: ${b.bona ? 'ben feta' : 'no'}`, N.bona(b.pregunta), b.bona);
     for (const p of C.proves) {
+        // cada pregunta és del nivell de la seva posició: les ben fetes d'abans (la de reserva repeteix la posició)
         ok(
             `${p.nom}: cada pregunta és del seu nivell`,
-            p.preguntes.every((q, i) => N.nivellDe(i) === q.nivell)
+            p.preguntes.every((q, i) => N.nivellDe(N.posicio(p.preguntes.slice(0, i))) === q.nivell)
         );
+        ok(`${p.nom}: la prova s'acaba on diu`, !N.continua(p.preguntes) || p.preguntes.length < N.MAX_PREGUNTES);
         eq(`${p.nom}: nivell ${p.nivell}`, N.assolit(p.preguntes), p.nivell);
     }
 

@@ -898,15 +898,17 @@ function buildLevel() {
 
     if (state.currentOperation === 0) usedProblems = new Set();
     // La prova de nivell: el repte de cada pregunta el diu l'escala, i el graó va amb la pregunta a la Maryam
+    // (la posició de l'escala, les ben fetes fins ara: la segona ocasió repeteix la posició, js/prova-reserva.js)
+    const posicio = PROVA ? Prova.posicio(fetesProva()) : 0;
     if (PROVA) {
-        selectedRepte = Prova.nivellDe(ESCALA, state.currentOperation);
-        marcaPregunta({ nivell: Prova.passDe(ESCALA, state.currentOperation) });
+        selectedRepte = Prova.nivellDe(ESCALA, posicio);
+        marcaPregunta({ nivell: Prova.passDe(ESCALA, posicio) });
     }
 
     // Color de fons progressiu
 
     // Genera el problema (a la prova, cada nivell comença com un repte nou: la seva primera pregunta, la 0)
-    const opIdx = PROVA ? Prova.dinsDelNivell(ESCALA, state.currentOperation) : state.currentOperation;
+    const opIdx = PROVA ? Prova.dinsDelNivell(ESCALA, posicio) : state.currentOperation;
     let p, key;
     let tries = 0;
     do {

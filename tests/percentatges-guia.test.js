@@ -38,7 +38,8 @@ const BAD_TEXT = /\bundefined\b|\bNaN\b|\bInfinity\b|\[object Object\]|\bnull\b|
     const F = { encert: false, intents: 3, ajuda: false };
 
     suite('1. La prova de nivell: dos problemes dels passos 1 i 3, un del 4 i un del 6 (l’escala de 7 passos, revisió «Coherència», 18/12/2026)');
-    eq('6 problemes com a màxim', P.MAX_PREGUNTES, 6);
+    eq('6 posicions i 7 problemes com a màxim (el de reserva, 19/12/2026)', [P.POSICIONS, P.MAX_PREGUNTES].join(), '6,7');
+    eq('la posició del problema següent: els ben fets fins ara', JSON.stringify([[], [B], [B, F], [B, F, B]].map(P.posicio)), '[0,1,1,2]');
     eq('pas de cada pregunta', JSON.stringify([0, 1, 2, 3, 4, 5].map(P.pasDe)), '[1,1,3,3,4,6]');
     eq(
         'tipus de cada pregunta',
@@ -49,13 +50,15 @@ const BAD_TEXT = /\bundefined\b|\bNaN\b|\bInfinity\b|\[object Object\]|\bnull\b|
     eq('signe de cada pregunta', JSON.stringify([0, 1, 2, 3, 4, 5].map(P.signeDe)), '[0,0,1,1,-1,0]');
     ok('comença', P.continua([]));
     ok('continua després d’una de bona (1r o 2n intent)', P.continua([B]) && P.continua([B, B2]));
-    ok('s’atura a la primera fallada («Aquest no el sé» també ho és)', !P.continua([F]) && !P.continua([B, F]));
-    ok('s’atura amb el 3r intent', !P.continua([B, M3]));
-    ok('s’atura amb «Mira com es resol»', !P.continua([{ ...B, ajuda: true }]));
+    ok('la primera fallada no l’atura: ve un problema de reserva del mateix pas', P.continua([F]) && P.continua([B, F]));
+    ok('s’atura a la segona fallada («Aquest no el sé» també ho és)', !P.continua([F, F]) && !P.continua([B, F, B, F]));
+    ok('el 3r intent i «Mira com es resol» són fallades', !P.continua([B, M3, M3]) && !P.continua([{ ...B, ajuda: true }, M3]));
     ok('s’atura després de 6', !P.continua([B, B, B, B, B, B]));
     eq('cap de bona → 0', P.assolit([F]), 0);
     eq('una sola bona del pas 1 → 0', P.assolit([B, F]), 0);
     eq('les dues del pas 1 → pas 1', P.assolit([B, B2, F]), 1);
+    eq('una fallada i la reserva bé: compta', P.assolit([B, F, B2, B, B, F]), 3);
+    eq('el pas 6 amb la reserva → pas 6', P.assolit([B, B, B, B, B, F, B]), 6);
     eq('fins als augments → pas 3', P.assolit([B, B2, B, B, F]), 3);
     eq('fins a les rebaixes → pas 4', P.assolit([B, B2, B, B, B, F]), 4);
     eq('les sis → pas 6', P.assolit([B, B, B, B, B, B]), 6);

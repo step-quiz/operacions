@@ -53,7 +53,7 @@ ok(
 
     suite('2. Les proves de nivell: sumar i restar (3 nivells), multiplicar i dividir (1); 3 operacions per nivell');
     eq('3 per nivell', P.PER_NIVELL, 3);
-    eq('preguntes de cada prova', [P.maxPreguntes('suma'), P.maxPreguntes('producte')].join(), '9,3');
+    eq('posicions i preguntes de cada prova (la de reserva, 19/12/2026)', [P.posicions('suma'), P.maxPreguntes('suma'), P.posicions('producte'), P.maxPreguntes('producte')].join(), '9,10,3,4');
     eq(
         'el tipus: suma, producte, i si no la suma',
         ['suma', 'producte', '', 'x'].map(P.tipusDe).join(),
@@ -70,9 +70,11 @@ ok(
         P.bona(B) && P.bona(B2) && !P.bona(M3) && !P.bona(AJ) && !P.bona(F)
     );
     ok('continua mentre surten bé', P.continua('suma', []) && P.continua('suma', [B, B2, B, B]));
-    ok("s'atura a la primera que no surt bé", !P.continua('suma', [B, F]) && !P.continua('producte', [M3]));
-    ok("s'atura al final de cada prova", !P.continua('suma', Array(9).fill(B)) && !P.continua('producte', [B, B, B]));
-    eq('cap', P.assolit('suma', [B, F]), 0);
+    ok('la primera que no surt bé no l\'atura: ve la de reserva', P.continua('suma', [B, F]) && P.continua('producte', [M3]));
+    ok("s'atura a la segona que no surt bé", !P.continua('suma', [B, F, F]) && !P.continua('producte', [M3, B, F]));
+    ok("s'atura al final de cada prova", !P.continua('suma', Array(9).fill(B)) && !P.continua('producte', [B, B, B]) && !P.continua('producte', [F, B, B, B]));
+    eq('cap', P.assolit('suma', [B, F, F]), 0);
+    eq('amb la de reserva, el nivell compta', P.assolit('suma', [B, F, B, B, F]), 1);
     eq('el mateix denominador', P.assolit('suma', [B, B, B, B2, F]), 1);
     eq('tots tres', P.assolit('suma', Array(9).fill(B)), 3);
     eq('el producte', P.assolit('producte', [B, B, B2]), 1);
@@ -81,11 +83,11 @@ ok(
     suite("3. L'activitat (fraccions.js i .html)");
     ok(
         'cada pregunta de la prova porta el seu nivell, i el problema és del nivell',
-        /const nivell = Prova\.nivellDe\(TIPUS_PROVA, state\.currentOperation\);\s*if \(currentMode === 'addsub'\) currentLevelSelection = nivell;\s*marcaPregunta\(\{ nivell \}\);/.test(
+        /const nivell = Prova\.nivellDe\(TIPUS_PROVA, Prova\.posicio\(fetesProva\(\)\)\);\s*if \(currentMode === 'addsub'\) currentLevelSelection = nivell;\s*marcaPregunta\(\{ nivell \}\);/.test(
             act
         )
     );
-    ok('acaba a la primera que no surt bé', /darrera: !Prova\.continua\(TIPUS_PROVA, fetesProva\(\)\)/.test(act));
+    ok('acaba quan la prova ja no continua (la segona que no surt bé)', /darrera: !Prova\.continua\(TIPUS_PROVA, fetesProva\(\)\)/.test(act));
     ok(
         'la prova comença de seguida, amb el seu tipus',
         /if \(PROVA\) selectMode\(TIPUS_PROVA === 'producte' \? 'muldiv' : 'addsub'/.test(act)

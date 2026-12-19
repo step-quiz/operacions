@@ -27,11 +27,16 @@ const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
         JSON.stringify([0, 1, 2, 3, 5, 6, 11, 12, 14].map(P.nivellDe)),
         JSON.stringify([1, 1, 1, 2, 2, 3, 4, 5, 5])
     );
-    eq('15 preguntes com a màxim', P.MAX_PREGUNTES, 15);
+    eq('15 posicions i 16 preguntes com a màxim (la de reserva, 19/12/2026)', [P.POSICIONS, P.MAX_PREGUNTES].join(), '15,16');
     const cfg = require('fs').readFileSync(path.join(ROOT, 'js/config.js'), 'utf8');
     ok(
-        'config.js permet 15 preguntes a la prova de nivell (MAX_PREGUNTES_PROVA)',
-        /MAX_PREGUNTES_PROVA = 15;/.test(cfg) && /PROVA_NIVELL \? MAX_PREGUNTES_PROVA : 10/.test(cfg)
+        'config.js permet 16 preguntes a la prova de nivell (MAX_PREGUNTES_PROVA)',
+        /MAX_PREGUNTES_PROVA = 16;/.test(cfg) && /PROVA_NIVELL \? MAX_PREGUNTES_PROVA : 10/.test(cfg)
+    );
+    eq(
+        'la posició de la pregunta següent: les ben fetes fins ara (la reserva repeteix la posició)',
+        JSON.stringify([[], [B], [B, F], [B, F, B2]].map(P.posicio)),
+        JSON.stringify([0, 1, 1, 2])
     );
     eq(
         "el ?nivell= de l'activitat per a cada nivell de l'escala",
@@ -43,20 +48,23 @@ const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
     ok('1r i 2n intent, sí', P.bona(B) && P.bona(B2));
     ok('3r intent, ajuda o fallada, no', !P.bona(M3) && !P.bona(AJ) && !P.bona(F));
 
-    suite('Quan continua: fins a la primera que no surt bé');
+    suite('Quan continua: fins a la segona que no surt bé (segona ocasió, 19/12/2026)');
     ok('al principi, i mentre totes surten bé', P.continua([]) && P.continua([B]) && P.continua([B, B2, B, B]));
+    ok('la primera que no surt bé no l\'atura: ve la de reserva', P.continua([F]) && P.continua([B, M3]) && P.continua([B, B, B, AJ]));
     ok(
-        "la primera que no surt bé l'atura, també a mig nivell",
-        !P.continua([F]) && !P.continua([B, M3]) && !P.continua([B, B, B, AJ])
+        "la segona que no surt bé l'atura, també a mig nivell i d'un altre nivell",
+        !P.continua([F, F]) && !P.continua([B, M3, B, AJ]) && !P.continua([F, B, B, B, B, F])
     );
-    ok("15 preguntes: s'atura", P.continua(Array(14).fill(B)) && !P.continua(Array(15).fill(B)));
+    ok("15 ben fetes: s'atura, amb la reserva o sense", P.continua(Array(14).fill(B)) && !P.continua(Array(15).fill(B)) && !P.continua([F, ...Array(15).fill(B)]));
 
-    suite('Nivell assolit: les tres del nivell ben fetes');
-    eq('cap', P.assolit([B, B, F]), 0);
-    eq("el 2 (s'atura al 3)", P.assolit([B, B, B2, B, B, B, F]), 2);
+    suite('Nivell assolit: tres ben fetes a cada nivell (la de reserva hi compta)');
+    eq('cap', P.assolit([B, B, F, F]), 0);
+    eq("el 2 (s'atura al 3)", P.assolit([B, B, B2, B, B, B, F, F]), 2);
     eq('tots: el 5', P.assolit(Array(15).fill(B)), 5);
     eq('un nivell a mitges no compta', P.assolit([B, B, B, B, B]), 1);
     eq('dues de tres no superen el nivell', P.assolit([B, B]), 0);
+    eq('amb la reserva ben feta, el nivell compta', P.assolit([B, F, B, B, B, B, B, F]), 2);
+    eq('tots, amb una reserva: el 5', P.assolit([B, B, F, ...Array(13).fill(B)]), 5);
 
     suite('Les equacions de cada nivell (math-engine.js, prova: true)');
     const { MathEngine } = await load('js/equacions/math-engine.js');

@@ -29,9 +29,9 @@ export const SENSE_CODI = window.APP_CONFIG?.senseCodi === true;
 
 // Els màxims de sessions i preguntes coincideixen amb el que pot representar
 // el codi de verificació v2 (S = 1-5, QQ = 01-10) i amb el que ofereix index.html.
-// La prova de nivell d'equacions (?prova=nivell, 1 sessió) en pot tenir 15 (js/equacions/prova-nivell.js,
-// MAX_PREGUNTES): 1 × 15 resultats hi caben (RRR, 30-50 caràcters).
-export const MAX_PREGUNTES_PROVA = 15;
+// La prova de nivell d'equacions (?prova=nivell, 1 sessió) en pot tenir 16 (js/equacions/prova-nivell.js,
+// MAX_PREGUNTES: 15 posicions i la pregunta de reserva, js/prova-reserva.js): 1 × 16 resultats hi caben (RRR).
+export const MAX_PREGUNTES_PROVA = 16;
 const PROVA_NIVELL = new URLSearchParams(window.location.search).get('prova') === 'nivell';
 export const LIMITS = {
     totalsessions: { min: 1, max: 5 },
