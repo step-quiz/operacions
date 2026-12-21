@@ -39,7 +39,10 @@ const TESTS = [
     ['Fracció, decimal i percentatge (decimals, targetes i errors)', 'tests/fraccio-decimal-percentatge.test.js'],
     ['Percentatges (problemes, índexs i errors)', 'tests/percentatges.test.js'],
     ['Percentatges amb la Maryam (prova de nivell, centèsimes, una xifra)', 'tests/percentatges-guia.test.js'],
-    ['La Maryam: coherència de tots els temes (paraules, pissarres, Pitàgores, Potències)', 'tests/coherencia-maryam.test.js'],
+    [
+        'La Maryam: coherència de tots els temes (paraules, pissarres, Pitàgores, Potències)',
+        'tests/coherencia-maryam.test.js',
+    ],
     ['La recta (quadrícula, punts i errors)', 'tests/recta.test.js'],
     ['La paràbola (paràboles, punts notables i errors)', 'tests/parabola.test.js'],
     ['Sistemes: «Mira-ho a la gràfica» (rectes i punt de tall)', 'tests/sistemes-grafica.test.js'],
@@ -51,6 +54,7 @@ const TESTS = [
     ['Àrees i volums (figures, passos i errors)', 'tests/arees-volums.test.js'],
     ["Prioritat d'operacions amb enters (signes, passos i errors)", 'tests/prioritat-enters.test.js'],
     ['Potències: reptes 4 i 5 (exponents negatius i notació científica)', 'tests/potencies.test.js'],
+    ['Potències: pista primer, solució al darrer intent', 'tests/potencies-pistes.test.js'],
     ['Fórmules STEAM (aïllar una lletra, passos i errors)', 'tests/formules-steam.test.js'],
     ['Inequacions (passos, recta, interval i errors)', 'tests/inequacions.test.js'],
     ['Cilindres amb un full (passos amb arrossegament i errors)', 'tests/cilindres.test.js'],
@@ -97,7 +101,10 @@ const TESTS = [
     ['Resolució amb la Maryam al navegador (si hi ha Playwright)', 'tests/navegador/prova-resolucio-guia.js'],
     ['Percentatges amb la Maryam al navegador (si hi ha Playwright)', 'tests/navegador/prova-percentatges-guia.js'],
     ["Prova de nivell d'equacions al navegador (si hi ha Playwright)", 'tests/navegador/prova-nivell.js'],
-    ['Tanda guiada de percentatges al navegador (si hi ha Playwright)', 'tests/navegador/prova-esvaiment-percentatges.js'],
+    [
+        'Tanda guiada de percentatges al navegador (si hi ha Playwright)',
+        'tests/navegador/prova-esvaiment-percentatges.js',
+    ],
     ["Estudi d'una funció al navegador (si hi ha Playwright)", 'tests/navegador/prova-estudi-funcio.js'],
     ['Distribució binomial al navegador (si hi ha Playwright)', 'tests/navegador/prova-binomial.js'],
     [

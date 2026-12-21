@@ -26,7 +26,8 @@
  *        fraccio   solucio [n, d]                           resposta: { num, den }
  *        decimal   prefix (HTML), solucio (coeficient)      resposta: '3,2'
  *        notacio   solucio { m, e }                         resposta: { m, e }
- *      comprova(pas, resposta) → { estat: 'ok' | 'error' | 'avis', codi?, missatge? }:
+ *      comprova(pas, resposta) → { estat: 'ok' | 'error' | 'avis', codi?, missatge?, pista? }:
+ *      'missatge' explica la solució; 'pista' (PISTES) no la diu, i és per quan encara queda un intent.
  *      'avis' no resta cap intent (fracció sense simplificar, punt en lloc de coma…).
  *      Els nombres són coeficients exactes (js/algebra/racionals.js).
  * DEPENDÈNCIES: utils.js, algebra/racionals.js.
@@ -91,11 +92,14 @@ function llegeixDecimal(text) {
 const mcd = (a, b) => (b ? mcd(b, a % b) : Math.abs(a));
 const igualsFraccio = ([a, b], [c, d]) => a * d === b * c;
 
-/** Corregeix la resposta d'un pas: { estat: 'ok' | 'error' | 'avis', codi?, missatge? }. */
+/** Corregeix la resposta d'un pas: { estat: 'ok' | 'error' | 'avis', codi?, missatge?, pista? }. */
 export function comprova(pas, resposta) {
     const error = valor => {
         const trobat = pas.errors.find(([v]) => iguals(pas.mena, v, valor));
-        return trobat ? { estat: 'error', codi: trobat[1], missatge: trobat[2] } : { estat: 'error' };
+        if (!trobat) return { estat: 'error' };
+        // La quarta posició d'un error només hi és quan la pista depèn de l'exercici (AJUST_SENTIT)
+        const [, codi, missatge, pista = PISTES[codi]] = trobat;
+        return { estat: 'error', codi, missatge, pista };
     };
     switch (pas.mena) {
         case 'tria':
@@ -204,6 +208,34 @@ const M = {
         `${dec(m0)} · 10${supTxt(e0)} = ${dec(m)} · 10${supTxt(e)}.`,
 };
 export const MISSATGES_POT = M;
+
+// ── PISTES ───────────────────────────────────────────────────────────────────
+// What the student reads while an attempt is left (only with ?guia=; potencies.js decides). Invariant: a hint never
+// states the result. Every text is David's, verbatim: do not reword without asking.
+const PISTES = {
+    ZERO_ZERO: 'Mira què passa quan dividim, per exemple, 7³ : 7³ (recorda que restem exponents)',
+    ZERO_BASE: "En general, sempre obtenim el mateix resultat quan l'exponent és 0, i no depèn de la base!",
+    NEG_SIGNE: "Quan l'exponent és negatiu, això no vol dir que el resultat hagi de ser negatiu: què vol dir, doncs?",
+    NEG_PRODUCTE: "L'exponent negatiu no es multiplica per la base.",
+    INVERS_OBLIDAT: 'Repassa què passa amb una fracció amb exponent negatiu: com podem simplificar-ho?',
+    POTENCIA_PRODUCTE: 'Una potència és un producte de factors iguals: quants factors hi ha i quin és cada factor?',
+    OP_EXPONENTS: M.OP_EXPONENTS(),
+    RESTA_GIRADA:
+        "En un quocient, l'ordre dels exponents importa: quin va primer, el del numerador o el del denominador?",
+    EXP_SIGNES:
+        "Compte amb els signes dels exponents, sobretot quan n'hi ha algun de negatiu. Torna a fer l'operació pas a pas.",
+    MANTISSA_SUMA: M.MANTISSA_SUMA(),
+    MANTISSA_RESTA: M.MANTISSA_RESTA(),
+    MANTISSA_GIRADA: "En una divisió l'ordre importa: quina mantissa va a dalt?",
+    EXP_MULTIPLICA: 'Quan multipliquem potències de la mateixa base, què passa amb els exponents?',
+    EXP_SUMA_DIVISIO: 'Quan dividim potències de la mateixa base, què passa amb els exponents?',
+    EXP_RESTA_GIRADA: M.EXP_RESTA_GIRADA(),
+    AJUST_SENTIT: (m0, m) =>
+        `Si la mantissa es fa ${m0 > m ? 'més petita' : 'més gran'}, l'exponent ha de compensar-ho: què li passarà a l'exponent?`,
+};
+export const PISTES_POT = PISTES;
+/** For a wrong value that no code recognises (David's text). */
+export const PISTA_GENERICA = 'Torna-ho a mirar amb calma i prova-ho una altra vegada.';
 
 // ══ REPTE 4 · EXPONENT ZERO I NEGATIU ════════════════════════════════════════
 const CICLE_4 = ['neg', 'zero', 'prop', 'fracneg', 'neg', 'prop', 'fracneg', 'prop'];
@@ -547,7 +579,7 @@ export function generaRepte5(opIdx = 0) {
             on: 'expressio',
             solucio: { m, e },
             // Sense ajustar (32 · 10²), el valor és bo: comprova() hi dona un avís, que no resta cap intent
-            errors: [[{ m, e: malSentit }, 'AJUST_SENTIT', M.AJUST_SENTIT(m0, e0, m, e)]],
+            errors: [[{ m, e: malSentit }, 'AJUST_SENTIT', M.AJUST_SENTIT(m0, e0, m, e), PISTES.AJUST_SENTIT(m0, m)]],
             resultat: notHtml(m, e),
         });
     }

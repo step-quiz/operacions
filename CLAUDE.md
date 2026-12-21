@@ -50,6 +50,13 @@ activitat que no gasta intents sinó punts (Sistemes) dona dos intents per pas a
 mateix pas, la pregunta no surt i se'n veu la solució. Tot el
 que és només per a la Maryam va darrere de `?guia=`: sense, la pàgina fa el de sempre.
 
+**Pista primer, solució al darrer intent** (decisió permanent del David, 21/12/2026, «regla permanent per a TOTES les
+activitats d'operacions»): amb `?guia=`, mentre queda un intent, el missatge d'error és una pista que **no diu el
+resultat**; l'explicació completa, amb la solució, només surt quan els intents s'han acabat. Els textos de les pistes
+són del David (o passen per la seva revisió frase a frase). Feta a Potències, reptes 4 i 5 (`PISTES`,
+`tests/potencies-pistes.test.js`); les activitats que ja hi eren no es canvien sense el seu OK. Sense `?guia=`, cada
+pàgina fa el de sempre.
+
 Proves (des de l'arrel del repositori):
 
 ```

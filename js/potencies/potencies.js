@@ -37,7 +37,7 @@ import {
 } from '../game-core.js';
 import { MODE_GUIA, TESTIMONI, dadesRetorn, marcaPregunta } from '../guia.js';
 import * as Prova from '../prova-nivell.js';
-import { comprova, generaRepte4, generaRepte5 } from './reptes-nous.js';
+import { PISTA_GENERICA, comprova, generaRepte4, generaRepte5 } from './reptes-nous.js';
 import { genRepte1, genRepte2, genRepte3 } from './math-engine.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
@@ -584,6 +584,24 @@ function buildStepsRepte3(p) {
 // l'expression-box (on: 'expressio') o a sota (on: 'esquema'); el resultat de cada
 // pas bo s'afegeix a l'expressió, darrere d'un «=» si ja n'hi havia un altre.
 
+/**
+ * The explanation of the last wrong answer. #step-feedback is inside the panel that closing the question hides, so with
+ * ?guia= it is repeated under the expression, next to the green solution, until the next question.
+ */
+let explicacioFinal = '';
+function mostraExplicacio() {
+    if (!explicacioFinal) return;
+    const p = document.createElement('p');
+    p.id = 'explicacio-final';
+    p.setAttribute('role', 'status');
+    p.textContent = explicacioFinal;
+    els.expressionBox.after(p);
+}
+function treuExplicacio() {
+    explicacioFinal = '';
+    document.getElementById('explicacio-final')?.remove();
+}
+
 /** Un tros nou de l'expressió (amb «=» al davant si ja n'hi ha un altre). */
 function trosNou() {
     const tros = document.createElement('span');
@@ -627,7 +645,13 @@ function passosNous(p) {
             if (r.estat === 'avis') {
                 els.stepFeedback.innerText = r.missatge;
                 els.stepFeedback.className = 'important';
-            } else step.missatgeError = r.missatge || '';
+            } else if (MODE_GUIA && state.attemptsLeft > 1) {
+                // Read before penalize(), which subtracts the attempt later: >1 means one is left after this error
+                step.missatgeError = r.pista || PISTA_GENERICA;
+            } else {
+                step.missatgeError = r.missatge || '';
+                explicacioFinal = MODE_GUIA ? step.missatgeError : '';
+            }
             return false;
         };
         const senseEsquema = c => {
@@ -897,6 +921,7 @@ function updateUI() {
 
 function buildLevel() {
     state.attemptsLeft = MAX_INTENTS;
+    treuExplicacio();
     state.isTransitioning = false;
     isPenalizing = false;
 
@@ -1016,7 +1041,10 @@ function finalizeProblem(forcedPoints) {
     }
 
     // [ROUND 4 — si intents esgotats (pts=0), mostra la solució correcta en verd]
-    if (pts === 0) showCorrectAnswer(currentProblem);
+    if (pts === 0) {
+        showCorrectAnswer(currentProblem);
+        mostraExplicacio();
+    }
 
     acabaPregunta(pts, { encert: forcedPoints !== 0 });
 }
