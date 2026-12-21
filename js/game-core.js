@@ -185,6 +185,24 @@ function reprenSessio(p) {
     if (marcador) marcador.textContent = `Punts: ${state.sessionScore}`;
     if (p.seguent >= TOTAL_OPERATIONS || p.final === true) {
         state.currentOperation = Math.min(p.seguent, TOTAL_OPERATIONS) - 1;
+        // Amb la Maryam, mai la pantalla final (el David): si l'alumne va tancar just quan havia de tornar, la franja
+        // de l'última pregunta, «Ja està, gràcies!» i «Torna a la Maryam», com si l'acabés de respondre
+        const tornada =
+            state.currentSession + 1 >= TOTAL_SESSIONS && (document.getElementById('fila-maryam') || botoTornada());
+        if (tornada) {
+            state.isTransitioning = true;
+            hideCustomKeyboard();
+            mostraSeguent({
+                punts: null,
+                encert: true,
+                ultima: true,
+                titol: 'Ja està, gràcies!',
+                boto: tornada,
+                neutre: true,
+                onSeguent: endSession,
+            });
+            return;
+        }
         endSession();
         return;
     }

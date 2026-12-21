@@ -133,6 +133,26 @@ async function obre(ctx, adreca, errors) {
         );
         ok('i el temps de totes dues (durada ≥ visible > 0)', d.visible > 0 && d.durada >= d.visible);
         await pg.close();
+        // l'alumne tanca amb «Tanca ×» just quan havia de tornar, i la torna a obrir des de la Maryam: mai el Resum
+        pg = await ctx.newPage();
+        pg.on('pageerror', e => errors.push(String(e)));
+        await pg.goto(BASE + LA + '&guia=PROVA001');
+        await pg.waitForTimeout(1500);
+        const reobre = await pg.evaluate(() => {
+            const final = document.getElementById('final-screen');
+            const franja = document.querySelector('.franja-final');
+            return (
+                !(final && final.offsetParent) &&
+                !!franja &&
+                franja.classList.contains('franja-neutra') &&
+                franja.querySelector('.franja-titol').textContent === 'Ja està, gràcies!' &&
+                document.querySelectorAll('#btn-maryam').length === 1
+            );
+        });
+        ok('acabada i tornada a obrir: «Ja està, gràcies!» i «Torna a la Maryam», sense el Resum', reobre);
+        const d2 = await pg.evaluate(() => import('/js/guia.js').then(m => m.dadesRetorn()));
+        ok('i el retorn encara porta les 5 preguntes', d2.preguntes.length === 5, String(d2.preguntes.length));
+        await pg.close();
 
         suite('3. Un altre testimoni, sense guia i amb guia=1');
         pg = await obre(ctx, LA + '&guia=PROVA002', errors);
