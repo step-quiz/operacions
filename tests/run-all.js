@@ -55,6 +55,7 @@ const TESTS = [
     ["Prioritat d'operacions amb enters (signes, passos i errors)", 'tests/prioritat-enters.test.js'],
     ['Potències: reptes 4 i 5 (exponents negatius i notació científica)', 'tests/potencies.test.js'],
     ['Potències: pista primer, solució al darrer intent', 'tests/potencies-pistes.test.js'],
+    ['Potències: un error del repte 3 resta un intent', 'tests/potencies-repte3.test.js'],
     ['Fórmules STEAM (aïllar una lletra, passos i errors)', 'tests/formules-steam.test.js'],
     ['Inequacions (passos, recta, interval i errors)', 'tests/inequacions.test.js'],
     ['Cilindres amb un full (passos amb arrossegament i errors)', 'tests/cilindres.test.js'],

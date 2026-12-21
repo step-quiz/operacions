@@ -832,7 +832,10 @@ function checkStep() {
 
     if (res !== true) {
         // [ROUND 9 — si validate ha escrit un avís suau al feedback, no penalitzar ni buidar]
-        const hasSoftWarning = els.stepFeedback && els.stepFeedback.innerText !== '';
+        // A text left by validate() is a soft warning (class «important») unless it is an error: the partial check of
+        // repte 3 («Mantissa incorrecta.», «Exponent incorrecte.») is a real mistake and costs an attempt
+        const hasSoftWarning =
+            els.stepFeedback && els.stepFeedback.innerText !== '' && els.stepFeedback.className !== 'error';
         if (!hasSoftWarning) {
             flashError();
             penalize();

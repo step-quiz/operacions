@@ -411,7 +411,15 @@ expliquin cada tema igual:
   l'exponent zero i negatiu (repte 4, pissarra 6) abans de la notació científica (repte 3, pissarra 5), que el fa
   servir; els números de `selectRepte`, `?repte=` i `&nivell=` no canvien. **PT2:** la pissarra del quocient mai no té
   el divisor a la 1 («Tatxa 1 factors»).
-- **Proves:** `tests/coherencia-maryam.test.js`.
+- **Potències (PT3, S9), amb `guia`:** l'exemple que obre la pissarra és del tipus del primer exercici del set que la
+  Maryam obre després: nivell 5, `to_sci` amb exponent positiu; nivell 6, a⁻ⁿ; nivell 7, un producte
+  (`ResolucioPT.exercici(nivell, { maryam: '1' })`, que `resolucio.js` posa sempre amb `?guia=` gràcies a
+  `maryamSempre` de l'activitat). Sense `?guia=`, els tipus segueixen a l'atzar. «Un altre exercici» és amagat amb la
+  Maryam: l'ordre del set després del primer exemple no té efecte.
+- **Potències, repte 3:** un error de veritat (un camp bo i l'altre no: «Mantissa incorrecta.», «Exponent
+  incorrecte.») resta un intent com tots els altres; només els avisos suaus (la coma decimal, «no és notació
+  científica») no en resten.
+- **Proves:** `tests/coherencia-maryam.test.js`, `tests/potencies-repte3.test.js`.
 
 ### La prova de nivell d'equacions (el capítol 0 de la Maryam)
 

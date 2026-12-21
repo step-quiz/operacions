@@ -66,6 +66,22 @@ ways; compare the volumes V₁ and V₂. **Decided 2026-11-23 (question dialog):
   «Scenario B for `cilindres`»): the sheet's sides fly to 2πr and h; «Vull més detall» on the radius. Waiting for
   David to try it.
 
+## 2c. Audit of the rule «hint first, solution on the last attempt» (David, 2026-12-21; opened by S8, found while doing S9)
+
+The rule (`CLAUDE.md`, «Pista primer, solució al darrer intent») is permanent for every operacions activity, but only
+Potències levels 4 and 5 implement it. **Existing activities are not changed without David's OK**: each item below is
+a proposal to put to him (new wording → sentence-by-sentence review first), not work to start.
+
+| Item | Where | Finding | State |
+|---|---|---|---|
+| ~~Repte 3 of Potències~~ | `js/potencies/potencies.js` `checkStep` | «Mantissa incorrecta.» / «Exponent incorrecte.» cost no attempt, so the step could be tried without limit | **DONE 2026-12-21** (`tests/potencies-repte3.test.js`) |
+| `percentatges` | `js/percentatges/errors.js` (the messages at lines 35 and 39) | The fixed examples in the messages («el 30 % de 40 és 12 (i en queden 28)») can coincide with the exercise's own numbers and then state its result: breaks the rule | open: needs a hint without numbers, or an example built from numbers that differ from the exercise's |
+| `sistemes-equacions` | `js/sistemes-equacions/sistemes-equacions.js` (lines 521 and 1143) | «Tria l'altra» says which variable to isolate, i.e. gives the answer to the step: breaks the rule | open: needs a hint that names the idea (a coefficient ±1) without naming the variable |
+| `equacions`, `enters`, `mcd-mcm`, `llenguatge-algebraic`, reptes 1–3 of Potències | their controllers | Report of an audit agent: no explanation is shown at the end of the attempts. **Not checked row by row**: verify in the code before proposing anything | open, unverified |
+
+Also noted while doing S9 (guia side, not operacions): the Potències board level 4 includes −(−t)ⁿ, which no set asks
+(`guia` `OBSERVACIONS.md` S9). Left as it is.
+
 ## 3. «Resolució pas a pas» engine plan (`docs/pissarra/STATE.md`)
 
 | Stage / wave | Content | Status |
