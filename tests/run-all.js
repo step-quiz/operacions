@@ -26,6 +26,7 @@ const TESTS = [
     ['Lletra de control dels codis', 'tests/codi-verificacio.test.js'],
     ['Lector de codis (analitzador)', 'tests/llegeix-codi.test.js'],
     ["Intents repetits a l'analitzador", 'tests/intents.test.js'],
+    ["Arrencada d'una activitat oberta per la Maryam (sense menú ni carcassa buida)", 'tests/arrencada-guia.test.js'],
     ['Mode esvaïment', 'tests/esvaiment.test.js'],
     ['Equacions de 1r grau (empremta i resolució pas a pas)', 'tests/equacions.test.js'],
     ['Fraccions (resolució pas a pas)', 'tests/fraccions.test.js'],

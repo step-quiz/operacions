@@ -93,6 +93,7 @@ derivades.js ─┬─▶ config.js ──▶ fixed-sessions.js   (sempre el pri
 L'ordre ja no s'ha de vigilar a mà: el navegador executa cada fitxer **després** dels que importa. L'únic que ha d'anar primer de tot és `fixed-sessions.js` (canvia la URL i `Math.random`): `config.js` l'importa en primer lloc, i les pàgines sense `game-core.js` l'importen elles mateixes com a primer `import`. `tests/check-repo.js` ho comprova.
 
 `window.APP_CONFIG` és l'únic `<script>` que queda dins l'HTML: són dades, i s'ha de llegir abans que els mòduls (que s'executen en acabar de llegir la pàgina).
+L'única altra excepció és `js/arrenca-guia.js`: un script clàssic i síncron al `<head>`, abans de les fulles d'estil, que (amb `guia=`, `repte=` o `prova=` a l'adreça) amaga la pàgina fins que l'arrencada ha acabat, perquè no es vegi el menú de reptes ni una carcassa buida (`js/arrencada.js` la torna a mostrar; `tests/check-repo.js` el permet, `tests/arrencada-guia.test.js` comprova quines pàgines el duen). Un mòdul no serviria: s'executaria després del primer dibuix.
 
 Les llibreries de `vendor/` (KaTeX, xlsx…) es continuen carregant amb `<script src="vendor/…">` normal i són globals (`katex`).
 

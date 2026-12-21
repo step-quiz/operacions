@@ -79,6 +79,7 @@ import { PUNTS_MAX, puntsAmbErrors, validaPunts } from './punts.js'; // la regla
 import { mostraSeguent } from './seguent.js'; // la franja del final de pregunta amb el botó «Següent»
 import { hideCustomKeyboard, injectaTeclat } from './teclat.js'; // el teclat numèric propi
 import { botoTornada, desaProgres, llegeixProgres, restauraGuia, tancaPregunta } from './guia.js'; // el «mode guia» (?guia=): només fa res si la Maryam obre l'activitat
+import './arrencada.js'; // mostra la pàgina quan l'arrencada ha acabat (amb guia=, repte= o prova=)
 
 // ── NOMBRE MÀXIM DE RESULTATS AL CODI ────────────────────────────────────────
 // El generador d'enllaços permet fins a 5 sessions × 10 preguntes = 50.

@@ -626,3 +626,14 @@ input[type='number'] {
 .amb-maryam #session-display {
     display: none !important;
 }
+
+/* ── Pàgina oberta per la Maryam, com a repte o com a prova: no es veu fins que l'arrencada acaba ──────────────
+   js/arrenca-guia.js (carregat al <head> de cada activitat) hi posa la classe `arrenca-guia` (amb guia=, repte= o
+   prova= a l'adreça) i js/arrencada.js la treu quan el mòdul de la pàgina ja ha triat la pantalla: així no es veu abans el menú de
+   reptes ni una carcassa buida. El fons ja és el de la pàgina, per no passar del blanc al gris. */
+html.arrenca-guia {
+    background-color: var(--bg-color);
+}
+html.arrenca-guia body {
+    visibility: hidden;
+}

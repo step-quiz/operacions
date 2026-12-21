@@ -606,12 +606,20 @@ suite('7. Mòduls ES (import/export)');
 
     // 6) Tot el JS del projecte (js/…) es carrega com a mòdul: un script clàssic no pot
     //    fer import ni veuria res del que exporten els altres.
+    //    L'única excepció: js/arrenca-guia.js, que no importa res i ha de ser clàssic i síncron al <head> perquè
+    //    s'executi abans del primer dibuix (amaga la pàgina mentre arrenca; vegeu js/arrencada.js).
+    const CLASSICS_PERMESOS = ['js/arrenca-guia.js'];
     const rootPages = htmlFiles.filter(f => !f.includes(path.sep));
     const classicLocal = [];
     for (const f of rootPages) {
         for (const m of stripNoise(read(f)).matchAll(/<script(\s[^>]*)>/gi)) {
             const src = m[1].match(/\bsrc\s*=\s*["']([^"'?#]+)/);
-            if (src && /^js\//.test(src[1]) && !/type\s*=\s*["']module/.test(m[1]))
+            if (
+                src &&
+                /^js\//.test(src[1]) &&
+                !CLASSICS_PERMESOS.includes(src[1]) &&
+                !/type\s*=\s*["']module/.test(m[1])
+            )
                 classicLocal.push(`${f} → ${src[1]}`);
         }
     }
