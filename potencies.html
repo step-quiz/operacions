@@ -74,6 +74,12 @@
         .expr-frac-num { padding: 2px 8px 4px; border-bottom: 3px solid currentColor; }
         .expr-frac-den { padding: 4px 8px 2px; }
         .expr-result   { color: var(--success); }
+        /* Parèntesis que escalen amb la fracció; l'exponent va a dalt del dret */
+        .expr-par { display: inline-flex; align-items: stretch; vertical-align: middle; }
+        .expr-par-l, .expr-par-r { width: .32em; min-width: 9px; box-sizing: border-box; border: 3px solid currentColor; }
+        .expr-par-l { border-right: 0; border-radius: 100% 0 0 100% / 50% 0 0 50%; margin-right: 3px; }
+        .expr-par-r { border-left: 0; border-radius: 0 100% 100% 0 / 0 50% 50% 0; margin-left: 3px; }
+        .expr-par + .expr-sup { vertical-align: top; line-height: 1; margin-left: 2px; }
 
         /* [ROUND 2 — input com a exponent real dins l'expression-box] */
         .expr-base-sup { display: inline-block; position: relative; }

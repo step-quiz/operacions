@@ -49,6 +49,9 @@ const supHtml = n => `<sup class="expr-sup">${fmt(n)}</sup>`;
 /** Una fracció en HTML (numerador sobre denominador). */
 const fracHtml = (n, d) =>
     `<span class="expr-frac"><span class="expr-frac-num">${n}</span><span class="expr-frac-den">${d}</span></span>`;
+/** Parèntesis que creixen amb el contingut (com \\left( \\right)); l'exponent que els segueix queda a dalt del dret. */
+const parenHtml = inner =>
+    `<span class="expr-par"><span class="expr-par-l"></span>${inner}<span class="expr-par-r"></span></span>`;
 /** Una fracció en text: 2/3. */
 const fracTxt = (n, d) => `${n}/${d}`;
 /** Un decimal amb coma. */
@@ -224,7 +227,7 @@ function zero() {
             [5, 3],
         ]);
         baseTxt = `(${fracTxt(p, q)})`;
-        baseHtml = `(${fracHtml(p, q)})`;
+        baseHtml = parenHtml(fracHtml(p, q));
     }
     const baseValor = baseTxt.replace(/^\((.*)\)$/, '$1');
     return {
@@ -314,7 +317,7 @@ function fraccioNegativa() {
             ['igual', `${base(p, q)}${supTxt(n)}`, 'INVERS_OBLIDAT', M.INVERS_OBLIDAT(p, q, n)],
             ['menysinv', `${MENYS}${base(q, p)}${supTxt(n)}`, 'NEG_SIGNE', M.INVERS_OBLIDAT(p, q, n)],
         ],
-        `(${fracHtml(q, p)})${supHtml(n)}`
+        `${parenHtml(fracHtml(q, p))}${supHtml(n)}`
     );
     const pas2 = {
         mena: 'fraccio',
@@ -335,8 +338,8 @@ function fraccioNegativa() {
     return {
         tipus: 'fracneg',
         text: `${base(p, q)}${supTxt(-n)}`,
-        html: `(${fracHtml(p, q)})${supHtml(-n)}`,
-        solucioHtml: `(${fracHtml(q, p)})${supHtml(n)}<span class="expr-eq">=</span>${fracHtml(num, den)}`,
+        html: `${parenHtml(fracHtml(p, q))}${supHtml(-n)}`,
+        solucioHtml: `${parenHtml(fracHtml(q, p))}${supHtml(n)}<span class="expr-eq">=</span>${fracHtml(num, den)}`,
         dades: { p, q, n },
         passos: [pas1, pas2],
     };
@@ -568,4 +571,4 @@ function restaParts(x, y) {
 }
 
 /** Escriptura comuna, per al controlador i les proves. */
-export const ESCRIPTURA_POT = { fmt, supTxt, supHtml, fracHtml, potHtml, notHtml, dec };
+export const ESCRIPTURA_POT = { fmt, supTxt, supHtml, fracHtml, parenHtml, potHtml, notHtml, dec };

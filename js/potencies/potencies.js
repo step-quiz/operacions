@@ -191,6 +191,8 @@ function renderExpr(p) {
 
 // Afegeix el resultat final (en verd) a l'expression-box
 function showResult(html) {
+    // El resultat verd substitueix les caselles del pas (com escriuResultat): si no, hi seria dues vegades.
+    (currentSteps[currentStepIdx]?.nodesExpr || []).forEach(n => n.remove());
     els.expressionBox.appendChild(mkSpan(html, 'expr-result'));
 }
 
@@ -707,7 +709,9 @@ function showCurrentStep() {
     // [ROUND 2 — si el pas té appendToExpr, afegeix l'input directament a l'expression-box
     //            i amaga la schema-row; altrament, usa el flux normal]
     if (step.appendToExpr) {
+        const abans = new Set(els.expressionBox.childNodes);
         step.appendToExpr(els.expressionBox);
+        step.nodesExpr = [...els.expressionBox.childNodes].filter(n => !abans.has(n));
         els.stepSchema.style.display = 'none';
         els.stepSchema.innerHTML = '';
     } else {
