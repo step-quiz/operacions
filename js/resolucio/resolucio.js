@@ -766,7 +766,14 @@ async function inicia() {
         const ambParaules = ps => (MODE_GUIA ? ps.map(p => ({ ...p, text: paraulesMaryam(p.text) })) : ps);
         reproductor.carrega(oberts =>
             ambLlavor(n, () =>
-                ambParaules(procediment.passos(exercici, { oberts, intermedi: MODE_GUIA, maryam: MODE_GUIA }))
+                ambParaules(
+                    procediment.passos(exercici, {
+                        oberts,
+                        // la pissarra d'equacions, detallada per a tothom (el David, 22/12/2026)
+                        intermedi: MODE_GUIA || clau === 'equacions',
+                        maryam: MODE_GUIA,
+                    })
+                )
             )
         );
         triaNivell.posa(nivell);

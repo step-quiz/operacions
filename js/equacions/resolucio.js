@@ -634,6 +634,31 @@ export const Resolucio = (() => {
         };
     }
 
+    // ---- LA PISSARRA DETALLADA (el David, 22/12/2026: per a tothom) ----
+    //
+    // Cada línia, un pas: l'enunciat girat (−21 = −4x − 1) es gira primer (−4x − 1 = −21); passar les x o els nombres
+    // escriu primer el càlcul sense fer (−4x = −21 + 1, 5x − 2x + 9 = 21) i després el resultat (−4x = −20). La línia
+    // del càlcul sense fer és l'última del detall a demanda del pas, i el tancament del detall (acaba) porta d'aquesta
+    // línia al resultat: el detall obert acaba al càlcul sense fer.
+
+    const FRASE_GIRA = 'Gira la igualtat: escriu primer el membre que té la x.';
+
+    /** Del pas d'abans a la línia del càlcul sense fer: les peces que ja hi eren, i les noves (L|R)g* des del terme mogut. */
+    function movimentsCalcul(pas, mig) {
+        const abans = new Set(planes(pecesDe({ left: pas.dispLeftBefore, right: pas.dispRightBefore })).map(p => p.id));
+        const [S, e] =
+            pas.type === 'group_x'
+                ? ['R', visibles(pas.dispRightBefore).find(u => u.t.k === 'x')]
+                : ['L', visibles(pas.dispLeftBefore).find(u => u.t.k === 'n')];
+        const mou = {};
+        for (const p of planes(mig.peces)) {
+            const m = p.id.match(/^[LR]g([scxn])$/);
+            const font = m && e ? `${S}${e.i}${m[1]}` : p.id;
+            if (abans.has(font)) mou[p.id] = font;
+        }
+        return { mou };
+    }
+
     // ---- LA PISSARRA ----
 
     /** Les peces d'una línia (la forma de sempre o una del detall). */
@@ -770,13 +795,22 @@ export const Resolucio = (() => {
 
     /** Les files de la pissarra d'una equació: totes les línies, amb tots els passos oberts (i la comprovació). */
     const files = (eq, etapes = etapesPissarra(eq)) =>
-        4 + etapes.reduce((n, p) => n + 1 + (detallPas(p) ? detallPas(p).subpassos.length : 0), 0);
+        4 +
+        (eq.swapInitial ? 1 : 0) +
+        etapes.reduce(
+            (n, p) =>
+                n +
+                1 +
+                (detallPas(p) ? detallPas(p).subpassos.length : 0) +
+                (p.type === 'group_x' || p.type === 'group_num' ? 1 : 0),
+            0
+        );
 
     /**
      * El guió d'una equació (math-engine.js): la primera línia i una línia per pas, cadascun amb la seva frase.
      * oberts: els passos (els seus id, '2', '3'…) que s'escriuen amb el detall; mentre es fan els subpassos,
-     * la línia del pas es veu en gris com a objectiu. intermedi (mode guia): l'últim pas, abans del resultat,
-     * escriu el càlcul sense fer (calculSenseFer).
+     * la línia del pas es veu en gris com a objectiu. intermedi: la pissarra detallada (vegeu-ne la secció: girar
+     * l'enunciat, el càlcul sense fer de passar les x i els nombres) i, a l'últim pas, el de la divisió (calculSenseFer).
      */
     function passos(eq, { oberts = new Set(), intermedi = false, maryam = false } = {}) {
         ambPont = maryam;
@@ -785,6 +819,10 @@ export const Resolucio = (() => {
         const H = historial(g, { prefix: 'E', pinta: pintaTex, oberts, objectiu: true });
         const inicial = { left: eq.dispLeft, right: eq.dispRight, inv: !!eq.swapInitial };
         H.escriu(inicial, `Resol l'equació $${texLinia(inicial)}$.`);
+        if (intermedi && inicial.inv) {
+            const recte = { left: eq.dispLeft, right: eq.dispRight, inv: false };
+            H.escriu(recte, FRASE_GIRA, { mou: Object.fromEntries(planes(pecesDe(recte)).map(p => [p.id, p.id])) });
+        }
         const solucio = ` La solució és $x = ${tex(ambSigne(eq.xSol))}$.`;
         etapes.forEach((pas, j) => {
             const final = j === etapes.length - 1;
@@ -792,6 +830,21 @@ export const Resolucio = (() => {
             const op = Object.assign(pas.type === 'clear_den' ? movimentsDenominador(pas, inicial) : moviments(pas), {
                 final,
             });
+            const det = detallPas(pas);
+            if (intermedi && det && (pas.type === 'group_x' || pas.type === 'group_num')) {
+                const darrer = det.subpassos[det.subpassos.length - 1];
+                H.escriu(darrer.linia, frase(pas), {
+                    ...movimentsCalcul(pas, darrer.linia),
+                    titol: det.titol,
+                    detall: D => {
+                        for (const sp of det.subpassos.slice(0, -1))
+                            D.escriu(sp.linia, sp.text, { mou: sp.mou, fusiona: sp.fusiona, reparteix: sp.reparteix });
+                        D.acaba(darrer.text, { mou: darrer.mou, fusiona: darrer.fusiona, reparteix: darrer.reparteix });
+                    },
+                });
+                H.escriu(linia, det.textAcaba + (final ? solucio : ''), { ...det.acaba, final });
+                return;
+            }
             const calcul = intermedi && final ? calculSenseFer(pas) : null;
             if (calcul) {
                 H.escriu(calcul.linia, frase(pas), calcul.op);
@@ -800,7 +853,6 @@ export const Resolucio = (() => {
                 H.escriu(linia, resultat + solucio, { ...calcul.acaba, final });
                 return;
             }
-            const det = detallPas(pas);
             if (det)
                 Object.assign(op, {
                     titol: det.titol,

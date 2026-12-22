@@ -365,8 +365,11 @@ suite('2. Resolució pas a pas (resolucio.html): el guió de cada equació');
     ok('les frases són en segona persona', !plurals.length, plurals.join('\n      → '));
     ok('l’últim pas té el resultat ressaltat (classe «final»)', !senseFinal.length, senseFinal.join(', '));
 
-    // Mode guia (la Maryam): abans del resultat, el càlcul sense fer (x = 12/(−6), x = −6 − 3)
+    // La pissarra detallada (el David, 22/12/2026: per a tothom; resolucio.html la demana amb intermedi): un enunciat
+    // girat (−21 = −4x − 1) es gira primer; passar les x o els nombres escriu el càlcul sense fer i després el resultat
+    // (−4x = −21 + 1, −4x = −20); a l'últim pas, el càlcul de la divisió (x = 12/(−6)) o del nombre (x = −6 − 3)
     const { comprovaGuio, comprovaDetall } = w;
+    const malDetall = [];
     const malCalcul = [];
     let calculs = 0;
     for (const nivell of Resolucio.NIVELLS)
@@ -376,7 +379,29 @@ suite('2. Resolució pas a pas (resolucio.html): el guió de cada equació');
             const sense = Resolucio.passos(eqn);
             const amb = Resolucio.passos(eqn, { intermedi: true });
             const nota = t => malCalcul.length < 5 && malCalcul.push(`${on}: ${t}`);
-            if (amb.length !== sense.length + 1) nota(`${amb.length} passos en lloc de ${sense.length + 1}`);
+            const tipus = w.MathEngine.determineSteps(eqn).map(p => p.type);
+            const mous = tipus.filter(t => t === 'group_x' || t === 'group_num').length;
+            const extra = (eqn.swapInitial ? 1 : 0) + mous + (tipus[tipus.length - 1] === 'solve' ? 1 : 0);
+            if (amb.length !== sense.length + extra) nota(`${amb.length} passos en lloc de ${sense.length + extra}`);
+            const nd = t => malDetall.length < 5 && malDetall.push(`${on}: ${t}`);
+            if (eqn.swapInitial && !/^Gira la igualtat/.test(amb[1].text)) nd(`el segon pas és «${amb[1].text}»`);
+            amb.forEach((p, i) => {
+                if (
+                    /^Passa (els termes amb x|els nombres)/.test(p.text) &&
+                    !/^(Fes |Ja tens)/.test((amb[i + 1] || {}).text || '')
+                )
+                    nd(`després de «${p.text}» ve «${(amb[i + 1] || {}).text}»`);
+            });
+            // amb tot el detall obert, el guió també és correcte (el detall acaba al càlcul sense fer)
+            const tots = new Set(amb.filter(p => p.teDetall).map(p => p.id));
+            const obert = Resolucio.passos(eqn, { intermedi: true, oberts: tots });
+            for (const e of comprovaGuio(obert, Resolucio.files(eqn), `${on}, tot obert`, { text: true })) nd(e);
+            for (const p of obert)
+                for (const fila of p.files.filter(Boolean)) {
+                    const s = solucio(textPla(fila));
+                    if (s && (s.n !== BigInt(eqn.xSol) || s.d !== 1n))
+                        nd(`${textPla(fila)} (obert) no té solució x = ${eqn.xSol}`);
+                }
             for (const e of comprovaGuio(amb, Resolucio.files(eqn), on, { text: true })) nota(e);
             for (const p of amb)
                 for (const fila of p.files.filter(Boolean)) {
@@ -389,9 +414,14 @@ suite('2. Resolució pas a pas (resolucio.html): el guió de cada equació');
             calculs++;
         }
     ok(
-        `mode guia (${calculs} equacions): l'últim pas escriu primer el càlcul sense fer`,
+        `pissarra detallada (${calculs} equacions): l'últim pas escriu primer el càlcul sense fer`,
         !malCalcul.length,
         malCalcul.join('\n      → ')
+    );
+    ok(
+        "pissarra detallada: l'enunciat girat es gira primer, i cada «Passa…» va seguit del seu càlcul (també amb tot el detall obert)",
+        !malDetall.length,
+        malDetall.join('\n      → ')
     );
 
     // Decisió 30 (B1): «Vull comprovar la solució». L'últim pas porta la marca (el botó); amb «comprova» oberta, dos
