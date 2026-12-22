@@ -60,6 +60,7 @@
  *                 lletres dels segments d'una figura, «b = 6 cm», o les unitats, «cm²»)
  *     formules    (opcional) true: la consigna porta fórmules entre $…$ (KaTeX)
  *     nota        text d'ajuda sota les caselles (opcional)
+ *     notaUnCop   (opcional) una frase que hi surt al davant, només el primer cop que la pàgina la troba
  *     dades       el que necessita el diagnòstic
  *     linia       TeX del pas resolt: queda escrit a la resolució (buit: no s'hi escriu cap línia, p. ex.
  *                 si el pas només deixa un dibuix, svgResolt)
@@ -200,6 +201,7 @@ export function iniciaJocPassos(config) {
     let errorsLliure = 0; // les respostes equivocades al pas lliure (pas.lliure) d'aquesta pregunta
     let esperaLliure = 0; // el temporitzador que dona la línia d'un pas lliure
     let errorsPregunta = 0; // els errors que han restat un intent, en tota la pregunta
+    const notesDites = new Set(); // les notaUnCop que ja s'han vist
     let intentsPerPas = false; // la Maryam i una pregunta llarga: els intents tornen a ser dos a cada pas
     // El mode «Esvaïment» (?esvaiment=1, js/esvaiment.js; B1 de la revisió «L'Aran i la coherència tutorial»): els
     // primers passos es mostren resolts, d'un en un («Següent pas»), i l'alumne fa els últims. Si s'equivoca, la línia
@@ -883,7 +885,10 @@ export function iniciaJocPassos(config) {
                 els.opcions.appendChild(btn);
             });
         }
-        const nota = pas.nota || (Object.values(pas.camps).some(esCampFraccio) ? avisos.racional : '');
+        const unCop = pas.notaUnCop && !notesDites.has(pas.notaUnCop) ? pas.notaUnCop : '';
+        if (unCop) notesDites.add(unCop);
+        const deSempre = pas.nota || (Object.values(pas.camps).some(esCampFraccio) ? avisos.racional : '');
+        const nota = [unCop, deSempre].filter(Boolean).join(' ');
         els.nota.textContent = diu(nota);
         els.nota.hidden = !nota;
         els.ok.hidden = esTria;

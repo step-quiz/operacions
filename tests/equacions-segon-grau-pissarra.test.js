@@ -94,6 +94,8 @@ suite('2. La pissarra de cada exercici (bateria comuna i model independent)');
 {
     const { provaActivitat } = require('./pissarra-activitat');
     const PLURAL = /\b(calculem|fem|tenim|sabem|substituïm|resolem|escrivim|apliquem)\b/i;
+    // Les dues frases del David en plural (revisió del 22/12/2026), només amb la Maryam
+    const DEL_DAVID = /^(En primer lloc, calculem la potència i els productes|Després, fem una resta): /;
     const dolents = { katex: [], plurals: [], discriminant: [], incompletes: [], final: [], maryam: [] };
     const anota = (l, t) => l.length < 5 && l.push(t);
     function* exercicis(maryam) {
@@ -110,7 +112,8 @@ suite('2. La pissarra de cada exercici (bateria comuna i model independent)');
                                 if (!katexOk(f)) anota(dolents.katex, `${on}: ${f}`);
                             for (const m of p.text.matchAll(/\$([^$]+)\$/g))
                                 if (!katexOk(m[1])) anota(dolents.katex, `${on}: ${m[1]}`);
-                            if (PLURAL.test(p.text)) anota(dolents.plurals, `${on}: «${p.text}»`);
+                            if (PLURAL.test(maryam ? p.text.replace(DEL_DAVID, '') : p.text))
+                                anota(dolents.plurals, `${on}: «${p.text}»`);
                         }
                 const files = passos[passos.length - 1].files.filter(Boolean).map(textPla);
                 const incompleta = ex.tipus === 'senseB' || ex.tipus === 'senseC';

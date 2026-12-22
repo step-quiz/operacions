@@ -268,7 +268,8 @@ for every activity.
 ## 5. Pedagogical conventions (David's, from `pau`, plus the ESO ones)
 
 1. One idea per step; the caption says *what* and *why* (second person singular, «Calcula», «Passa…»;
-   never «calculem», «fem», «tenim» — the test rejects it), the board shows *how*.
+   never «calculem», «fem», «tenim» — the test rejects it), the board shows *how*. One exception, David's own words
+   (2026-12-22): the two detail captions of Δ with Maryam, `js/equacions-segon-grau/resolucio.js` `formulaDelta`.
 2. **Every line shown is true** (an identity, an equivalent equation, a true value); exact values, never
    rounded when an exact one exists.
 3. Never write a symbol before saying what it means; write the bare equation first, then substitute.

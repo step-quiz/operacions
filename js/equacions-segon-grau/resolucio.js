@@ -271,7 +271,8 @@ export const ResolucioSG = (() => {
 
     /**
      * Amb la Maryam, com l'activitat (dues solucions): els coeficients, el discriminant en una línia pròpia, quantes
-     * solucions hi ha, la fórmula amb Δ, substituïda, calculada i les solucions.
+     * solucions hi ha, la fórmula amb Δ, substituïda, calculada i les solucions. Les frases del discriminant i de la
+     * substitució són del David (revisió del 22/12/2026), també «calculem» i «fem», que a la resta no surten mai.
      */
     function formulaDelta(H, a, b, c, v) {
         coeficients(H, a, b, c, H.nombre - 1);
@@ -287,19 +288,19 @@ export const ResolucioSG = (() => {
         const resta = `${b2} ${ac4 < 0 ? '+' : '-'} ${Math.abs(ac4)}`;
         H.escriu(
             [D, q, P('r', `${B}^2 - 4 \\cdot ${A} \\cdot ${C}`)],
-            `Calcula el discriminant, $\\Delta = b^2 - 4ac$: substitueix $a$, $b$ i $c$ (els negatius, entre parèntesis).`,
+            `Calcula el discriminant, $\\Delta = b^2 - 4ac$: substitueix $a$, $b$ i $c$.`,
             { fusiona: { r: ['va', 'vb', 'vc'] } }
         );
-        const quantes = 'És positiu: l’equació té dues solucions.';
+        const quantes = 'Com que el discriminant és positiu, l’equació té dues solucions.';
         H.escriu([D, q, P('r', String(disc))], `Calcula: $\\Delta = ${resta} = ${disc}$. ${quantes}`, {
             mou: { D: 'D', q: 'q', r: 'r' },
             detall: T => {
                 T.escriu(
                     [D, q, P('r', resta)],
-                    `Primer, cada tros: $${par(b)}^2 = ${b2}$ i $4 \\cdot ${par(a)} \\cdot ${par(c)} = ${ac4}$.`,
+                    `En primer lloc, calculem la potència i els productes: $${par(b)}^2 = ${b2}$ i $4 \\cdot ${par(a)} \\cdot ${par(c)} = ${ac4}$.`,
                     { mou: { D: 'D', q: 'q', r: 'r' } }
                 );
-                T.acaba(`Després, la resta: $${b2} - ${par(ac4)} = ${disc}$. ${quantes}`, {
+                T.acaba(`Després, fem una resta: $${b2} - ${par(ac4)} = ${disc}$.`, {
                     mou: { D: 'D', q: 'q', r: 'r' },
                 });
             },
@@ -315,7 +316,7 @@ export const ResolucioSG = (() => {
                 q,
                 fraccio([P('mb', `-${B}`), P('pm', '\\pm'), P('r', `\\sqrt{${disc}}`)], [P('d', `2 \\cdot ${A}`)]),
             ],
-            `Substitueix $b$, $\\Delta$ i $a$ (els negatius, entre parèntesis).`,
+            `Substitueix $a$, $b$, i també el discriminant $\\Delta$.`,
             { mou: { x: 'x', q: 'q', pm: 'pm', mb: 'vb@4', r: 'r@2', d: 'va@4' } }
         );
         const trossos = `${b < 0 ? `$-${par(b)} = ${-b}$, ` : ''}$\\sqrt{${disc}} = ${arrel}$ i $2 \\cdot ${par(a)} = ${2 * a}$`;

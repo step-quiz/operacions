@@ -7,7 +7,8 @@
  *   1. La prova de nivell (js/passos/prova-passos.js i, als enters, js/prova-nivell.js): tot bé, puja fins a l'últim
  *      graó i s'acaba; tot malament, s'atura a la segona; cada pregunta porta el seu graó; i «No recordo res».
  *   2. Joc de passos: en una pregunta de 4 passos o més, dos intents a cada pas; sense ?guia=, a tota la pregunta.
- *   3. Les pistes: mentre queda un intent no diuen el resultat ni «membre»; amb els intents esgotats, la resolució.
+ *   3. Les pistes: mentre queda un intent no diuen el resultat ni «membre»; amb els intents esgotats, la resolució. I les
+ *      frases del David a La recta: la del pendent, només el primer cop de cada tanda.
  *   4. ?tipus=sense-b|sense-c, el pendent fraccionari i el ?nivell= dels enters només compten amb ?guia=. Als enters,
  *      dos intents a cada operació d'una expressió llarga.
  *   5. Les pissarres amb ?guia=: Δ en una línia pròpia, les incompletes sense la fórmula, el primer exemple de Potències.
@@ -358,6 +359,40 @@ async function encertaOperacio(pg) {
                 den.every(d => d > 1),
                 den.join()
             );
+
+            // Llegir una recta: les frases del David (js/recta/maryam.js)
+            const DUES = "Si avances més d'una unitat, divideix l'increment de y entre l'increment de x.";
+            const nota = p =>
+                p.evaluate(() => {
+                    const n = document.querySelector('#jp-nota');
+                    return n.hidden ? '' : n.textContent;
+                });
+            const vista = async adreca => {
+                pg = await obre(adreca);
+                const surt = [await text(pg, '#jp-enunciat')];
+                await respon(pg);
+                surt.push(await nota(pg));
+                await respon(pg);
+                await seguent(pg);
+                await respon(pg);
+                surt.push(await nota(pg));
+                await pg.close();
+                return surt;
+            };
+            const [n, primera, segona] = await vista('/recta.html?tipus=llegir&nivell=1&totaloperations=2' + COMU);
+            ok('llegir: la consigna de n, amb el punt (0,n)', /eix d'ordenades\? Talla al punt \(0,n\)/.test(n), n);
+            eq('la frase del pendent, sota la primera pregunta', primera, DUES);
+            eq('… i només a la primera de la tanda', segona, '');
+            const mitjos = await vista('/recta.html?tipus=llegir&nivell=2&totaloperations=2' + COMU);
+            ok(
+                'amb caselles de fracció, al davant de la nota de sempre',
+                mitjos[1].startsWith(DUES + ' Si el resultat') && mitjos[2].startsWith('Si el resultat'),
+                mitjos.slice(1).join(' | ')
+            );
+            const sense = await vista(
+                '/recta.html?tipus=llegir&nivell=1&totaloperations=2&maxintents=2&totalsessions=1'
+            );
+            ok('sense ?guia=, res no canvia', /eix Y\? És/.test(sense[0]) && !sense[1] && !sense[2], sense.join(' | '));
         }
 
         suite('4. Nombres enters: el nivell, les pistes i la resolució');

@@ -536,7 +536,9 @@ queda un intent, la pista genèrica «Encara no. Mira el pas amb calma i torna-h
 
 - **La recta**, quatre graons: 1 llegir (`recta.html?tipus=llegir`), 2 dibuixar (`?tipus=dibuixar`), 3 per dos punts amb
   pendent enter (`?tipus=dos-punts&nivell=1`), 4 per dos punts amb pendent fraccionari (`?tipus=dos-punts&nivell=2`, que
-  amb `guia` no té mai pendent enter). Amb `guia`, llegir i dibuixar no passen dels pendents de denominador 2.
+  amb `guia` no té mai pendent enter). Amb `guia`, llegir i dibuixar no passen dels pendents de denominador 2. Les frases
+  del David per a la Maryam (la consigna de n, dues pistes i la que lliga el pendent amb el quocient d'increments, només la
+  primera vegada de cada tanda) són a `js/recta/maryam.js`; sense `guia` no surten.
 - **Equacions de 2n grau**, quatre graons: 1 `?tipus=sense-b`, 2 `?tipus=sense-c`, 3 `?tipus=completes`, 4
   `?tipus=ordenar`. Amb `guia`, les equacions no passen del nivell 2 de l'activitat, com les de la pissarra.
 - **Prova de nivell:** els nivells d'`escala=` són aquests graons, a totes dues.

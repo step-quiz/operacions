@@ -6,7 +6,8 @@
  *      navegador (el que es juga, a tests/navegador/prova-temes-guia.js):
  *   1. Els graons: sense b i sense c separades; per dos punts, el pendent sempre fraccionari; la pissarra de la recta,
  *      amb els pendents dels graons (la de 2n grau, a tests/equacions-segon-grau-pissarra.test.js).
- *   2. Pista primer: cap pista de les tres activitats diu el resultat del pas, ni «membre».
+ *   2. Pista primer: cap pista de les tres activitats diu el resultat del pas, ni «membre». I les frases del David a La
+ *      recta (js/recta/maryam.js), que sense la Maryam no surten.
  *   3. Nombres enters: cada error té l'etiqueta que toca; la resolució és certa a cada línia i va en l'ordre de la pissarra.
  * ÚS: node tests/temes-guia.test.js
  * ============================================================================
@@ -23,6 +24,7 @@ const modul = f => import(pathToFileURL(path.join(ROOT, f)).href);
     const { comRacional } = await modul('js/algebra/racionals.js');
     const RC = await modul('js/recta/math-engine.js');
     const { diagnosticaRC } = await modul('js/recta/errors.js');
+    const MR = await modul('js/recta/maryam.js');
     const { ResolucioRC } = await modul('js/recta/resolucio.js');
     const SG = await modul('js/equacions-segon-grau/math-engine.js');
     const { diagnosticaSG } = await modul('js/equacions-segon-grau/errors.js');
@@ -117,14 +119,31 @@ const modul = f => import(pathToFileURL(path.join(ROOT, f)).href);
     };
     for (let i = 0; i < 400; i++) {
         for (const t of ['llegir', 'dibuixar', 'dosPunts'])
-            for (const pas of RC.generaPreguntaRC(t, 1 + (i % 2)).passos)
-                if (!pas.camps.p) respostes(pas).forEach(v => mira(pas, diagnosticaRC(pas, v)));
+            for (const pas of MR.frasesMaryamRC(MR.preguntaGraoRC(t, 1 + (i % 2))).passos) {
+                if (/eix [XY]\b/.test(M(pas.enunciat))) diuen.push(`consigna: ${pas.enunciat}`);
+                if (!pas.camps.p) respostes(pas).forEach(v => mira(pas, MR.diagnosticaMaryamRC(pas, v)));
+            }
         for (const t of ['senseB', 'senseC', 'completa', 'ordenar'])
             for (const pas of SG.passosEquacioSG(SG.generaEquacioSG(t, 1 + (i % 2))))
                 respostes(pas).forEach(v => mira(pas, diagnosticaSG(pas, v)));
     }
     ok(`n'han sortit almenys 25 de diferents (${pistes.size})`, pistes.size >= 25);
     eq('cap no diu el resultat', [...new Set(diuen)].slice(0, 5).join(' || '), '');
+    {
+        const [n, m] = MR.frasesMaryamRC(MR.preguntaGraoRC('llegir', 1)).passos;
+        const [n0, m0] = MR.preguntaGraoRC('llegir', 1).passos;
+        const T = MR.TEXTOS_MARYAM_RC;
+        ok('La recta: la consigna de n i la frase del pendent', n.enunciat === T.enunciat.ordenada && m.notaUnCop);
+        ok('… que sense la Maryam no hi són', /eix Y/.test(n0.enunciat) && !m0.notaUnCop);
+        const amb = {
+            mena: 'ordenada',
+            dades: { distractors: { n: [[99, 'M_N']] } },
+            camps: n.camps,
+            solucio: n.solucio,
+        };
+        ok('la pista, amb les seves paraules', MR.diagnosticaMaryamRC(amb, { n: 99 }).missatge === T.errors.M_N);
+        ok('… i sense la Maryam, la de sempre', /^A y = mx \+ n/.test(diagnosticaRC(amb, { n: 99 }).missatge));
+    }
 
     suite('3. Nombres enters: les pistes i la resolució');
     const casos = [];
