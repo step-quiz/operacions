@@ -441,7 +441,8 @@ de `game-core.js`. Proves: `tests/prova-nivell.test.js` i `tests/navegador/prova
 **«No recordo res»** (el David, 22/12/2026, a totes les proves de nivell que obre la Maryam; `js/game-core.js`,
 `posaNoRecordo`): un botó discret salta la pregunta sense gastar intents ni ensenyar la solució, i passa directament a
 una altra de la mateixa posició. A la Maryam li arriba marcada (`norecorda: true`): no és cap errada; dues saltades a la
-mateixa posició aturen la prova (`js/prova-reserva.js`, `dosSaltades`). Amb la Maryam substitueix «Aquest no el sé». Un
+mateixa posició aturen la prova (`js/prova-reserva.js`, `dosSaltades`). Amb la Maryam substitueix «Aquest no el sé». Amb la
+pregunta acabada, quan només queda «Següent», s'amaga. Un
 doble clic en salta una, no dues; i si l'error d'ara encara no ha restat l'intent, el botó s'espera (si no, el restava a
 la pregunta nova).
 

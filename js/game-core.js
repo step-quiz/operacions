@@ -375,8 +375,9 @@ export function acabaPregunta(
         else window.buildLevel();
         return;
     }
+    // Amb la pregunta acabada, només hi ha «Següent»: «No recordo res» torna amb la pregunta nova (el David, 22/12/2026)
     const noRecordo = document.getElementById('no-recordo');
-    if (noRecordo && ultima) noRecordo.hidden = true;
+    if (noRecordo) noRecordo.hidden = true;
     state.isTransitioning = true;
     // (la fila de «Torna a la Maryam» de la pantalla final, que ja no sortirà, passa a la franja: un sol #btn-maryam)
     const tornada = () => document.getElementById('fila-maryam') || botoTornada();
@@ -402,6 +403,7 @@ export function acabaPregunta(
             } else {
                 state.currentOperation++;
                 state.isTransitioning = false;
+                if (noRecordo) noRecordo.hidden = false;
                 if (alSeguent) alSeguent();
                 else window.buildLevel();
             }

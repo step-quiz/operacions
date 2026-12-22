@@ -216,9 +216,17 @@ async function encertaOperacio(pg) {
 
             pg = await obre(adreca);
             await fes(pg);
+            const boto = () => pg.isVisible('#no-recordo');
+            const acabada1 = (await pg.isVisible('.btn-next')) && !(await boto());
             await seguent(pg);
+            const nova = await boto();
             await desfes(pg);
+            const acabada2 = (await pg.isVisible('.btn-next')) && !(await boto());
             ok(`${pagina}: una de malament, encara continua`, await seguent(pg));
+            ok(
+                `${pagina}: «No recordo res», només mentre es pot respondre`,
+                acabada1 && nova && acabada2 && (await boto())
+            );
             await desfes(pg);
             await pg.waitForTimeout(200);
             ps = await retorn(pg);

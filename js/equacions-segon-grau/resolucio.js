@@ -272,7 +272,7 @@ export const ResolucioSG = (() => {
     /**
      * Amb la Maryam, com l'activitat (dues solucions): els coeficients, el discriminant en una línia pròpia, quantes
      * solucions hi ha, la fórmula amb Δ, substituïda, calculada i les solucions. Les frases del discriminant i de la
-     * substitució són del David (revisió del 22/12/2026), també «calculem» i «fem», que a la resta no surten mai.
+     * substitució són del David (revisió del 22/12/2026).
      */
     function formulaDelta(H, a, b, c, v) {
         coeficients(H, a, b, c, H.nombre - 1);
@@ -297,10 +297,10 @@ export const ResolucioSG = (() => {
             detall: T => {
                 T.escriu(
                     [D, q, P('r', resta)],
-                    `En primer lloc, calculem la potència i els productes: $${par(b)}^2 = ${b2}$ i $4 \\cdot ${par(a)} \\cdot ${par(c)} = ${ac4}$.`,
+                    `En primer lloc, calcula la potència i els productes: $${par(b)}^2 = ${b2}$ i $4 \\cdot ${par(a)} \\cdot ${par(c)} = ${ac4}$.`,
                     { mou: { D: 'D', q: 'q', r: 'r' } }
                 );
-                T.acaba(`Després, fem una resta: $${b2} - ${par(ac4)} = ${disc}$.`, {
+                T.acaba(`Després, fes una resta: $${b2} - ${par(ac4)} = ${disc}$.`, {
                     mou: { D: 'D', q: 'q', r: 'r' },
                 });
             },
