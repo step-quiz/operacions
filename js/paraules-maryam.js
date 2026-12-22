@@ -24,6 +24,12 @@ const CANVIS = [
     [/\bmcd\b/g, () => 'MCD'],
 ];
 
+/**
+ * A2 (el David, 22/12/2026): amb la Maryam, una resposta equivocada que no és cap error catalogat també rep una pista,
+ * sense dir mai el resultat, quan encara li queda un intent.
+ */
+export const PISTA_GENERICA = 'Encara no. Mira el pas amb calma i torna-ho a provar.';
+
 /** El text amb les paraules de la Maryam (un text que no és una cadena es torna tal qual). */
 export function paraulesMaryam(t) {
     if (typeof t !== 'string') return t;

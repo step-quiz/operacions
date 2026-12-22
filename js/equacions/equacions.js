@@ -34,7 +34,7 @@ import {
 } from '../game-core.js';
 import { MathEngine } from './math-engine.js';
 import { MODE_GUIA, TESTIMONI, anotaError, anotaMostra, dadesRetorn, marcaPregunta } from '../guia.js';
-import { paraulesMaryam } from '../paraules-maryam.js';
+import { PISTA_GENERICA, paraulesMaryam } from '../paraules-maryam.js';
 import * as Prova from './prova-nivell.js';
 import { Renderer } from './renderer.js';
 
@@ -415,7 +415,9 @@ function checkValue() {
         const concreta = (diagnosi && diagnosi[2]) || etiquetes.find(t => t.startsWith('DEN_')) || etiquetes[0];
         if (concreta) anotaMostra({ eq: textEquacio, etiqueta: concreta, escrit: userAnswer, bo: step.answer });
         const mostra = diagnosi && (!diagnosi[2] || MODE_GUIA);
-        if (els.diagnosi) els.diagnosi.textContent = mostra ? paraulesMaryam(diagnosi[1]) : '';
+        const generica = !mostra && MODE_GUIA && state.attemptsLeft > 1;
+        if (els.diagnosi)
+            els.diagnosi.textContent = mostra ? paraulesMaryam(diagnosi[1]) : generica ? PISTA_GENERICA : '';
         els.btnSubmitVal.classList.add('error-shake');
         setTimeout(() => els.btnSubmitVal.classList.remove('error-shake'), 200);
 

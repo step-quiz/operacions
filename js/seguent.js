@@ -21,6 +21,11 @@
 let _franja = null;
 let _tecla = null;
 
+/** Amb la Maryam (A1, el David 22/12/2026), una pregunta no resolta no és vermella ni diu «Intents esgotats». */
+export const TITOL_NO_RESOLTA_MARYAM = 'Passem a la següent';
+const ambMaryam = () =>
+    typeof document !== 'undefined' && !!document.body && document.body.classList.contains('amb-maryam');
+
 /** Text dels punts: «+8 punts», «+1 punt», «0 punts». */
 export function textPunts(punts) {
     if (punts > 0) return `+${punts} ${punts === 1 ? 'punt' : 'punts'}`;
@@ -61,7 +66,8 @@ export function mostraSeguent({
     const desti = lloc || document.getElementById('game-screen') || document.querySelector('.panel') || document.body;
 
     const franja = document.createElement('div');
-    franja.className = 'franja-final ' + (neutre ? 'franja-neutra' : encert ? 'franja-ok' : 'franja-ko');
+    const maryam = !encert && ambMaryam();
+    franja.className = 'franja-final ' + (neutre || maryam ? 'franja-neutra' : encert ? 'franja-ok' : 'franja-ko');
     franja.setAttribute('role', 'status');
 
     const text = document.createElement('div');
@@ -69,7 +75,14 @@ export function mostraSeguent({
     const t = document.createElement('span');
     t.className = 'franja-titol';
     t.textContent =
-        titol || (encert ? (punts === null || punts > 0 ? 'Molt bé!' : 'Exercici acabat') : 'Intents esgotats');
+        titol ||
+        (encert
+            ? punts === null || punts > 0
+                ? 'Molt bé!'
+                : 'Exercici acabat'
+            : maryam
+              ? TITOL_NO_RESOLTA_MARYAM
+              : 'Intents esgotats');
     text.append(t);
     if (punts !== null) {
         const p = document.createElement('span');

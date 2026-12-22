@@ -442,6 +442,12 @@ de `game-core.js`. Proves: `tests/prova-nivell.test.js` i `tests/navegador/prova
 una altra de la mateixa posició. A la Maryam li arriba marcada (`norecorda: true`): no és cap errada; dues saltades a la
 mateixa posició aturen la prova (`js/prova-reserva.js`, `dosSaltades`). Amb la Maryam substitueix «Aquest no el sé».
 
+**Una pregunta no resolta, amb la Maryam** (auditoria v140, A1; el David, 22/12/2026): la franja és neutra (ni verda ni
+vermella) i diu «Passem a la següent» en lloc d'«Intents esgotats» (`js/seguent.js`, `TITOL_NO_RESOLTA_MARYAM`; als
+conjunts, encara amb la solució). **Una resposta equivocada sense diagnosi** (A2): a Equacions, en mode guia i si encara
+queda un intent, la pista genèrica «Encara no. Mira el pas amb calma i torna-ho a provar.» (`js/paraules-maryam.js`,
+`PISTA_GENERICA`), que no diu mai el resultat. Prova: `tests/navegador/prova-guia.js`, escenari 5.
+
 ### Percentatges amb la Maryam
 
 - **La prova de nivell:** `percentatges.html?prova=nivell&totaloperations=6&maxintents=2&totalsessions=1`. La Maryam hi

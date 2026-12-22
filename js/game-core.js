@@ -84,7 +84,7 @@ import { FixedSessions } from './fixed-sessions.js';
 const SESSIO_FIXA = !!FixedSessions && !FixedSessions.guia;
 import { ESVAIMENT } from './esvaiment.js'; // mode «Esvaïment» (?esvaiment=1): no dona codi
 import { PUNTS_MAX, puntsAmbErrors, validaPunts } from './punts.js'; // la regla única dels punts
-import { mostraSeguent } from './seguent.js'; // la franja del final de pregunta amb el botó «Següent»
+import { TITOL_NO_RESOLTA_MARYAM, mostraSeguent } from './seguent.js'; // la franja del final de pregunta amb el botó «Següent»
 import { hideCustomKeyboard, injectaTeclat } from './teclat.js'; // el teclat numèric propi
 import {
     botoTornada,
@@ -390,7 +390,10 @@ export function acabaPregunta(
         lloc,
         titol: propi
             ? titol || 'Ja està, gràcies!'
-            : titol || (ambSolucio ? `Intents esgotats. Solució: ${ambMenys(solucio)}` : undefined),
+            : titol ||
+              (ambSolucio
+                  ? `${TESTIMONI ? TITOL_NO_RESOLTA_MARYAM : 'Intents esgotats'}. Solució: ${ambMenys(solucio)}`
+                  : undefined),
         boto: propi || undefined,
         neutre: !!propi,
         onSeguent: () => {

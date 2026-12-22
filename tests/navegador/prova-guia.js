@@ -11,6 +11,8 @@
  *   3. Un altre testimoni comença de zero; sense ?guia= no hi ha botó ni es desa res; amb ?guia=1, missatges però
  *      cap botó.
  *   4. Equacions es carrega amb i sense mode guia (els missatges nous: tests/guia.test.js i tests/equacions.test.js).
+ *   5. Amb la Maryam, una resposta sense diagnosi rep una pista genèrica (A2) i la pregunta no resolta acaba en una
+ *      franja neutra, «Passem a la següent» (A1); sense la Maryam, res d'això.
  *   i cap error a la consola.
  * - Si Playwright no hi és (p. ex. a GitHub), la prova s'omet i no falla.
  * ÚS: node tests/navegador/prova-guia.js
@@ -250,6 +252,55 @@ async function obre(ctx, adreca, errors) {
         ok(
             "el motor d'equacions es carrega amb i sense guia",
             (await missatge('/equacions.html?guia=1')) && (await missatge('/equacions.html'))
+        );
+
+        suite('5. Una resposta equivocada sense diagnosi i la pregunta no resolta (A1, A2)');
+        const equivoca = async adreca => {
+            const p = await ctx.newPage();
+            p.on('pageerror', e => errors.push(String(e)));
+            await p.goto(BASE + adreca);
+            await p.waitForSelector('#value-input', { timeout: 10000 });
+            const respon = async () => {
+                await p.fill('#value-input', '987654');
+                await p.click('#btn-submit-val');
+                await p.waitForTimeout(250);
+                const diag = await p.evaluate(() => document.getElementById('step-diagnosi').textContent);
+                await p.waitForTimeout(1200);
+                return diag;
+            };
+            const primera = await respon();
+            let segona = '';
+            for (let k = 0; k < 6 && !(await p.$('.franja-final')); k++) segona = await respon();
+            await p.waitForSelector('.franja-final', { timeout: 8000 });
+            const f = await p.evaluate(() => {
+                const fr = document.querySelector('.franja-final');
+                return {
+                    neutra: fr.classList.contains('franja-neutra'),
+                    ko: fr.classList.contains('franja-ko'),
+                    titol: fr.querySelector('.franja-titol').textContent,
+                };
+            });
+            await p.close();
+            return { primera, segona, ...f };
+        };
+        const amb = await equivoca('/equacions.html?guia=PROVA005&totaloperations=2&totalsessions=1');
+        ok(
+            'amb la Maryam, una resposta sense diagnosi rep la pista genèrica',
+            amb.primera === 'Encara no. Mira el pas amb calma i torna-ho a provar.',
+            amb.primera
+        );
+        ok("a l'últim intent, cap pista que digui «torna-ho a provar»", amb.segona === '', amb.segona);
+        ok(
+            'la pregunta no resolta: franja neutra, «Passem a la següent», mai «Intents esgotats»',
+            amb.neutra && !amb.ko && /^Passem a la següent/.test(amb.titol) && !/esgotats/.test(amb.titol),
+            amb.titol
+        );
+        const sense = await equivoca('/equacions.html?totaloperations=2&totalsessions=1&maxintents=2');
+        ok('sense la Maryam, cap pista genèrica', sense.primera === '', sense.primera);
+        ok(
+            'sense la Maryam, la franja vermella de sempre',
+            sense.ko && /^Intents esgotats/.test(sense.titol),
+            sense.titol
         );
 
         ok('cap error a la consola', !errors.length, errors.slice(0, 3).join('\n      → '));
