@@ -3,12 +3,12 @@
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: js/enters-ordenar/enters-ordenar.js
  * ROL: Joc «Ordenar Enters» (enters-ordenar.html). Abans era dins de l'HTML.
- * DEPENDÈNCIES: Mòdul ES (<script type="module">). Importa utils.js, game-core.js, config.js.
+ * DEPENDÈNCIES: Mòdul ES (<script type="module">). Importa reptes.js, game-core.js, config.js.
  * ============================================================================
  */
 
 import { MAX_INTENTS, TOTAL_OPERATIONS, TOTAL_SESSIONS } from '../config.js';
-import { randInt, shuffle } from '../utils.js';
+import { generateChallenge } from './reptes.js';
 import {
     state,
     hideCustomKeyboard,
@@ -66,38 +66,6 @@ function formatNum(num) {
     return String(num);
 }
 
-function generateChallenge(type) {
-    let data = {};
-    if (type === 1) {
-        let p = randInt(-9, 9);
-        let q = randInt(-9, 9);
-        while (p === q) q = randInt(-9, 9);
-        data = { p, q, correctSign: p < q ? '<' : '>' };
-    } else if (type === 2) {
-        let p = randInt(-9, 7);
-        let q = randInt(p + 2, 9);
-        data = { p, q };
-    } else if (type === 3) {
-        let r = randInt(-5, 4);
-        let numCorrects = randInt(2, 4);
-        let nums = [];
-
-        while (nums.length < numCorrects) {
-            let n = randInt(-9, r - 1);
-            if (!nums.includes(n)) nums.push(n);
-        }
-
-        while (nums.length < 8) {
-            let n = randInt(r, 9);
-            if (!nums.includes(n)) nums.push(n);
-        }
-
-        shuffle(nums);
-        data = { r, nums, locked: Array(8).fill(false) };
-    }
-    return data;
-}
-
 function updateUI() {
     els.sessionDisplay.innerText = `Sessió ${state.currentSession + 1} de ${TOTAL_SESSIONS}`;
     els.lvlDisplay.innerText = `Repte ${state.currentOperation + 1} de ${TOTAL_OPERATIONS}`;
@@ -115,7 +83,6 @@ function updateUI() {
     els.opInstruction.classList.remove('active');
 
     els.btnSubmitR3.style.display = '';
-    if (els.r3Msg) els.r3Msg.innerText = ''; // Netegem el missatge residual si n'hi hagués
 
     if (els.valueInput.parentNode === els.expressionBox) {
         els.hiddenVault.appendChild(els.valueInput);
@@ -209,8 +176,18 @@ function buildLevel() {
     challengeData = generateChallenge(challengeType);
     state.isTransitioning = false;
     isPenalizing = false;
+    avisR3('');
 
     updateUI();
+}
+
+// L'avís del repte 3 dura 3 segons (abans, tornar a pintar la pregunta l'esborrava al cap d'un)
+let tempsAvisR3 = null;
+function avisR3(text) {
+    clearTimeout(tempsAvisR3);
+    if (!els.r3Msg) return;
+    els.r3Msg.innerText = text;
+    if (text) tempsAvisR3 = setTimeout(() => avisR3(''), 3000);
 }
 
 function penalize() {
@@ -337,12 +314,7 @@ function checkRepte3() {
         if (typeof recordAnswerToHistory === 'function') recordAnswerToHistory(stepQuestion, 'Error', false);
 
         // 🟢 NOU: Si s'ha deixat d'escollir algun nombre correcte, li ho indiquem amb el missatge
-        if (isMissing && els.r3Msg) {
-            els.r3Msg.innerText = 'Falta encara algun nombre.';
-            setTimeout(() => {
-                els.r3Msg.innerText = '';
-            }, 3000);
-        }
+        avisR3(isMissing ? 'Falta encara algun nombre.' : '');
 
         buttons.forEach((btn, i) => {
             const isSelected = btn.classList.contains('selected');
@@ -380,6 +352,7 @@ function checkRepte3() {
 }
 
 function successEnd() {
+    avisR3('');
     state.isTransitioning = true;
     _finishOp(puntsDeLaPregunta());
 }

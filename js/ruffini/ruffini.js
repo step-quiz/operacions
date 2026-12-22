@@ -3,11 +3,13 @@
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: js/ruffini/ruffini.js
  * ROL: Joc «Regla de Ruffini» (ruffini.html). Abans era dins de l'HTML.
- * DEPENDÈNCIES: Mòdul ES (<script type="module">). Importa fixed-sessions.js.
+ * DEPENDÈNCIES: Mòdul ES (<script type="module">). Importa polinomi.js, utils.js, fixed-sessions.js i teclat.js.
  * ============================================================================
  */
 
 import { FixedSessions } from '../fixed-sessions.js';
+import { parseStrictInt } from '../utils.js';
+import { candidats, generaPolinomi, getDivisors } from './polinomi.js';
 import {
     hideCustomKeyboard,
     initCustomKeyboard,
@@ -51,7 +53,6 @@ const T_SCROLL_DELAY = 150; // retard abans del scroll al resultat final
 // ─── ESTAT GLOBAL ────────────────────────────────────────────────────────
 let poly = [];
 let polyOrig = [];
-let degree = 3;
 let roots = [];
 let currentR = null;
 let stepIdx = 0;
@@ -61,133 +62,29 @@ let finished = false;
 let divIdx = 0;
 let debugRoots = [];
 let errorCount = 0; // comptador d'errors de l'exercici
-let continueAutoTimer = null; // [ROUND 2 — ref global al timer de showContinue, per cancel·lar-lo des de selectCandidate]
+let pendentAvancar = null; // arrel trobada i encara no s'ha passat al quocient: la funció que hi passa
+let confirmant = false; // l'última cel·la ja és plena i se n'espera el missatge (mig segon)
 
-// ─── GENERACIÓ DEL POLINOMI ──────────────────────────────────────────────
-function randInt(min, max) {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
-function pickConstantTermAbs(monic) {
-    const r = Math.random();
-    let pool;
-    if (r < 0.2) pool = [2, 3, 5, 7, 11, 13, 17, 19];
-    else if (r < 0.7) pool = [4, 6, 9, 10, 14, 15];
-    else pool = [8, 12, 18, 20];
-    if (!monic) pool = pool.filter(x => x % 2 === 0);
-    if (pool.length === 0) return pickConstantTermAbs(monic);
-    return pool[Math.floor(Math.random() * pool.length)];
-}
-
-function factorizeInto(n, parts) {
-    if (parts === 1) return [n];
-    const divs = [];
-    for (let d = 1; d <= n; d++) {
-        if (n % d === 0) divs.push(d);
-    }
-    const d = divs[Math.floor(Math.random() * divs.length)];
-    return [d, ...factorizeInto(n / d, parts - 1)];
-}
-
-function assignSigns(factors, wantPositiveProduct) {
-    const result = factors.map(f => (Math.random() < 0.5 ? f : -f));
-    const prod = result.reduce((a, b) => a * b, 1);
-    if (prod > 0 !== wantPositiveProduct) result[0] = -result[0];
-    return result;
+// Tot el que passa «al cap d'una estona» va aquí: triar un candidat o començar un exercici ho cancel·la. Si no, un
+// temporitzador del candidat d'abans esborrava la taula del nou, i un doble clic omplia dues vegades la primera cel·la.
+let temps = [];
+const despres = (f, ms) => temps.push(setTimeout(f, ms));
+function cancelaTemps() {
+    temps.forEach(clearTimeout);
+    temps = [];
 }
 
 function generatePoly() {
-    degree = parseInt(document.getElementById('degreeSelect').value);
-    const monic = document.getElementById('monicSelect').value === 'monic';
-    const lead = monic ? 1 : Math.random() < 0.5 ? 2 : -2;
-
-    let chosenRoots;
-    const zeroMode = Math.random() < 0.2;
-
-    if (zeroMode && degree === 3) {
-        const a = randInt(1, 4) * (Math.random() < 0.5 ? 1 : -1);
-        const b = randInt(1, 4) * (Math.random() < 0.5 ? 1 : -1);
-        const c = -(a + b);
-        if (c === 0) return generatePoly();
-        chosenRoots = [a, b, c];
-    } else if (zeroMode && degree === 4) {
-        const a = randInt(1, 4);
-        const b = randInt(1, 4);
-        if (a === b) return generatePoly();
-        chosenRoots = [a, -a, b, -b];
-    } else {
-        const ctAbs = pickConstantTermAbs(monic);
-        const targetCt = (Math.random() < 0.5 ? 1 : -1) * ctAbs;
-        const divisor = lead * Math.pow(-1, degree);
-        const rootsProd = targetCt / divisor;
-        if (!Number.isInteger(rootsProd) || rootsProd === 0) return generatePoly();
-        const factors = factorizeInto(Math.abs(rootsProd), degree);
-        chosenRoots = assignSigns(factors, rootsProd > 0);
-    }
-
-    let coeffs = [lead];
-    for (const r of chosenRoots) {
-        const newC = new Array(coeffs.length + 1).fill(0);
-        for (let i = 0; i < coeffs.length; i++) {
-            newC[i] += coeffs[i];
-            newC[i + 1] -= r * coeffs[i];
-        }
-        coeffs = newC;
-    }
-
-    const ct = coeffs[coeffs.length - 1];
-    const intermediate = coeffs.slice(1, -1);
-    const ctOk = Math.abs(ct) >= 1 && Math.abs(ct) <= 20;
-    const interOk = intermediate.every(c => Math.abs(c) <= 9);
-    if (!ctOk || !interOk) return generatePoly();
-
-    polyOrig = [...coeffs];
-    poly = [...coeffs];
-    debugRoots = [...chosenRoots].sort((a, b) => a - b);
+    const nou = generaPolinomi(
+        parseInt(document.getElementById('degreeSelect').value, 10),
+        document.getElementById('monicSelect').value === 'monic'
+    );
+    polyOrig = [...nou.coefs];
+    poly = [...nou.coefs];
+    debugRoots = nou.arrels;
     roots = [];
     triedWrong.clear();
     finished = false;
-}
-
-// ─── DIVISORS ────────────────────────────────────────────────────────────
-function getDivisors(n) {
-    n = Math.abs(n);
-    if (n === 0) return [];
-    let divs = [];
-    for (let i = 1; i <= n; i++) {
-        if (n % i === 0) {
-            divs.push(i);
-            divs.push(-i);
-        }
-    }
-    return [...new Set(divs)].sort((a, b) => a - b);
-}
-
-function candidatesForCurrentPoly() {
-    const constantTerm = poly[poly.length - 1];
-    const leadCoef = poly[0];
-    let cands = new Set();
-
-    if (constantTerm === 0) {
-        cands.add(0);
-        let nonZeroTerm = 0;
-        for (let i = poly.length - 2; i >= 0; i--) {
-            if (poly[i] !== 0) {
-                nonZeroTerm = poly[i];
-                break;
-            }
-        }
-        if (nonZeroTerm !== 0) {
-            const divNZ = getDivisors(nonZeroTerm);
-            const divLead = getDivisors(Math.abs(leadCoef));
-            for (const p of divNZ) for (const q of divLead) if (q !== 0 && Number.isInteger(p / q)) cands.add(p / q);
-        }
-    } else {
-        const divConst = getDivisors(constantTerm);
-        const divLead = getDivisors(Math.abs(leadCoef));
-        for (const p of divConst) for (const q of divLead) if (q !== 0 && Number.isInteger(p / q)) cands.add(p / q);
-    }
-    return [...cands].sort((a, b) => a - b);
 }
 
 // ─── RENDERITZAR POLINOMI ────────────────────────────────────────────────
@@ -227,6 +124,11 @@ function posaMiraCom() {
 }
 
 function initApp() {
+    cancelaTemps();
+    pendentAvancar = null;
+    confirmant = false;
+    ['feedback', 'rootFoundMsg'].forEach(id => document.getElementById(id).classList.remove('fade-out'));
+    hideCustomKeyboard();
     posaMiraCom();
     // Sessions fixes: la llavor es posa aquí i no dins generatePoly(), que es crida
     // a si mateixa quan descarta un polinomi (amb la mateixa llavor no acabaria mai).
@@ -292,7 +194,7 @@ function renderHint() {
 
 function renderCandidates() {
     const row = document.getElementById('candidatesRow');
-    const cands = candidatesForCurrentPoly();
+    const cands = candidats(poly);
     row.innerHTML = '';
 
     const positives = cands.filter(r => r >= 0).sort((a, b) => a - b);
@@ -360,11 +262,14 @@ function clearCurrentAttempt() {
 
 // ─── SELECCIÓ D'UN CANDIDAT ──────────────────────────────────────────────
 function selectCandidate(r, btnClicked) {
-    if (finished) return;
-    // [ROUND 2 — cancel·lem el timer d'auto-avanç per evitar la race condition]
-    if (continueAutoTimer !== null) {
-        clearTimeout(continueAutoTimer);
-        continueAutoTimer = null;
+    if (finished || confirmant) return;
+    cancelaTemps();
+    document.getElementById('feedback').classList.remove('fade-out');
+    if (pendentAvancar) {
+        // Ha triat sense esperar «Següent pas»: primer es passa al quocient, i el candidat s'hi torna a buscar
+        pendentAvancar();
+        btnClicked = [...document.querySelectorAll('.btn-candidate')].find(b => b.dataset.val === String(r));
+        if (!btnClicked) return;
     }
     document.getElementById('nextStepSlot').innerHTML = '';
     if (currentR !== null) clearCurrentAttempt();
@@ -444,7 +349,7 @@ function buildTable(r) {
         }
     }
 
-    setTimeout(() => autoFillFirst(), T_AUTOFILL_DELAY);
+    despres(autoFillFirst, T_AUTOFILL_DELAY);
 }
 
 function makeInput(dIdx, j) {
@@ -507,7 +412,7 @@ function onKeyDown(e) {
 function checkCurrentCell() {
     const inp = document.getElementById(`inp-${divIdx}-${stepIdx}`);
     const fb = document.getElementById('feedback');
-    const entered = parseInt(inp.value, 10);
+    const entered = parseStrictInt(inp.value.trim().replace(/^\+/, ''));
     const expected = poly[stepIdx] + currentR * results[stepIdx - 1];
 
     if (isNaN(entered)) {
@@ -542,20 +447,23 @@ function checkCurrentCell() {
     if (isLast && isZero) {
         hideCustomKeyboard();
         inp.classList.add('confirmed', 'confirmed-root', 'anim-flash');
-        setTimeout(() => confirmRootFound(), T_ROOT_FOUND_DELAY);
+        confirmant = true;
+        despres(confirmRootFound, T_ROOT_FOUND_DELAY);
     } else if (isLast && !isZero) {
         hideCustomKeyboard();
         inp.classList.add('confirmed', 'anim-flash');
-        setTimeout(() => rejectCandidate(), T_REJECT_DELAY);
+        confirmant = true;
+        despres(rejectCandidate, T_REJECT_DELAY);
     } else {
         inp.classList.add('confirmed', 'anim-flash');
         stepIdx++;
-        setTimeout(() => activateNextCell(), T_CELL_CONFIRM_NEXT);
+        despres(activateNextCell, T_CELL_CONFIRM_NEXT);
     }
 }
 
 // ─── ARREL TROBADA ───────────────────────────────────────────────────────
 function confirmRootFound() {
+    confirmant = false;
     const fb = document.getElementById('rootFoundMsg');
     fb.style.color = 'var(--success)';
     fb.innerHTML = `✅ Hem trobat una arrel del polinomi, que és a = ${currentR}.`;
@@ -586,6 +494,8 @@ function showContinue() {
     slot.innerHTML = '';
 
     const advance = () => {
+        cancelaTemps();
+        pendentAvancar = null;
         // [ROUND 1 — triedWrong NO s'esborra: si r no era arrel de p(x), tampoc pot ser-ho del quocient]
         currentR = null;
         stepIdx = 0;
@@ -603,23 +513,20 @@ function showContinue() {
     const btn = document.createElement('button');
     btn.className = 'btn-check-sm';
     btn.textContent = 'Següent pas';
-    // [ROUND 2 — usa continueAutoTimer global perquè selectCandidate també el pugui cancel·lar]
-    btn.onclick = () => {
-        clearTimeout(continueAutoTimer);
-        continueAutoTimer = null;
-        advance();
-    };
+    btn.onclick = advance;
+    pendentAvancar = advance;
     slot.appendChild(btn);
     document.getElementById('actionArea').innerHTML = '';
 
-    continueAutoTimer = setTimeout(() => {
+    despres(() => {
         msg.classList.add('fade-out');
-        setTimeout(() => advance(), T_FADE_OUT_WAIT);
+        despres(advance, T_FADE_OUT_WAIT);
     }, T_ROOT_MSG_VISIBLE);
 }
 
 // ─── CANDIDAT DESCARTAT ──────────────────────────────────────────────────
 function rejectCandidate() {
+    confirmant = false;
     hideCustomKeyboard();
     const fb = document.getElementById('feedback');
     const remainder = results[results.length - 1];
@@ -639,6 +546,7 @@ function rejectCandidate() {
     document.getElementById('actionArea').innerHTML = '';
 
     const dismiss = () => {
+        cancelaTemps();
         clearCurrentAttempt();
         fb.classList.remove('fade-out');
         fb.innerText = '';
@@ -651,15 +559,12 @@ function rejectCandidate() {
     const btn = document.createElement('button');
     btn.className = 'btn-check-sm';
     btn.textContent = 'Escull un altre valor';
-    btn.onclick = () => {
-        clearTimeout(autoTimer);
-        dismiss();
-    };
+    btn.onclick = dismiss;
     slot.appendChild(btn);
 
-    const autoTimer = setTimeout(() => {
+    despres(() => {
         fb.classList.add('fade-out');
-        setTimeout(() => dismiss(), T_FADE_OUT_WAIT);
+        despres(dismiss, T_FADE_OUT_WAIT);
     }, T_ROOT_MSG_VISIBLE);
 }
 

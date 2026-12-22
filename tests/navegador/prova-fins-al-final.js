@@ -10,6 +10,8 @@
  *        4. Proporció directa: «3,5» i «3.5» donen la mateixa pista, sense gastar cap intent.
  *        5. Amb 8 intents, encertar després de 5 errors no és «Intents esgotats».
  *        6. Teclat: Enter sobre la icona d'inici i sobre «Codi» els obre.
+ *        7. Ruffini: triar de pressa (un altre candidat, doble clic, sense «Següent pas») no trenca la taula.
+ *        8. Gots i fitxes i «Ordenar nombres enters»: la pista sense la resposta i l'avís que dura.
  * - Si Playwright no hi és (p. ex. a tests.yml), la prova s'omet i no falla.
  * ÚS: node tests/navegador/prova-fins-al-final.js
  * ============================================================================
@@ -266,6 +268,119 @@ function engegaServidor() {
                 `${adreca}: s'obren «Codi» i l'inici, i no es gasta cap intent`,
                 codi && inici && igual,
                 JSON.stringify({ codi, inici, igual })
+            );
+            await p.close();
+        }
+        suite('7. Ruffini, amb presses');
+        {
+            const comenca = async () => {
+                const p = await obre('ruffini.html?grau=3&monic=1');
+                const c = await p.evaluate(() => {
+                    const h = document.getElementById('polyDisplay').innerHTML;
+                    const net = h
+                        .replace('p(x) = ', '')
+                        .replace(/<sup>(\d)<\/sup>/g, '^$1')
+                        .replace(/\s/g, '')
+                        .replace(/−/g, '-');
+                    const coefs = [0, 0, 0, 0];
+                    for (const [tot, signe, n, x, e] of net.matchAll(/([+-]?)(\d*)(x(?:\^(\d))?)?/g)) {
+                        if (tot) coefs[3 - (x ? Number(e || 1) : 0)] = (signe === '-' ? -1 : 1) * Number(n || 1);
+                    }
+                    return coefs;
+                });
+                const cands = await p.$$eval('.btn-candidate:not(:disabled)', t => t.map(b => Number(b.dataset.val)));
+                const val = r => c.reduce((s, x) => s * r + x, 0);
+                return { p, c, si: cands.filter(r => val(r) === 0), no: cands.filter(r => val(r) !== 0) };
+            };
+            const tria = (p, r) => p.click(`.btn-candidate[data-val="${r}"]`);
+            // Omple la divisió i torna el quocient
+            const omple = async (p, c, r, div = 0, fins = c.length) => {
+                const q = [c[0]];
+                for (let j = 1; j < Math.min(c.length, fins); j++) {
+                    q.push(c[j] + r * q[j - 1]);
+                    await p.waitForSelector(`#inp-${div}-${j}:not(:disabled)`, { timeout: 5000 });
+                    await p.fill(`#inp-${div}-${j}`, String(q[j]));
+                    await p.press(`#inp-${div}-${j}`, 'Enter');
+                }
+                return q.slice(0, -1);
+            };
+            const files = p => p.$$eval('#ruffiniTable tr', t => t.length);
+
+            let { p, c, si, no } = await comenca();
+            await tria(p, no[0]);
+            await omple(p, c, no[0]);
+            await p.waitForSelector('#nextStepSlot button');
+            await tria(p, no[1]);
+            await omple(p, c, no[1], 0, 2);
+            await p.waitForTimeout(6500);
+            ok(
+                'descartar un candidat i triar-ne un altre de seguida: la taula nova no s’esborra',
+                (await files(p)) === 3
+            );
+            await p.close();
+
+            ({ p, c, si, no } = await comenca());
+            await p.dblclick(`.btn-candidate[data-val="${si[0]}"]`);
+            let q = await omple(p, c, si[0]);
+            await p.waitForTimeout(700);
+            ok(
+                'doble clic en un candidat: les respostes bones es donen per bones',
+                (await text(p, '#errorsCount')) === '0'
+            );
+            // Fins al final, triant cada arrel sense esperar «Següent pas»
+            for (let div = 1; q.length > 1; div++) {
+                const arrel = [...si, ...si.map(r => -r)].find(r => q.reduce((s, x) => s * r + x, 0) === 0);
+                await tria(p, arrel);
+                q = await omple(p, q, arrel, div);
+                await p.waitForTimeout(700);
+            }
+            ok(
+                'sense «Següent pas»: s’arriba a la factorització, amb totes les divisions a la vista',
+                (await text(p, '#resultBox')).includes('Factorització completa') && (await files(p)) === 7,
+                `${await files(p)} files`
+            );
+            await p.close();
+        }
+
+        suite('8. Pistes i avisos');
+        {
+            for (const nivell of [2, 3]) {
+                const p = await obre(`gots-fitxes.html?nivell=${nivell}`);
+                await p.fill('#answer-input', '99');
+                await p.keyboard.press('Enter');
+                await p.waitForTimeout(200);
+                const pista = await text(p, '#feedback-area');
+                ok(
+                    `Gots i fitxes, nivell ${nivell}: la primera pista no porta cap nombre`,
+                    /Mira/.test(pista) && !/\d/.test(pista),
+                    pista
+                );
+                await p.close();
+            }
+            const p = await obre('enters-ordenar.html?totaloperations=3');
+            const [a, b] = await p.$$eval('#expression-box .token-num', t =>
+                t.map(e => parseInt(e.innerText.replace(/[()]/g, ''), 10))
+            );
+            for (const x of await p.$$('#step-repte1 button'))
+                if ((await x.innerText()).trim() === (a < b ? '<' : '>')) await x.click();
+            const seguent = async () => {
+                await p.waitForSelector('.franja-final button');
+                await p.click('.franja-final button');
+                await p.waitForTimeout(400);
+            };
+            await seguent();
+            const p2 = parseInt((await text(p, '#expression-box .token-num')).replace(/[()]/g, ''), 10);
+            await p.fill('#value-input', String(p2 + 1));
+            await p.keyboard.press('Enter');
+            await seguent();
+            await p.click('#btn-submit-r3');
+            await p.waitForTimeout(1700);
+            const avis = await text(p, '#r3-msg');
+            await p.waitForTimeout(1700);
+            ok(
+                '«Falta encara algun nombre.» dura uns 3 segons',
+                avis === 'Falta encara algun nombre.' && !(await text(p, '#r3-msg')),
+                avis
             );
             await p.close();
         }
