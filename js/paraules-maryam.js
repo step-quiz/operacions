@@ -7,8 +7,9 @@
  *   · T1: «costat esquerre» i «costat dret», mai «membre» («els dos membres» → «els dos costats», «l’altre membre»
  *     → «l’altre costat», «el primer membre» → «el costat esquerre», «el segon membre» → «el costat dret»).
  *   · T2: «MCD» i «mcm», com l’activitat que els ensenya («mcd» → «MCD»).
- *   Ho fan servir js/resolucio/resolucio.js (el text de cada pas de qualsevol pissarra que obre la Maryam) i
- *   les activitats d’equacions (la consigna i el diagnòstic de cada pas).
+ *   · D4 (22/12/2026): «l’eix d’ordenades» i «l’eix d’abscisses», com la pissarra de La recta, mai «l’eix Y» ni «l’eix X».
+ *   Ho fan servir js/resolucio/resolucio.js (el text de cada pas de qualsevol pissarra que obre la Maryam), les
+ *   activitats d’equacions (la consigna i el diagnòstic de cada pas) i les del joc de passos (js/passos/joc-passos.js).
  * ============================================================================
  */
 
@@ -22,6 +23,8 @@ const CANVIS = [
     [/\bmembres\b/g, () => 'costats'],
     [/\bmembre\b/g, () => 'costat'],
     [/\bmcd\b/g, () => 'MCD'],
+    [/\bl(['’])eix Y\b/g, (m, a) => `l${a}eix d${a}ordenades`],
+    [/\bl(['’])eix X\b/g, (m, a) => `l${a}eix d${a}abscisses`],
 ];
 
 /**

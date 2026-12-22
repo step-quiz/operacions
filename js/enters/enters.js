@@ -3,16 +3,29 @@
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: js/enters/enters.js
  * ROL: Joc «Operacions amb Enters» (enters.html). Abans era dins de l'HTML.
- * DEPENDÈNCIES: Mòdul ES (<script type="module">). Importa game-core.js, config.js i math-engine.js (les
- *      expressions, compartides amb la resolució pas a pas).
+ * PARÀMETRES (els de sempre, i):
+ *      amb la Maryam (?guia=), ?nivell=1–5: totes les expressions, d'un sol tipus (els nivells 1–5 de la pissarra);
+ *      sense, el tipus puja amb la pregunta, com sempre. També amb la Maryam, cada error té la seva pista i, quan
+ *      s'esgoten els intents, es veu la resolució (pistes.js); i una expressió de més d'una operació dona dos intents
+ *      a CADA operació, com les preguntes llargues del joc de passos (el David, 22/12/2026): ben feta vol dir un error
+ *      com a molt en tota l'expressió.
+ *      ?prova=nivell&escala=1,2,3,4,5&per=2: la prova de nivell (js/prova-nivell.js), amb els mateixos nivells.
+ * DEPENDÈNCIES: Mòdul ES (<script type="module">). Importa game-core.js, config.js, guia.js, prova-nivell.js, pistes.js
+ *      i math-engine.js (les expressions, compartides amb la resolució pas a pas).
  * ============================================================================
  */
 
-import { MAX_INTENTS, TOTAL_OPERATIONS, TOTAL_SESSIONS } from '../config.js';
-import { generateExpression, calculate, valorExpressio } from './math-engine.js';
-import { MODE_GUIA, anotaError } from '../guia.js';
+import { MAX_INTENTS, TOTAL_OPERATIONS, TOTAL_SESSIONS, urlParams } from '../config.js';
+import { PREGUNTA_NIVELL, generateExpression, calculate, valorExpressio } from './math-engine.js';
+import { diagnosticaEN, resolucioEN } from './pistes.js';
+import { MODE_GUIA, TESTIMONI, anotaError, dadesRetorn, marcaPregunta } from '../guia.js';
+import { TEXTOS_PASSOS } from '../passos/textos.js';
+import * as Prova from '../prova-nivell.js';
+import { puntsAmbErrors } from '../punts.js';
+import { getIntParam } from '../utils.js';
 import {
     state,
+    fixaResumFinal,
     hideCustomKeyboard,
     initCustomKeyboard,
     injectSharedHTML,
@@ -24,8 +37,6 @@ import {
     startGame,
     validateConfig,
     acabaPregunta,
-    puntsDeLaPregunta,
-    resultatDeLaPregunta,
 } from '../game-core.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
@@ -43,7 +54,8 @@ const els = {
     opInstruction: document.getElementById('op-instruction'),
     resolutionPanel: document.getElementById('resolution-panel'),
     subProblem: document.getElementById('sub-problem-display'),
-    diagnosi: document.getElementById('step-diagnosi'), // missatge d'un error reconegut (mode guia)
+    diagnosi: document.getElementById('step-diagnosi'), // la pista d'un error (mode guia)
+    solucio: document.getElementById('en-solucio'), // la resolució, amb els intents esgotats (mode guia)
     stepSign: document.getElementById('step-sign'),
     stepValue: document.getElementById('step-value'),
     valueInput: document.getElementById('value-input'),
@@ -58,7 +70,18 @@ let expectedSubAns = null;
 let opBlinkTimeoutId = null;
 let opCueDelayTimeoutId = null;
 let opCueLocked = false;
-let solucio = 0; // el valor de l'expressió, per a quan s'acaben els intents
+let expressio = []; // l'expressió sencera, tal com ha sortit
+let errors = 0; // els errors de tota l'expressió
+let intentsPerOperacio = false; // amb la Maryam i més d'una operació: els intents tornen a ser dos a cadascuna
+const vistes = new Set();
+
+const NIVELLS = [1, 2, 3, 4, 5];
+const NIVELL = MODE_GUIA ? getIntParam(urlParams, 'nivell', 0, 1, 5) : 0;
+const ESCALA = urlParams.get('prova') === 'nivell' ? Prova.escalaDe(urlParams, NIVELLS) : null;
+const PROVA_MARYAM = !!ESCALA && MODE_GUIA && !!TESTIMONI;
+if (PROVA_MARYAM) document.body.classList.add('prova-maryam');
+const provaLocal = []; // sense mode guia, les preguntes de la prova: { encert, intents, ajuda }
+const fetesProva = () => (MODE_GUIA ? dadesRetorn().preguntes : provaLocal);
 
 // ---- GENERACIÓ D'EXPRESSIONS ---- (generateExpression i calculate: math-engine.js)
 
@@ -166,7 +189,8 @@ function showOpPriorityErrorThenCue() {
 
 function updateUI() {
     els.sessionDisplay.innerText = `Sessió ${state.currentSession + 1} de ${TOTAL_SESSIONS}`;
-    els.lvlDisplay.innerText = `Operació ${state.currentOperation + 1} de ${TOTAL_OPERATIONS}`;
+    // la prova s'atura abans d'hora: no diu de quantes
+    els.lvlDisplay.innerText = `Operació ${state.currentOperation + 1}${ESCALA ? '' : ` de ${TOTAL_OPERATIONS}`}`;
     els.scoreDisplay.innerText = `Punts: ${state.sessionScore}`;
     els.attemptsDisplay.innerText = `Intents: ${state.attemptsLeft}`;
     els.attemptsDisplay.className = 'attempts-counter' + (state.attemptsLeft < 3 ? ' danger' : '');
@@ -216,16 +240,38 @@ function updateUI() {
     }
 }
 
+/** L'expressió de la pregunta: la del tipus fix (?nivell= o la prova), sense repetir-ne cap, o la de sempre. */
+function novaExpressio() {
+    let nivell = NIVELL;
+    if (ESCALA) {
+        const i = Prova.posicio(fetesProva());
+        nivell = Prova.nivellDe(ESCALA, i);
+        marcaPregunta({ nivell: Prova.passDe(ESCALA, i) }); // el graó de la Maryam va amb la pregunta
+    }
+    if (!nivell) return generateExpression(state.currentOperation);
+    for (let k = 0; ; k++) {
+        const e = generateExpression(PREGUNTA_NIVELL[nivell]);
+        const clau = e.map(t => t.val).join(' ');
+        if (vistes.has(clau) && k < 30) continue;
+        vistes.add(clau);
+        return e;
+    }
+}
+
 function buildLevel() {
     state.attemptsLeft = MAX_INTENTS;
     netejaDiagnosi();
-    tokens = generateExpression(state.currentOperation);
-    solucio = valorExpressio(tokens);
+    if (els.solucio) els.solucio.hidden = true;
+    expressio = novaExpressio();
+    tokens = expressio.slice();
+    errors = 0;
+    intentsPerOperacio = MODE_GUIA && tokens.filter(t => t.type === 'op').length > 1;
     // «Mira com es resol»: el nivell de la resolució pas a pas amb el mateix tipus d'expressió (com generateExpression:
     // pregunta 0 → 1, 1 → 2, 2–4 → 3, 5–7 → 4, 8 i més → 5)
-    if (els.miraCom) {
+    if (els.miraCom && ESCALA) els.miraCom.style.display = 'none';
+    else if (els.miraCom) {
         const q = state.currentOperation;
-        const nivell = q === 0 ? 1 : q === 1 ? 2 : q <= 4 ? 3 : q <= 7 ? 4 : 5;
+        const nivell = NIVELL || (q === 0 ? 1 : q === 1 ? 2 : q <= 4 ? 3 : q <= 7 ? 4 : 5);
         els.miraCom.href = `resolucio.html?activitat=enters&nivell=${nivell}`;
     }
     activeOpIndex = -1;
@@ -245,6 +291,7 @@ function penalize() {
     setTimeout(() => {
         els.attemptsDisplay.classList.remove('blink');
         state.attemptsLeft--;
+        errors++;
         if (state.attemptsLeft <= 0) {
             state.isTransitioning = true;
             els.stepValue.classList.remove('active');
@@ -255,25 +302,41 @@ function penalize() {
         }
         isPenalizing = false;
         updateUI();
-        if (state.attemptsLeft <= 0) _finishOp(0);
+        if (state.attemptsLeft <= 0) _finishOp(false);
     }, 1000);
 }
 
-function _finishOp(levelPoints) {
-    recordResult(resultatDeLaPregunta());
-    acabaPregunta(levelPoints, { solucio });
+function _finishOp(resolta) {
+    const codi = resolta ? Math.min(errors + 1, 3) : 4;
+    recordResult(codi);
+    const final = { encert: resolta, solucio: valorExpressio(expressio) };
+    if (ESCALA) {
+        if (!MODE_GUIA) provaLocal.push({ encert: resolta, intents: codi, ajuda: false });
+        Object.assign(final, { darrera: !Prova.continua(ESCALA, fetesProva()), ambPunts: !PROVA_MARYAM });
+    } else if (!resolta && MODE_GUIA && els.solucio) mostraSolucio();
+    acabaPregunta(resolta ? puntsAmbErrors(errors) : 0, final);
 }
 
-// ---- RESTAR UN NEGATIU (mode guia: js/guia.js) ----
-// a − (−k) fet com si fos a − k: el resultat equivocat és a + b (amb b = −k). La Maryam ho anomena RESTA_NEGATIU.
-const restaNegatiu = (a, op, b) => (op === '-' && Number.isInteger(a) && Number.isInteger(b) && b < 0 ? a + b : null);
-const signeDe = n => (n === 0 ? 'zero' : n > 0 ? 'positiu' : 'negatiu');
-const amb = n => (n < 0 ? `−${-n}` : `${n}`);
+/** Els intents s'han esgotat: la resolució sencera, una operació per línia (mode guia). */
+function mostraSolucio() {
+    netejaDiagnosi();
+    els.resolutionPanel.style.display = 'none';
+    els.solucio.replaceChildren(
+        ...resolucioEN(expressio).map(linia => {
+            const div = document.createElement('div');
+            div.textContent = linia;
+            return div;
+        })
+    );
+    els.solucio.hidden = false;
+}
 
-function marcaRestaNegatiu(a, b) {
-    anotaError('RESTA_NEGATIU');
-    if (MODE_GUIA && els.diagnosi)
-        els.diagnosi.textContent = `Recorda: restar un negatiu, en el fons és com sumar-lo: ${amb(a)} − (${amb(b)}) = ${amb(a)} + ${amb(-b)}.`;
+// ---- LA PISTA D'UN ERROR (mode guia: js/guia.js, pistes.js) ----
+/** Anota l'error per a la Maryam i en diu la pista: { signe } o { valor }, la resposta equivocada de l'alumne. */
+function marcaError(a, op, b, resposta) {
+    const d = diagnosticaEN(a, op, b, resposta);
+    anotaError(d.etiqueta);
+    if (MODE_GUIA && els.diagnosi) els.diagnosi.textContent = state.attemptsLeft > 1 ? d.pista : '';
 }
 
 function netejaDiagnosi() {
@@ -291,6 +354,7 @@ function handleOpClick(index, btnElement) {
         setTimeout(() => btnElement.classList.remove('error-shake'), 200);
         opCueLocked = true;
         clearOpSelectionCue();
+        anotaError('PRIORITAT');
         penalize();
         if (state.attemptsLeft > 0 && !state.isTransitioning) showOpPriorityErrorThenCue();
         btnElement.blur();
@@ -323,8 +387,7 @@ function checkSign(selectedSign, btnElement) {
     const stepQuestion = `Signe de: ${formatNum(a, true)} ${op} ${formatNum(b)}`;
 
     if (selectedSign !== correctSign) {
-        const r = restaNegatiu(a, op, b);
-        if (r !== null && selectedSign === signeDe(r)) marcaRestaNegatiu(a, b);
+        marcaError(a, op, b, { signe: selectedSign });
         btnElement.classList.add('error-shake');
         setTimeout(() => btnElement.classList.remove('error-shake'), 200);
         recordAnswerToHistory(stepQuestion, selectedSign, false);
@@ -371,7 +434,7 @@ function checkValue() {
     const stepQuestion = `Valor de: ${formatNum(a, true)} ${op} ${formatNum(b)}`;
 
     if (userAnswer !== expectedSubAns) {
-        if (restaNegatiu(a, op, b) === userAnswer) marcaRestaNegatiu(a, b);
+        marcaError(a, op, b, { valor: userAnswer });
         els.btnSubmitVal.classList.add('error-shake');
         setTimeout(() => els.btnSubmitVal.classList.remove('error-shake'), 200);
         recordAnswerToHistory(stepQuestion, rawValue, false);
@@ -401,10 +464,11 @@ function finalizeSubProblem() {
     els.stepValue.classList.remove('active');
     els.stepSign.classList.remove('active');
     els.valueInput.value = '';
+    if (intentsPerOperacio && tokens.length > 1) state.attemptsLeft = MAX_INTENTS;
     updateUI();
     if (tokens.length === 1) {
         state.isTransitioning = true;
-        _finishOp(puntsDeLaPregunta());
+        _finishOp(true);
     }
 }
 
@@ -426,4 +490,9 @@ function checkCurrentCell() {
 injectSharedHTML();
 validateConfig();
 initCustomKeyboard({ allowNegative: true });
+// La prova de nivell no posa nota: diu que ja està (i, amb la Maryam, que hi torni)
+if (ESCALA) {
+    const { feta, torna, gracies } = TEXTOS_PASSOS.prova;
+    fixaResumFinal(() => `<p class="prova-feta">${feta} ${MODE_GUIA ? torna : gracies}</p>`);
+}
 startGame();

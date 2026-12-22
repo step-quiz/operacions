@@ -81,6 +81,11 @@
  *       franja comuna «Molt bé! +N punts» / «Intents esgotats» amb el botó «Següent»
  *       (acabaPregunta() de game-core.js, js/seguent.js). Mai no es passa de pregunta sol.
  *       Punts: la regla única de js/punts.js (10 − 2 per error; 0 si s'esgoten).
+ *     - Amb la Maryam (?guia=), una pregunta de PASSOS_LLARGA passos o més dona dos intents a CADA pas, com Sistemes
+ *       (decisió del David, 21/12/2026): al segon error d'un mateix pas s'acaba; el resultat compta els errors de tota
+ *       la pregunta (ben feta: un error com a molt). Una activitat pot dir ella mateixa si la pregunta ho és
+ *       (pregunta.llarga), perquè la regla no canviï d'una pregunta a l'altra de la mateixa sessió. Els textos diuen
+ *       «costat», mai «membre» (js/paraules-maryam.js).
  *
  * ÚS (des del controlador de l'activitat, un mòdul ES carregat per la pàgina):
  *   iniciaJocPassos({
@@ -103,13 +108,14 @@
  *   La pàgina ha de tenir la capçalera habitual (#session-display, #lvl-display,
  *   #score-display, #attempts-display) i un <div id="jp-joc"></div> dins de #game-screen.
  *
- * DEPENDÈNCIES: KaTeX (global). config.js, utils.js, game-core.js, correccio.js, textos.js.
+ * DEPENDÈNCIES: KaTeX (global). config.js, utils.js, game-core.js, guia.js, paraules-maryam.js, correccio.js, textos.js.
  * ============================================================================
  */
 
-import { anotaError, marcaAjuda } from '../guia.js';
+import { MODE_GUIA, anotaError, marcaAjuda } from '../guia.js';
 import { ESVAIMENT } from '../esvaiment.js';
 import { MAX_INTENTS, TOTAL_OPERATIONS, TOTAL_SESSIONS } from '../config.js';
+import { paraulesMaryam } from '../paraules-maryam.js';
 import { nivellProgressiu } from '../utils.js';
 import {
     state,
@@ -127,7 +133,7 @@ import {
     startGame,
     validateConfig,
 } from '../game-core.js';
-import { puntsAmbPartOpcional } from '../punts.js';
+import { puntsAmbErrors, puntsAmbPartOpcional } from '../punts.js';
 import { corregeixPas, esCampFraccio, textResposta } from './correccio.js';
 import { svgFiguraFraccio } from './figura-fraccio.js';
 import { parabolaPerTresPunts, svgQuadricula } from './quadricula.js';
@@ -135,6 +141,10 @@ import { creaRectaTrams, svgRecta } from './recta-intervals.js';
 import { creaTaulaSignes } from './taula-signes.js';
 import { TEXTOS_PASSOS } from './textos.js';
 import { nomFormula } from '../nom-formula.js';
+
+/** Des de quants passos una pregunta dona, amb la Maryam, dos intents a cada pas (i no a tota la pregunta). */
+export const PASSOS_LLARGA = 4;
+const diu = MODE_GUIA ? paraulesMaryam : t => t;
 
 const MARCAT = `
     <div class="jp-resolucio" id="jp-resolucio" aria-live="polite"></div>
@@ -188,6 +198,9 @@ export function iniciaJocPassos(config) {
     let errorsAbans = 0; // els errors abans dels passos opcionals (els punts de pregunta.opcional.punts)
     let noElSe = null; // el botó «Aquest no el sé» (config.noElSe), al costat de «Comprova»
     let errorsLliure = 0; // les respostes equivocades al pas lliure (pas.lliure) d'aquesta pregunta
+    let esperaLliure = 0; // el temporitzador que dona la línia d'un pas lliure
+    let errorsPregunta = 0; // els errors que han restat un intent, en tota la pregunta
+    let intentsPerPas = false; // la Maryam i una pregunta llarga: els intents tornen a ser dos a cada pas
     // El mode «Esvaïment» (?esvaiment=1, js/esvaiment.js; B1 de la revisió «L'Aran i la coherència tutorial»): els
     // primers passos es mostren resolts, d'un en un («Següent pas»), i l'alumne fa els últims. Si s'equivoca, la línia
     // bona s'escriu «amb ajuda» i continua quan toca «Continua». Sense intents ni punts.
@@ -201,6 +214,8 @@ export function iniciaJocPassos(config) {
         state.isTransitioning = false;
         penalitzant = false;
         errorsLliure = 0;
+        clearTimeout(esperaLliure); // («No recordo res» pot saltar la pregunta mentrestant)
+        errorsPregunta = 0;
 
         const opcions = {
             nivell: nivellProgressiu(state.currentDifficulty || 0, state.currentOperation, TOTAL_OPERATIONS),
@@ -239,6 +254,7 @@ export function iniciaJocPassos(config) {
             esv = { nPassos, nAlumne, nExemple: nPassos - nAlumne, errors: false };
             if (esv.nExemple > 0) marcaAjuda(); // amb passos resolts, la pregunta no és «ben feta» per a la Maryam
         }
+        intentsPerPas = MODE_GUIA && !esv && !pregunta.opcional && (pregunta.llarga ?? passos.length >= PASSOS_LLARGA);
         botoEsv(null);
         actualitzaCapcalera();
         if (esv && esv.nExemple > 0) mostraExemple();
@@ -812,7 +828,7 @@ export function iniciaJocPassos(config) {
     }
 
     function mostraDiagnostic(text, avis = false) {
-        els.diag.textContent = text || '';
+        els.diag.textContent = diu(text) || '';
         els.diag.classList.toggle('jp-avis', avis);
         els.diag.classList.remove('jp-esv-info');
         els.diag.hidden = !text;
@@ -827,8 +843,8 @@ export function iniciaJocPassos(config) {
         const [primer, total] = index < desDe ? [0, desDe] : [desDe, passos.length - desDe];
         els.comptador.textContent = total > 1 ? `${ui.pas} ${index - primer + 1} ${ui.de} ${total}` : '';
         els.comptador.hidden = total <= 1;
-        if (pas.formules) pintaAmbFormules(els.enunciat, pas.enunciat);
-        else els.enunciat.textContent = pas.enunciat;
+        if (pas.formules) pintaAmbFormules(els.enunciat, diu(pas.enunciat));
+        else els.enunciat.textContent = diu(pas.enunciat);
         els.plantilla.innerHTML = '';
         pas.plantilla.forEach(tros => pintaTros(tros, els.plantilla, pas));
         els.plantilla.hidden = pas.plantilla.length === 0;
@@ -858,7 +874,7 @@ export function iniciaJocPassos(config) {
                 } else if (formules) {
                     pintaAmbFormules(btn, formules);
                     btn.setAttribute('aria-label', text);
-                } else btn.textContent = text;
+                } else btn.textContent = diu(text);
                 btn.addEventListener('click', () => {
                     if (btn.disabled) return;
                     triada = { valor, btn };
@@ -868,7 +884,7 @@ export function iniciaJocPassos(config) {
             });
         }
         const nota = pas.nota || (Object.values(pas.camps).some(esCampFraccio) ? avisos.racional : '');
-        els.nota.textContent = nota;
+        els.nota.textContent = diu(nota);
         els.nota.hidden = !nota;
         els.ok.hidden = esTria;
         if (noElSe) noElSe.hidden = false;
@@ -1033,7 +1049,7 @@ export function iniciaJocPassos(config) {
             errorsLliure++;
             if (errorsLliure >= 2) {
                 penalitzant = true;
-                setTimeout(() => {
+                esperaLliure = setTimeout(() => {
                     penalitzant = false;
                     encerta(pas.solucio);
                 }, 1600);
@@ -1052,6 +1068,7 @@ export function iniciaJocPassos(config) {
         setTimeout(() => {
             els.attemptsDisplay.classList.remove('blink-warning');
             state.attemptsLeft--;
+            errorsPregunta++;
             actualitzaCapcalera();
             penalitzant = false;
             if (state.attemptsLeft <= 0) {
@@ -1101,6 +1118,10 @@ export function iniciaJocPassos(config) {
             return;
         }
         if (!final) {
+            if (intentsPerPas) {
+                state.attemptsLeft = MAX_INTENTS;
+                actualitzaCapcalera();
+            }
             if (despres) despres();
             else mostraPas();
             return;
@@ -1130,13 +1151,15 @@ export function iniciaJocPassos(config) {
             acabaEsv();
             return;
         }
-        const codi = Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3);
+        const codi = Math.min(errorsPregunta + 1, 3);
         recordResult(codi);
         els.pas.hidden = true;
         const final = opcionsFinal(codi);
         const repartiment = pregunta.opcional && pregunta.opcional.punts;
         if (!repartiment) {
-            acabaPregunta(puntsDeLaPregunta(), final);
+            const punts = intentsPerPas ? puntsAmbErrors(errorsPregunta) : puntsDeLaPregunta();
+            // encert: amb dos intents a cada pas, una pregunta acabada està resolta encara que no li quedin punts
+            acabaPregunta(punts, intentsPerPas ? { encert: true, ...final } : final);
             return;
         }
         const errors = MAX_INTENTS - state.attemptsLeft;

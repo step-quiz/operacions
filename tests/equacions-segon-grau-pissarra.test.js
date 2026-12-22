@@ -11,6 +11,8 @@
  *   és una solució; la llista «x₁ = …, x₂ = …» són les solucions; «no té solució real», només si dins l'arrel hi ha
  *   un negatiu; la de coeficients, els de l'equació ordenada.
  * - La incògnita: x, k o m (aproximadament 80 %, 10 %, 10 %).
+ * - Amb la Maryam (decisions del David, 22/12/2026), els nivells 1–4 una altra vegada: dues solucions sempre, les
+ *   incompletes sense la fórmula i, a les altres, Δ en una línia pròpia abans de la fórmula.
  * ============================================================================
  */
 'use strict';
@@ -92,17 +94,17 @@ suite('2. La pissarra de cada exercici (bateria comuna i model independent)');
 {
     const { provaActivitat } = require('./pissarra-activitat');
     const PLURAL = /\b(calculem|fem|tenim|sabem|substituïm|resolem|escrivim|apliquem)\b/i;
-    const dolents = { katex: [], plurals: [], discriminant: [], incompletes: [], final: [] };
+    const dolents = { katex: [], plurals: [], discriminant: [], incompletes: [], final: [], maryam: [] };
     const anota = (l, t) => l.length < 5 && l.push(t);
-    function* exercicis() {
-        for (const nivell of R.NIVELLS)
+    function* exercicis(maryam) {
+        for (const nivell of maryam ? [1, 2, 3, 4] : R.NIVELLS)
             for (let k = 0; k < 450; k++) {
-                const ex = R.exercici(nivell);
-                const passos = R.passos(ex);
-                const on = `nivell ${nivell}, ${ex.tipus} a=${ex.a} b=${ex.b} c=${ex.c} (${ex.lletra})`;
+                const ex = R.exercici(nivell, maryam ? { maryam: '1' } : {});
+                const passos = R.passos(ex, { maryam });
+                const on = `nivell ${nivell}, ${ex.tipus} a=${ex.a} b=${ex.b} c=${ex.c} (${ex.lletra})${maryam ? ', Maryam' : ''}`;
                 const oberts = new Set(passos.filter(p => p.teDetall).map(p => p.id));
                 if (k < 30)
-                    for (const ps of [passos, R.passos(ex, { oberts })])
+                    for (const ps of [passos, R.passos(ex, { oberts, maryam })])
                         for (const p of ps) {
                             for (const f of p.files.filter(Boolean))
                                 if (!katexOk(f)) anota(dolents.katex, `${on}: ${f}`);
@@ -111,10 +113,21 @@ suite('2. La pissarra de cada exercici (bateria comuna i model independent)');
                             if (PLURAL.test(p.text)) anota(dolents.plurals, `${on}: «${p.text}»`);
                         }
                 const files = passos[passos.length - 1].files.filter(Boolean).map(textPla);
+                const incompleta = ex.tipus === 'senseB' || ex.tipus === 'senseC';
+                if (maryam) {
+                    const [iD, iF] = [/^Δ=-?\d+$/, /^[a-z]=.*±sqrt\(Δ\)/].map(r => files.findIndex(f => r.test(f)));
+                    if (
+                        incompleta
+                            ? files.some(f => /[Δ±]|^a=/.test(f))
+                            : iD < 0 || iF !== iD + 1 || files.some(f => /sqrt\(.*4/.test(f) && /ac|·/.test(f))
+                    )
+                        anota(dolents.maryam, `${on}: ${files.join(' | ')}`);
+                    if (arrels(ex.a, ex.b, ex.c).length !== 2) anota(dolents.maryam, `${on}: no té dues solucions`);
+                }
                 // Sense discriminant a part (diàleg): cap fila «Δ = …»
-                if (files.some(f => /Δ/.test(f))) anota(dolents.discriminant, on);
+                else if (files.some(f => /Δ/.test(f))) anota(dolents.discriminant, on);
                 // Les incompletes: primer el camí curt (sense la línia ±√) i després la fórmula
-                if (ex.tipus === 'senseB' || ex.tipus === 'senseC') {
+                if (incompleta && !maryam) {
                     const iF = files.findIndex(f => /±sqrt\(b/.test(f));
                     const iL = files.findIndex(f => /_1=.*,.*_2=/.test(f) || /Notésolucióreal/.test(f));
                     if (iF < 0 || iL < 0 || iL > iF || files.some(f => /=±sqrt\(\d/.test(f)))
@@ -134,8 +147,8 @@ suite('2. La pissarra de cada exercici (bateria comuna i model independent)');
                 yield {
                     on,
                     passos,
-                    vista: ({ oberts: o }) => R.passos(ex, { oberts: o }),
-                    files: R.files(ex),
+                    vista: ({ oberts: o }) => R.passos(ex, { oberts: o, maryam }),
+                    files: R.files(ex, maryam),
                     ex,
                     xs,
                     ts: t,
@@ -155,6 +168,14 @@ suite('2. La pissarra de cada exercici (bateria comuna i model independent)');
                     ? ''
                     : `${t}: sí que té solució`;
             }
+            const disc = ex.b * ex.b - 4 * ex.a * ex.c;
+            if (/^Δ=/.test(t))
+                return t
+                    .split('=')
+                    .slice(1)
+                    .every(z => prop(val(z, {}), disc))
+                    ? ''
+                    : `${t}: no és el discriminant`;
             const coef = /^a=(-?\d+),b=(-?\d+),c=(-?\d+)$/.exec(t);
             if (coef)
                 return Number(coef[1]) * ex.b === Number(coef[2]) * ex.a || (ex.b === 0 && Number(coef[2]) === 0)
@@ -198,8 +219,8 @@ suite('2. La pissarra de cada exercici (bateria comuna i model independent)');
                     : `${t}: no és una solució`;
             }
             if (/±/.test(t)) {
-                const vars = { a: ex.tipus === 'biquadrada' || ex.tipus !== 'ordenar' ? ex.a : ex.a, b: ex.b, c: ex.c };
-                for (const z of parts.slice(1)) {
+                const vars = { a: ex.a, b: ex.b, c: ex.c, d: disc }; // d, el Δ de la fila
+                for (const z of parts.slice(1).map(p => p.replace(/Δ/g, 'd'))) {
                     const dues = ['+', '-'].map(s => val(z.replace('±', s), vars));
                     if (dues.some(Number.isNaN)) {
                         if (ex.b * ex.b - 4 * ex.a * ex.c >= 0) return `${t}: arrel d'un negatiu`;
@@ -222,14 +243,15 @@ suite('2. La pissarra de cada exercici (bateria comuna i model independent)');
         }
         return '';
     }
-    provaActivitat('equacions-segon-grau', {
-        exercicis: exercicis(),
-        eines: w,
-        text: true,
-        veritat,
-        maxPeces: 8,
-        minExercicis: 2250,
-    });
+    for (const maryam of [false, true])
+        provaActivitat(maryam ? 'equacions-segon-grau, amb la Maryam' : 'equacions-segon-grau', {
+            exercicis: exercicis(maryam),
+            eines: w,
+            text: true,
+            veritat,
+            maxPeces: 8,
+            minExercicis: maryam ? 1800 : 2250,
+        });
     const llista = l => l.join('\n      → ');
     ok('KaTeX dibuixa les files i les fórmules de les frases', !dolents.katex.length, llista(dolents.katex));
     ok('les frases són en segona persona', !dolents.plurals.length, llista(dolents.plurals));
@@ -240,6 +262,11 @@ suite('2. La pissarra de cada exercici (bateria comuna i model independent)');
         llista(dolents.incompletes)
     );
     ok('l’última línia, ressaltada', !dolents.final.length, llista(dolents.final));
+    ok(
+        'amb la Maryam: dues solucions; les incompletes, sense la fórmula; les altres, Δ i just després la fórmula',
+        !dolents.maryam.length,
+        llista(dolents.maryam)
+    );
 }
 
 suite('3. El model no s’ho empassa tot');
@@ -248,6 +275,7 @@ suite('3. El model no s’ho empassa tot');
     ok('… i no a x = 8', !prop(val('x^(2)-8x-9', { x: 8 }), 0));
     ok('((8+sqrt(100))/(2)) = 9', prop(val('((8+sqrt(100))/(2))', {}), 9));
     ok('-(-8) = 8', prop(val('-(-8)', {}), 8));
+    ok('Δ a la fórmula: ((-b+sqrt(d))/(2a)) = 3', prop(val('((-b+sqrt(d))/(2a))', { a: 1, b: -5, d: 1 }), 3));
 }
 
 finish('TESTS DE LA PISSARRA DE LES EQUACIONS DE 2N GRAU');

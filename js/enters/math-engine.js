@@ -43,6 +43,9 @@ export function getNum() {
     return [{ type: 'num', val: randInt(-15, 15) }];
 }
 
+/** El nivell de la pissarra i de la Maryam (1–5) → una pregunta d'aquell tipus (l'opIndex de generateExpression). */
+export const PREGUNTA_NIVELL = Object.freeze({ 1: 0, 2: 1, 3: 2, 4: 5, 5: 8 });
+
 export function generateExpression(opIndex) {
     const op1 = Math.random() > 0.5 ? '+' : '-';
     const op2 = Math.random() > 0.5 ? '+' : '-';

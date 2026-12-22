@@ -49,9 +49,14 @@ export const TIPUS_SG = {
     'biquadrades': ['biquadrada'],
 };
 
+/** També amb la Maryam (?guia=): els dos primers graons del seu tema, que el generador d'enllaços no ofereix. */
+export const TIPUS_MARYAM_SG = { ...TIPUS_SG, 'sense-b': ['senseB'], 'sense-c': ['senseC'] };
+
 /** Si es barregen completes i incompletes, el primer pas és dir de quina mena és l'equació. */
 export function calClassificarSG(opcio) {
-    const classes = new Set((TIPUS_SG[opcio] || TIPUS_SG['']).filter(t => t !== 'ordenar' && t !== 'biquadrada'));
+    const classes = new Set(
+        (TIPUS_MARYAM_SG[opcio] || TIPUS_SG['']).filter(t => t !== 'ordenar' && t !== 'biquadrada')
+    );
     return classes.size > 1;
 }
 

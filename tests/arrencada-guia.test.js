@@ -28,6 +28,8 @@ const ACTIVITATS = [
     'enters',
     'expressions-algebraiques',
     'mcd-mcm',
+    'recta',
+    'equacions-segon-grau',
 ];
 const llegeix = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 

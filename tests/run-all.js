@@ -50,6 +50,7 @@ const TESTS = [
         'La Maryam: coherència de tots els temes (paraules, pissarres, Pitàgores, Potències)',
         'tests/coherencia-maryam.test.js',
     ],
+    ['La recta, 2n grau i enters amb la Maryam (graons, pistes, resolució)', 'tests/temes-guia.test.js'],
     ['La recta (quadrícula, punts i errors)', 'tests/recta.test.js'],
     ['La paràbola (paràboles, punts notables i errors)', 'tests/parabola.test.js'],
     ['Sistemes: «Mira-ho a la gràfica» (rectes i punt de tall)', 'tests/sistemes-grafica.test.js'],
@@ -109,6 +110,10 @@ const TESTS = [
     ['Resolució amb la Maryam al navegador (si hi ha Playwright)', 'tests/navegador/prova-resolucio-guia.js'],
     ['Percentatges amb la Maryam al navegador (si hi ha Playwright)', 'tests/navegador/prova-percentatges-guia.js'],
     ["Prova de nivell d'equacions al navegador (si hi ha Playwright)", 'tests/navegador/prova-nivell.js'],
+    [
+        'La recta, 2n grau i enters amb la Maryam al navegador (si hi ha Playwright)',
+        'tests/navegador/prova-temes-guia.js',
+    ],
     [
         'Tanda guiada de percentatges al navegador (si hi ha Playwright)',
         'tests/navegador/prova-esvaiment-percentatges.js',

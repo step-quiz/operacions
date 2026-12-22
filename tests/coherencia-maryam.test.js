@@ -11,6 +11,8 @@
  *   P1  Pitàgores, nivell 3: només arrels que no es poden simplificar (√13), també als distractors.
  *   PT1 el menú i les pissarres de Potències: l'exponent negatiu abans de la notació científica (per a tothom).
  *   PT2 la pissarra del quocient, mai amb el divisor a la 1.
+ *   PT3 (S9) l'exemple que obre la pissarra de Potències 5, 6 i 7 és del tipus del primer exercici de la tanda.
+ *   D4  (22/12/2026) «l'eix d'ordenades» i «l'eix d'abscisses», com la pissarra de la recta.
  *   Sense la Maryam, cada pissarra diu el de sempre.
  * ÚS: node tests/coherencia-maryam.test.js
  * ============================================================================
@@ -164,6 +166,46 @@ const tots = (R, ex, maryam) => {
             quocients.every(e => !/\b1 factors\b|queden 1\b/.test(textos(tots(PT, e, false))))
         );
     }
+
+    suite('PT3 (S9). L’exemple de la pissarra de Potències, del tipus del primer exercici de la tanda');
+    {
+        const tipus = {
+            5: p => (p.dir === 'to_sci' && p.exp > 0 ? 'gran' : `${p.dir}${Math.sign(p.exp)}`),
+            6: p => p.tipus,
+            7: p => (/·/.test(p.text.replace(/ · 10/g, '')) ? 'producte' : 'quocient'),
+        };
+        const { generaRepte4, generaRepte5 } = await modul('js/potencies/reptes-nous.js');
+        const { genRepte3 } = await modul('js/potencies/math-engine.js');
+        const primer = { 5: () => genRepte3(0), 6: () => generaRepte4(0), 7: () => generaRepte5(0) };
+        for (const n of [5, 6, 7]) {
+            const quins = opc => [...new Set(Array.from({ length: 300 }, () => tipus[n](PT.exercici(n, opc).p)))];
+            const [set] = [...new Set(Array.from({ length: 50 }, () => tipus[n](primer[n]())))];
+            eq(`nivell ${n}, amb la Maryam`, quins({ maryam: '1' }).join(), set);
+            ok(`nivell ${n}, sense: a l'atzar`, quins({}).length > 1, quins({}).join());
+        }
+        const pagina = fs.readFileSync(path.join(ROOT, 'js/resolucio/resolucio.js'), 'utf8');
+        ok(
+            'la pàgina només hi posa maryam=1 amb ?guia=',
+            /if \(!MODE_GUIA\) delete opcions\.maryam;\s*else if \(activitat\.maryamSempre\) opcions\.maryam = '1';/.test(
+                pagina
+            )
+        );
+        eq(
+            'les activitats que sempre el porten',
+            Object.keys(ACTIVITATS)
+                .filter(a => ACTIVITATS[a].maryamSempre)
+                .sort()
+                .join(),
+            'equacions-segon-grau,potencies,recta'
+        );
+    }
+
+    suite('D4. Els eixos, amb el nom de la pissarra de la recta');
+    eq(
+        'l’eix d’ordenades i l’eix d’abscisses',
+        P("On talla la recta l'eix Y? No on talla l’eix X."),
+        "On talla la recta l'eix d'ordenades? No on talla l’eix d’abscisses."
+    );
 
     finish('La Maryam: coherència de tots els temes');
 })();

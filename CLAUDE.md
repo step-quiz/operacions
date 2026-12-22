@@ -47,14 +47,17 @@ digui `?maxintents=` (`tests/intents-guia.test.js`); una activitat nova ha de ll
 (`APP_CONFIG.opcions: true`, ara `triangle-rectangle.html`) en dona UN (`INTENTS_GUIA_OPCIONS`), com les preguntes
 d'opcions de repas. Una
 activitat que no gasta intents sinó punts (Sistemes) dona dos intents per pas amb `INTENTS_GUIA`: al segon error d'un
-mateix pas, la pregunta no surt i se'n veu la solució. Tot el
+mateix pas, la pregunta no surt i se'n veu la solució. El joc de passos (`js/passos/joc-passos.js`) fa el mateix amb les
+preguntes de 4 passos o més (`PASSOS_LLARGA`; David, 21/12/2026), i Nombres enters, a cada operació d'una expressió de més
+d'una (David, 22/12/2026). Tot el
 que és només per a la Maryam va darrere de `?guia=`: sense, la pàgina fa el de sempre.
 
 **Pista primer, solució al darrer intent** (decisió permanent del David, 21/12/2026, «regla permanent per a TOTES les
 activitats d'operacions»): amb `?guia=`, mentre queda un intent, el missatge d'error és una pista que **no diu el
 resultat**; l'explicació completa, amb la solució, només surt quan els intents s'han acabat. Els textos de les pistes
 són del David (o passen per la seva revisió frase a frase). Feta a Potències, reptes 4 i 5 (`PISTES`,
-`tests/potencies-pistes.test.js`); les activitats que ja hi eren no es canvien sense el seu OK. Sense `?guia=`, cada
+`tests/potencies-pistes.test.js`) i a Nombres enters (`js/enters/pistes.js`, `tests/temes-guia.test.js`); les activitats
+que ja hi eren no es canvien sense el seu OK. Sense `?guia=`, cada
 pàgina fa el de sempre.
 
 Proves (des de l'arrel del repositori):

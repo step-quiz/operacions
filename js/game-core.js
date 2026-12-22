@@ -367,6 +367,7 @@ export function acabaPregunta(
         fetes: state.preguntesFetes,
         final: ultima,
     });
+    hideCustomKeyboard();
     // «No recordo res»: directament a la pregunta següent, sense franja
     if (directe && !ultima) {
         state.currentOperation++;
@@ -377,7 +378,6 @@ export function acabaPregunta(
     const noRecordo = document.getElementById('no-recordo');
     if (noRecordo && ultima) noRecordo.hidden = true;
     state.isTransitioning = true;
-    hideCustomKeyboard();
     // (la fila de «Torna a la Maryam» de la pantalla final, que ja no sortirà, passa a la franja: un sol #btn-maryam)
     const tornada = () => document.getElementById('fila-maryam') || botoTornada();
     const propi = ultima && (boto || (state.currentSession + 1 >= TOTAL_SESSIONS ? tornada() : null));
@@ -421,8 +421,7 @@ export function posaNoRecordo(contenidor) {
     boto.id = 'no-recordo';
     boto.className = 'no-recordo';
     boto.textContent = 'No recordo res';
-    boto.addEventListener('click', () => {
-        if (state.isTransitioning) return;
+    const salta = () => {
         tancaPreguntaNoRecorda();
         if (state.sessionResults.length < MAX_RESULTS) state.sessionResults.push(4);
         const posicions = Math.max(1, TOTAL_OPERATIONS - Reserva.RESERVES);
@@ -432,6 +431,19 @@ export function posaNoRecordo(contenidor) {
             directe: true,
             darrera: !Reserva.continua(dadesRetorn().preguntes, posicions),
         });
+    };
+    // Un doble clic no en salta dues. I, si l'error d'ara encara no ha restat l'intent (el comptador parpelleja), primer
+    // que acabi: si no, el restaria a la pregunta nova; i si era l'últim, la pregunta ja s'ha acabat
+    const espera = ms => new Promise(fet => setTimeout(fet, ms));
+    const parpelleja = () => document.querySelector('#attempts-display.blink, #attempts-display.blink-warning');
+    let ocupat = false;
+    boto.addEventListener('click', async () => {
+        if (ocupat) return;
+        ocupat = true;
+        while (parpelleja()) await espera(50);
+        if (!state.isTransitioning) salta();
+        await espera(500);
+        ocupat = false;
     });
     (contenidor || document.querySelector('.panel') || document.body).appendChild(boto);
 }

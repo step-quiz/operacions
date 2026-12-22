@@ -209,6 +209,26 @@ async function obre(ctx, adreca, errors) {
             JSON.stringify(r2)
         );
         await pg.close();
+        // Un error i, de seguida, «No recordo res»: l'intent no es resta a la pregunta nova. Un doble clic en salta una
+        pg = await ctx.newPage();
+        pg.on('pageerror', e => errors.push(String(e)));
+        await pg.goto(
+            BASE + '/equacions.html?prova=nivell&totaloperations=16&maxintents=2&totalsessions=1&guia=PROVA003'
+        );
+        await pg.waitForSelector('#no-recordo', { state: 'visible', timeout: 8000 });
+        const fetes = () => pg.evaluate(() => import('/js/guia.js').then(m => m.dadesRetorn().preguntes.length));
+        await pg.fill('#value-input', '987654');
+        await pg.click('#btn-submit-val');
+        await pg.dblclick('#no-recordo');
+        await pg.waitForTimeout(2200);
+        ok(
+            'saltada just després d’un error, amb un doble clic: una de sola, i la nova té els dos intents',
+            (await fetes()) === 1 && (await pg.textContent('#attempts-display')) === intents0,
+            `${await fetes()} · ${await pg.textContent('#attempts-display')}`
+        );
+        ok('i la prova continua', !(await pg.isVisible('.franja-final')));
+        await pg.evaluate(() => localStorage.removeItem('guia:progres:PROVA003')); // (l'escenari 3 mira què hi queda)
+        await pg.close();
         // sense la Maryam (sense ?guia=), no hi és
         pg = await ctx.newPage();
         await pg.goto(BASE + '/equacions.html?prova=nivell&totaloperations=16&maxintents=2&totalsessions=1');

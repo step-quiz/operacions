@@ -53,6 +53,12 @@ export const TEXTOS_PASSOS = {
         puntDeProva: 'punt de prova de',
         liniesMes: n => (n === 1 ? '1 línia més · Mostra-la' : `${n} línies més · Mostra-les`),
     },
+    // La prova de nivell (js/passos/prova-passos.js): la pantalla final, els mateixos textos que Percentatges
+    prova: {
+        feta: 'Ja has acabat la prova de nivell.',
+        torna: 'Torna a la Maryam: amb això, ja sap per on començar.',
+        gracies: 'Gràcies!',
+    },
     avisos: {
         NO_ENTER: 'Escriu nombres enters a les caselles.',
         FALTEN_PUNTS: 'Encara falten punts per situar a la quadrícula.',

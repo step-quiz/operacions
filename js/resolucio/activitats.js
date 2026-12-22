@@ -30,6 +30,8 @@
  *     (prioritat), amb parèntesis o enters (fraccions);
  *   · opcions (opcional): paràmetres de l'adreça que passen al procediment, exercici(nivell, opcions), i que
  *     es queden a l'adreça (Expressions algebraiques: lletres=2).
+ *   · maryamSempre (opcional; amb «maryam» a les opcions): amb ?guia=, la pàgina hi posa maryam=1 sense que l'adreça
+ *     ho digui: l'exemple és com els exercicis que la Maryam obre després (Potències, La recta, Equacions de 2n grau).
  *   Prioritat: els nivells 6–8 són d'enters, i «Ara fes-ho tu» hi afegeix ?nombres=enters.
  *   Fórmules STEAM: la matèria (física, química, tecnologia) i la fórmula (el David, 24/11/2026); «Ara
  *   fes-ho tu» porta a formules-steam.html?materia=….
@@ -283,6 +285,8 @@ export const ACTIVITATS = Object.freeze({
         ]),
         // L'activitat té cinc reptes en un menú (sense nivells a l'adreça)
         enllac: () => 'potencies.html',
+        opcions: Object.freeze(['maryam']),
+        maryamSempre: true,
         carrega: () => import('../potencies/resolucio.js').then(m => m.ResolucioPT),
     }),
     'mcd-mcm': Object.freeze({
@@ -362,6 +366,8 @@ export const ACTIVITATS = Object.freeze({
                 : ex.tipus === 'llegir'
                   ? { text: 'Una recta dibuixada a la quadrícula' }
                   : null,
+        opcions: Object.freeze(['maryam']),
+        maryamSempre: true,
         carrega: () => import('../recta/resolucio.js').then(m => m.ResolucioRC),
     }),
     'equacions-segon-grau': Object.freeze({
@@ -378,6 +384,8 @@ export const ACTIVITATS = Object.freeze({
         ]),
         enllac: nivell =>
             `equacions-segon-grau.html?tipus=${{ 1: 'incompletes', 2: 'incompletes', 3: 'completes', 4: 'ordenar', 5: 'biquadrades' }[nivell] || 'completes'}`,
+        opcions: Object.freeze(['maryam']),
+        maryamSempre: true,
         carrega: () => import('../equacions-segon-grau/resolucio.js').then(m => m.ResolucioSG),
     }),
     'sistemes-equacions': Object.freeze({

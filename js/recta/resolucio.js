@@ -17,6 +17,8 @@
  *   la canvien quan és l'última línia fan H.canvia amb una línia nova; el pas final li canvia l'estat i fa
  *   H.canvia de l'última línia, amb una còpia de la n que vola a l'etiqueta de Q.
  * - Sense «Vull més detall» (R5).
+ * - Amb la Maryam (el mode guia), els nivells 3 i 4 tenen els pendents dels seus dos primers graons: enters o de
+ *   denominador 2.
  * DEPENDÈNCIES: pissarra/formules.js, passos/quadricula.js, algebra/racionals.js, recta/math-engine.js, utils.js.
  * ============================================================================
  */
@@ -36,7 +38,8 @@ export const ResolucioRC = (() => {
         return p / q;
     };
 
-    function exercici(nivell = 1) {
+    function exercici(nivell = 1, { maryam } = {}) {
+        const pendents = maryam ? [1, 2] : [1, 2, 3];
         const nv = Math.min(Math.max(Number(nivell) || 1, 1), 4);
         for (;;) {
             if (nv === 1 || nv === 2) {
@@ -51,13 +54,13 @@ export const ResolucioRC = (() => {
                 return { nivell: nv, tipus: 'dosPunts', m, n, A, B };
             }
             if (nv === 3) {
-                const { m, n } = generaRectaRC(pick([1, 2, 3]));
+                const { m, n } = generaRectaRC(pick(pendents));
                 const [p, q] = comRacional(m);
                 // Des de Q(0, n): avança q i puja p, i el punt d'arribada ha de ser a la quadrícula
                 if (q > L - 1 || Math.abs(n + p) > L - 1) continue;
                 return { nivell: nv, tipus: 'llegir', m, n };
             }
-            const { m, n } = generaRectaRC(pick([1, 2, 3]));
+            const { m, n } = generaRectaRC(pick(pendents));
             const q = comRacional(m)[1];
             const a = pick([q, 2 * q, -q].filter(x => Math.abs(x) <= L - 1));
             const y1 = valorY(m, n, a);

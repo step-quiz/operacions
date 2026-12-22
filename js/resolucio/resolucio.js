@@ -676,8 +676,10 @@ async function inicia() {
     const opcions = Object.fromEntries(
         (activitat.opcions || []).map(k => [k, parametres.get(k)]).filter(([, v]) => v !== null && v !== '')
     );
-    // &maryam=1 (percentatges) només val amb la Maryam: sense ?guia=, la pissarra de sempre
+    // maryam=1 només val amb la Maryam: sense ?guia=, la pissarra de sempre. A percentatges el diu l'adreça; a les
+    // activitats amb maryamSempre, hi és sempre
     if (!MODE_GUIA) delete opcions.maryam;
+    else if (activitat.maryamSempre) opcions.maryam = '1';
     const ambOpcions = Object.entries(opcions)
         .map(([k, v]) => `&${k}=${encodeURIComponent(v)}`)
         .join('');

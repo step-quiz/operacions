@@ -20,6 +20,9 @@
  * - Per ordenar: desenvolupar (una operació), passar-ho tot a l'esquerra i la fórmula. Biquadrades: el canvi
  *   t = x², la fórmula en t i desfer el canvi per a cada t (una t negativa no dona cap x).
  * - Sense botó de comprovar (D2).
+ * - Amb la Maryam (el mode guia; decisions del David, 22/12/2026), com al seu tema: les incompletes s'acaben al camí
+ *   curt, perquè la fórmula encara no ha sortit; i les completes i les per ordenar calculen primer el discriminant en
+ *   una línia pròpia, com l'activitat (formulaDelta). L'exemple té sempre dues solucions: s'hi veu tot el camí.
  * DEPENDÈNCIES: pissarra/formules.js, algebra/racionals.js, equacions-segon-grau/math-engine.js, utils.js.
  * ============================================================================
  */
@@ -32,9 +35,13 @@ export const ResolucioSG = (() => {
     const NIVELLS = Object.freeze([1, 2, 3, 4, 5]);
     const TIPUS = { 1: 'senseB', 2: 'senseC', 3: 'completa', 4: 'ordenar', 5: 'biquadrada' };
 
-    function exercici(nivell = 1) {
+    const discriminant = ({ a, b, c }) => b * b - 4 * a * c;
+
+    function exercici(nivell = 1, { maryam } = {}) {
         const nv = Math.min(Math.max(Number(nivell) || 1, 1), 5);
-        const eq = generaEquacioSG(TIPUS[nv], randInt(1, 2));
+        let eq;
+        do eq = generaEquacioSG(TIPUS[nv], randInt(1, 2));
+        while (maryam && discriminant(eq) <= 0);
         const sort = randInt(1, 10);
         const lletra = sort <= 8 ? 'x' : sort === 9 ? 'k' : 'm';
         return { nivell: nv, tipus: eq.tipus, a: eq.a, b: eq.b, c: eq.c, membres: eq.membres, forma: eq.forma, lletra };
@@ -98,27 +105,23 @@ export const ResolucioSG = (() => {
     }
 
     // ---- EL GUIÓ ----
-    function guioDe(ex, oberts, nFiles) {
+    function guioDe(ex, oberts, nFiles, maryam) {
         const g = guio(nFiles);
         const H = historial(g, { prefix: 'S', pinta: pintaTex, oberts, objectiu: true });
         const v = ex.lletra;
-        if (ex.tipus === 'senseB') senseB(H, ex, v);
-        else if (ex.tipus === 'senseC') senseC(H, ex, v);
+        const resol = maryam && discriminant(ex) > 0 ? formulaDelta : formula;
+        if (ex.tipus === 'senseB') senseB(H, ex, v, maryam);
+        else if (ex.tipus === 'senseC') senseC(H, ex, v, maryam);
         else if (ex.tipus === 'completa') {
             H.escriu([...pecesEq([ex.a, ex.b, ex.c], v), P('q', '='), P('z', '0')], `Resol l’equació de segon grau.`);
-            formula(H, ex.a, ex.b, ex.c, v);
-        } else if (ex.tipus === 'ordenar') ordenar(H, ex, v);
+            resol(H, ex.a, ex.b, ex.c, v);
+        } else if (ex.tipus === 'ordenar') resol(H, ...ordenar(H, ex, v), v);
         else biquadrada(H, ex, v);
         return g;
     }
 
-    /**
-     * La fórmula: els coeficients, la fórmula amb lletres, substituïda (el discriminant dins l'arrel), calculada
-     * (amb detall), l'arrel i les solucions. Torna les solucions (racionals, de més gran a més petita).
-     * opcions: { filaEq (la línia de l'equació ordenada, d'on volen els coeficients; per defecte, la de just
-     * abans), titol (el text del primer pas), final (ressaltar les solucions) }
-     */
-    function formula(H, a, b, c, v, { filaEq = H.nombre - 1, titol = null, final = true } = {}) {
+    /** «a = …, b = …, c = …»: els coeficients volen dels termes de la línia filaEq (el que falta, el 0, apareix). */
+    function coeficients(H, a, b, c, filaEq, titol = null) {
         const coefLinia = [
             P('la', 'a'),
             P('qa', '='),
@@ -132,7 +135,6 @@ export const ResolucioSG = (() => {
             P('qc', '='),
             P('vc', String(c), COLOR[2]),
         ];
-        // Els coeficients volen dels termes de l'equació (el que falta, el 0, apareix)
         const k = H.nombre - filaEq;
         const mouC = {};
         if (a) mouC.va = `ta@${k}`;
@@ -144,6 +146,40 @@ export const ResolucioSG = (() => {
                 `Els coeficients: $a = ${a}$, $b = ${b}$ i $c = ${c}$${b === 0 || c === 0 ? ' (el que falta val 0)' : ''}.`,
             { mou: mouC }
         );
+    }
+
+    /** Les dues solucions, amb l'arrel ja feta a la línia de just abans; les torna (racionals). */
+    function duesSolucions(H, a, b, arrel, v, final) {
+        const q = P('q', '=');
+        const sols = [];
+        [
+            ['1', '+', -b + arrel],
+            ['2', '-', -b - arrel],
+        ].forEach(([i, sg, num], k) => {
+            const s = racional(num, 2 * a);
+            sols.push(s);
+            const fr = `\\dfrac{${-b} ${sg} ${arrel}}{${2 * a}}`;
+            const fr2 = `\\dfrac{${num}}{${2 * a}}`;
+            const valor = fr2 === tr(s) ? `${fr} = ${fr2}` : `${fr} = ${fr2} = ${tr(s)}`;
+            H.escriu(
+                [P('x', `${v}_${i}`), q, P('v', valor, 'solucio')],
+                `${k ? 'Amb el menys' : 'Amb el més'}: $${v}_${i} = ${tr(s)}$.`,
+                k
+                    ? { mou: { q: 'q' }, fusiona: { v: ['mb@2', 'r@2', 'd@2'] }, final }
+                    : { mou: { q: 'q' }, fusiona: { v: ['mb', 'r', 'd'] }, final }
+            );
+        });
+        return sols;
+    }
+
+    /**
+     * La fórmula: els coeficients, la fórmula amb lletres, substituïda (el discriminant dins l'arrel), calculada
+     * (amb detall), l'arrel i les solucions. Torna les solucions (racionals, de més gran a més petita).
+     * opcions: { filaEq (la línia de l'equació ordenada, d'on volen els coeficients; per defecte, la de just
+     * abans), titol (el text del primer pas), final (ressaltar les solucions) }
+     */
+    function formula(H, a, b, c, v, { filaEq = H.nombre - 1, titol = null, final = true } = {}) {
+        coeficients(H, a, b, c, filaEq, titol);
         const q = P('q', '=');
         H.escriu(
             [P('x', v), q, fraccio([P('mb', '-b'), P('pm', '\\pm'), P('r', '\\sqrt{b^2 - 4ac}')], [P('d', '2a')])],
@@ -230,30 +266,75 @@ export const ResolucioSG = (() => {
             `L’arrel quadrada: $\\sqrt{${disc}} = ${arrel}$.`,
             { mou: { x: 'x', q: 'q', mb: 'mb', pm: 'pm', r: 'r', d: 'd' } }
         );
-        const sols = [];
-        [
-            ['1', '+', -b + arrel],
-            ['2', '-', -b - arrel],
-        ].forEach(([i, sg, num], k) => {
-            const s = racional(num, 2 * a);
-            sols.push(s);
-            const fr = `\\dfrac{${-b} ${sg} ${arrel}}{${2 * a}}`;
-            const fr2 = `\\dfrac{${num}}{${2 * a}}`;
-            const valor = fr2 === tr(s) ? `${fr} = ${fr2}` : `${fr} = ${fr2} = ${tr(s)}`;
-            H.escriu(
-                [P('x', `${v}_${i}`), q, P('v', valor, 'solucio')],
-                `${k ? 'Amb el menys' : 'Amb el més'}: $${v}_${i} = ${tr(s)}$.`,
-                k
-                    ? { mou: { q: 'q' }, fusiona: { v: ['mb@2', 'r@2', 'd@2'] }, final }
-                    : { mou: { q: 'q' }, fusiona: { v: ['mb', 'r', 'd'] }, final }
-            );
-        });
-        return sols;
+        return duesSolucions(H, a, b, arrel, v, final);
     }
 
-    /** ax² + c = 0: aïllar x² i les dues arrels; després, la fórmula (b = 0). */
-    function senseB(H, ex, v) {
+    /**
+     * Amb la Maryam, com l'activitat (dues solucions): els coeficients, el discriminant en una línia pròpia, quantes
+     * solucions hi ha, la fórmula amb Δ, substituïda, calculada i les solucions.
+     */
+    function formulaDelta(H, a, b, c, v) {
+        coeficients(H, a, b, c, H.nombre - 1);
+        const q = P('q', '=');
+        const A = marca(par(a), COLOR[0]),
+            B = marca(par(b), COLOR[1]),
+            C = marca(par(c), COLOR[2]);
+        const D = P('D', '\\Delta');
+        const b2 = b * b,
+            ac4 = 4 * a * c,
+            disc = b2 - ac4,
+            arrel = Math.round(Math.sqrt(disc));
+        const resta = `${b2} ${ac4 < 0 ? '+' : '-'} ${Math.abs(ac4)}`;
+        H.escriu(
+            [D, q, P('r', `${B}^2 - 4 \\cdot ${A} \\cdot ${C}`)],
+            `Calcula el discriminant, $\\Delta = b^2 - 4ac$: substitueix $a$, $b$ i $c$ (els negatius, entre parèntesis).`,
+            { fusiona: { r: ['va', 'vb', 'vc'] } }
+        );
+        const quantes = 'És positiu: l’equació té dues solucions.';
+        H.escriu([D, q, P('r', String(disc))], `Calcula: $\\Delta = ${resta} = ${disc}$. ${quantes}`, {
+            mou: { D: 'D', q: 'q', r: 'r' },
+            detall: T => {
+                T.escriu(
+                    [D, q, P('r', resta)],
+                    `Primer, cada tros: $${par(b)}^2 = ${b2}$ i $4 \\cdot ${par(a)} \\cdot ${par(c)} = ${ac4}$.`,
+                    { mou: { D: 'D', q: 'q', r: 'r' } }
+                );
+                T.acaba(`Després, la resta: $${b2} - ${par(ac4)} = ${disc}$. ${quantes}`, {
+                    mou: { D: 'D', q: 'q', r: 'r' },
+                });
+            },
+        });
+        H.escriu(
+            [P('x', v), q, fraccio([P('mb', '-b'), P('pm', '\\pm'), P('r', '\\sqrt{\\Delta}')], [P('d', '2a')])],
+            'Escriu la fórmula de les equacions de segon grau.',
+            { mou: { q: 'q', r: 'D' } }
+        );
+        H.escriu(
+            [
+                P('x', v),
+                q,
+                fraccio([P('mb', `-${B}`), P('pm', '\\pm'), P('r', `\\sqrt{${disc}}`)], [P('d', `2 \\cdot ${A}`)]),
+            ],
+            `Substitueix $b$, $\\Delta$ i $a$ (els negatius, entre parèntesis).`,
+            { mou: { x: 'x', q: 'q', pm: 'pm', mb: 'vb@4', r: 'r@2', d: 'va@4' } }
+        );
+        const trossos = `${b < 0 ? `$-${par(b)} = ${-b}$, ` : ''}$\\sqrt{${disc}} = ${arrel}$ i $2 \\cdot ${par(a)} = ${2 * a}$`;
+        H.escriu(
+            [
+                P('x', v),
+                q,
+                fraccio([P('mb', String(-b)), P('pm', '\\pm'), P('r', String(arrel))], [P('d', String(2 * a))]),
+            ],
+            `Calcula: ${trossos}.`,
+            { mou: { x: 'x', q: 'q', mb: 'mb', pm: 'pm', r: 'r', d: 'd' } }
+        );
+        duesSolucions(H, a, b, arrel, v, true);
+    }
+
+    /** ax² + c = 0: aïllar x² i les dues arrels; després, si no és curt, la fórmula (b = 0). */
+    function senseB(H, ex, v, curt) {
         const { a, c } = ex;
+        const fi = curt ? 'solucio' : '';
         H.escriu(
             [...pecesEq([a, 0, c], v), P('q', '='), P('z', '0')],
             `Resol l’equació de segon grau incompleta (no té terme en $${v}$).`
@@ -282,28 +363,27 @@ export const ResolucioSG = (() => {
             );
         if (k[0] < 0)
             H.escriu(
-                [P('t', '\\text{No té solució real}')],
+                [P('t', '\\text{No té solució real}', fi)],
                 `Cap nombre real al quadrat dona negatiu: l’equació no té solució real.`,
-                {
-                    mou: { t: 'k' },
-                }
+                { mou: { t: 'k' }, final: curt }
             );
         else {
             const r = racional(Math.round(Math.sqrt(k[0])), Math.round(Math.sqrt(k[1])));
             H.escriu(
-                [P('s', `${v}_1 = ${tr(r)},\\quad ${v}_2 = ${tr(racional(-r[0], r[1]))}`)],
+                [P('s', `${v}_1 = ${tr(r)},\\quad ${v}_2 = ${tr(racional(-r[0], r[1]))}`, fi)],
                 `Dos nombres tenen aquest quadrat: $${tr(r)}$ i el seu oposat.`,
-                { mou: { s: 'k' } }
+                { mou: { s: 'k' }, final: curt }
             );
         }
+        if (curt) return;
         formula(H, a, 0, c, v, {
             filaEq: 0,
             titol: `Amb la fórmula, el mateix resultat (aquí $b = 0$): $a = ${a}$, $b = 0$ i $c = ${c}$.`,
         });
     }
 
-    /** ax² + bx = 0: factor comú i un producte zero; després, la fórmula (c = 0). */
-    function senseC(H, ex, v) {
+    /** ax² + bx = 0: factor comú i un producte zero; després, si no és curt, la fórmula (c = 0). */
+    function senseC(H, ex, v, curt) {
         const { a, b } = ex;
         H.escriu(
             [...pecesEq([a, b, 0], v), P('q', '='), P('z', '0')],
@@ -321,17 +401,18 @@ export const ResolucioSG = (() => {
         );
         const s = racional(-b, a);
         H.escriu(
-            [P('s', `${v}_1 = 0,\\quad ${v}_2 = ${tr(s)}`)],
+            [P('s', `${v}_1 = 0,\\quad ${v}_2 = ${tr(s)}`, curt ? 'solucio' : '')],
             `Resol les dues: $${v}_1 = 0$ i $${v}_2 = ${tr(s)}$.`,
-            { mou: { s: 'f' } }
+            { mou: { s: 'f' }, final: curt }
         );
+        if (curt) return;
         formula(H, a, b, 0, v, {
             filaEq: 0,
             titol: `Amb la fórmula, el mateix resultat (aquí $c = 0$): $a = ${a}$, $b = ${b}$ i $c = 0$.`,
         });
     }
 
-    /** Per ordenar: desenvolupar, passar-ho tot a l'esquerra i la fórmula. */
+    /** Per ordenar: desenvolupar i passar-ho tot a l'esquerra. Torna els coeficients de l'equació ordenada. */
     function ordenar(H, ex, v) {
         const [esq, dre] = ex.membres;
         H.escriu(
@@ -366,7 +447,7 @@ export const ResolucioSG = (() => {
                 fusiona: { ta: ['e', 'd'] },
             }
         );
-        formula(H, r[0], r[1], r[2], v);
+        return r;
     }
 
     /** ax⁴ + bx² + c = 0: el canvi t = x², la fórmula en t i desfer el canvi. */
@@ -424,18 +505,20 @@ export const ResolucioSG = (() => {
             );
     }
 
-    const filesCache = new WeakMap();
-    function files(ex) {
-        if (filesCache.has(ex)) return filesCache.get(ex);
-        const tancat = guioDe(ex, new Set(), 30).passos;
+    const filesCache = [new WeakMap(), new WeakMap()]; // sense la Maryam i amb la Maryam
+    function files(ex, maryam = false) {
+        const cache = filesCache[Number(maryam)];
+        if (cache.has(ex)) return cache.get(ex);
+        const tancat = guioDe(ex, new Set(), 30, maryam).passos;
         const oberts = new Set(tancat.filter(p => p.teDetall).map(p => p.id));
         let nf = 0;
-        for (const p of guioDe(ex, oberts, 30).passos) p.files.forEach((f, i) => f && (nf = Math.max(nf, i + 1)));
-        filesCache.set(ex, nf);
+        for (const p of guioDe(ex, oberts, 30, maryam).passos)
+            p.files.forEach((f, i) => f && (nf = Math.max(nf, i + 1)));
+        cache.set(ex, nf);
         return nf;
     }
-    function passos(ex, { oberts = new Set() } = {}) {
-        return guioDe(ex, oberts, files(ex)).passos;
+    function passos(ex, { oberts = new Set(), maryam = false } = {}) {
+        return guioDe(ex, oberts, files(ex, !!maryam), !!maryam).passos;
     }
 
     return Object.freeze({ NIVELLS, exercici, passos, files });

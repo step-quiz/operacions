@@ -25,12 +25,10 @@
  * ============================================================================
  */
 import { grup, guio, historial, P, pintaTex } from '../pissarra/formules.js';
-import { generateExpression, generatePowerExpression, valorPotencia } from './math-engine.js';
+import { PREGUNTA_NIVELL, generateExpression, generatePowerExpression, valorPotencia } from './math-engine.js';
 
 export const ResolucioEN = (() => {
     const NIVELLS = Object.freeze([1, 2, 3, 4, 5, 6, 7]);
-    /** El nivell de la pissarra → la pregunta de l'activitat (generateExpression). */
-    const PREGUNTA = { 1: 0, 2: 1, 3: 2, 4: 5, 5: 8 };
 
     // ---- L'EXPRESSIÓ ----
 
@@ -44,7 +42,7 @@ export const ResolucioEN = (() => {
     }
     function exercici(nivell = 1) {
         const nv = Math.min(Math.max(Number(nivell) || 1, 1), 7);
-        const tokens = nv <= 5 ? generateExpression(PREGUNTA[nv]) : generatePowerExpression(nv === 7);
+        const tokens = nv <= 5 ? generateExpression(PREGUNTA_NIVELL[nv]) : generatePowerExpression(nv === 7);
         return { nivell: nv, tokens };
     }
 

@@ -1439,6 +1439,7 @@ function checkStep() {
             if (stepPoints === 0 || (MODE_GUIA && errorsPas >= INTENTS_GUIA)) {
                 // Intents esgotats: bloquejem interacció, mostrem solució i passem endavant
                 isPenalizing = true;
+                state.isTransitioning = true; // la pregunta ja s'ha acabat: «No recordo res» no la pot saltar
                 flashError();
                 if (els.stepFeedback) {
                     els.stepFeedback.innerHTML =

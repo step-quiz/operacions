@@ -38,7 +38,10 @@ export const ResolucioPT = (() => {
 
     // ---- ELS EXERCICIS ----
 
-    function exercici(nivell = 1) {
+    // maryam (el mode guia; decisió D5 del David, 21/12/2026): als nivells 5, 6 i 7, l'exemple és del tipus del primer
+    // exercici de la tanda que la Maryam obre després (opIdx 0): un nombre gran a notació científica, a⁻ⁿ, un producte
+    function exercici(nivell = 1, { maryam } = {}) {
+        const quin = maxim => (maryam ? 0 : rand(0, maxim));
         const nv = Math.min(Math.max(Number(nivell) || 1, 1), 7);
         if (nv <= 3) {
             // El quocient, mai amb el divisor a la 1 (2⁴ : 2¹ és una manera estranya d'escriure el 2 i deia «Tatxa 1
@@ -58,9 +61,9 @@ export const ResolucioPT = (() => {
             const exp = forma === 'dobl' ? rand(2, maxExpForBase(base)) : p.exp;
             return { nivell: 4, p: { base, exp, forma } };
         }
-        if (nv === 5) return { nivell: 5, p: genRepte3(rand(0, 3)) };
-        if (nv === 6) return { nivell: 6, p: generaRepte4(rand(0, 7)) };
-        return { nivell: 7, p: generaRepte5(rand(0, 1)) };
+        if (nv === 5) return { nivell: 5, p: genRepte3(quin(3)) };
+        if (nv === 6) return { nivell: 6, p: generaRepte4(quin(7)) };
+        return { nivell: 7, p: generaRepte5(quin(1)) };
     }
 
     // ---- EL PINTOR ----

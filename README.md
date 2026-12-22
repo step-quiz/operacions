@@ -263,11 +263,11 @@ Un alumne pot fer la mateixa prova més d'un cop i enviar cada codi pel formular
 | `totaloperations` | 1-10 | Definit per cada joc | Preguntes per sessió |
 | `maxintents` | 1-10 | Definit per cada joc | Intents per pregunta (amb `guia`, sempre 2) |
 | `maxenllocmitjana` | 0-1 | Definit per cada joc | 0=nota mitjana, 1=nota màxima |
-| `nivell` | 1-3 | 0 | Dificultat (jocs amb nivells) |
+| `nivell` | 1-3 | 0 | Dificultat (jocs amb nivells). A Nombres enters, 1-5 i només amb `guia` |
 | `fixed` | A, B, C | — | Sessió fixa: tots els alumnes reben els mateixos exercicis (sense codi) |
 | `families` | ids separats per `,` | totes | Famílies actives (derivades, integrals) |
 | `tipus` | `calcat`, `germans`, `nota`, `son`, `minuts`, `alcada`, `pes`, `pulsacions` | aleatori | Tipus de dades (estadística) |
-| `tipus` | `incompletes`, `completes`, `ordenar`, `biquadrades` | totes menys les biquadrades | Tipus d'equacions (equacions de 2n grau) |
+| `tipus` | `incompletes`, `completes`, `ordenar`, `biquadrades` | totes menys les biquadrades | Tipus d'equacions (equacions de 2n grau). Amb `guia`, també `sense-b` i `sense-c` |
 | `tipus` | `reduir`, `monomis`, `distributiva`, `binomis` | totes, una rere l'altra | Tipus d'expressions (expressions algebraiques) |
 | `lletres` | `2` | una (x) | Dues lletres, x i y (expressions algebraiques, identitats notables) |
 | `tipus` | `desenvolupar`, `factoritzar` | primer desenvolupar i després factoritzar | Tipus d'exercici (identitats notables) |
@@ -275,7 +275,8 @@ Un alumne pot fer la mateixa prova més d'un cop i enviar cada codi pel formular
 | `tipus` | `llegir`, `dibuixar`, `dos-punts`, `classificar` | tots, un rere l'altre | Tipus de pregunta (la recta) |
 | `tipus` | `suma`, `producte` | el menú | Fraccions: comença sense el menú; amb `suma`, `nivell` 1, 2 o 3 (sense, el 3) |
 | `metode` | `substitucio`, `reduccio`, `igualacio` | el menú | Sistemes d'equacions: comença amb aquest mètode. Amb `guia`, `metode=reduccio&tipus=multiplica` només fa sistemes on cal multiplicar una equació |
-| `prova` | `nivell` | — | La prova de nivell de la Maryam (equacions, percentatges, sistemes d'equacions) |
+| `prova` | `nivell` | — | La prova de nivell de la Maryam (equacions, percentatges, sistemes d'equacions, fraccions; amb `escala` i `per`: potències, Pitàgores, la recta, equacions de 2n grau, nombres enters) |
+| `escala`, `per`, `passos` | llistes, 1-5 | — | L'escala d'una prova de nivell genèrica (`js/prova-nivell.js`) |
 | `tipus` | `dibuixar`, `llegir` | primer dibuixar i després llegir | Sentit (la paràbola) |
 | `tipus` | `immediates`, `quasi` | totes (meitat i meitat) | Integrals: només immediates (∫xⁿ, ∫axⁿ, ∫e^{kx}) o només quasi-immediates (∫f′·fⁿ, ∫f′/f, ∫f′·e^f, ∫f′·cos f, ∫f′·sin f) |
 | `constant` | `exacta`, `ajust` | progressiu (1a meitat `exacta`, 2a `ajust`) | Integrals quasi-immediates: nivell 1, l'integrand porta f′ sencera (∫2x(x²+1)³dx); nivell 2, f′ llevat d'una constant (∫x·e^{x²}dx = ½e^{x²}) |
@@ -440,7 +441,9 @@ de `game-core.js`. Proves: `tests/prova-nivell.test.js` i `tests/navegador/prova
 **«No recordo res»** (el David, 22/12/2026, a totes les proves de nivell que obre la Maryam; `js/game-core.js`,
 `posaNoRecordo`): un botó discret salta la pregunta sense gastar intents ni ensenyar la solució, i passa directament a
 una altra de la mateixa posició. A la Maryam li arriba marcada (`norecorda: true`): no és cap errada; dues saltades a la
-mateixa posició aturen la prova (`js/prova-reserva.js`, `dosSaltades`). Amb la Maryam substitueix «Aquest no el sé».
+mateixa posició aturen la prova (`js/prova-reserva.js`, `dosSaltades`). Amb la Maryam substitueix «Aquest no el sé». Un
+doble clic en salta una, no dues; i si l'error d'ara encara no ha restat l'intent, el botó s'espera (si no, el restava a
+la pregunta nova).
 
 **Una pregunta no resolta, amb la Maryam** (auditoria v140, A1; el David, 22/12/2026): la franja és neutra (ni verda ni
 vermella) i diu «Passem a la següent» en lloc d'«Intents esgotats» (`js/seguent.js`, `TITOL_NO_RESOLTA_MARYAM`; als
@@ -513,6 +516,50 @@ queda un intent, la pista genèrica «Encara no. Mira el pas amb calma i torna-h
   `formes=`): tots els sistemes de reducció són dels que cal multiplicar una equació (`genRepte2(opIdx, { tipus:
   'multiply' })`). Sense `guia`, `tipus` no fa res.
 - **Proves:** `tests/sistemes-guia.test.js`.
+
+### El joc de passos amb la Maryam (decisions P1 i P2 del David, 21/12/2026)
+
+- **La prova de nivell, per a qualsevol activitat del joc de passos:** `ambProva(config, permesos, genera)`
+  (`js/passos/prova-passos.js`) embolcalla la configuració d'`iniciaJocPassos`: amb
+  `?prova=nivell&escala=1,2,3&per=2&totaloperations=7`, cada pregunta és del graó que toca i el porta a la Maryam, i la
+  prova s'atura a la segona que no surt bé. Una activitat nova només ha de dir quins graons té i com se'n genera una
+  pregunta. L'escala, la mateixa que Potències i Pitàgores (`js/prova-nivell.js`).
+- **Dos intents a cada pas en les preguntes llargues, només amb `guia`:** si la pregunta té 4 passos o més
+  (`PASSOS_LLARGA`), els intents tornen a ser dos a cada pas, com a Sistemes. Al segon error d'un mateix pas s'acaba i es
+  veu la resolució. El resultat compta els errors de tota la pregunta: ben feta, amb un com a molt. També val per als
+  percentatges encadenats (4 passos) i, perquè la regla no canviï d'una equació a l'altra, per a totes les de 2n grau que
+  no siguin sense c (`pregunta.llarga`). Les preguntes de menys passos, i totes sense `guia`: dos intents en total.
+- **Paraules:** les consignes, les notes, els botons i els diagnòstics passen per `js/paraules-maryam.js` («costat»,
+  mai «membre»; «l'eix d'ordenades», mai «l'eix Y», D4, 22/12/2026) a totes les activitats del joc de passos.
+
+### La recta i Equacions de 2n grau amb la Maryam (T2 i T3, 21/12/2026; D3–D5, 22/12/2026)
+
+- **La recta**, quatre graons: 1 llegir (`recta.html?tipus=llegir`), 2 dibuixar (`?tipus=dibuixar`), 3 per dos punts amb
+  pendent enter (`?tipus=dos-punts&nivell=1`), 4 per dos punts amb pendent fraccionari (`?tipus=dos-punts&nivell=2`, que
+  amb `guia` no té mai pendent enter). Amb `guia`, llegir i dibuixar no passen dels pendents de denominador 2.
+- **Equacions de 2n grau**, quatre graons: 1 `?tipus=sense-b`, 2 `?tipus=sense-c`, 3 `?tipus=completes`, 4
+  `?tipus=ordenar`. Amb `guia`, les equacions no passen del nivell 2 de l'activitat, com les de la pissarra.
+- **Prova de nivell:** els nivells d'`escala=` són aquests graons, a totes dues.
+- **Les pissarres, amb `guia`** (`maryamSempre` a `js/resolucio/activitats.js`: la pàgina hi posa `maryam=1` ella sola).
+  Les de 2n grau: l'equació de l'exemple té sempre dues solucions; sense b i sense c s'acaben al camí curt, sense
+  repetir l'equació amb la fórmula, que al tema de la Maryam ve després (D5); les completes i les per ordenar calculen
+  primer Δ en una línia pròpia i després la fórmula amb Δ, com l'activitat (D3, `formulaDelta`). Les de la recta, llegir
+  i dibuixar, amb els pendents d'aquests graons. Sense `guia`, totes són les de sempre.
+- **Proves:** `tests/temes-guia.test.js` i, al navegador, `tests/navegador/prova-temes-guia.js`.
+
+### Nombres enters amb la Maryam (T5, 21/12/2026)
+
+- **Els graons:** `enters.html?nivell=1…5`, només amb `guia`, fa totes les expressions del mateix tipus (els nivells 1–5
+  de la pissarra: sumes i restes; multiplicacions i divisions; un producte i una suma; dos productes; tres termes).
+  Sense `nivell`, el tipus puja amb la pregunta, com sempre.
+- **La prova de nivell:** `enters.html?prova=nivell&escala=1,2,3,4,5&per=2&totaloperations=11`.
+- **Dos intents a cada operació** (D1, 22/12/2026), només amb `guia` i a les expressions de més d'una operació (graons 3,
+  4 i 5), com les preguntes llargues del joc de passos: ben feta vol dir un error com a molt en tota l'expressió.
+- **Pista primer** (`js/enters/pistes.js`; textos del David, revisió del 22/12/2026): cada error té la seva pista, que
+  no diu ni el signe (al pas del signe) ni el valor, i la seva etiqueta per a la Maryam (`RESTA_NEGATIU`,
+  `REGLA_SIGNES`, `PRODUCTE_ZERO`, `SIGNE_SUMA`, `VALOR_SUMA`, `VALOR_SIGNE`, `CALCUL`, `PRIORITAT`). Al darrer intent,
+  cap pista: es veu la resolució sencera, una operació per línia, com la pissarra.
+- **Proves:** les mateixes que a la secció anterior.
 
 ### Fraccions amb la Maryam
 

@@ -88,6 +88,12 @@
         .step-container { display: none; flex-direction: column; align-items: center; width: 100%; animation: fadeIn 0.3s; }
         .step-container.active { display: flex; }
 
+        /* La resolució, amb els intents esgotats (només amb la Maryam, js/enters/pistes.js) */
+        .en-solucio {
+            width: fit-content; margin: 0 auto 16px; padding: 12px 20px; border-left: 4px solid var(--primary);
+            font-family: 'Courier New', Courier, monospace; font-size: 1.25em; font-weight: bold; line-height: 1.7;
+        }
+
         .step-title { font-size: 1.1em; color: var(--text-soft); margin-bottom: 15px; font-weight: bold; text-transform: uppercase; text-align: center; }
 
         .sign-buttons { display: flex; gap: 15px; margin-bottom: 10px; flex-wrap: wrap; justify-content: center; width: 100%; }
@@ -188,6 +194,7 @@
             </div>
             <div class="step-diagnosi" id="step-diagnosi" aria-live="polite"></div>
         </div>
+        <div class="en-solucio" id="en-solucio" aria-live="polite" hidden></div>
         <a class="mira-com" id="mira-com" href="resolucio.html?activitat=enters" target="_blank" rel="noopener">Mira com es resol una expressió com aquesta ↗</a>
     </div>
 </div>

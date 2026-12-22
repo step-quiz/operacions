@@ -629,6 +629,16 @@ input[type='number'] {
     display: none !important;
 }
 
+/* La prova de nivell oberta per la Maryam: sense punts. I la frase de la pantalla final de qualsevol prova. */
+.prova-maryam #score-display {
+    display: none !important;
+}
+.prova-feta {
+    font-size: 1.1em;
+    line-height: 1.5;
+    max-width: 28em;
+}
+
 /* ── Pàgina oberta per la Maryam, com a repte o com a prova: no es veu fins que l'arrencada acaba ──────────────
    js/arrenca-guia.js (carregat al <head> de cada activitat) hi posa la classe `arrenca-guia` (amb guia=, repte= o
    prova= a l'adreça) i js/arrencada.js la treu quan el mòdul de la pàgina ja ha triat la pantalla: així no es veu abans el menú de

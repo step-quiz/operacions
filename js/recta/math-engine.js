@@ -14,6 +14,7 @@
  *               dosPunts     recta per dos punts: m = Δy/Δx i n = y_A − m·x_A
  *               classificar  proporcional, afí o constant; creixent o decreixent
  *   NIVELLS     1: pendent enter · 2: també pendents de denominador 2 · 3: també 3
+ *   fraccionari (dosPunts, la Maryam): als nivells 2 i 3, només pendents que no són enters
  *
  * DEPENDÈNCIES: utils.js, algebra/racionals.js, algebra/polinomis.js,
  *      passos/quadricula.js i strings.js.
@@ -75,9 +76,10 @@ export function puntsEntersRC(m, n, marge = 1) {
 }
 
 /** Una recta (m, n) amb almenys tres punts enters visibles. */
-export function generaRectaRC(nivell, { m0, n0 } = {}) {
+export function generaRectaRC(nivell, { m0, n0, fraccionari = false } = {}) {
+    const pendents = fraccionari ? PENDENTS_RC[nivell].filter(m => !enter(m)) : PENDENTS_RC[nivell];
     for (;;) {
-        const m = m0 !== undefined ? m0 : coeficient(...comRacional(pick(PENDENTS_RC[nivell])));
+        const m = m0 !== undefined ? m0 : coeficient(...comRacional(pick(pendents)));
         const n = n0 !== undefined ? n0 : randInt(-4, 4);
         if (puntsEntersRC(m, n).length >= 3) return { m, n };
     }
@@ -221,8 +223,8 @@ function dibuixarRC(nivell) {
     }
 }
 
-function dosPuntsRC(nivell) {
-    const { m, n } = generaRectaRC(nivell);
+function dosPuntsRC(nivell, opcions) {
+    const { m, n } = generaRectaRC(nivell, opcions);
     const [[xa, ya], [xb, yb]] = shuffle(puntsEntersRC(m, n)).slice(0, 2);
     const campM = nivell === 1 ? 'enter' : 'racional';
     const dy = yb - ya;
@@ -343,8 +345,8 @@ function classificarRC(nivell) {
 const GENERADORS_RC = { llegir: llegirRC, dibuixar: dibuixarRC, dosPunts: dosPuntsRC, classificar: classificarRC };
 
 /** Una pregunta nova: { tipus, tex, svg?, enunciat, text, clau, passos }. */
-export function generaPreguntaRC(tipus, nivell) {
+export function generaPreguntaRC(tipus, nivell, opcions = {}) {
     const n = Math.min(3, Math.max(1, nivell));
-    const q = GENERADORS_RC[tipus](n);
+    const q = GENERADORS_RC[tipus](n, { fraccionari: !!opcions.fraccionari && n > 1 });
     return { tipus, ...q, tex: q.tex || '', text: q.textCurt ? `${q.enunciat} ${q.textCurt}` : q.enunciat };
 }
