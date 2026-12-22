@@ -38,7 +38,7 @@ const w = loadModule(
     { seed: 20261128 }
 );
 const { computeMCD, computeMCM, generatePair, primeFactorization, ResolucioMM: R } = w;
-const katex = require(path.join(ROOT, 'vendor/katex-0.16.11/katex.min.js'));
+const katex = require(path.join(ROOT, 'vendor/katex-0.16.47/katex.min.js'));
 const katexOk = tex => !/katex-error|cc0000/.test(katex.renderToString(tex, { throwOnError: false, strict: 'ignore' }));
 
 // ── El model propi ──

@@ -37,9 +37,19 @@ const BAD_TEXT = /\bundefined\b|\bNaN\b|\bInfinity\b|\[object Object\]|\bnull\b|
     const M3 = { encert: true, intents: 3, ajuda: false };
     const F = { encert: false, intents: 3, ajuda: false };
 
-    suite('1. La prova de nivell: dos problemes dels passos 1 i 3, un del 4 i un del 6 (l’escala de 7 passos, revisió «Coherència», 18/12/2026)');
-    eq('6 posicions i 7 problemes com a màxim (el de reserva, 19/12/2026)', [P.POSICIONS, P.MAX_PREGUNTES].join(), '6,7');
-    eq('la posició del problema següent: els ben fets fins ara', JSON.stringify([[], [B], [B, F], [B, F, B]].map(P.posicio)), '[0,1,1,2]');
+    suite(
+        '1. La prova de nivell: dos problemes dels passos 1 i 3, un del 4 i un del 6 (l’escala de 7 passos, revisió «Coherència», 18/12/2026)'
+    );
+    eq(
+        '6 posicions i 7 problemes com a màxim (el de reserva, 19/12/2026)',
+        [P.POSICIONS, P.MAX_PREGUNTES].join(),
+        '6,7'
+    );
+    eq(
+        'la posició del problema següent: els ben fets fins ara',
+        JSON.stringify([[], [B], [B, F], [B, F, B]].map(P.posicio)),
+        '[0,1,1,2]'
+    );
     eq('pas de cada pregunta', JSON.stringify([0, 1, 2, 3, 4, 5].map(P.pasDe)), '[1,1,3,3,4,6]');
     eq(
         'tipus de cada pregunta',
@@ -50,9 +60,15 @@ const BAD_TEXT = /\bundefined\b|\bNaN\b|\bInfinity\b|\[object Object\]|\bnull\b|
     eq('signe de cada pregunta', JSON.stringify([0, 1, 2, 3, 4, 5].map(P.signeDe)), '[0,0,1,1,-1,0]');
     ok('comença', P.continua([]));
     ok('continua després d’una de bona (1r o 2n intent)', P.continua([B]) && P.continua([B, B2]));
-    ok('la primera fallada no l’atura: ve un problema de reserva del mateix pas', P.continua([F]) && P.continua([B, F]));
+    ok(
+        'la primera fallada no l’atura: ve un problema de reserva del mateix pas',
+        P.continua([F]) && P.continua([B, F])
+    );
     ok('s’atura a la segona fallada («Aquest no el sé» també ho és)', !P.continua([F, F]) && !P.continua([B, F, B, F]));
-    ok('el 3r intent i «Mira com es resol» són fallades', !P.continua([B, M3, M3]) && !P.continua([{ ...B, ajuda: true }, M3]));
+    ok(
+        'el 3r intent i «Mira com es resol» són fallades',
+        !P.continua([B, M3, M3]) && !P.continua([{ ...B, ajuda: true }, M3])
+    );
     ok('s’atura després de 6', !P.continua([B, B, B, B, B, B]));
     eq('cap de bona → 0', P.assolit([F]), 0);
     eq('una sola bona del pas 1 → 0', P.assolit([B, F]), 0);
@@ -155,36 +171,106 @@ const BAD_TEXT = /\bundefined\b|\bNaN\b|\bInfinity\b|\[object Object\]|\bnull\b|
     suite('5. La revisió «Coherència» de la guia (18/12/2026): IVA, dos camins, centèsimes en context, «factor»');
     {
         const iva = w.generaPreguntaPE('variacio', 2, { iva: true, dosCamins: true });
-        ok('IVA: un augment del 21 %', iva.dades.p === 21 && iva.dades.signe === 1 && /IVA del 21/.test(iva.enunciat), iva.enunciat);
+        ok(
+            'IVA: un augment del 21 %',
+            iva.dades.p === 21 && iva.dades.signe === 1 && /IVA del 21/.test(iva.enunciat),
+            iva.enunciat
+        );
         ok('IVA: el preu amb IVA = preu · 1,21', quasi(num(iva.dades.r), iva.dades.q * 1.21));
         const incl = w.generaPreguntaPE('inversPreu', 2, { iva: true });
-        ok('IVA inclòs: el preu d’abans d’un 21 %', incl.dades.p === 21 && incl.dades.signe === 1 && /IVA del 21 % inclòs/.test(incl.enunciat), incl.enunciat);
+        ok(
+            'IVA inclòs: el preu d’abans d’un 21 %',
+            incl.dades.p === 21 && incl.dades.signe === 1 && /IVA del 21 % inclòs/.test(incl.enunciat),
+            incl.enunciat
+        );
         ok('IVA inclòs: preu sense IVA · 1,21 = preu amb IVA', quasi(num(incl.dades.f), incl.dades.q * 1.21));
-        eq('dos camins, rebaixa: una consigna que no en tria cap (frase del David)', w.generaPreguntaPE('variacio', 2, { dosCamins: true, signe: -1 }).passos[0].enunciat, "Calcula el preu nou, després d'haver aplicat la rebaixa.");
-        eq('dos camins, augment', w.generaPreguntaPE('variacio', 2, { dosCamins: true, signe: 1 }).passos[0].enunciat, "Calcula el preu nou, després d'haver aplicat l'augment.");
-        ok('un sol camí (el factor): la seva consigna', /índex/.test(w.generaPreguntaPE('variacio', 2).passos[1].enunciat));
+        eq(
+            'dos camins, rebaixa: una consigna que no en tria cap (frase del David)',
+            w.generaPreguntaPE('variacio', 2, { dosCamins: true, signe: -1 }).passos[0].enunciat,
+            "Calcula el preu nou, després d'haver aplicat la rebaixa."
+        );
+        eq(
+            'dos camins, augment',
+            w.generaPreguntaPE('variacio', 2, { dosCamins: true, signe: 1 }).passos[0].enunciat,
+            "Calcula el preu nou, després d'haver aplicat l'augment."
+        );
+        ok(
+            'un sol camí (el factor): la seva consigna',
+            /índex/.test(w.generaPreguntaPE('variacio', 2).passos[1].enunciat)
+        );
         const calcul = Array.from({ length: 200 }, () => w.generaPreguntaPE('decimal', 2, { formes: 'calcul' }));
-        ok('centèsimes «calcul»: només el decimal, dins d’un càlcul', calcul.every(q => q.dades.forma === 'decimal' && /Per calcular el .* %/.test(q.enunciat)));
+        ok(
+            'centèsimes «calcul»: només el decimal, dins d’un càlcul',
+            calcul.every(q => q.dades.forma === 'decimal' && /Per calcular el .* %/.test(q.enunciat))
+        );
         const vari = Array.from({ length: 200 }, () => w.generaPreguntaPE('decimal', 2, { formes: 'variacio' }));
-        ok('centèsimes «variacio»: el factor d’un preu, mai el decimal sol', vari.every(q => q.dades.forma !== 'decimal' && /Un preu de .* €/.test(q.enunciat)));
-        ok('centèsimes sense formes: com sempre (també «Quin nombre decimal és…»)', Array.from({ length: 200 }, () => w.generaPreguntaPE('decimal', 2)).some(q => /^Quin nombre decimal/.test(q.enunciat)));
+        ok(
+            'centèsimes «variacio»: el factor d’un preu, mai el decimal sol',
+            vari.every(q => q.dades.forma !== 'decimal' && /Un preu de .* €/.test(q.enunciat))
+        );
+        ok(
+            'centèsimes sense formes: com sempre (també «Quin nombre decimal és…»)',
+            Array.from({ length: 200 }, () => w.generaPreguntaPE('decimal', 2)).some(q =>
+                /^Quin nombre decimal/.test(q.enunciat)
+            )
+        );
         const f = w.TEXTOS_PE.alFactor;
-        eq('«factor multiplicador» (M3)', f('Per quant es multiplica? (l’índex de variació)'), 'Per quant es multiplica? (el factor multiplicador)');
+        eq(
+            '«factor multiplicador» (M3)',
+            f('Per quant es multiplica? (l’índex de variació)'),
+            'Per quant es multiplica? (el factor multiplicador)'
+        );
         eq('… també «per l’índex»', f('Multiplica per l’índex.'), 'Multiplica pel factor.');
-        ok('… a tots els diagnòstics, cap «índex»', Object.values(w.ERRORS_PE || {}).every(e => !/índex/i.test(f(e.missatge || '') + f(e.etiqueta || ''))));
+        ok(
+            '… a tots els diagnòstics, cap «índex»',
+            Object.values(w.ERRORS_PE || {}).every(e => !/índex/i.test(f(e.missatge || '') + f(e.etiqueta || '')))
+        );
     }
 
     suite('6. El pas 1 amb la Maryam: primer el resultat, després el decimal (David, 18/12/2026)');
     {
-        const qs = [1, 2, 3].flatMap(n => Array.from({ length: 150 }, () => w.generaPreguntaPE('calcul', n, { resultatPrimer: true })));
-        ok('primer el resultat, sense imposar cap camí', qs.every(q => q.passos[0].id === 'resultat' && !q.passos[0].lliure && q.passos[0].enunciat === 'Calcula-ho.'));
-        ok('després, la lectura: un pas lliure', qs.every(q => q.passos.length === 2 && q.passos[1].lliure === true));
-        ok('la lectura: (p · q)/100 = ▢ · q, el decimal de p %', qs.filter(q => !q.dades.ambFraccio).every(q =>
-            q.passos[1].id === 'decimal' && quasi(num(q.passos[1].solucio.d), num(q.dades.p) / 100) && /dfrac\{.*\\cdot.*\}\{100\}/.test(q.passos[1].plantilla[0].tex)));
-        ok('… al nivell 1, de vegades amb la fracció', qs.some(q => q.dades.ambFraccio && q.passos[1].id === 'fraccio'));
-        ok('el resultat: p % de q', qs.every(q => quasi(num(q.passos[0].solucio.r), (num(q.dades.p) * num(q.dades.q)) / 100)));
-        ok('sense l’opció, com sempre: primer el decimal', Array.from({ length: 100 }, () => w.generaPreguntaPE('calcul', 2)).every(q => q.passos[0].id === 'decimal' && !q.passos.some(p => p.lliure)));
-        ok('l’opció no toca els altres tipus', !w.generaPreguntaPE('variacio', 2, { resultatPrimer: true }).passos.some(p => p.lliure));
+        const qs = [1, 2, 3].flatMap(n =>
+            Array.from({ length: 150 }, () => w.generaPreguntaPE('calcul', n, { resultatPrimer: true }))
+        );
+        ok(
+            'primer el resultat, sense imposar cap camí',
+            qs.every(
+                q => q.passos[0].id === 'resultat' && !q.passos[0].lliure && q.passos[0].enunciat === 'Calcula-ho.'
+            )
+        );
+        ok(
+            'després, la lectura: un pas lliure',
+            qs.every(q => q.passos.length === 2 && q.passos[1].lliure === true)
+        );
+        ok(
+            'la lectura: (p · q)/100 = ▢ · q, el decimal de p %',
+            qs
+                .filter(q => !q.dades.ambFraccio)
+                .every(
+                    q =>
+                        q.passos[1].id === 'decimal' &&
+                        quasi(num(q.passos[1].solucio.d), num(q.dades.p) / 100) &&
+                        /dfrac\{.*\\cdot.*\}\{100\}/.test(q.passos[1].plantilla[0].tex)
+                )
+        );
+        ok(
+            '… al nivell 1, de vegades amb la fracció',
+            qs.some(q => q.dades.ambFraccio && q.passos[1].id === 'fraccio')
+        );
+        ok(
+            'el resultat: p % de q',
+            qs.every(q => quasi(num(q.passos[0].solucio.r), (num(q.dades.p) * num(q.dades.q)) / 100))
+        );
+        ok(
+            'sense l’opció, com sempre: primer el decimal',
+            Array.from({ length: 100 }, () => w.generaPreguntaPE('calcul', 2)).every(
+                q => q.passos[0].id === 'decimal' && !q.passos.some(p => p.lliure)
+            )
+        );
+        ok(
+            'l’opció no toca els altres tipus',
+            !w.generaPreguntaPE('variacio', 2, { resultatPrimer: true }).passos.some(p => p.lliure)
+        );
     }
 
     finish('Percentatges amb la Maryam');

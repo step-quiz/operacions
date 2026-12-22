@@ -7,6 +7,7 @@
 	<meta name="description" content="Activitat interactiva de matemàtiques — Step Quiz">
 	<link rel="icon" href="icon.png">
     <title>La funció i la seva derivada</title>
+    <link rel="canonical" href="https://step-quiz.net/grafica-funcio-i-derivada">
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/temes.css">
     <style>
@@ -114,7 +115,6 @@
             gap: 15px;
             align-items: baseline;
         }
-        .session-text { font-size: 1.05em; color: var(--text-muted); }
         .level-text   { font-size: 1.05em; color: var(--text-main); }
         .score-text   { font-size: 1.15em; color: var(--primary); font-family: monospace; }
         
@@ -219,6 +219,21 @@ border-radius: 8px;
             .canvas-container { flex: 0 0 640px; border-bottom: none; border-left: 1px solid var(--border-color); justify-content: center; }
             .interaction-panel { flex: 1; }
         }
+        .hidden { display: none !important; }
+        #end-screen {
+            display: none; flex-direction: column; align-items: center;
+            justify-content: center; padding: 50px 30px; text-align: center; flex: 1;
+        }
+        #end-screen.active { display: flex; }
+        .end-emoji  { font-size: 3.2em; margin-bottom: 10px; }
+        .end-title  { font-size: 1.8em; font-weight: bold; color: var(--primary); margin-bottom: 8px; }
+        .end-score  { font-size: 1.3em; color: var(--text-main); margin-bottom: 28px; line-height: 1.5; }
+        .btn-restart {
+            padding: 12px 32px; font-size: 1.1em; font-weight: bold;
+            background-color: var(--primary); color: white;
+            border: none; border-radius: 8px; cursor: pointer; transition: background-color 0.2s;
+        }
+        .btn-restart:hover { background-color: var(--primary-hover); }
     </style>
 <link rel="stylesheet" href="css/chromebook.css">
     <link rel="stylesheet" href="css/seguent.css">
@@ -241,11 +256,9 @@ border-radius: 8px;
         <div id="game-screen">
             <div class="header-info">
                 <div class="header-left">
-                    <span class="session-text" id="session-display">Sessió 1 de 2</span>
                     <span class="level-text" id="lvl-display">Gràfica 1 de 5</span>
                 </div>
                 <div class="score-text" id="score-display">Punts: 0</div>
-                <div id="attempts-display" class="attempts-counter" style="display:none;"></div>
             </div>
 
             <div class="content-row">
@@ -272,6 +285,13 @@ border-radius: 8px;
                     <canvas id="graph-canvas" width="600" height="600"></canvas>
                 </div>
             </div>
+        </div>
+
+        <div id="end-screen">
+            <div class="end-emoji" id="end-emoji">🎉</div>
+            <div class="end-title">Sessió completada!</div>
+            <div class="end-score" id="end-score-text"></div>
+            <button class="btn-restart" onclick="restartGame()">Torna a jugar</button>
         </div>
     </div>
 

@@ -14,6 +14,7 @@ import { QuestionBankA } from './question-bank-asimptotes.js';
 import { PUNTS_MAX, puntsAmbErrors, validaPunts } from '../punts.js'; // la regla única dels punts
 import { mostraSeguent } from '../seguent.js'; // la franja del final de pregunta amb «Següent»
 import { avisaCodiLlest, generaCodi, obreFinestraCodi, posaIconaCodi } from '../codi-finestra.js';
+import { getClampedInt } from '../utils.js';
 // [ROUND 1 — bloc TEXTS centralitzat amb tots els strings de la UI]
 const TEXTS = {
     title: 'Asímptotes i Límits Laterals',
@@ -53,8 +54,8 @@ const TEXTS = {
 };
 
 const _params = new URLSearchParams(window.location.search);
-const GAME_LEVEL = Math.min(3, Math.max(1, parseInt(_params.get('nivell') || '2', 10)));
-const TOTAL_Q = Math.min(12, Math.max(3, parseInt(_params.get('preguntes') || '6', 10)));
+const GAME_LEVEL = getClampedInt(_params, 'nivell', 2, 1, 3);
+const TOTAL_Q = getClampedInt(_params, 'preguntes', 6, 3, 12);
 const MAX_INTENTS = 3; // nombre màxim d'intents per pregunta
 
 let currentQ = 0;

@@ -13,6 +13,7 @@ import { VocabFigures } from './vocabulari-figures.js';
 import { avisaCodiLlest, generaCodi, obreFinestraCodi, posaIconaCodi } from '../codi-finestra.js'; // icona i finestra del codi
 import { puntsAmbErrors, validaPunts } from '../punts.js'; // la regla única dels punts
 import { mostraSeguent } from '../seguent.js'; // la franja del final de pregunta amb «Següent»
+import { esEnllacOBoto } from '../teclat.js'; // Enter sobre un enllaç o un botó no comprova la resposta
 
 (function () {
     'use strict';
@@ -180,7 +181,7 @@ import { mostraSeguent } from '../seguent.js'; // la franja del final de pregunt
 
         // Enter per al mode B (teclat físic)
         document.addEventListener('keydown', e => {
-            if (e.key === 'Enter' && MODALITAT === 'B' && !_isTransiting) {
+            if (e.key === 'Enter' && MODALITAT === 'B' && !_isTransiting && !esEnllacOBoto(e.target)) {
                 e.preventDefault();
                 _checkWrite();
             }

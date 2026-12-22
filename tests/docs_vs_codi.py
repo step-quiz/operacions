@@ -96,6 +96,18 @@ def comprova_rutes(documents, excepcions):
             comprova(False, f'{doc}: cita `{tok}`, que no és al repositori')
 
 
+def comprova_dona_codi():
+    """La columna «Dona codi» de les taules del README: «no» a les pàgines amb senseCodi: true."""
+    for fila in re.findall(r'^\|[^\n]*\|$', llegeix('README.md'), re.M):
+        m = re.search(r'`([a-z-]+\.html)`', fila)
+        columna = fila.rstrip('|').rsplit('|', 1)[-1].strip()
+        if not m or columna not in ('sí', 'no') or not os.path.exists(os.path.join(ARREL, m[1])):
+            continue
+        sense_codi = re.search(r'senseCodi:\s*true', llegeix(m[1])) is not None
+        comprova(not (sense_codi and columna == 'sí'),
+                 f'README.md: diu que {m[1]} dona codi, però la pàgina té senseCodi: true')
+
+
 def acaba(nom):
     if errors:
         print(f'✗ {nom}: {len(errors)} discrepàncies entre la documentació i el codi:')
@@ -105,7 +117,7 @@ def acaba(nom):
     print(f'✓ {nom}: la documentació quadra amb el codi.')
 
 DOCUMENTS = ['README.md', 'CONTRIBUTING.md', 'COM-TREBALLAR.md']
-EXCEPCIONS = ['js/nou-exercici/', 'js/nou-exercici/nou-exercici.js', 'nou-exercici.html', 'nou-exercici.js', 'step-quiz/a', 'step-quiz/app', 'step-quiz/cb', 'step-quiz/comp4eso', 'step-quiz/errades', 'step-quiz/pau']
+EXCEPCIONS = ['ESBORRA.txt', 'js/nou-exercici/', 'js/nou-exercici/nou-exercici.js', 'nou-exercici.html', 'nou-exercici.js', 'step-quiz/a', 'step-quiz/app', 'step-quiz/cb', 'step-quiz/comp4eso', 'step-quiz/errades', 'step-quiz/pau']
 
 comprova_rutes(DOCUMENTS, EXCEPCIONS)
 
@@ -116,5 +128,7 @@ NO_CAL = {'googled9af5cf2562dfba3.html'}  # verificació de Google Search Consol
 for p in pagines:
     if p not in NO_CAL:
         comprova(p in readme, f'README.md: no diu res de la pàgina {p}')
+
+comprova_dona_codi()
 
 acaba('operacions')

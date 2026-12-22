@@ -408,7 +408,8 @@ export const Resolucio = (() => {
      * dreta») i els missatges de la Maryam, que diuen «passa a l’altre costat restant».
      */
     let ambPont = false;
-    const pont = (terme, com) => (ambPont ? ` (És el que en diem «passar el $${terme}$ a l’altre costat ${com}».)` : '');
+    const pont = (terme, com) =>
+        ambPont ? ` (És el que en diem «passar el $${terme}$ a l’altre costat ${com}».)` : '';
 
     /** 2x + 4 = 10: resta 4 als dos membres; 4 − 4 = 0; sumar 0 no canvia res. */
     function detallPassaNombres(pas) {

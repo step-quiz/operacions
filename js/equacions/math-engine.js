@@ -39,16 +39,27 @@ const ERROR_SIGNE_DIVIDIR = 'Recorda: quan divideixis, aplica la regla dels sign
  */
 function errorsParentesi(c, n) {
     const bo = c * n;
-    const f = (x) => (x < 0 ? `(−${-x})` : `${x}`);
+    const f = x => (x < 0 ? `(−${-x})` : `${x}`);
     const e = [];
     if (c === -1) e.push([n, 'El signe "−" que veus canvia el signe de cada terme de dins.', 'PARENTESI_MENYS']);
-    else e.push([n, `El ${String(c).replace('-', '−')} multiplica tots els termes del parèntesi, també aquest.`, 'PARENTESI_UN_TERME']);
+    else
+        e.push([
+            n,
+            `El ${String(c).replace('-', '−')} multiplica tots els termes del parèntesi, també aquest.`,
+            'PARENTESI_UN_TERME',
+        ]);
     // When adding and flipping the sign give the same value (−2·(… − 2) → −4), the sign slip is the likelier
     // cause (David's decision); a bare minus has no number to add.
     const coincideix = bo !== 0 && c + n === -bo;
-    if (coincideix) e.push([-bo, `Sembla ser que t'has equivocat quan has multiplicat ${f(c)}·${f(n)}.`, 'PARENTESI_SIGNE']);
+    if (coincideix)
+        e.push([-bo, `Sembla ser que t'has equivocat quan has multiplicat ${f(c)}·${f(n)}.`, 'PARENTESI_SIGNE']);
     else {
-        if (c !== -1) e.push([c + n, 'No has de sumar, perquè el número de fora multiplica cada terme de dins.', 'PARENTESI_SUMA']);
+        if (c !== -1)
+            e.push([
+                c + n,
+                'No has de sumar, perquè el número de fora multiplica cada terme de dins.',
+                'PARENTESI_SUMA',
+            ]);
         if (bo !== 0) e.push([-bo, "Compte amb el signe: has d'aplicar la regla dels signes.", 'PARENTESI_SIGNE']);
     }
     return e.filter(([x], k, arr) => x !== bo && arr.findIndex(([y]) => y === x) === k);
@@ -57,7 +68,9 @@ function errorsParentesi(c, n) {
 function errorsReduir(valors) {
     const bo = valors.reduce((s, v) => s + v, 0);
     const sense = valors.reduce((s, v) => s + Math.abs(v), 0);
-    return sense !== bo ? [[sense, 'Repassa els signes, perquè cada terme porta el seu signe positiu o negatiu.', 'REDUIR_SIGNES']] : [];
+    return sense !== bo
+        ? [[sense, 'Repassa els signes, perquè cada terme porta el seu signe positiu o negatiu.', 'REDUIR_SIGNES']]
+        : [];
 }
 
 export const MathEngine = (() => {
@@ -834,5 +847,16 @@ export const MathEngine = (() => {
         return t;
     }
 
-    return { xT, nT, pT, fT, generateEquation, determineSteps, nivellEscala, etiquetesError, errorsParentesi, errorsReduir };
+    return {
+        xT,
+        nT,
+        pT,
+        fT,
+        generateEquation,
+        determineSteps,
+        nivellEscala,
+        etiquetesError,
+        errorsParentesi,
+        errorsReduir,
+    };
 })();

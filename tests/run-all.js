@@ -2,15 +2,22 @@
  * ============================================================================
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: tests/run-all.js
- * ROL: Executa TOTS els tests del projecte, un darrere l'altre, i acaba amb
- *      error si algun falla. És el que executa GitHub a cada pujada
- *      (.github/workflows/tests.yml).
- * ÚS: node tests/run-all.js
+ * ROL: Executa els tests del projecte i acaba amb error si algun falla. És el que executa GitHub a cada
+ *      pujada (.github/workflows/tests.yml).
+ * ÚS: node tests/run-all.js               tots
+ *     node tests/run-all.js --rapides     només les comprovacions ràpides (uns 20 s), abans de desar un ZIP
+ *     node tests/run-all.js --navegador   només les del navegador; si no hi ha Playwright, és un error
+ * ARQUITECTURA:
+ * - Els tests de Node són independents: se n'executen tants alhora com nuclis té la màquina (primer els que
+ *   triguen més) i la sortida de cadascun s'escriu sencera, en l'ordre de la llista.
+ * - Els de tests/navegador/ van d'un en un. Sense Playwright (com a tests.yml) no s'executen, i el resum ho
+ *   diu amb «omesa»: no compten com a passats. El workflow setmanal proves-navegador.yml sí que els executa.
  * ============================================================================
  */
 'use strict';
 const path = require('path');
-const { spawnSync } = require('child_process');
+const os = require('os');
+const { spawn } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const TESTS = [
@@ -119,20 +126,94 @@ const TESTS = [
         'Inequacions de 2n grau i racionals al navegador (si hi ha Playwright)',
         'tests/navegador/prova-inequacions-no-lineals.js',
     ],
+    ['Activitats fins al final, al navegador (si hi ha Playwright)', 'tests/navegador/prova-fins-al-final.js'],
     ['Tests de derivades', 'js/derivades/run-tests.js'],
+    ['La funció i la seva derivada (una sola opció certa)', 'tests/grafica-funcio-i-derivada.test.js'],
+    ['Gràfica i funció (expressions i gràfiques)', 'tests/grafica-i-funcio.test.js'],
+    ['Esglaonar una matriu (el pas que toca i el final)', 'tests/esglaonar-matriu.test.js'],
+    ['Nombres decimals (pistes i decimals de més)', 'tests/decimals.test.js'],
+    ["Avisos de l'analitzador (codi repetit, d'un altre dia…)", 'tests/avisos-analitzador.test.js'],
     ['Documentació ↔ codi', 'tests/docs_vs_codi.py'],
 ];
 
-const results = TESTS.map(([name, file]) => {
-    console.log(`\n${'═'.repeat(60)}\n  ${name}  (${file})\n${'═'.repeat(60)}`);
-    // Els .py (només biblioteca estàndard) amb python3; la resta, amb el mateix Node.
-    const exe = file.endsWith('.py') ? 'python3' : process.execPath;
-    const r = spawnSync(exe, [path.join(ROOT, file)], { stdio: 'inherit', cwd: ROOT });
-    return [name, r.status === 0];
-});
+// Comprovacions de --rapides: el que pot trencar el web (la documentació no: no ha d'aturar una publicació)
+const RAPIDES = ['tests/check-repo.js', 'tests/modules.test.js', 'tests/esm.test.js'];
+// Els que triguen més comencen primer, perquè no quedin sols al final
+const LLARGS = ['logaritmes-tria', 'equacions', 'formules-steam', 'inequacions', 'prioritat'].map(
+    n => `tests/${n}.test.js`
+);
 
-console.log(`\n${'═'.repeat(60)}\n  RESUM\n${'═'.repeat(60)}`);
-results.forEach(([name, passed]) => console.log(`  ${passed ? '✓' : '✗'} ${name}`));
-const allPassed = results.every(([, passed]) => passed);
-console.log(allPassed ? '\nTot correcte.' : '\nHi ha errors: mira els ✗ de més amunt.');
-process.exit(allPassed ? 0 : 1);
+const esNavegador = file => file.startsWith('tests/navegador/');
+const mode = process.argv[2] || '';
+const hiHaPlaywright = (() => {
+    try {
+        return Boolean(require.resolve('playwright'));
+    } catch {
+        return false;
+    }
+})();
+
+/** Executa un test i en torna el resultat i tota la sortida. */
+function executa([name, file]) {
+    return new Promise(resol => {
+        const inici = Date.now();
+        // Els .py (només biblioteca estàndard) amb python3; la resta, amb el mateix Node.
+        const exe = file.endsWith('.py') ? 'python3' : process.execPath;
+        const trossos = [];
+        const p = spawn(exe, [path.join(ROOT, file)], { cwd: ROOT });
+        p.stdout.on('data', d => trossos.push(d));
+        p.stderr.on('data', d => trossos.push(d));
+        const acaba = (passed, extra = '') =>
+            resol({ name, file, passed, segons: (Date.now() - inici) / 1000, sortida: Buffer.concat(trossos) + extra });
+        p.on('error', e => acaba(false, `\nNo s'ha pogut executar: ${e.message}\n`));
+        p.on('close', codi => acaba(codi === 0));
+    });
+}
+
+/** Executa una llista de tests, `alhora` a la vegada, i n'escriu la sortida en l'ordre de la llista. */
+async function executaTots(llista, alhora) {
+    const resultats = [];
+    let escrits = 0;
+    const cua = llista
+        .map((t, i) => ({ t, i }))
+        .sort((a, b) => LLARGS.includes(b.t[1]) - LLARGS.includes(a.t[1]) || a.i - b.i);
+    const treballa = async () => {
+        while (cua.length) {
+            const { t, i } = cua.shift();
+            resultats[i] = await executa(t);
+            for (; resultats[escrits]; escrits++) {
+                const r = resultats[escrits];
+                const ratlla = '═'.repeat(60);
+                console.log(`\n${ratlla}\n  ${r.name}  (${r.file}, ${r.segons.toFixed(1)} s)\n${ratlla}`);
+                process.stdout.write(r.sortida);
+            }
+        }
+    };
+    await Promise.all(Array.from({ length: Math.min(alhora, llista.length) }, treballa));
+    return resultats;
+}
+
+(async () => {
+    const deNavegador = TESTS.filter(([, f]) => esNavegador(f));
+    let deNode = TESTS.filter(([, f]) => !esNavegador(f));
+    if (mode === '--rapides') deNode = deNode.filter(([, f]) => RAPIDES.includes(f));
+    if (mode === '--navegador') {
+        deNode = [];
+        if (!hiHaPlaywright) {
+            console.log('✗ No hi ha Playwright: les proves del navegador no es poden executar.');
+            process.exit(1);
+        }
+    }
+    const nuclis = os.availableParallelism?.() ?? os.cpus().length;
+    const resultats = await executaTots(deNode, nuclis);
+    const omeses = mode !== '--rapides' && !hiHaPlaywright ? deNavegador : [];
+    if (mode !== '--rapides' && hiHaPlaywright) resultats.push(...(await executaTots(deNavegador, 1)));
+
+    console.log(`\n${'═'.repeat(60)}\n  RESUM\n${'═'.repeat(60)}`);
+    resultats.forEach(r => console.log(`  ${r.passed ? '✓' : '✗'} ${r.name}`));
+    omeses.forEach(([name]) => console.log(`  – ${name}: omesa, no hi ha Playwright`));
+    const totBe = resultats.every(r => r.passed);
+    const nOmeses = omeses.length ? ` (${omeses.length} proves de navegador omeses)` : '';
+    console.log(totBe ? `\nTot correcte${nOmeses}.` : '\nHi ha errors: mira els ✗ de més amunt.');
+    process.exit(totBe ? 0 : 1);
+})();

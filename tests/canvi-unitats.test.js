@@ -37,7 +37,7 @@ const w = loadModule(
     { seed: 20261116 }
 );
 const { ERRORS_CU, MAGNITUDS_CU, corregeixPas, diagnosticaCU, generaPreguntaCU, magnitudCU, svgEscalaUnitats } = w;
-const katex = require(path.join(ROOT, 'vendor/katex-0.16.11/katex.min.js'));
+const katex = require(path.join(ROOT, 'vendor/katex-0.16.47/katex.min.js'));
 const BAD_TEXT = /\bundefined\b|\bNaN\b|\bInfinity\b|\[object Object\]|\bnull\b/;
 
 // ── La taula d'unitats de la prova: cada unitat, com a potència de 10 de la base (m, g, l; m², m³) ──

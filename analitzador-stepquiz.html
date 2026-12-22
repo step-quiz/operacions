@@ -3,7 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Aquesta pàgina té noms i notes de l'alumnat: connect-src 'none' li prohibeix enviar res a cap servidor, encara que un
+     dia hi entrés un error o una biblioteca modificada. ('unsafe-inline': els onclick de la taula; 'unsafe-eval': ExcelJS.)
+     Per provar-ho: a la consola, fetch('https://step-quiz.net') ha de donar error. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>StepQuiz — Analitzador de resultats</title>
+<link rel="canonical" href="https://step-quiz.net/analitzador-stepquiz">
+<meta name="description" content="Eina per al professorat: llegeix els codis de verificació que envien els alumnes i en fa la llibreta de notes. Tot passa al navegador.">
 <script src="vendor/xlsx-0.18.5/xlsx.full.min.js"></script>
 <script src="vendor/exceljs-4.3.0/exceljs.min.js"></script>
 <link rel="stylesheet" href="css/tokens.css">
@@ -537,7 +543,7 @@ tbody td { padding:7px 9px; vertical-align:middle; overflow:hidden; text-overflo
 
       <p class="help-sub">Què vol dir cada columna</p>
       <div class="help-key">
-        <div><b>✅ / ☑️ / ⚠️ / ❌</b> — Estat: vàlid, resultats inclosos · vàlid amb el format d'abans del 18/10/2026 (nota i data verificades, resultats no) · sospitós (molt de temps entre acabar i enviar) · codi invàlid (checksum incorrecte).</div>
+        <div><b>✅ / ☑️ / ⚠️ / ❌</b> — Estat: vàlid, resultats inclosos · vàlid amb el format d'abans del 18/10/2026 (nota i data verificades, resultats no) · sospitós (el mateix codi enviat per dos alumnes, un codi d'un altre dia o enviat abans de fer-lo, o molt de temps entre acabar i enviar) · codi invàlid (checksum incorrecte).</div>
         <div><b>Classe</b> — El grup de l'alumne, si el formulari el demana. Si no hi és, la columna no apareix. Pots filtrar-hi.</div>
         <div><b>Δt</b> — Minuts entre l'hora de l'activitat i la de l'enviament al formulari.</div>
         <div><b>Nota</b> — Sobre 10, treta directament del codi.</div>

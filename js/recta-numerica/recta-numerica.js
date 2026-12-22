@@ -32,6 +32,7 @@ import {
 } from '../game-core.js';
 import { CloudEngine } from './cloud-engine.js';
 import { QuestionBank } from './question-bank.js';
+import { getClampedInt } from '../utils.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
 // window només les que es criden des de fora: game-core.js (buildLevel) i els onclick de l'HTML.
@@ -43,7 +44,7 @@ Object.assign(window, { buildLevel });
 // CONFIGURACIÓ ESPECÍFICA D'AQUEST JOC
 // ============================================================================
 const _params = new URLSearchParams(window.location.search);
-const GAME_LEVEL = Math.min(3, Math.max(1, parseInt(_params.get('nivell') || '2', 10)));
+const GAME_LEVEL = getClampedInt(_params, 'nivell', 2, 1, 3);
 
 // ============================================================================
 // ESTAT DEL JOC (específic d'aquest controlador)
@@ -325,7 +326,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 
     // Botó Tutorial: fade-out → navegació a la URL del tutorial
-    const TUTORIAL_URL = 'https://step-quiz.net/recta-numerica-tutorial';
+    const TUTORIAL_URL = 'recta-numerica-tutorial.html'; // relativa: també funciona a la còpia de GitHub
     const FADE_DURATION = 1500;
     const btnTutorial = document.getElementById('btn-tutorial');
     const fadeOverlay = document.getElementById('fade-overlay');

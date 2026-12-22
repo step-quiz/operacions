@@ -36,7 +36,7 @@ const w = loadModule(
     { seed: 20261128 }
 );
 const { genRepte1, genRepte2, genRepte3, ResolucioPT: R } = w;
-const katex = require(path.join(ROOT, 'vendor/katex-0.16.11/katex.min.js'));
+const katex = require(path.join(ROOT, 'vendor/katex-0.16.47/katex.min.js'));
 const katexOk = tex => !/katex-error|cc0000/.test(katex.renderToString(tex, { throwOnError: false, strict: 'ignore' }));
 
 // ── Del TeX a nombres ──

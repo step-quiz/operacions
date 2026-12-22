@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Aquesta pàgina no existeix — Step Quiz</title>
+    <!-- Cloudflare i GitHub l'ensenyen per a qualsevol adreça que no existeix, a qualsevol carpeta: per això tot
+         l'estil és aquí, i l'enllaç a l'inici es calcula (a la còpia de GitHub, el web penja de /operacions/). -->
+    <style>
+        body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 24px; box-sizing: border-box; text-align: center; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f8fafc; color: #1e293b; }
+        h1 { margin: 0; font-size: 1.8em; }
+        a { padding: 14px 28px; border-radius: 10px; background: #1d4ed8; color: #fff; font-size: 1.1em; font-weight: bold; text-decoration: none; }
+        a:hover { background: #1e40af; }
+        a:focus-visible { outline: 3px solid #93c5fd; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+    <h1>Aquesta pàgina no existeix</h1>
+    <a id="inici" href="/">Ves a l'inici</a>
+    <script>
+        if (location.hostname.endsWith('.github.io')) {
+            document.getElementById('inici').href = '/' + location.pathname.split('/')[1] + '/';
+        }
+    </script>
+</body>
+</html>

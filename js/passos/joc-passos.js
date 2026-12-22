@@ -1194,7 +1194,7 @@ export function iniciaJocPassos(config) {
 
     document.addEventListener('keydown', e => {
         if (e.key !== 'Enter' || els.gameScreen.style.display === 'none') return;
-        if (e.target instanceof HTMLButtonElement) return; // el botó ja fa la seva feina
+        // (Enter sobre un enllaç o un botó no arriba aquí: js/teclat.js)
         e.preventDefault();
         checkCurrentCell();
     });

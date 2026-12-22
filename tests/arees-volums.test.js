@@ -38,7 +38,7 @@ const w = loadModule(
     { seed: 20261116 }
 );
 const { ALT_FM, AMPLE_FM, ERRORS_AV, FIGURES_AV, corregeixPas, diagnosticaAV, figuraAV, generaPreguntaAV } = w;
-const katex = require(path.join(ROOT, 'vendor/katex-0.16.11/katex.min.js'));
+const katex = require(path.join(ROOT, 'vendor/katex-0.16.47/katex.min.js'));
 const BAD_TEXT = /\bundefined\b|\bNaN\b|\bInfinity\b|\[object Object\]|\bnull\b/;
 
 // ── Fraccions exactes ────────────────────────────────────────────────────────

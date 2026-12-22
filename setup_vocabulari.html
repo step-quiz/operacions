@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Setup Vocabulari — Editor de coordenades</title>
+    <link rel="canonical" href="https://step-quiz.net/setup_vocabulari">
+<meta name="description" content="Eina interna: situa les etiquetes i els punts de les figures de l'activitat Vocabulari.">
     <link rel="stylesheet" href="css/tokens.css">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -375,16 +377,16 @@ import { VocabFigures } from './js/vocabulari/vocabulari-figures.js';
                 ${!isHint ? `
                 <div class="coord-row">
                     <label class="label-anchor">px</label>
-                    <input type="number" id="input-px-${i}" value="${et.px}" onchange="onInputChange(${i})">
+                    <input type="number" id="input-px-${i}" aria-label="${et.text}: x del punt" value="${et.px}" onchange="onInputChange(${i})">
                     <label class="label-anchor">py</label>
-                    <input type="number" id="input-py-${i}" value="${et.py}" onchange="onInputChange(${i})">
+                    <input type="number" id="input-py-${i}" aria-label="${et.text}: y del punt" value="${et.py}" onchange="onInputChange(${i})">
                     <span style="font-size:0.7em;color:#ef4444;">● punt</span>
                 </div>` : ''}
                 <div class="coord-row">
                     <label class="label-box">lx</label>
-                    <input type="number" id="input-lx-${i}" value="${et.lx}" onchange="onInputChange(${i})">
+                    <input type="number" id="input-lx-${i}" aria-label="${et.text}: x de l'etiqueta" value="${et.lx}" onchange="onInputChange(${i})">
                     <label class="label-box">ly</label>
-                    <input type="number" id="input-ly-${i}" value="${et.ly}" onchange="onInputChange(${i})">
+                    <input type="number" id="input-ly-${i}" aria-label="${et.text}: y de l'etiqueta" value="${et.ly}" onchange="onInputChange(${i})">
                     <span style="font-size:0.7em;color:#7c3aed;">■ caixa</span>
                 </div>
             </div>`;

@@ -36,17 +36,12 @@ import {
     acabaPregunta,
     fixaResumFinal,
     puntsDeLaPregunta,
+    resultatDeLaPregunta,
+    preguntaResolta,
 } from '../game-core.js';
 import { MODE_GUIA, TESTIMONI, dadesRetorn, marcaPregunta } from '../guia.js';
 import * as Prova from '../prova-nivell.js';
-import {
-    NIVELLS,
-    PROBLEMS,
-    evalVal,
-    generateDistractors,
-    nivellDelProblema,
-    problemaDeNivell,
-} from './problemes.js';
+import { NIVELLS, PROBLEMS, evalVal, generateDistractors, nivellDelProblema, problemaDeNivell } from './problemes.js';
 
 // Colors del tema (css/temes.css) i d'estat (css/tokens.css) per al dibuix: un canvas o un atribut
 // SVG no entenen var(--x), i així la figura té sempre el mateix color que el text de la pàgina.
@@ -386,8 +381,8 @@ function _finishOp(points) {
         .sort(([x], [y]) => x.localeCompare(y))
         .map(([l, v]) => `${l}=${v}`)
         .join(', ');
-    recordAnswerToHistory(`${labelMap[p.find]} del triangle (${dades})`, p.answer, points > 0);
-    const codi = points > 0 ? Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3) : 4;
+    recordAnswerToHistory(`${labelMap[p.find]} del triangle (${dades})`, p.answer, preguntaResolta());
+    const codi = resultatDeLaPregunta();
     recordResult(codi);
     if (PROVA && !MODE_GUIA) provaLocal.push({ encert: codi <= 3, intents: codi, ajuda: false });
 

@@ -20,6 +20,8 @@ import {
     validateConfig,
     acabaPregunta,
     puntsDeLaPregunta,
+    resultatDeLaPregunta,
+    preguntaResolta,
 } from '../game-core.js';
 
 // Colors del tema (css/temes.css) i d'estat (css/tokens.css) per al dibuix: un canvas o un atribut
@@ -766,8 +768,8 @@ function _finishOp(points) {
     const p = currentProblem;
 
     const typeLabel = p.find.type === 'side' ? 'costat' : 'angle';
-    recordAnswerToHistory(`${typeLabel} ${p.find.name} del triangle`, p.answer, points > 0);
-    recordResult(points > 0 ? Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3) : 4);
+    recordAnswerToHistory(`${typeLabel} ${p.find.name} del triangle`, p.answer, preguntaResolta());
+    recordResult(resultatDeLaPregunta());
 
     acabaPregunta(points);
 }

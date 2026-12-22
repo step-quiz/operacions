@@ -845,7 +845,9 @@ function buildStepsRepte2(p) {
                 var row = document.createElement('div');
                 row.className = 'input-row';
                 row.appendChild(mkTexSpan('(' + eqLatex + ') \\times'));
-                row.appendChild(mkInput(inpId, 52));
+                var inp = mkInput(inpId, 52);
+                inp.setAttribute('aria-label', "Factor de l'equació " + (inpId === 'fac-1' ? '1' : '2'));
+                row.appendChild(inp);
                 return row;
             }
             wrap.appendChild(mkFactorRow(eqTex(p.a1, p.b1, null), 'fac-1'));

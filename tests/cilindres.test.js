@@ -37,7 +37,7 @@ const w = loadModule(
     { seed: 20261123 }
 );
 const { generaPreguntaCF, refaPassos, corregeixPas, diagnosticaCF, ERRORS_CF } = w;
-const katex = require(path.join(ROOT, 'vendor/katex-0.16.11/katex.min.js'));
+const katex = require(path.join(ROOT, 'vendor/katex-0.16.47/katex.min.js'));
 const katexOk = tex => !/katex-error|cc0000/.test(katex.renderToString(tex, { throwOnError: false, strict: 'ignore' }));
 const model = ({ c, h }) => (c * c * h) / (4 * Math.PI);
 const text = v => v.toFixed(2).replace('.', ',');

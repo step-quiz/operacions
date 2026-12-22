@@ -26,6 +26,15 @@ export function getIntParam(params, key, fallback, min, max) {
 }
 
 /**
+ * Com getIntParam, però un valor fora del marge es porta al límit (?nivell=9 → max) en lloc de
+ * tornar el valor per defecte. Un valor que no és un nombre (?nivell=x) torna el valor per defecte.
+ */
+export function getClampedInt(params, key, fallback, min, max) {
+    const n = parseInt(params.get(key) ?? '', 10);
+    return Math.min(max, Math.max(min, Number.isNaN(n) ? fallback : n));
+}
+
+/**
  * Retorna un enter aleatori entre min i max (tots dos inclosos).
  * Equivalent a la funció "rand" o "randInt" que apareix en cada joc.
  */
@@ -84,6 +93,19 @@ export function parseStrictInt(str) {
     str = String(str).trim();
     if (!/^-?\d+$/.test(str)) return NaN;
     return parseInt(str, 10);
+}
+
+/**
+ * Un nombre escrit per l'alumne: enter (−3), decimal amb coma o punt (0,5) o fracció (1/2).
+ * Retorna NaN si no és cap d'aquestes coses, o si el denominador és 0. (parseFloat i parseInt
+ * no serveixen: de «1/2» en llegeixen 1.)
+ */
+export function parseNombre(str) {
+    const t = String(str).replace(/\s/g, '').replace(/[−–]/g, '-').replace(/,/g, '.');
+    const m = /^([+-]?\d+(?:\.\d+)?)(?:\/([+-]?\d+(?:\.\d+)?))?$/.exec(t);
+    if (!m) return NaN;
+    const d = m[2] === undefined ? 1 : Number(m[2]);
+    return d === 0 ? NaN : Number(m[1]) / d;
 }
 
 /**

@@ -20,14 +20,15 @@ import { FixedSessions } from '../fixed-sessions.js';
 import { FunctionEngine } from './function-engine.js';
 import { QuestionBank } from './question-bank.js';
 import { SvgRenderer } from './svg-renderer.js';
+import { getClampedInt } from '../utils.js';
 import { mostraSeguent } from '../seguent.js'; // la franja del final de pregunta amb «Següent»
 
 (function () {
     'use strict';
 
     const _p = new URLSearchParams(window.location.search);
-    let currentLevel = Math.min(3, Math.max(1, parseInt(_p.get('nivell') || '1', 10)));
-    const TOTAL_ROUNDS = Math.max(2, parseInt(_p.get('preguntes') || '4', 10));
+    let currentLevel = getClampedInt(_p, 'nivell', 1, 1, 3);
+    const TOTAL_ROUNDS = getClampedInt(_p, 'preguntes', 4, 2, Infinity);
 
     // Ordre de les fases per funció
     const PHASES = ['SIGN', 'MONO', 'CONC'];

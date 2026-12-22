@@ -2,9 +2,9 @@
 
 Conjunt d'activitats interactives en format web per practicar operacions matemàtiques d'ESO i Batxillerat. Cada exercici inclou feedback pedagògic pas a pas i un sistema de puntuació per sessions.
 
-**Totes les activitats acaben cada pregunta igual:** a sota de l'exercici surt una franja «Molt bé! +8 punts» (o «Intents esgotats · 0 punts», amb la solució a la vista) i el botó **«Següent»** («Veure resultats» a l'última). Mai no es passa de pregunta sol: l'alumne decideix quan ha entès la resolució (també amb la tecla Enter). **Cada pregunta val 10 punts i cada error en treu 2**, fins a 0, i la nota final és sobre 10. Estudi estadístic en treu 1 per cada casella errònia de les taules, i Vocabulari, quan s'esgoten els intents, dona 1 punt per etiqueta encertada (vegeu [CONTRIBUTING.md](CONTRIBUTING.md#final-de-cada-pregunta-i-punts)).
+**Totes les activitats acaben cada pregunta igual:** a sota de l'exercici surt una franja «Molt bé! +8 punts» (o «Intents esgotats · 0 punts», amb la solució a la vista) i el botó **«Següent»** («Veure resultats» a l'última). Mai no es passa de pregunta sol: l'alumne decideix quan ha entès la resolució (també amb la tecla Enter). **Cada pregunta val 10 punts i cada error en treu 2**, fins a 0, i la nota final és sobre 10. Si l'enllaç deixa fer més de cinc errors (`maxintents` de 6 a 10), encertar-la després del cinquè val 0 punts però compta com a resolta: la franja diu «Exercici acabat · 0 punts» i el codi, «al 3r intent o més». Estudi estadístic en treu 1 per cada casella errònia de les taules, i Vocabulari, quan s'esgoten els intents, dona 1 punt per etiqueta encertada (vegeu [CONTRIBUTING.md](CONTRIBUTING.md#final-de-cada-pregunta-i-punts)).
 
-**Codi de verificació.** Tots els d'ESO i, de Batxillerat, el d'asímptotes donen, en acabar, un **codi de verificació** que l'alumne lliura al professor pel formulari. Les altres activitats de Batxillerat no en donen (derivades i integrals en van donar fins al 14/11/2026): no hi surt la icona «Codi» ni el botó «Copiar codi». A dalt a la dreta hi ha sempre la icona **«Codi»**: abans d'acabar, la finestra diu quantes preguntes falten (no dona cap codi a mitges); en acabar, mostra el codi en gran amb el botó «Copiar». El codi es genera un sol cop, en acabar, i la icona i el botó «Copiar codi» de la pantalla final mostren sempre el mateix. Amb sessions fixes (`?fixed=`) i en mode esvaïment no hi ha icona ni codi.
+**Codi de verificació.** Tots els d'ESO, menys Fórmules STEAM, i, de Batxillerat, el d'asímptotes donen, en acabar, un **codi de verificació** que l'alumne lliura al professor pel formulari. Les altres activitats de Batxillerat no en donen (derivades i integrals en van donar fins al 14/11/2026): no hi surt la icona «Codi» ni el botó «Copiar codi». A dalt a la dreta hi ha sempre la icona **«Codi»**: abans d'acabar, la finestra diu quantes preguntes falten (no dona cap codi a mitges); en acabar, mostra el codi en gran amb el botó «Copiar». El codi es genera un sol cop, en acabar, i la icona i el botó «Copiar codi» de la pantalla final mostren sempre el mateix. Amb sessions fixes (`?fixed=`) i en mode esvaïment no hi ha icona ni codi.
 
 Web: https://step-quiz.net
 
@@ -30,7 +30,7 @@ No requereix instal·lació. Són arxius totalment estàtics, publicats a https:
    A baix a l'esquerra hi ha el **dock**: el botó «Resolució pas a pas» (blanc, amb la lletra i la vora liles; en passar-hi el ratolí s'omple de lila), les icones (activitats adaptades, CB) i, a la fila de sota, la petjada que porta a `app.step-quiz.net` amb la llibreta (l'analitzador) just a la dreta.
 3. Copia l'enllaç i comparteix-lo amb els alumnes.
 4. En acabar, l'alumne obté un **codi de verificació** (format v2, 59–79 caràcters) amb nota, data i checksum antifrau. Les Competències Bàsiques (`step-quiz/cb`) en donen un de més complet, el **v3**, que a més diu quina convocatòria, dificultats i sentits s'havien triat i porta una empremta de les preguntes (vegeu [CONTRIBUTING.md](CONTRIBUTING.md)).
-5. El professor carrega les respostes del formulari a `analitzador-stepquiz.html` per validar els codis i veure les notes. Si un alumne envia més d'un codi de la mateixa prova, la columna **Int.** de l'analitzador ho marca (`↻2/3` = 2n intent de 3, amb el canvi de nota) i el resum de Competències Bàsiques separa les proves de mida diferent i deixa triar quin intent compta (vegeu més avall).
+5. El professor carrega les respostes del formulari a `analitzador-stepquiz.html` per validar els codis i veure les notes. Si un alumne envia més d'un codi de la mateixa prova, la columna **Int.** de l'analitzador ho marca (`↻2/3` = 2n intent de 3, amb el canvi de nota) i el resum de Competències Bàsiques separa les proves de mida diferent i deixa triar quin intent compta (vegeu més avall). Un codi vàlid que convé mirar surt amb ⚠️ i el motiu: «Mateix codi que …» (l'han enviat dos alumnes), «Codi d'un altre dia» o «Enviat abans de fer-lo» (`js/analitzador-stepquiz/avisos.js`). L'avís no canvia la nota.
 
 ## Exercicis disponibles
 
@@ -61,7 +61,7 @@ La columna **Codi** és el camp `EE` del codi de verificació. La taula completa
 | Expressions algebraiques | EA | `expressions-algebraiques.html` | sí |
 | Identitats notables | IN | `identitats-notables.html` | sí |
 | Equacions de 1r grau | EQ | `equacions.html` (`?nivell=1` a 5; 4 i 5, amb un denominador) | sí |
-| Fórmules STEAM | — | `formules-steam.html` | sí |
+| Fórmules STEAM | — | `formules-steam.html` | no |
 | Inequacions | IQ | `inequacions.html` | sí |
 | Gots i fitxes (equacions) | GC | `gots-fitxes.html` | sí |
 | Sistemes d'equacions | SE | `sistemes-equacions.html` | sí |
@@ -112,6 +112,7 @@ De Batxillerat, només asímptotes dona codi (el genera pel seu compte, sense el
 | `tests/navegador/pissarra-demo.html` | Banc de proves del motor de la **resolució pas a pas** (no és una pàgina del web; fins al 01/12/2026 era `pissarra-demo.html`, a l'arrel): el fan servir les proves de navegador (`tests/navegador/prova-pissarra.js`). Cinc exemples, a `tests/pissarra-demos.js` (prioritat d'operacions, una equació, una suma de fraccions, el teorema de Pitàgores, on les lletres i els catets volen del triangle a la fórmula, i una equació amb parèntesis amb el detall a demanda, on el 2 de fora vola als dos termes); cada pas s'escriu a sota de l'anterior |
 | `resolucio.html` | La **resolució pas a pas**. Sense paràmetres és el **portal** (una bombolla per bloc i una línia per activitat, i la secció de la PAU; l'obre el botó «Resolució pas a pas» de l'índex); amb `?activitat=equacions&nivell=2`, la resolució d'una activitat: l'alumne mira com es resol un exercici, pas a pas, i pot demanar més detall d'un pas (vegeu més avall). Amb `&guia=<testimoni>` (la Maryam, des del 14/12/2026): un sol exemple, sense «← Resolucions», el nivell, «Ara fes-ho tu», «Projectar», «Un altre exercici» ni «Ara busca l'errada», i a l'últim pas «Torna a la Maryam» |
 | `s.html` | Fitxa adaptada de la unitat 1 (Nombres reals) |
+| `404.html` | El que veu qui obre una adreça que no existeix, amb un botó per anar a l'inici (sense aquest fitxer, Cloudflare ensenyava la portada) |
 | `arbre.html` | Arbres de factorització: l'alumne fa créixer l'arbre de factors primers d'un nombre. Pàgina autònoma, amb l'estil i el JS a dins; no fa servir el motor comú ni dona codi. L'índex l'enllaça al menú d'ESO («Arbres de factorització») amb l'enllaç net, sense sessions ni intents (`autonoma: true`) |
 
 El 18/10/2026 es van retirar les pàgines que no enllaçava res (decaleg-pau, meteo, meteo_mobile i descripcio-grafica-inversa) i les còpies antigues d'altres projectes (cb.html, informe-cb.html, informe-cb-refactor.md i les carpetes cb, gem4eso i app, que avui són els repositoris step-quiz/cb, step-quiz/comp4eso i step-quiz/app). Són a l'historial de git si mai calen.
@@ -349,7 +350,7 @@ El motor és a [`js/esvaiment.js`](js/esvaiment.js) i les proves a `tests/esvaim
 node tests/run-all.js
 ```
 
-Les proves al navegador (`tests/navegador/prova-pissarra.js`, la pissarra, `tests/navegador/prova-activitats.js`, que juga les activitats i prova el teclat en una tauleta, i `tests/navegador/prova-guia.js`, el mode guia de la Maryam) només s'executen si l'ordinador té Playwright; si no, s'ometen. GitHub els executa automàticament a cada pujada a `main` i a cada pull request. Vegeu [CONTRIBUTING.md](CONTRIBUTING.md#tests).
+Les proves al navegador (`tests/navegador/prova-pissarra.js`, la pissarra, `tests/navegador/prova-activitats.js`, que juga les activitats i prova el teclat en una tauleta, i `tests/navegador/prova-guia.js`, el mode guia de la Maryam) només s'executen si l'ordinador té Playwright; si no, el resum diu que s'han omès. GitHub executa els altres tests a cada pujada a `main` i a cada pull request, i les proves de navegador, un cop per setmana (`.github/workflows/proves-navegador.yml`). Vegeu [CONTRIBUTING.md](CONTRIBUTING.md#tests).
 
 ## Tecnologies
 

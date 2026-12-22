@@ -31,7 +31,7 @@ globalThis.window = globalThis;
 globalThis.location = { search: '', pathname: '/test.html' };
 
 const importa = f => import(pathToFileURL(path.join(ROOT, f)).href);
-const katex = require(path.join(ROOT, 'vendor/katex-0.16.11/katex.min.js'));
+const katex = require(path.join(ROOT, 'vendor/katex-0.16.47/katex.min.js'));
 
 // ── Aritmètica exacta (fraccions amb BigInt) i un avaluador d'expressions ─────
 const gcd = (a, b) => {

@@ -79,6 +79,7 @@ git pull
 ### Fer els canvis
 
 - **Editar**: obre el fitxer a l'explorador de l'esquerra, fes el canvi i desa'l amb `Ctrl+S`.
+- **Un ZIP a `_uploads/`** (el camí més curt: GitHub → `_uploads/` → *Add file* → *Upload files*): el workflow `unzip-upload.yml` el descomprimeix a l'arrel i en fa un commit que es diu «ZIP: nom-del-zip». Abans, mira que no estigui trencat i passa les comprovacions ràpides (`node tests/run-all.js --rapides`): si fallen, no publica res i a *Actions* surt en vermell amb el motiu. Per publicar-lo igualment, posa «igualment» al nom del ZIP. Un ZIP només afegeix i substitueix fitxers; per esborrar-ne, posa a l'arrel del ZIP un `ESBORRA.txt` amb un camí per línia.
 - **Un pegat en zip**: arrossega el fitxer `.zip` a l'explorador de l'esquerra (a sota de tot, fora de qualsevol carpeta). Mira què conté:
   ```
   unzip -l nom-del-pegat.zip

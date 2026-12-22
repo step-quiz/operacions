@@ -306,7 +306,6 @@ export function generateDistractors(p, simplifica = false) {
     return chosen.slice(0, 3);
 }
 
-
 /** El nivell d'un problema: 3 si hi ha alguna arrel; si no, 1 la hipotenusa i 2 un catet. */
 export function nivellDelProblema(p) {
     const ambArrel = [p.answer, ...Object.values(p.given)].some(v => String(v).includes('√'));
@@ -349,33 +348,65 @@ function terna() {
 export function genera(nivell, { arrelsSimples = false } = {}) {
     if (nivell === 1) {
         const [b, c, a] = terna();
-        return { id: -1, find: 'a', given: { b: String(b), c: String(c) }, answer: String(a), distractors: [],
-            hint: `a = √(b² + c²) = √(${b * b} + ${c * c}) = √${a * a} = ${a}` };
+        return {
+            id: -1,
+            find: 'a',
+            given: { b: String(b), c: String(c) },
+            answer: String(a),
+            distractors: [],
+            hint: `a = √(b² + c²) = √(${b * b} + ${c * c}) = √${a * a} = ${a}`,
+        };
     }
     if (nivell === 2) {
         const [b, c, a] = terna();
         if (Math.random() < 0.5)
-            return { id: -1, find: 'b', given: { a: String(a), c: String(c) }, answer: String(b), distractors: [],
-                hint: `b = √(a² − c²) = √(${a * a} − ${c * c}) = √${b * b} = ${b}` };
-        return { id: -1, find: 'c', given: { a: String(a), b: String(b) }, answer: String(c), distractors: [],
-            hint: `c = √(a² − b²) = √(${a * a} − ${b * b}) = √${c * c} = ${c}` };
+            return {
+                id: -1,
+                find: 'b',
+                given: { a: String(a), c: String(c) },
+                answer: String(b),
+                distractors: [],
+                hint: `b = √(a² − c²) = √(${a * a} − ${c * c}) = √${b * b} = ${b}`,
+            };
+        return {
+            id: -1,
+            find: 'c',
+            given: { a: String(a), b: String(b) },
+            answer: String(c),
+            distractors: [],
+            hint: `c = √(a² − b²) = √(${a * a} − ${b * b}) = √${c * c} = ${c}`,
+        };
     }
     // nivell 3: la hipotenusa d'uns catets enters, o un catet d'una hipotenusa entera, que no surten exactes
     for (;;) {
         if (Math.random() < 0.5) {
-            const b = enter(1, 7), c = enter(1, 7);
+            const b = enter(1, 7),
+                c = enter(1, 7);
             const q = b * b + c * c;
             if (quadrat(q) || (arrelsSimples && arrel(q).includes('√') && !arrel(q).startsWith('√'))) continue;
-            return { id: -1, find: 'a', given: { b: String(b), c: String(c) }, answer: arrel(q), distractors: [],
-                hint: `a = √(b² + c²) = √(${b * b} + ${c * c}) = √${q}` };
+            return {
+                id: -1,
+                find: 'a',
+                given: { b: String(b), c: String(c) },
+                answer: arrel(q),
+                distractors: [],
+                hint: `a = √(b² + c²) = √(${b * b} + ${c * c}) = √${q}`,
+            };
         }
-        const a = enter(3, 9), x = enter(1, a - 1);
+        const a = enter(3, 9),
+            x = enter(1, a - 1);
         const q = a * a - x * x;
         if (quadrat(q) || (arrelsSimples && !arrel(q).startsWith('√'))) continue;
         const find = Math.random() < 0.5 ? 'b' : 'c';
         const altre = find === 'b' ? 'c' : 'b';
-        return { id: -1, find, given: { a: String(a), [altre]: String(x) }, answer: arrel(q), distractors: [],
-            hint: `${find} = √(a² − ${altre}²) = √(${a * a} − ${x * x}) = √${q}` };
+        return {
+            id: -1,
+            find,
+            given: { a: String(a), [altre]: String(x) },
+            answer: arrel(q),
+            distractors: [],
+            hint: `${find} = √(a² − ${altre}²) = √(${a * a} − ${x * x}) = √${q}`,
+        };
     }
 }
 

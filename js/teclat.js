@@ -245,3 +245,19 @@ export function kbMarkForOverwrite(inp) {
     _kbClearOnNext = true;
     inp.classList.add('kb-selected');
 }
+
+// ── ENTER SOBRE UN ENLLAÇ O UN BOTÓ ──────────────────────────────────────────
+/** Diu si un element (o el que el conté) ja respon a Enter pel seu compte: un enllaç o un botó. */
+export function esEnllacOBoto(el) {
+    return Boolean(el?.closest?.('a[href], button, summary'));
+}
+
+// Cada activitat té un listener de document que, amb Enter, comprova la resposta i fa preventDefault. Amb el
+// focus a la icona d'inici o a «Codi», això no deixava obrir-los (i a Potències i Radicals gastava un intent).
+// Aquí, a <html> i en fase de bombolla, l'esdeveniment s'atura abans d'arribar a document: l'enllaç o el botó fa
+// la seva feina i prou. Els listeners de captura (la franja «Següent», js/seguent.js) ja han passat.
+if (typeof document !== 'undefined' && document.documentElement?.addEventListener) {
+    document.documentElement.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && esEnllacOBoto(e.target)) e.stopPropagation();
+    });
+}

@@ -24,7 +24,7 @@ import {
     puntsDeLaPregunta,
     recordResult,
 } from '../game-core.js';
-import { DinersFeedback } from './diners-feedback.js';
+import { DinersFeedback, teDecimalsDeMes } from './diners-feedback.js';
 import { PRODUCTS_DINERS } from './products-diners.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
@@ -181,9 +181,8 @@ function fmtMoney(n) {
 function parseMoneyInput(str) {
     str = String(str).trim().replace('€', '').trim();
     str = str.replace(',', '.');
-    // Acceptem qualsevol nombre de decimals (ex: "0.020").
-    // El valor es retorna arrodonit a 2 decimals.
-    // La detecció de >2 decimals es fa a checkValue per mostrar l'avís.
+    // Els decimals de més que són zeros no canvien el nombre (4,400 = 4,40). Els altres sí:
+    // 4,399 no és 4,40, i checkValue ho dona per error (teDecimalsDeMes) abans d'arribar aquí.
     if (!/^\d+(\.\d+)?$/.test(str)) return NaN;
     return Math.round(parseFloat(str) * 100) / 100;
 }
@@ -488,31 +487,15 @@ function checkValue() {
         return;
     }
 
-    // CANVI UX: detectem si l'alumne ha escrit més de 2 decimals (ex: "0,020").
-    // Si el valor arrodonit és igualment correcte, l'acceptem però mostrem
-    // un avís lleuger durant 1,5 s. No penalitzem ni bloquejem l'avanç.
-    const rawNormalized = raw.replace(',', '.');
-    const dotPos = rawNormalized.indexOf('.');
-    const hasExtraDecimals = dotPos !== -1 && rawNormalized.length - dotPos - 1 > 2;
-
     const stepType = currentProblem.steps[currentStep - 1];
     const question = buildQuestionText(stepType);
 
-    if (hasExtraDecimals && moneyEquals(userAnswer, expectedAnswer)) {
-        // Resposta correcta matemàticament, però amb decimals de sobra.
-        // Mostrem avís temporal, registrem com a correcte i avancem.
-        els.stepHint.textContent = '🔍 Has afegit més de dos decimals, vigila!';
-        els.stepHint.classList.add('visible');
-        setTimeout(() => {
-            els.stepHint.textContent = '';
-            els.stepHint.classList.remove('visible');
-        }, 1500);
-        recordAnswerToHistory(question, raw, true);
-        if (stepType === 'total') {
-            advanceStep(`✅ Total: ${fmtMoney(userAnswer)}`);
-        } else {
-            advanceStep(`✅ Canvi: ${fmtMoney(userAnswer)}`);
-        }
+    // Un import no té mil·lèsimes: 4,399 no és 4,40. És un error com qualsevol altre.
+    if (teDecimalsDeMes(raw)) {
+        shakeBtn(els.btnSubmitVal);
+        recordAnswerToHistory(question, raw, false);
+        penalize();
+        showErrorInInput('🔍 Has afegit més de dos decimals, vigila!');
         return;
     }
 

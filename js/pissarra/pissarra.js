@@ -63,7 +63,7 @@
  *   passat a mòdul ES i separat de la pàgina. Vegeu docs/pissarra/MOTOR.md.
  * - El pla de cada transició (quin símbol és quin) el fa planifica(), de pla.js
  *   (pur, provat amb Node); aquí només es mesura i es dibuixa.
- * DEPENDÈNCIES: pla.js, KaTeX (global katex, vendor/katex-0.16.11), css/pissarra.css.
+ * DEPENDÈNCIES: pla.js, KaTeX (global katex, vendor/katex-0.16.47), css/pissarra.css.
  * ============================================================================
  */
 
@@ -98,8 +98,8 @@ const CORBA = 'cubic-bezier(.45,.05,.25,1)';
 export const MIDA = Object.freeze({ gran: 30, petita: 22, minima: 12, pantallaPetita: '(max-width: 520px)' });
 
 const NS_SVG = 'http://www.w3.org/2000/svg';
-const KATEX_JS = new URL('../../vendor/katex-0.16.11/katex.min.js', import.meta.url).href;
-const KATEX_CSS = new URL('../../vendor/katex-0.16.11/katex.min.css', import.meta.url).href;
+const KATEX_JS = new URL('../../vendor/katex-0.16.47/katex.min.js', import.meta.url).href;
+const KATEX_CSS = new URL('../../vendor/katex-0.16.47/katex.min.css', import.meta.url).href;
 const CURSOR =
     '<svg viewBox="0 0 22 30" aria-hidden="true"><path d="M2 2 L2 24 L7.6 18.8 L11.4 27.4 L15 25.8 L11.3 17.4 L18.6 17.4 Z" ' +
     'fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>';

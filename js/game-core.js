@@ -265,6 +265,21 @@ export function puntsDeLaPregunta() {
 }
 
 /**
+ * Cert si la pregunta actual acaba resolta: encara queda algun intent. Els punts no ho diuen: amb
+ * ?maxintents=6, 7 o 8, una resposta bona després de 5 errors val 0 punts, i no vol dir «Intents esgotats».
+ * (Una activitat que pot donar la pregunta per perduda amb intents encara per fer, com Llenguatge algebraic
+ * quan només queda una opció, ha de passar `encert: false` a acabaPregunta.)
+ */
+export function preguntaResolta() {
+    return state.attemptsLeft > 0;
+}
+
+/** El resultat de la pregunta per al codi: 1, 2 o 3 (resolta al 1r intent, al 2n o més tard) o 4 (sense resoldre). */
+export function resultatDeLaPregunta() {
+    return preguntaResolta() ? Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3) : 4;
+}
+
+/**
  * L'única manera de sumar punts a la sessió. Rebutja els valors que no són un enter
  * de 0 a 10 (els porta dins del marge i ho diu a la consola) i posa al dia el marcador.
  * @returns {number} els punts sumats
@@ -284,7 +299,7 @@ export function sumaPunts(punts) {
  * l'alumne el prem, passa a la pregunta següent o crida `alFinal` (endSession).
  * @param {number} punts         punts de la pregunta (normalment puntsDeLaPregunta(), o 0)
  * @param {object} [o]
- * @param {boolean} [o.encert]   cert si l'ha resolta (per defecte, punts > 0)
+ * @param {boolean} [o.encert]   cert si l'ha resolta (per defecte, si té punts o li queda algun intent: preguntaResolta)
  * @param {Function} [o.alFinal] què fer després de l'última pregunta (per defecte, endSession)
  * @param {Function} [o.alSeguent] com es munta la pregunta següent (per defecte, window.buildLevel)
  * @param {Element} [o.lloc]     on va la franja (per defecte, al final de #game-screen)
@@ -323,7 +338,7 @@ export function acabaPregunta(
     const propi = ultima && (boto || (state.currentSession + 1 >= TOTAL_SESSIONS ? tornada() : null));
     mostraSeguent({
         punts: ambPunts && !propi ? sumats : null,
-        encert: encert ?? sumats > 0,
+        encert: encert ?? (sumats > 0 || preguntaResolta()),
         ultima,
         lloc,
         titol: propi ? titol || 'Ja està, gràcies!' : titol,

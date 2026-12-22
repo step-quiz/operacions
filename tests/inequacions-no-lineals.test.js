@@ -38,7 +38,7 @@ const w = loadModule(
 );
 const { generaPreguntaNL, corregeixPas, diagnosticaIQ, svgRectaTrams, llegeixTrams, textRespostaNL } = w;
 const ERRORS_IQ = { ...w.ERRORS_IQ, ...w.ERRORS_NL };
-const katex = require(path.join(ROOT, 'vendor/katex-0.16.11/katex.min.js'));
+const katex = require(path.join(ROOT, 'vendor/katex-0.16.47/katex.min.js'));
 const katexOk = tex => !/katex-error|cc0000/.test(katex.renderToString(tex, { throwOnError: false, strict: 'ignore' }));
 
 // ── El model ─────────────────────────────────────────────────────────────────

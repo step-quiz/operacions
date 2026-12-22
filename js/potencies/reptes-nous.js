@@ -61,7 +61,7 @@ const potTxt = (base, e) => `${base}${supTxt(e)}`;
 const potHtml = (base, e) => `${base}${supHtml(e)}`;
 
 // ── Correcció ────────────────────────────────────────────────────────────────
-const AVISOS = {
+export const AVISOS = {
     buit: 'Escriu la resposta.',
     noEnter: 'Escriu un nombre enter (pots fer servir el signe menys).',
     noDecimal: 'Escriu un nombre amb coma decimal (per exemple, 3,2).',

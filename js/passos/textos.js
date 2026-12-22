@@ -22,7 +22,8 @@ export const TEXTOS_PASSOS = {
         resultatBo: 'No és així. Fixa’t en la línia bona i continua.',
         fetSencer: 'Has vist l’exemple sencer.',
         totSol: 'Ja ho fas tot sol!',
-        beFet: n => (n === 1 ? 'Molt bé! Has fet l’últim pas sense ajuda.' : `Molt bé! Has fet ${n} passos sense ajuda.`),
+        beFet: n =>
+            n === 1 ? 'Molt bé! Has fet l’últim pas sense ajuda.' : `Molt bé! Has fet ${n} passos sense ajuda.`,
         ambAjuda: 'Has acabat amb una mica d’ajuda.',
         puja: 'Al pròxim, faràs un pas més tu.',
         baixa: 'Al pròxim, un pas menys: anirà millor.',

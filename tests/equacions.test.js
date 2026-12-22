@@ -264,7 +264,7 @@ suite('1c. Nivells 4 i 5: equacions amb un denominador (decisió 54, A1)');
 
 suite('2. Resolució pas a pas (resolucio.html): el guió de cada equació');
 {
-    const katex = require(path.join(ROOT, 'vendor/katex-0.16.11/katex.min.js'));
+    const katex = require(path.join(ROOT, 'vendor/katex-0.16.47/katex.min.js'));
     const w = loadModule(
         [
             'js/utils.js',
@@ -470,7 +470,7 @@ suite('3. Mode guia: el nivell de cada equació, la quota del nivell i el pas qu
             vistos.add(n);
             if (n < 1 || n > 4) fora++;
         }
-        ok('nivell 3 amb barreja: hi surten nivells 1–4 de l\'escala i cap altre', fora === 0 && vistos.size >= 3);
+        ok("nivell 3 amb barreja: hi surten nivells 1–4 de l'escala i cap altre", fora === 0 && vistos.size >= 3);
     }
     // la quota: amb pur a la 1a, 3a i 5a, una tanda de 5 del nivell 3 porta com a mínim 3 equacions amb parèntesis
     {
@@ -478,7 +478,12 @@ suite('3. Mode guia: el nivell de cada equació, la quota del nivell i el pas qu
         for (let t = 0; t < 300; t++) {
             let n = 0;
             for (let i = 0; i < 5; i++)
-                if (MathEngine.nivellEscala(MathEngine.generateEquation(i, { nivell: 3, pur: i % 2 === 0, totalOperations: 5 })) === 4) n++;
+                if (
+                    MathEngine.nivellEscala(
+                        MathEngine.generateEquation(i, { nivell: 3, pur: i % 2 === 0, totalOperations: 5 })
+                    ) === 4
+                )
+                    n++;
             pitjor = Math.min(pitjor, n);
         }
         ok(`la quota: 300 tandes de 5 del nivell 3, com a mínim 3 amb parèntesis (la pitjor: ${pitjor})`, pitjor >= 3);
@@ -510,25 +515,74 @@ suite('3. Mode guia: el nivell de cada equació, la quota del nivell i el pas qu
                         }
                 }
             }
-        ok('cada pas: cap etiqueta si és bona; la del tipus de pas si no ho és', !mal.length, mal.slice(0, 5).join('\n      → '));
-        eq('els cinc tipus de pas', [...tipus].sort().join(' '), 'PAS_AILLAR PAS_DENOMINADOR PAS_PARENTESI PAS_REDUIR PAS_TRANSPOSAR');
+        ok(
+            'cada pas: cap etiqueta si és bona; la del tipus de pas si no ho és',
+            !mal.length,
+            mal.slice(0, 5).join('\n      → ')
+        );
+        eq(
+            'els cinc tipus de pas',
+            [...tipus].sort().join(' '),
+            'PAS_AILLAR PAS_DENOMINADOR PAS_PARENTESI PAS_REDUIR PAS_TRANSPOSAR'
+        );
     }
     // A4: els missatges dels parèntesis i de reduir (amb etiqueta: només en mode guia)
     {
-        eq('2·(… + 3): sense multiplicar, sumant i amb el signe canviat', MathEngine.errorsParentesi(2, 3).map(([v, , t]) => `${v} ${t}`).join(' · '), '3 PARENTESI_UN_TERME · 5 PARENTESI_SUMA · -6 PARENTESI_SIGNE');
-        eq('−(… − 4): el menys de davant, sense «sumar»', MathEngine.errorsParentesi(-1, -4).map(([v, , t]) => `${v} ${t}`).join(' · '), '-4 PARENTESI_MENYS');
-        eq('−2·(… − 2): sumar i canviar el signe donen −4, el missatge del signe', MathEngine.errorsParentesi(-2, -2).map(([v, m, t]) => `${v} ${t} ${m}`).join(' · '), "-2 PARENTESI_UN_TERME El −2 multiplica tots els termes del parèntesi, també aquest. · -4 PARENTESI_SIGNE Sembla ser que t'has equivocat quan has multiplicat (−2)·(−2).");
-        eq('el menys de davant, amb el signe tipogràfic', MathEngine.errorsParentesi(-1, 3)[0][1], 'El signe "−" que veus canvia el signe de cada terme de dins.');
-        eq('−3·(… + 2): el número amb el seu signe', MathEngine.errorsParentesi(-3, 2)[0][1], 'El −3 multiplica tots els termes del parèntesi, també aquest.');
-        eq('reduir 5x − 2x: sense els signes, 7', MathEngine.errorsReduir([5, -2]).map(([v, , t]) => `${v} ${t}`).join(), '7 REDUIR_SIGNES');
+        eq(
+            '2·(… + 3): sense multiplicar, sumant i amb el signe canviat',
+            MathEngine.errorsParentesi(2, 3)
+                .map(([v, , t]) => `${v} ${t}`)
+                .join(' · '),
+            '3 PARENTESI_UN_TERME · 5 PARENTESI_SUMA · -6 PARENTESI_SIGNE'
+        );
+        eq(
+            '−(… − 4): el menys de davant, sense «sumar»',
+            MathEngine.errorsParentesi(-1, -4)
+                .map(([v, , t]) => `${v} ${t}`)
+                .join(' · '),
+            '-4 PARENTESI_MENYS'
+        );
+        eq(
+            '−2·(… − 2): sumar i canviar el signe donen −4, el missatge del signe',
+            MathEngine.errorsParentesi(-2, -2)
+                .map(([v, m, t]) => `${v} ${t} ${m}`)
+                .join(' · '),
+            "-2 PARENTESI_UN_TERME El −2 multiplica tots els termes del parèntesi, també aquest. · -4 PARENTESI_SIGNE Sembla ser que t'has equivocat quan has multiplicat (−2)·(−2)."
+        );
+        eq(
+            'el menys de davant, amb el signe tipogràfic',
+            MathEngine.errorsParentesi(-1, 3)[0][1],
+            'El signe "−" que veus canvia el signe de cada terme de dins.'
+        );
+        eq(
+            '−3·(… + 2): el número amb el seu signe',
+            MathEngine.errorsParentesi(-3, 2)[0][1],
+            'El −3 multiplica tots els termes del parèntesi, també aquest.'
+        );
+        eq(
+            'reduir 5x − 2x: sense els signes, 7',
+            MathEngine.errorsReduir([5, -2])
+                .map(([v, , t]) => `${v} ${t}`)
+                .join(),
+            '7 REDUIR_SIGNES'
+        );
         eq('reduir 2 + 3: tots positius, cap missatge', MathEngine.errorsReduir([2, 3]).length, 0);
         // A3: l'equació en text pla, per a l'exemple d'errada que va a la Maryam (mode guia)
         const { Renderer } = w;
         const T = a => Renderer.textTerms(a);
-        eq('text pla: parèntesi i signes', T([MathEngine.pT(3, -2), MathEngine.nT(4)]) + ' = ' + T([MathEngine.xT(1), MathEngine.nT(-5)]), '3(x − 2) + 4 = x − 5');
+        eq(
+            'text pla: parèntesi i signes',
+            T([MathEngine.pT(3, -2), MathEngine.nT(4)]) + ' = ' + T([MathEngine.xT(1), MathEngine.nT(-5)]),
+            '3(x − 2) + 4 = x − 5'
+        );
         eq('text pla: fraccions', T([MathEngine.fT(1, 2, 1, 3), MathEngine.fT(-1, 1, 0, 2)]), '(2x + 1)/3 − x/2');
-        eq('text pla: un menys davant i el zero', T([MathEngine.pT(-1, 4)]) + ' = ' + T([MathEngine.nT(0)]), '−(x + 4) = 0');
-        let maxim = 0, html = 0;
+        eq(
+            'text pla: un menys davant i el zero',
+            T([MathEngine.pT(-1, 4)]) + ' = ' + T([MathEngine.nT(0)]),
+            '−(x + 4) = 0'
+        );
+        let maxim = 0,
+            html = 0;
         for (let k = 0; k < 400; k++) {
             const e = MathEngine.generateEquation(k % 10);
             const t = T(e.dispLeft) + ' = ' + T(e.dispRight);
@@ -540,32 +594,63 @@ suite('3. Mode guia: el nivell de cada equació, la quota del nivell i el pas qu
         const vistes = new Set();
         for (const nivell of [3, 4, 5])
             for (let i = 0; i < 200; i++)
-                for (const st of MathEngine.determineSteps(MathEngine.generateEquation(i, { nivell, totalOperations: 10 }))) {
+                for (const st of MathEngine.determineSteps(
+                    MathEngine.generateEquation(i, { nivell, totalOperations: 10 })
+                )) {
                     if (!/^(distribute|simplify)/.test(st.type)) continue;
                     for (const [v, m, t] of st.errors) {
                         vistes.add(t);
                         if (v === st.answer) mal.push(`${st.type}: ${t} dona la bona (${v})`);
                         if (!t || !m) mal.push(`${st.type}: sense etiqueta o sense missatge`);
                     }
-                    if (new Set(st.errors.map(([v]) => v)).size !== st.errors.length) mal.push(`${st.type}: un valor repetit`);
+                    if (new Set(st.errors.map(([v]) => v)).size !== st.errors.length)
+                        mal.push(`${st.type}: un valor repetit`);
                 }
-        ok('cap missatge per a la resposta bona, cap valor repetit, tots amb etiqueta', !mal.length, mal.slice(0, 5).join('\n      → '));
-        ok('a les tandes surten els missatges de parèntesis i de reduir', ['PARENTESI_UN_TERME', 'PARENTESI_SUMA', 'PARENTESI_SIGNE', 'REDUIR_SIGNES'].every((t) => vistes.has(t)), [...vistes].join(' '));
+        ok(
+            'cap missatge per a la resposta bona, cap valor repetit, tots amb etiqueta',
+            !mal.length,
+            mal.slice(0, 5).join('\n      → ')
+        );
+        ok(
+            'a les tandes surten els missatges de parèntesis i de reduir',
+            ['PARENTESI_UN_TERME', 'PARENTESI_SUMA', 'PARENTESI_SIGNE', 'REDUIR_SIGNES'].every(t => vistes.has(t)),
+            [...vistes].join(' ')
+        );
     }
 }
 
 suite('La pissarra del nivell 1 amb la Maryam: &formes=un-pas|dos-passos (revisió «Coherència» de la guia, R2)');
 {
     const w = loadModule(
-        ['js/utils.js', 'js/equacions/math-engine.js', 'js/pissarra/formules.js', 'js/pissarra/comprova.js', 'js/equacions/resolucio.js'],
+        [
+            'js/utils.js',
+            'js/equacions/math-engine.js',
+            'js/pissarra/formules.js',
+            'js/pissarra/comprova.js',
+            'js/equacions/resolucio.js',
+        ],
         { seed: 20261218 }
     );
     const { Resolucio } = w;
     const formes = f => Array.from({ length: 200 }, () => Resolucio.exercici(1, { formes: f }));
-    ok('un pas: ax = b o b = ax (sense nombre sol a la banda de la x)', formes('un-pas').every(e => e.leftB === 0));
-    ok('dos passos: ax + b = c o c = ax + b', formes('dos-passos').every(e => e.leftB !== 0));
-    ok('sense formes, com sempre: les dues', ['un-pas', 'dos-passos'].every(f => Array.from({ length: 200 }, () => Resolucio.exercici(1)).some(e => (f === 'un-pas') === (e.leftB === 0))));
-    ok('les dues formes es poden resoldre a la pissarra', ['un-pas', 'dos-passos'].every(f => Resolucio.passos(Resolucio.exercici(1, { formes: f })).length >= 2));
+    ok(
+        'un pas: ax = b o b = ax (sense nombre sol a la banda de la x)',
+        formes('un-pas').every(e => e.leftB === 0)
+    );
+    ok(
+        'dos passos: ax + b = c o c = ax + b',
+        formes('dos-passos').every(e => e.leftB !== 0)
+    );
+    ok(
+        'sense formes, com sempre: les dues',
+        ['un-pas', 'dos-passos'].every(f =>
+            Array.from({ length: 200 }, () => Resolucio.exercici(1)).some(e => (f === 'un-pas') === (e.leftB === 0))
+        )
+    );
+    ok(
+        'les dues formes es poden resoldre a la pissarra',
+        ['un-pas', 'dos-passos'].every(f => Resolucio.passos(Resolucio.exercici(1, { formes: f })).length >= 2)
+    );
 }
 
 finish('TESTS D’EQUACIONS');

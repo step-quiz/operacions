@@ -42,7 +42,11 @@ function multiplicant(p) {
     const F = { encert: false, intents: 4, ajuda: false };
 
     suite('1. La prova de nivell: substitució i reducció multiplicant (decisions A2 i E3)');
-    eq('2 nivells, 2 sistemes per nivell, 4 posicions i 5 com a màxim (el de reserva, 19/12/2026)', [P.NIVELLS, P.PER_NIVELL, P.POSICIONS, P.MAX_PREGUNTES].join(), '2,2,4,5');
+    eq(
+        '2 nivells, 2 sistemes per nivell, 4 posicions i 5 com a màxim (el de reserva, 19/12/2026)',
+        [P.NIVELLS, P.PER_NIVELL, P.POSICIONS, P.MAX_PREGUNTES].join(),
+        '2,2,4,5'
+    );
     eq('nivell de cada pregunta', JSON.stringify([0, 1, 2, 3, 9].map(P.nivellDe)), '[1,1,2,2,2]');
     eq(
         'mètode de cada pregunta',
@@ -53,9 +57,12 @@ function multiplicant(p) {
     ok('ben fet: cap error o un (codi 1 o 2), sense ajuda', P.bona(B) && P.bona(B2));
     ok('no: dos errors o més, ajuda o resolt per la pàgina', !P.bona(M3) && !P.bona(AJ) && !P.bona(F));
     ok('comença, i continua mentre surten bé', P.continua([]) && P.continua([B]) && P.continua([B, B2, B]));
-    ok('el primer que no surt bé no l\'atura: ve el de reserva', P.continua([F]) && P.continua([B, M3]));
+    ok("el primer que no surt bé no l'atura: ve el de reserva", P.continua([F]) && P.continua([B, M3]));
     ok("s'atura al segon que no surt bé, també a mig nivell", !P.continua([F, F]) && !P.continua([B, M3, B, AJ]));
-    ok("s'atura després de 4 ben fets", P.continua([B, B, B]) && !P.continua([B, B, B, B]) && !P.continua([F, B, B, B, B]));
+    ok(
+        "s'atura després de 4 ben fets",
+        P.continua([B, B, B]) && !P.continua([B, B, B, B]) && !P.continua([F, B, B, B, B])
+    );
     eq('cap nivell', P.assolit([B, F, F]), 0);
     eq('amb el de reserva, el nivell compta', P.assolit([B, F, B2, F]), 1);
     eq('la substitució', P.assolit([B, B2, F]), 1);

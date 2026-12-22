@@ -9,6 +9,7 @@
 
 import { FixedSessions } from '../fixed-sessions.js';
 import { initCustomKeyboard, injectaTeclat, vesACasellaSeguent } from '../teclat.js';
+import { parseNombre } from '../utils.js';
 
 // Teclat numèric comú (js/teclat.js) per als aparells tàctils: la tecla «→» passa a la casella següent
 injectaTeclat(document.querySelector('.container'));
@@ -294,9 +295,33 @@ function isZeroVector(v) {
     return v.every(c => Math.abs(c) < 0.001);
 }
 
+/** El nombre d'una casella (una de buida val 0): enters, decimals i fraccions com 1/2. */
+function valorCasella(id) {
+    const text = document.getElementById(id).value.trim();
+    return text === '' ? 0 : parseNombre(text);
+}
+
+/** Si alguna casella no té un nombre, la marca, ho diu i torna true: la resposta no es corregeix. */
+function hiHaNoNombres(idEspai, idErrors) {
+    const mal = [...document.querySelectorAll(`#${idEspai} .math-input`)].filter(i => Number.isNaN(valorCasella(i.id)));
+    if (!mal.length) return false;
+    mal.forEach(i => {
+        i.classList.remove('correct', 'incorrect');
+        void i.offsetWidth;
+        i.classList.add('incorrect');
+    });
+    const errBox = document.getElementById(idErrors);
+    if (errBox) {
+        errBox.innerHTML = 'Escriu nombres enters, decimals (0,5) o fraccions (1/2).';
+        errBox.style.display = 'block';
+    }
+    return true;
+}
+
 function checkAnswer() {
+    if (hiHaNoNombres('workspace', 'error-box')) return;
     const format = document.getElementById('target-format').value;
-    const getV = id => parseFloat(document.getElementById(id).value.replace(',', '.')) || 0;
+    const getV = valorCasella;
     const getS = id => (document.getElementById(id).value === '+' ? 1 : -1);
 
     let isCorrect = false;
@@ -630,9 +655,9 @@ function handleLevel2HelpPlans() {
 
 function checkAnswerPlans() {
     const format = document.getElementById('target-format-plans').value;
-    if (!format) return;
+    if (!format || hiHaNoNombres('workspace-plans', 'error-box-plans')) return;
 
-    const getV = id => parseFloat(document.getElementById(id).value.replace(',', '.')) || 0;
+    const getV = valorCasella;
     const getS = id => {
         const el = document.getElementById(id);
         return el && el.value === '-' ? -1 : 1;

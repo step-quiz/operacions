@@ -25,6 +25,7 @@ import {
     validateConfig,
     acabaPregunta,
     puntsDeLaPregunta,
+    resultatDeLaPregunta,
 } from '../game-core.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
@@ -257,7 +258,7 @@ function penalize() {
 }
 
 function _finishOp(levelPoints) {
-    recordResult(levelPoints > 0 ? Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3) : 4);
+    recordResult(resultatDeLaPregunta());
     acabaPregunta(levelPoints);
 }
 

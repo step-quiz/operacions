@@ -80,8 +80,14 @@ async function unaErrada(ctx, guia, errors) {
         ok('amb el valor escrit i el bo', m.escrit === pas.answer + 1 && m.bo === pas.answer, JSON.stringify(m));
         ok('l’equació en text pla, sense HTML', /=/.test(m.eq || '') && !/[<>]/.test(m.eq) && m.eq.length <= 80, m.eq);
         ok('i una etiqueta en majúscules', /^[A-Z][A-Z0-9_]*$/.test(m.etiqueta || ''), m.etiqueta);
-        const pantalla = await pg.evaluate(() => document.querySelector('.eq-original').innerText.replace(/\s+/g, ' ').trim());
-        ok('l’equació és la que es veu', pantalla.replace(/\s/g, '') === m.eq.replace(/\s/g, ''), `${pantalla} | ${m.eq}`);
+        const pantalla = await pg.evaluate(() =>
+            document.querySelector('.eq-original').innerText.replace(/\s+/g, ' ').trim()
+        );
+        ok(
+            'l’equació és la que es veu',
+            pantalla.replace(/\s/g, '') === m.eq.replace(/\s/g, ''),
+            `${pantalla} | ${m.eq}`
+        );
         await pg.close();
 
         ({ pg } = await unaErrada(ctx, '', errors));

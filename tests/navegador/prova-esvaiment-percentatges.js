@@ -37,7 +37,9 @@ function engegaServidor() {
         const prova = () =>
             fetch(BASE + '/index.html')
                 .then(() => resol(p))
-                .catch(() => (Date.now() - t0 > 8000 ? rebutja(new Error('el servidor no respon')) : setTimeout(prova, 150)));
+                .catch(() =>
+                    Date.now() - t0 > 8000 ? rebutja(new Error('el servidor no respon')) : setTimeout(prova, 150)
+                );
         prova();
     });
 }
@@ -60,37 +62,58 @@ function engegaServidor() {
 
         suite('1. Sense testimoni, ?esvaiment=1 no fa res');
         let pg = await obre(TANDA);
-        ok('la tanda de sempre: «Comprova» i cap «Següent pas»', (await pg.isVisible('#jp-ok')) && !(await pg.isVisible('#jp-esv')));
+        ok(
+            'la tanda de sempre: «Comprova» i cap «Següent pas»',
+            (await pg.isVisible('#jp-ok')) && !(await pg.isVisible('#jp-esv'))
+        );
         await pg.close();
 
         suite('2. Amb testimoni: els exemples es van esvaint');
         pg = await obre(TANDA + '&guia=PROVAESV');
-        ok('el primer, l’exemple sencer: «Següent pas» i «Fas tu: 0 de 2»', (await pg.isVisible('#jp-esv')) && (await pg.innerText('#attempts-display')) === 'Fas tu: 0 de 2');
+        ok(
+            'el primer, l’exemple sencer: «Següent pas» i «Fas tu: 0 de 2»',
+            (await pg.isVisible('#jp-esv')) && (await pg.innerText('#attempts-display')) === 'Fas tu: 0 de 2'
+        );
         await pg.click('#jp-esv');
         await pg.waitForTimeout(300);
-        ok('cada pas revelat porta «exemple»', (await pg.locator('.jp-linia.jp-esv-exemple .jp-esv-nota').count()) === 1);
+        ok(
+            'cada pas revelat porta «exemple»',
+            (await pg.locator('.jp-linia.jp-esv-exemple .jp-esv-nota').count()) === 1
+        );
         await pg.click('#jp-esv');
         await pg.waitForSelector('.btn-next', { timeout: 8000 });
-        ok('acaba amb «Has vist l’exemple sencer.»', (await pg.innerText('.franja-titol')).startsWith('Has vist l’exemple sencer.'));
+        ok(
+            'acaba amb «Has vist l’exemple sencer.»',
+            (await pg.innerText('.franja-titol')).startsWith('Has vist l’exemple sencer.')
+        );
         await pg.click('.btn-next');
         await pg.waitForTimeout(400);
         await pg.click('#jp-esv');
         await pg.waitForTimeout(300);
         await pg.click('#jp-esv');
         await pg.waitForSelector('.btn-next', { timeout: 8000 });
-        ok('el segon també, i el pròxim un pas més', (await pg.innerText('.franja-titol')).includes('Al pròxim, faràs un pas més tu.'));
+        ok(
+            'el segon també, i el pròxim un pas més',
+            (await pg.innerText('.franja-titol')).includes('Al pròxim, faràs un pas més tu.')
+        );
         await pg.click('.btn-next');
         await pg.waitForTimeout(400);
         ok('el tercer: «Fas tu: 1 de 2»', (await pg.innerText('#attempts-display')) === 'Fas tu: 1 de 2');
         await pg.click('#jp-esv');
         await pg.waitForTimeout(300);
-        ok('després del pas resolt, el de l’alumne amb «Comprova»', (await pg.isVisible('#jp-ok')) && !(await pg.isVisible('#jp-esv')));
+        ok(
+            'després del pas resolt, el de l’alumne amb «Comprova»',
+            (await pg.isVisible('#jp-ok')) && !(await pg.isVisible('#jp-esv'))
+        );
 
         suite('3. Una resposta equivocada');
         await pg.fill('input.jp-camp', '1');
         await pg.click('#jp-ok');
         await pg.waitForTimeout(400);
-        ok('«Continua» i cap intent menys', (await pg.isVisible('#jp-esv')) && (await pg.innerText('#attempts-display')) === 'Fas tu: 1 de 2');
+        ok(
+            '«Continua» i cap intent menys',
+            (await pg.isVisible('#jp-esv')) && (await pg.innerText('#attempts-display')) === 'Fas tu: 1 de 2'
+        );
         await pg.click('#jp-esv');
         await pg.waitForSelector('.btn-next', { timeout: 8000 });
         ok('la línia bona «amb ajuda»', (await pg.locator('.jp-linia.jp-esv-ajuda .jp-esv-nota').count()) === 1);
@@ -102,7 +125,11 @@ function engegaServidor() {
 
         suite('4. Per a la Maryam');
         const d = await pg.evaluate(() => import('/js/guia.js').then(m => m.dadesRetorn()));
-        ok('tres preguntes, totes amb ajuda (cap «ben feta»)', d.preguntes.length === 3 && d.preguntes.every(p => p.ajuda), JSON.stringify(d.preguntes.map(p => [p.encert, p.ajuda])));
+        ok(
+            'tres preguntes, totes amb ajuda (cap «ben feta»)',
+            d.preguntes.length === 3 && d.preguntes.every(p => p.ajuda),
+            JSON.stringify(d.preguntes.map(p => [p.encert, p.ajuda]))
+        );
         await pg.close();
         ok('cap error a la consola', !errors.length, errors.slice(0, 3).join('\n      → '));
         await ctx.close();

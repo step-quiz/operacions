@@ -371,6 +371,7 @@ suite('6. Colors comuns (css/tokens.css)');
         'area-perimetre-tutorial.html',
         'recta-numerica-tutorial.html',
         'googled9af5cf2562dfba3.html',
+        '404.html',
     ]);
     const activitats = htmlFiles.filter(f => !f.includes(path.sep) && !NO_ACTIVITATS.has(f));
     const TEMES = ['nombres', 'algebra', 'geometria', 'estadistica', 'funcions'];
@@ -1111,6 +1112,42 @@ suite("13. Generador d'enllaços: opcions pròpies, pàgines autònomes i Batxil
                 )
         );
     }
+}
+
+/** « — 3: a, b, c» per a una llista de fitxers amb problemes, o res. */
+const mostra = llista => (llista.length ? ` — ${llista.length}: ${llista.slice(0, 4).join(', ')}` : '');
+
+suite('14. El web publicat: adreces, cercadors i cap petició a tercers');
+{
+    const WEB = 'https://step-quiz.net/';
+    const pagines = htmlFiles.filter(f => !f.includes(path.sep) && f !== '404.html' && !f.startsWith('google'));
+    const canonica = f => WEB + (f === 'index.html' ? '' : f.replace(/\.html$/, ''));
+    const mal = pagines.filter(f => !read(f).includes(`<link rel="canonical" href="${canonica(f)}">`));
+    ok(`cada pàgina diu quina és la seva adreça (rel="canonical")${mostra(mal)}`, !mal.length);
+    const senseDesc = pagines.filter(f => !/<meta name="description" content="[^"]{20,}/.test(read(f)));
+    ok(`cada pàgina té descripció${mostra(senseDesc)}`, !senseDesc.length);
+    ok(
+        'sitemap.xml surt de les llistes de l’índex (si no: node tools/fes-sitemap.js)',
+        read('sitemap.xml') === require('../tools/fes-sitemap').sitemap()
+    );
+    ok('hi ha 404.html: una adreça que no existeix no ensenya la portada', fs.existsSync(path.join(ROOT, '404.html')));
+
+    // vendor/README.md: el navegador de l'alumne no demana res a servidors de tercers (lletres, icones…)
+    const recurs = /(?:src=|@import (?:url\()?|<link[^>]+href=)["']?https?:\/\/(?!step-quiz\.net)[^"')\s]+/g;
+    const tercers = [...htmlFiles, ...listFiles('css', ['.css'])]
+        .filter(f => !f.startsWith(`tests${path.sep}`) && !f.startsWith('vendor'))
+        .flatMap(f =>
+            (
+                read(f)
+                    .replace(/<!--[\s\S]*?-->/g, '')
+                    .match(recurs) || []
+            ).map(u => `${f}: ${u}`)
+        );
+    ok(`cap pàgina ni cap CSS carrega res d’un altre servidor${mostra(tercers)}`, !tercers.length);
+    ok(
+        'l’índex fa els enllaços amb l’adreça des d’on s’ha obert (també a la còpia de GitHub)',
+        /const BASE_URL = new URL\('\.', window\.location\.href\)\.href;/.test(read('index.html'))
+    );
 }
 
 finish('COMPROVACIONS DEL REPOSITORI');

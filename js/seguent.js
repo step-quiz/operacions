@@ -106,6 +106,8 @@ export function mostraSeguent({
     // tingui un listener d'Enter propi (fase de captura: arriba abans que el seu)
     _tecla = e => {
         if (e.key !== 'Enter' || e.repeat) return;
+        // Un enllaç (la icona d'inici, «Mira com es resol»…) s'obre: el focus hi és perquè l'alumne l'hi ha portat
+        if (e.target?.closest?.('a[href]')) return;
         e.preventDefault();
         e.stopImmediatePropagation();
         btn.click();

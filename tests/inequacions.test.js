@@ -43,7 +43,7 @@ const w = loadModule(
     { seed: 20261117 }
 );
 const { generaPreguntaIQ, corregeixPas, diagnosticaIQ, ERRORS_IQ, svgRecta, textRespostaIQ } = w;
-const katex = require(path.join(ROOT, 'vendor/katex-0.16.11/katex.min.js'));
+const katex = require(path.join(ROOT, 'vendor/katex-0.16.47/katex.min.js'));
 const katexOk = tex => !/katex-error|cc0000/.test(katex.renderToString(tex, { throwOnError: false, strict: 'ignore' }));
 const num = v => (Array.isArray(v) ? v[0] / v[1] : v);
 const COMPLEIX = { lt: (a, b) => a < b, gt: (a, b) => a > b, le: (a, b) => a <= b, ge: (a, b) => a >= b };

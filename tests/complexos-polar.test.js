@@ -29,7 +29,7 @@ const w = loadModule(
     { seed: 20261121 }
 );
 const { generaExerciciCx, corregeixPasCx, svgPlaComplex, valorExacte, ERRORS_CX } = w;
-const katex = require(path.join(ROOT, 'vendor/katex-0.16.11/katex.min.js'));
+const katex = require(path.join(ROOT, 'vendor/katex-0.16.47/katex.min.js'));
 const katexOk = tex => !/katex-error|cc0000/.test(katex.renderToString(tex, { throwOnError: false, strict: 'ignore' }));
 
 const APARTATS = ['bin-pol', 'pol-bin', 'prod-quoc', 'potencia', 'arrels'];

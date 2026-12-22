@@ -35,7 +35,7 @@ const w = loadModule(
     { seed: 20261122 }
 );
 const { generaPreguntaEQ, diagnosticaEQ, corregeixPas, ERRORS_EQ, TEXTOS_EQ } = w;
-const katex = require(path.join(ROOT, 'vendor/katex-0.16.11/katex.min.js'));
+const katex = require(path.join(ROOT, 'vendor/katex-0.16.47/katex.min.js'));
 const katexOk = tex => !/katex-error|cc0000/.test(katex.renderToString(tex, { throwOnError: false, strict: 'ignore' }));
 const num = v => (Array.isArray(v) ? v[0] / v[1] : v);
 const mateix = (a, b, tol = 1e-6) => a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) <= tol);

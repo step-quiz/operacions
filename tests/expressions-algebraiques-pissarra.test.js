@@ -37,7 +37,7 @@ const w = loadModule(
     { seed: 20261129 }
 );
 const { ResolucioEA: R, textPla } = w;
-const katex = require(path.join(ROOT, 'vendor/katex-0.16.11/katex.min.js'));
+const katex = require(path.join(ROOT, 'vendor/katex-0.16.47/katex.min.js'));
 const katexOk = tex =>
     !/katex-error/.test(
         katex.renderToString(tex, { throwOnError: false, strict: 'ignore', trust: c => c.command === '\\htmlData' })

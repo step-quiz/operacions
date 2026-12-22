@@ -37,7 +37,7 @@ import {
 } from '../game-core.js';
 import { MODE_GUIA, TESTIMONI, dadesRetorn, marcaPregunta } from '../guia.js';
 import * as Prova from '../prova-nivell.js';
-import { PISTA_GENERICA, comprova, generaRepte4, generaRepte5 } from './reptes-nous.js';
+import { PISTA_GENERICA, comprova, generaRepte4, generaRepte5, AVISOS } from './reptes-nous.js';
 import { genRepte1, genRepte2, genRepte3 } from './math-engine.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
@@ -837,6 +837,7 @@ function checkStep() {
         const hasSoftWarning =
             els.stepFeedback && els.stepFeedback.innerText !== '' && els.stepFeedback.className !== 'error';
         if (!hasSoftWarning) {
+            if (avisaCasellaBuida()) return; // una casella buida no és un error: no gasta cap intent
             flashError();
             penalize();
             if (state.attemptsLeft > 0) clearAndFocus();
@@ -1039,7 +1040,7 @@ function finalizeProblem(forcedPoints) {
     // A la prova de nivell, la sessió s'acaba a la primera pregunta que no surt bé, i no es corregeix
     if (PROVA) {
         const prova = { darrera: !Prova.continua(ESCALA, fetesProva()), ambPunts: !PROVA_MARYAM };
-        acabaPregunta(pts, { ...(forcedPoints !== 0 ? { encert: true } : {}), ...prova });
+        acabaPregunta(pts, { encert: forcedPoints !== 0, ...prova });
         return;
     }
 
@@ -1073,13 +1074,28 @@ document.addEventListener('keydown', e => {
     }
 });
 
-function checkCurrentCell() {
-    // Les caselles de l'esquema i les de l'expressió que encara es poden escriure (p. ex. el numerador i
-    // el denominador d'una fracció): la tecla → va a la buida següent i, si no n'hi ha, comprova
-    const inputs = [
+/** Les caselles de l'esquema i les de l'expressió que encara es poden escriure (el numerador d'una fracció…). */
+function casellesObertes() {
+    return [
         ...els.stepSchema.querySelectorAll('input'),
         ...els.expressionBox.querySelectorAll('input:not([readonly])'),
     ];
+}
+
+/** Si queda alguna casella buida, hi porta el focus, ho diu i torna true. */
+function avisaCasellaBuida() {
+    const buida = casellesObertes().find(i => i.value.trim() === '');
+    if (!buida) return false;
+    els.stepFeedback.innerText = AVISOS.buit;
+    els.stepFeedback.className = 'important';
+    if (isTouchDevice()) showCustomKeyboard(buida);
+    else buida.focus();
+    return true;
+}
+
+function checkCurrentCell() {
+    // La tecla → va a la casella buida següent i, si no n'hi ha, comprova
+    const inputs = casellesObertes();
     if (!inputs.length) {
         checkStep();
         return;

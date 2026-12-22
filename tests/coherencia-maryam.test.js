@@ -24,7 +24,11 @@ const { ROOT, suite, ok, eq, finish } = require('./harness');
 const modul = f => import(pathToFileURL(path.join(ROOT, f)).href);
 const textos = ps => ps.map(p => p.text).join('\n');
 const tots = (R, ex, maryam) => {
-    const oberts = new Set(R.passos(ex).filter(p => p.teDetall).map(p => p.id));
+    const oberts = new Set(
+        R.passos(ex)
+            .filter(p => p.teDetall)
+            .map(p => p.id)
+    );
     return R.passos(ex, { oberts, intermedi: maryam, maryam });
 };
 
@@ -39,10 +43,22 @@ const tots = (R, ex, maryam) => {
     const { ACTIVITATS } = await modul('js/resolucio/activitats.js');
 
     suite('T1 i T2. Les paraules de la Maryam (js/paraules-maryam.js)');
-    eq('els dos membres', P('Resta 4 als dos membres: la igualtat es manté.'), 'Resta 4 als dos costats: la igualtat es manté.');
+    eq(
+        'els dos membres',
+        P('Resta 4 als dos membres: la igualtat es manté.'),
+        'Resta 4 als dos costats: la igualtat es manté.'
+    );
     eq('l’altre membre', P('Passa el $-27$ a l’altre membre.'), 'Passa el $-27$ a l’altre costat.');
-    eq('el primer i el segon membre', P('Al primer membre, la x; al segon membre, el nombre.'), 'Al costat esquerre, la x; al costat dret, el nombre.');
-    eq('el mcd en MCD, el mcm igual', P('Busca el mcd de 14 i 21; el mcm de 7 i 8.'), 'Busca el MCD de 14 i 21; el mcm de 7 i 8.');
+    eq(
+        'el primer i el segon membre',
+        P('Al primer membre, la x; al segon membre, el nombre.'),
+        'Al costat esquerre, la x; al costat dret, el nombre.'
+    );
+    eq(
+        'el mcd en MCD, el mcm igual',
+        P('Busca el mcd de 14 i 21; el mcm de 7 i 8.'),
+        'Busca el MCD de 14 i 21; el mcm de 7 i 8.'
+    );
     eq('un text que no és una cadena, tal qual', P(undefined), undefined);
 
     suite('T1. Les pissarres amb la Maryam no diuen mai «membre»');
@@ -54,8 +70,13 @@ const tots = (R, ex, maryam) => {
             const ex = EQ.exercici(n, n === 1 ? { formes: i % 2 ? 'un-pas' : 'dos-passos' } : {});
             const amb = textos(tots(EQ, ex, true).map(p => ({ text: P(p.text) })));
             if (/membre/.test(amb)) membre++;
-            const fets = (amb.match(/(Resta|Suma) [^\n]* als dos costats: la igualtat es manté|Divideix els dos costats per/g) || []).length;
-            const ponts = (amb.match(/És el que en diem «passar el \$[^$]+\$ a l’altre costat (restant|sumant|dividint)»/g) || []).length;
+            const fets = (
+                amb.match(/(Resta|Suma) [^\n]* als dos costats: la igualtat es manté|Divideix els dos costats per/g) ||
+                []
+            ).length;
+            const ponts = (
+                amb.match(/És el que en diem «passar el \$[^$]+\$ a l’altre costat (restant|sumant|dividint)»/g) || []
+            ).length;
             if (fets !== ponts) sensePont++;
             if (/En diem/i.test(textos(tots(EQ, ex, false)))) ambPontSense++;
         }
@@ -63,9 +84,13 @@ const tots = (R, ex, maryam) => {
     eq('equacions: cap «membre»', membre, 0);
     eq('equacions: cada detall acaba amb el pont «passar»', sensePont, 0);
     eq('equacions sense la Maryam: cap pont', ambPontSense, 0);
-    for (const [nom, R, nivells] of [['sistemes', SE, [1, 2, 3]], ['Pitàgores', TR, [1, 2, 3, 4]]]) {
+    for (const [nom, R, nivells] of [
+        ['sistemes', SE, [1, 2, 3]],
+        ['Pitàgores', TR, [1, 2, 3, 4]],
+    ]) {
         let n = 0;
-        for (const nv of nivells) for (let i = 0; i < 20; i++) if (/membre/.test(P(textos(tots(R, R.exercici(nv), true))))) n++;
+        for (const nv of nivells)
+            for (let i = 0; i < 20; i++) if (/membre/.test(P(textos(tots(R, R.exercici(nv), true))))) n++;
         eq(`${nom}: cap «membre» amb la Maryam`, n, 0);
     }
 
@@ -80,7 +105,11 @@ const tots = (R, ex, maryam) => {
                 const ps = tots(FR, ex, true);
                 if (/\bmcd\b/.test(P(textos(ps)))) mcdMinuscula++;
                 const principal = textos(FR.passos(ex, { maryam: true }));
-                if (/comú denominador/.test(principal) && !/busca un múltiple comú de \d+ i \d+\. El més petit és el mcm, \d+\./.test(principal)) sensemultiple++;
+                if (
+                    /comú denominador/.test(principal) &&
+                    !/busca un múltiple comú de \d+ i \d+\. El més petit és el mcm, \d+\./.test(principal)
+                )
+                    sensemultiple++;
                 if (/múltiple comú/.test(textos(FR.passos(ex)))) ambMultipleSense++;
             }
         }
@@ -108,18 +137,32 @@ const tots = (R, ex, maryam) => {
         }
         eq('cap 2√2 a la resposta ni als distractors', dolents, 0);
         ok('sense la Maryam, com sempre (n’hi ha de simplificades)', simplificades > 0, simplificades);
-        ok('el nivell 3 continua tenint arrels', Array.from({ length: 50 }, () => Pr.problemaDeNivell(3, new Set(), { arrelsSimples: true })).every(p => /^(\d+|√\d+)$/.test(p.answer)));
+        ok(
+            'el nivell 3 continua tenint arrels',
+            Array.from({ length: 50 }, () => Pr.problemaDeNivell(3, new Set(), { arrelsSimples: true })).every(p =>
+                /^(\d+|√\d+)$/.test(p.answer)
+            )
+        );
     }
 
     suite('PT1 i PT2. Potències');
     {
         const html = fs.readFileSync(path.join(ROOT, 'potencies.html'), 'utf8');
-        ok('el menú: l’exponent negatiu (repte 4) abans de la notació científica (repte 3)', html.indexOf('selectRepte(4)') < html.indexOf('selectRepte(3)'));
+        ok(
+            'el menú: l’exponent negatiu (repte 4) abans de la notació científica (repte 3)',
+            html.indexOf('selectRepte(4)') < html.indexOf('selectRepte(3)')
+        );
         const nv = ACTIVITATS.potencies.nivells.map(([v]) => v);
         eq('les pissarres: 1, 2, 3, 4, 6, 5, 7', nv.join(','), '1,2,3,4,6,5,7');
         const quocients = Array.from({ length: 400 }, () => PT.exercici(2));
-        ok('el quocient, mai amb el divisor a la 1', quocients.every(e => e.p.n > 1));
-        ok('cap «1 factors» ni «queden 1»', quocients.every(e => !/\b1 factors\b|queden 1\b/.test(textos(tots(PT, e, false)))));
+        ok(
+            'el quocient, mai amb el divisor a la 1',
+            quocients.every(e => e.p.n > 1)
+        );
+        ok(
+            'cap «1 factors» ni «queden 1»',
+            quocients.every(e => !/\b1 factors\b|queden 1\b/.test(textos(tots(PT, e, false))))
+        );
     }
 
     finish('La Maryam: coherència de tots els temes');

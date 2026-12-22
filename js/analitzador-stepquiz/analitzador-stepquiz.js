@@ -4,13 +4,14 @@
  * FITXER: js/analitzador-stepquiz/analitzador-stepquiz.js
  * ROL: Joc «StepQuiz — Analitzador de resultats» (analitzador-stepquiz.html). Abans era dins de l'HTML.
  * DEPENDÈNCIES: Mòdul ES (<script type="module">). Llegeix els codis amb llegeix-codi.js
- *   (lògica pura, amb tests/llegeix-codi.test.js) i els intents amb intents.js.
+ *   (lògica pura, amb tests/llegeix-codi.test.js), els intents amb intents.js i els avisos amb avisos.js.
  * ============================================================================
  */
 
 import { MASCARA_DIFICULTATS_TOTES, MASCARA_SENTITS_TOTS } from '../codi-verificacio.js';
 import { parseCode, esV2, MAX_RES } from './llegeix-codi.js';
 import { ETIQUETES_DIFICULTAT, etiquetaDificultat } from '../exercise-codes.js';
+import { posaAvisos } from './avisos.js';
 import { marcaIntents, agrupaProves, estadistiquesPreguntes, buildGradebook as buildGradebookRows } from './intents.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
@@ -138,25 +139,13 @@ function xtime(ts) {
 function ctime(p) {
     return p.hour === null ? null : `${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
 }
-function gap(t1, t2) {
-    const f = s => {
-        const m = s && s.match(/^(\d{1,2}):(\d{2})$/);
-        return m ? +m[1] * 60 + +m[2] : null;
-    };
-    const a = f(t1),
-        b = f(t2);
-    return a !== null && b !== null ? b - a : null;
-}
-
 function processRows(csv) {
-    return csv.map((r, i) => {
+    const rows = csv.map((r, i) => {
         const p = parseCode(r.rawCode),
             st = stu(r.email),
             ds = xdate(r.timestamp),
             st2 = xtime(r.timestamp),
-            ct = ctime(p),
-            g = gap(ct, st2);
-        const status = p.valid ? (g !== null && g > GAP ? 'warn' : 'ok') : 'invalid';
+            ct = ctime(p);
         const dd = ds ? ds.slice(8) + '/' + ds.slice(5, 7) : '—';
         return {
             idx: i,
@@ -168,10 +157,9 @@ function processRows(csv) {
             dayDisplay: dd,
             sendTime: st2,
             codeTime: ct,
-            gap: g,
-            status,
         };
     });
+    return posaAvisos(rows, GAP); // gap, avisos i status de cada fila (avisos.js)
 }
 
 function dots(arr, sm = true) {
@@ -201,16 +189,20 @@ function rnote(n) {
 // amb els resultats canviats).
 const TITOL_ANTIC =
     "Codi vàlid amb el format d'abans del 18/10/2026: la nota, la data i l'hora estan verificades, però els resultats de cada pregunta no";
-function rstatus(s, e, p) {
+function rstatus(s, e, p, avisos = []) {
     if (s === 'ok' && p && !p.resultatsVerificats) return `<span title="${TITOL_ANTIC}" style="cursor:help">☑️</span>`;
     if (s === 'ok') return `<span title="Checksum correcte: també els resultats de cada pregunta">✅</span>`;
-    if (s === 'warn') return `<span title="Gap > ${GAP} min" style="cursor:help">⚠️</span>`;
+    if (s === 'warn') {
+        const perque = avisos.length ? avisos.join(' · ') : `Més de ${GAP} minuts entre acabar i enviar el codi`;
+        return `<span title="${esc(perque)}" style="cursor:help">⚠️</span>`;
+    }
     return `<span title="${e || ''}" style="cursor:help">❌</span>`;
 }
 function rgap(g) {
     if (g === null) return '<span class="mu">—</span>';
     if (g <= 6) return `<span class="mu">${g < 0 ? g + 'm' : '' + g + 'm'}</span>`;
     if (g <= 15) return `<span style="color:var(--warn)">${g}m</span>`;
+    if (g >= 1440) return `<span style="color:var(--danger);font-weight:600">${Math.floor(g / 1440)} d</span>`;
     return `<span style="color:var(--danger);font-weight:600">${g}m</span>`;
 }
 
@@ -256,7 +248,7 @@ function renderRow(row) {
     const prg = p.questions || '<span class="mu">—</span>';
     const hd = p.resultsArray && p.resultsArray.some(v => v > 0);
     return `<tr class="${open ? 'row-exp' : ''}" id="row-${row.idx}" onclick="toggleDet(${row.idx})">
-    <td style="text-align:center">${rstatus(row.status, p.error, p)}</td>
+    <td style="text-align:center">${rstatus(row.status, p.error, p, row.avisos)}</td>
     <td class="tm">${row.dayDisplay}</td>
     <td class="tm">${row.sendTime || '<span class="mu">—</span>'}</td>
     <td title="${esc(row.student)}">${esc(row.student)}</td>
@@ -314,6 +306,7 @@ function renderDet(row) {
         },
         { k: 'Nota', v: p.note !== null ? p.note.toFixed(2).replace('.', ',') : '—' },
     ];
+    if (row.avisos.length) items.push({ k: 'Avisos', v: `⚠️ ${row.avisos.join(' · ')}` });
     if (row.classe) items.push({ k: 'Classe', v: row.classe });
     if (row.intents && (row.intents > 1 || row.duplicatDe)) items.push({ k: 'Intent', v: textIntent(row) });
     items.push({ k: 'Activitat', v: p.exercise || p.exerciseCode || '—' });

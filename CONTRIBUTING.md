@@ -373,7 +373,7 @@ La «Resolució pas a pas» és un escenari a part (el David, 15/11/2026): a l'a
 
 - HTML5 / CSS3 purs (sense frameworks)
 - Vanilla JavaScript (ES2020): mòduls ES nadius, sense cap pas de compilació ni empaquetador ni cap variable global compartida
-- KaTeX per a renderització LaTeX, servit des de `vendor/katex-0.16.11/` (vegeu `vendor/README.md`)
+- KaTeX per a renderització LaTeX, servit des de `vendor/katex-0.16.47/` (vegeu `vendor/README.md`)
 - Cap backend: tot és estàtic i s'executa al navegador
 
 ## Tests
@@ -381,7 +381,9 @@ La «Resolució pas a pas» és un escenari a part (el David, 15/11/2026): a l'a
 Tots els tests s'executen amb una sola ordre (només cal tenir Node instal·lat; no s'instal·la res més):
 
 ```
-node tests/run-all.js
+node tests/run-all.js               # tots, tants alhora com nuclis té la màquina
+node tests/run-all.js --rapides     # només check-repo, modules i esm (uns segons): el que mira el workflow dels ZIP
+node tests/run-all.js --navegador   # només les proves de tests/navegador/ (cal Playwright)
 ```
 
 | Fitxer | Què comprova |
@@ -391,6 +393,11 @@ node tests/run-all.js
 | `tests/esm.test.js` | Importa de debò (amb `import`, com el navegador) la base i cada mòdul de lògica, i comprova que exporten el que han d'exportar |
 | `tests/fixed-sessions.test.js` | Sessions fixes: la mateixa pregunta és igual per a tothom encara que l'alumne hagi fet coses diferents abans |
 | `tests/punts.test.js` | La regla dels punts (`js/punts.js`): 10 per pregunta i 2 menys per error, mai per sota de 0; només s'accepten enters de 0 a 10; `sumaPunts()` de game-core.js no suma mai més de 10 per pregunta |
+| `tests/grafica-funcio-i-derivada.test.js` | Les preguntes de «La funció i la seva derivada»: exactament una afirmació certa de les quatre, llegida del text i comprovada amb la funció |
+| `tests/grafica-i-funcio.test.js` | «Gràfica i funció»: cada expressió és la de la gràfica que es dibuixa, i cap de les falses no dibuixa la mateixa |
+| `tests/esglaonar-matriu.test.js` | «Esglaonar una matriu»: partides senceres amb permutacions a l'atzar; quan diu que ha acabat, la matriu és esglaonada. També `parseNombre()` de `js/utils.js` (enters, decimals i fraccions) |
+| `tests/decimals.test.js` | «Nombres decimals»: cap pista no diu la resposta, i un import amb mil·lèsimes no és bo |
+| `tests/avisos-analitzador.test.js` | Els avisos de l'analitzador (codi repetit, d'un altre dia, enviat abans de fer-lo) i la política de la pàgina, que no pot enviar res a fora |
 | `js/derivades/run-tests.js` | Tests detallats del mòdul de derivades |
 | `tests/esvaiment.test.js` | Mode «Esvaïment»: el motor de nivells (pujar, baixar, terra a 0, URL estranyes) i, a `prioritat`, que els passos de 1.000 expressions arriben al resultat recalculat a part i que la taula sense marques és la de sempre |
 | `tests/equacions.test.js` | Equacions de 1r grau: els nivells 4 i 5 (un denominador, decisió 54: 5.000 equacions, cada línia amb la mateixa solució, un pas per terme multiplicat, els errors típics); una empremta de 7.200 equacions amb els seus passos i l'HTML (si canvia, canvien les preguntes de les sessions fixes), cap equació sense una sola solució entera, i la resolució pas a pas (unes 6.300 animacions: guions correctes, cada línia amb la solució de l'equació, poques peces per pas i, sense les claus, l'HTML de sempre) |
@@ -454,6 +461,6 @@ node tests/run-all.js
 | `tests/llegeix-codi.test.js` | El lector de codis de l'analitzador: un codi de cada format i de cada època (v1-cb, v2 amb la lletra antiga i la nova, v2 i v3 de CB) i el que se n'ha de treure, els codis dolents, l'anada i tornada del v2 per a tots els codis d'exercici i la del v3 amb els vectors de `cb` (i, si `cb` és clonat a la carpeta ../cb, 300 codis del seu codi.js) |
 | `tests/docs_vs_codi.py` | Que la documentació diu el mateix que el codi: les rutes que citen els documents principals existeixen i el README parla de totes les pàgines de l'arrel (Python, sense dependències) |
 
-**GitHub ho fa sol:** el fitxer `.github/workflows/tests.yml` executa `node tests/run-all.js` cada cop que es puja alguna cosa a `main` i a cada pull request. El resultat surt com una ✓ verda o una ✗ vermella al costat del commit (pestanya **Actions** per veure'n el detall).
+**GitHub ho fa sol:** el fitxer `.github/workflows/tests.yml` executa `node tests/run-all.js` cada cop que es puja alguna cosa a `main` i a cada pull request. Les proves de navegador hi surten com a «omeses» (allà no hi ha Playwright): les executa `.github/workflows/proves-navegador.yml`, un cop per setmana o amb el botó *Run workflow*. El resultat surt com una ✓ verda o una ✗ vermella al costat del commit (pestanya **Actions** per veure'n el detall).
 
 Quan s'afegeix un mòdul nou de preguntes, cal afegir-lo a `tests/modules.test.js`.

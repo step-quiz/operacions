@@ -917,6 +917,7 @@ function texEval(tex) {
         for (const [name, f] of [
             ['\\sin', Math.sin],
             ['\\cos', Math.cos],
+            ['\\ln', Math.log],
         ]) {
             if (eat(name)) {
                 need('(');
@@ -1095,6 +1096,47 @@ suite('Integrals, onada 2: quasi-immediates');
     ok(
         `mutació: el doble de la primitiva no passa la comprovació (${q.solutionTex})`,
         !okPts(g, bad).every(x => near(deriv(bad, x), g(x)))
+    );
+}
+
+suite('Derivades: la resposta bona i cap altra (numèric)');
+{
+    // Un parèntesi que faltava a les dades feia que una opció «dolenta» de x/(x+3) fos la bona
+    const files = ['utils.js', 'derivades/math-engine.js', 'derivades/strings.js']
+        .concat(['derivades/distractor-lib.js', 'derivades/question-bank.js'])
+        .map(f => `js/${f}`);
+    const XS = [0.31, 0.52, 0.77, 1.13, 1.58, 2.21, 2.6, 3.4];
+    const net = t => t.replace(/\\(sin|cos|ln)\^\{?2\}?\(x\)/g, (m, f) => `(\\${f}(x))^{2}`);
+    const deriv = (F, x) => (F(x + 1e-5) - F(x - 1e-5)) / 2e-5;
+    const near = (a, b) => Math.abs(a - b) <= 2e-4 * Math.max(1, Math.abs(a), Math.abs(b));
+    /** D és la derivada de P? (null si no hi ha prou punts on es puguin calcular) */
+    const esDerivada = (P, D) => {
+        const pts = XS.filter(x => [P(x), D(x), P(x - 1e-3)].every(v => Number.isFinite(v) && Math.abs(v) < 1e7));
+        return pts.length < 3 ? null : pts.every(x => near(deriv(P, x), D(x)));
+    };
+    for (const [nom, search, n] of [
+        ['totes les famílies', '', 3000],
+        ['quocients', '?families=quotient', 1500],
+    ]) {
+        const w = loadModule(files, { search });
+        const mal = { bona: [], altra: [], signes: [] };
+        for (let k = 0; k < n; k++) {
+            const q = w.QuestionBank.generateChallenge();
+            const P = texEval(net(q.promptTex.replace(/^f\(x\)\s*=\s*/, '')));
+            if (esDerivada(P, texEval(net(q.solutionTex))) === false) mal.bona.push(q.promptTex);
+            for (const o of q.options.filter(o => !o.isCorrect)) {
+                if (/\+\s*-/.test(o.tex)) mal.signes.push(o.tex);
+                else if (esDerivada(P, texEval(net(o.tex)))) mal.altra.push(`${q.promptTex}: ${o.tex}`);
+            }
+        }
+        const mostra = a => a.slice(0, 3).join(' ; ');
+        ok(`${nom}: la solució és la derivada de l'enunciat (${n} preguntes)`, !mal.bona.length, mostra(mal.bona));
+        ok(`${nom}: cap opció dolenta no és també la derivada`, !mal.altra.length, mostra(mal.altra));
+        ok(`${nom}: cap opció no escriu «+ −»`, !mal.signes.length, mostra(mal.signes));
+    }
+    ok(
+        "mutació: el distractor sense parèntesis de x/(x+3) sí que n'és la derivada",
+        esDerivada(texEval('\\frac{x}{x+3}'), texEval('\\frac{x-x+3}{(x+3)^2}')) === true
     );
 }
 

@@ -20,7 +20,7 @@ DEPENDÈNCIES: Cap. S'ha de carregar ABANS de qualsevol altre CSS.
     /* Text */
     --text-main: #1e293b;
     --text-soft: #475569; /* text secundari fosc (7,6:1) */
-    --text-muted: #64748b; /* 4,76:1 sobre blanc */
+    --text-muted: #57667c; /* 5,85:1 sobre blanc; més de 4,5:1 sobre tots els fons de color */
 
     /* Fons i vores */
     --panel-bg: #ffffff;

@@ -58,8 +58,10 @@ export const TEXTOS_PE = {
         ivaInclos: ({ prod, f }) =>
             `${majuscula(prod.nom)} ${prod.pl ? 'costen' : 'costa'} ${f} € amb l’IVA del 21 % inclòs. Quant ${prod.pl ? 'costen' : 'costa'} sense IVA?`,
         decimalContext: ({ p, q }) => `Per calcular el ${p} % de ${q} €, per quin nombre decimal multipliques ${q}?`,
-        indexAugmentContext: ({ p, q }) => `Un preu de ${q} € puja un ${p} %. Per quin nombre el multipliques per tenir el preu nou?`,
-        indexRebaixaContext: ({ p, q }) => `Un preu de ${q} € baixa un ${p} %. Per quin nombre el multipliques per tenir el preu nou?`,
+        indexAugmentContext: ({ p, q }) =>
+            `Un preu de ${q} € puja un ${p} %. Per quin nombre el multipliques per tenir el preu nou?`,
+        indexRebaixaContext: ({ p, q }) =>
+            `Un preu de ${q} € baixa un ${p} %. Per quin nombre el multipliques per tenir el preu nou?`,
         lecturaContext: ({ i, q }) => `Un preu de ${q} € es multiplica per ${i}. Quant puja o baixa, en percentatge?`,
     },
     // L'enllaç a la resolució pas a pas (resolucio.html), sota el problema

@@ -125,7 +125,7 @@ const capcalera = pg => pg.innerText('#lvl-display');
         await pg.waitForTimeout(1300); // the wrong-answer pause (penalize, 1 s)
         await responSol(pg, 9998);
         await pg.waitForSelector('.btn-next', { timeout: 8000 });
-        ok("la primera del nivell 2 malament: la prova continua (segona ocasió)", !(await pg.isVisible('#btn-maryam')));
+        ok('la primera del nivell 2 malament: la prova continua (segona ocasió)', !(await pg.isVisible('#btn-maryam')));
         await pg.click('.btn-next');
         await pg.waitForTimeout(400);
         ok(
@@ -155,7 +155,7 @@ const capcalera = pg => pg.innerText('#lvl-display');
             JSON.stringify(d.preguntes.map(p => p.nivell))
         );
         ok(
-            "les tres primeres bé, les dues últimes no",
+            'les tres primeres bé, les dues últimes no',
             JSON.stringify(d.preguntes.map(p => p.encert)) === '[true,true,true,false,false]'
         );
         await pg.close();
@@ -182,7 +182,11 @@ const capcalera = pg => pg.innerText('#lvl-display');
                 await pg.waitForSelector('.btn-next', { timeout: 8000 });
                 await pg.click('.btn-next');
                 await pg.waitForTimeout(400);
-                ok("dos intents malament: no s'acaba, ve l'equació 3 (la de reserva)", (await capcalera(pg)) === 'Equació 3', await capcalera(pg));
+                ok(
+                    "dos intents malament: no s'acaba, ve l'equació 3 (la de reserva)",
+                    (await capcalera(pg)) === 'Equació 3',
+                    await capcalera(pg)
+                );
             }
         }
         await pg.waitForSelector('#btn-maryam', { timeout: 8000 });
@@ -245,7 +249,11 @@ const capcalera = pg => pg.innerText('#lvl-display');
         suite('3. Sense mode guia');
         pg = await obre(ctx, PROVA, errors);
         await respon(pg, 9999);
-        ok("la primera malament: ve la de reserva, l'equació 2", /equació 2$/i.test(await capcalera(pg)), await capcalera(pg));
+        ok(
+            "la primera malament: ve la de reserva, l'equació 2",
+            /equació 2$/i.test(await capcalera(pg)),
+            await capcalera(pg)
+        );
         await respon(pg, 9999);
         await pg.waitForSelector('#final-screen', { state: 'visible', timeout: 8000 });
         ok("la segona malament: s'acaba després de 2 equacions", await pg.isVisible('#final-screen'));

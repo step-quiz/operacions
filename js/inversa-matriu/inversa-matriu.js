@@ -9,6 +9,7 @@
 
 import { FixedSessions } from '../fixed-sessions.js';
 import { initCustomKeyboard, injectaTeclat } from '../teclat.js';
+import { parseNombre } from '../utils.js';
 
 // Teclat numèric comú (js/teclat.js) per als aparells tàctils: la tecla «→» fa el mateix que Enter
 injectaTeclat(document.querySelector('.app-card'));
@@ -216,6 +217,25 @@ function renderManualInput() {
     }, 50);
 }
 
+/** Un enter escrit per l'alumne, o NaN (abans, amb parseInt, 1/2 era 1 i 0,5 era 0). */
+function enter(text) {
+    const n = parseNombre(text);
+    return Number.isInteger(n) ? n : NaN;
+}
+
+/** Avisa, i torna false, si alguna casella té una cosa que no és un enter (1/2, 0,5, abc). */
+function nomesEnters(ids) {
+    const mal = ids.some(id => {
+        const t = document.getElementById(id).value;
+        return t.trim() !== '' && Number.isNaN(enter(t));
+    });
+    if (mal) showFb('⚠️ Escriu nombres enters.', 'warning');
+    return !mal;
+}
+
+/** Els ids de les 9 caselles d'una matriu: caselles('tr') → tr00, tr01, …, tr22. */
+const caselles = prefix => [0, 1, 2].flatMap(i => [0, 1, 2].map(j => `${prefix}${i}${j}`));
+
 function submitManualMatrix() {
     let m = [],
         allFilled = true;
@@ -226,12 +246,16 @@ function submitManualMatrix() {
             if (v === '') {
                 allFilled = false;
             }
-            row.push(parseInt(v));
+            row.push(enter(v));
         }
         m.push(row);
     }
     if (!allFilled) {
         showFb('⚠️ Cal omplir tots els elements.', 'warning');
+        return;
+    }
+    if (m.flat().some(Number.isNaN)) {
+        showFb('⚠️ Escriu nombres enters.', 'warning');
         return;
     }
     const d = det3(m);
@@ -454,6 +478,7 @@ function renderTranspose(c) {
 }
 
 function checkTranspose() {
+    if (!nomesEnters(caselles('tr'))) return;
     for (let i = 0; i < 3; i++)
         for (let j = 0; j < 3; j++) {
             if (document.getElementById(`tr${i}${j}`).value.trim() === '') {
@@ -464,7 +489,7 @@ function checkTranspose() {
     let allOk = true;
     for (let i = 0; i < 3; i++)
         for (let j = 0; j < 3; j++) {
-            if (parseInt(document.getElementById(`tr${i}${j}`).value) !== transMatrix[i][j]) {
+            if (enter(document.getElementById(`tr${i}${j}`).value) !== transMatrix[i][j]) {
                 allOk = false;
                 break;
             }
@@ -541,6 +566,7 @@ function renderCofactorsB(c) {
 }
 
 function checkCofactorsB() {
+    if (!nomesEnters(caselles('cof'))) return;
     // Mateixa lògica que checkCofactors però valida contra adjMatrix (= cofactors de Aᵀ)
     for (let i = 0; i < 3; i++)
         for (let j = 0; j < 3; j++) {
@@ -558,7 +584,7 @@ function checkCofactorsB() {
                 nOk++;
                 continue;
             }
-            if (parseInt(inp.value) === adjMatrix[i][j]) {
+            if (enter(inp.value) === adjMatrix[i][j]) {
                 inp.classList.add('cell-correct');
                 inp.setAttribute('readonly', true);
                 inp.onblur = null;
@@ -728,7 +754,8 @@ function checkCurrentStep() {
 }
 
 function checkDet() {
-    const val = parseInt(document.getElementById('detInput').value);
+    if (!nomesEnters(['detInput'])) return;
+    const val = enter(document.getElementById('detInput').value);
     if (isNaN(val)) {
         showFb('⚠️ Introdueix el valor del determinant.', 'warning');
         return;
@@ -747,6 +774,7 @@ function checkDet() {
 }
 
 function checkCofactors() {
+    if (!nomesEnters(caselles('cof'))) return;
     // Primer: comprova que tots estiguin omplerts
     for (let i = 0; i < 3; i++)
         for (let j = 0; j < 3; j++) {
@@ -765,7 +793,7 @@ function checkCofactors() {
                 nOk++;
                 continue;
             } // ja estava verd
-            if (parseInt(inp.value) === cofMatrix[i][j]) {
+            if (enter(inp.value) === cofMatrix[i][j]) {
                 inp.classList.add('cell-correct');
                 inp.setAttribute('readonly', true);
                 inp.removeAttribute('onfocus');
@@ -801,6 +829,7 @@ function checkCofactors() {
 }
 
 function checkAdjugate() {
+    if (!nomesEnters(caselles('adj'))) return;
     let allFilled = true,
         allOk = true;
     for (let i = 0; i < 3; i++)
@@ -808,7 +837,7 @@ function checkAdjugate() {
             const v = document.getElementById(`adj${i}${j}`).value.trim();
             if (v === '') {
                 allFilled = false;
-            } else if (parseInt(v) !== adjMatrix[i][j]) {
+            } else if (enter(v) !== adjMatrix[i][j]) {
                 allOk = false;
             }
         }
@@ -831,6 +860,7 @@ function checkAdjugate() {
 
 function checkInverse() {
     const detUnit = Math.abs(computedDet) === 1;
+    if (!nomesEnters(caselles('inv').concat(detUnit ? [] : ['scalarNum', 'scalarDen']))) return;
 
     if (detUnit) {
         // Validació enters: inv[i][j] = adjMatrix[i][j] / computedDet (= ±adjMatrix[i][j])
@@ -844,7 +874,7 @@ function checkInverse() {
         let allOk = true;
         for (let i = 0; i < 3; i++)
             for (let j = 0; j < 3; j++) {
-                const v = parseInt(document.getElementById(`inv${i}${j}`).value);
+                const v = enter(document.getElementById(`inv${i}${j}`).value);
                 const expected = adjMatrix[i][j] / computedDet;
                 if (v !== expected) {
                     allOk = false;
@@ -858,8 +888,8 @@ function checkInverse() {
         }
     } else {
         // Validació escalar: p/q = 1/det  →  p·det = q·1  →  p·det = q
-        const p = parseInt(document.getElementById('scalarNum').value);
-        const q = parseInt(document.getElementById('scalarDen').value);
+        const p = enter(document.getElementById('scalarNum').value);
+        const q = enter(document.getElementById('scalarDen').value);
         if (isNaN(p) || isNaN(q)) {
             showFb("⚠️ Omple el numerador i el denominador de l'escalar.", 'warning');
             return;
@@ -884,7 +914,7 @@ function checkInverse() {
             }
         for (let i = 0; i < 3; i++)
             for (let j = 0; j < 3; j++) {
-                const v = parseInt(document.getElementById(`inv${i}${j}`).value);
+                const v = enter(document.getElementById(`inv${i}${j}`).value);
                 if (v !== adjMatrix[i][j]) {
                     showFb('❌ Algun element de la matriu és incorrecte. Ha de ser la còpia de adj(A).', 'danger');
                     failStep(3);

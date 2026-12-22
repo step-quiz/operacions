@@ -32,7 +32,7 @@ const w = loadModule(
     { seed: 20261121 }
 );
 const { generaPreguntaLG, diagnosticaLG, corregeixPas, ERRORS_LG } = w;
-const katex = require(path.join(ROOT, 'vendor/katex-0.16.11/katex.min.js'));
+const katex = require(path.join(ROOT, 'vendor/katex-0.16.47/katex.min.js'));
 const katexOk = tex => !/katex-error|cc0000/.test(katex.renderToString(tex, { throwOnError: false, strict: 'ignore' }));
 const prop = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
 const num = v => (Array.isArray(v) ? v[0] / v[1] : v);

@@ -236,12 +236,16 @@ export const ResolucioPT = (() => {
                     },
                 }
             );
-            D.escriu(L({ frac: [num, den] }), `Tatxa ${n} ${n === 1 ? 'factor' : 'factors'} a dalt i ${n} a baix: en ${m - n === 1 ? 'queda' : 'queden'} ${m - n}.`, {
-                mou: Object.fromEntries([
-                    ...Array.from({ length: m }, (_, i) => ['f' + i, 'f' + i]),
-                    ...Array.from({ length: n }, (_, i) => ['g' + i, 'g' + i]),
-                ]),
-            });
+            D.escriu(
+                L({ frac: [num, den] }),
+                `Tatxa ${n} ${n === 1 ? 'factor' : 'factors'} a dalt i ${n} a baix: en ${m - n === 1 ? 'queda' : 'queden'} ${m - n}.`,
+                {
+                    mou: Object.fromEntries([
+                        ...Array.from({ length: m }, (_, i) => ['f' + i, 'f' + i]),
+                        ...Array.from({ length: n }, (_, i) => ['g' + i, 'g' + i]),
+                    ]),
+                }
+            );
             D.acaba(`Queden ${m} − ${n} factors: $${texMig}$.`, {
                 fusiona: { b: Array.from({ length: m - n }, (_, i) => 'f' + (n + i)) },
                 mou: { m: 'm@3', n: 'n@3' },

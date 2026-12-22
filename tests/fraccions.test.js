@@ -141,7 +141,7 @@ suite('1. Els exercicis de cada nivell (com els de l’activitat)');
 
 suite('2. Resolució pas a pas (resolucio.html): el guió de cada operació');
 {
-    const katex = require(path.join(ROOT, 'vendor/katex-0.16.11/katex.min.js'));
+    const katex = require(path.join(ROOT, 'vendor/katex-0.16.47/katex.min.js'));
     const PLURAL = /\b(calculem|fem|tenim|sumem|restem|dividim|multipliquem|busquem|simplifiquem|escrivim|reduïm)\b/i;
     const errorsKatex = [],
         plurals = [],

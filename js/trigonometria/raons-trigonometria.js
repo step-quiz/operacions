@@ -20,6 +20,8 @@ import {
     validateConfig,
     acabaPregunta,
     puntsDeLaPregunta,
+    resultatDeLaPregunta,
+    preguntaResolta,
 } from '../game-core.js';
 
 // Colors del tema (css/temes.css) i d'estat (css/tokens.css) per al dibuix: un canvas o un atribut
@@ -313,8 +315,8 @@ function _finishOp(points) {
     const fnLabel = { sin: 'sin', cos: 'cos', tan: 'tan' };
     const question = `${fnLabel[currentFunc]}(${currentAngle}°)`;
     const answer = VAL_TEXT[correctValue];
-    recordAnswerToHistory(question, answer, points > 0);
-    recordResult(points > 0 ? Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3) : 4);
+    recordAnswerToHistory(question, answer, preguntaResolta());
+    recordResult(resultatDeLaPregunta());
 
     acabaPregunta(points);
 }

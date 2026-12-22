@@ -276,8 +276,8 @@ function checkValue() {
     const raw = els.valueInput.value.trim();
     if (raw === '') return;
 
-    // Detectem punt decimal (no pertinent aquí, però consistent amb diners.html)
-    if (raw.includes('.')) {
+    // Un decimal, amb punt o amb coma: la mateixa pista, i no gasta cap intent
+    if (/^\d*[.,]\d*$/.test(raw)) {
         showErrorInInput('Escriu un nombre enter, sense decimals.');
         shakeBtn(els.btnSubmitVal);
         return;

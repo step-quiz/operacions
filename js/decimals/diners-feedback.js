@@ -104,8 +104,9 @@ export const DinersFeedback = (() => {
     // Normes de redacció:
     //   · Frases curtes (màx. ~12 paraules).
     //   · Tuteja l'alumne, to neutre i constructiu.
-    //   · No repeteixis la resposta correcta (ja la dóna el sistema
-    //     si s'esgoten els intents).
+    //   · No diguis mai la resposta correcta, ni els seus cèntims («pista primer, solució al
+    //     darrer intent»; tests/decimals.test.js ho comprova). WRONG_CENTS i WRONG_INT només
+    //     repeteixen la part que l'alumne ja ha encertat.
     // ─────────────────────────────────────────────────────────
 
     /**
@@ -132,15 +133,15 @@ export const DinersFeedback = (() => {
         switch (errorCode) {
             case 'SWAP_DIGITS':
                 // Ex: correcte=3,60 / usuari=3,06
-                return `Error: no és el mateix ${fmtCent(uCent)} que ${fmtCent(cCent)}.`;
+                return `Mira l'ordre de les dues xifres dels cèntims.`;
 
             case 'SMALL_SWAP':
                 // Ex: correcte=0,02 / usuari=0,20
-                return `Error: no és el mateix ${fmtCent(uCent)} que ${fmtCent(cCent)}.`;
+                return `0,${String(uCent).padStart(2, '0')} € són ${fmtCent(uCent)}. Repassa quants te n'han de tornar.`;
 
             case 'EURO_FOR_CENTS':
                 // Ex: correcte=0,02 / usuari=2
-                return `Atenció: no t'han de tornar ${fmtEur(cCent)}, sinó ${fmtCent(cCent)}.`;
+                return `Has escrit ${fmtEur(Math.floor(u100 / 100))}. El canvi és de menys d'1 €.`;
 
             case 'SUBTRACTION_ERROR': {
                 // Ex: preu=1,40 / correcte=3,60 / usuari=3,40
@@ -172,3 +173,8 @@ export const DinersFeedback = (() => {
     // ─────────────────────────────────────────────────────────
     return { detectChangeError, getChangeMsg };
 })();
+
+/** Diu si un import té decimals més enllà dels cèntims que no són zeros: 4,399 sí; 4,400 no. */
+export function teDecimalsDeMes(str) {
+    return /[.,]\d\d\d*[1-9]/.test(String(str));
+}

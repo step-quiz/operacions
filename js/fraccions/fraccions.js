@@ -479,7 +479,10 @@ function checkValue() {
                 hideCustomKeyboard();
                 showStep('step-4');
             }
-        } else if ((resN === finalResN && resD === finalResD) || (!requireIrred && resD > 0 && resN * finalResD === resD * finalResN)) {
+        } else if (
+            (resN === finalResN && resD === finalResD) ||
+            (!requireIrred && resD > 0 && resN * finalResD === resD * finalResN)
+        ) {
             // with Maryam, any fraction equal to the result is right (simplified or not)
             appendToExpression(`<span class="operator">=</span>${formatFraction(resN, resD)}`);
             finishSuccess();
@@ -581,7 +584,10 @@ function checkValue() {
                 hideCustomKeyboard();
                 showStep('step-md-3');
             }
-        } else if ((resN === finalResN && resD === finalResD) || (!requireIrred && resD > 0 && resN * finalResD === resD * finalResN)) {
+        } else if (
+            (resN === finalResN && resD === finalResD) ||
+            (!requireIrred && resD > 0 && resN * finalResD === resD * finalResN)
+        ) {
             // with Maryam, any fraction equal to the result is right (simplified or not)
             appendToExpression(`<span class="operator">=</span>${formatFraction(resN, resD)}`);
             finishSuccess();
@@ -652,11 +658,11 @@ function triggerMiniVictory(isSuccess, points) {
     if (isSuccess) {
         acabaPregunta(points, { encert: true, ...prova });
     } else if (PROVA) {
-        acabaPregunta(0, prova); // la prova no corregeix: «Ja està, gràcies!», com la d'equacions
+        acabaPregunta(0, { encert: false, ...prova }); // la prova no corregeix: «Ja està, gràcies!», com la d'equacions
     } else {
         // Sense intents: la franja diu la solució (abans la deia la finestra)
         const solucio = finalResD === 1 ? `${finalResN}` : `${finalResN}/${finalResD}`;
-        acabaPregunta(0, { titol: `Intents esgotats. Solució: ${solucio}` });
+        acabaPregunta(0, { encert: false, titol: `Intents esgotats. Solució: ${solucio}` });
     }
 }
 

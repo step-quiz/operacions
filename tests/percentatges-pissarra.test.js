@@ -33,7 +33,7 @@ const w = loadModule(
     { seed: 20261129 }
 );
 const { ResolucioPE: R, textPla } = w;
-const katex = require(path.join(ROOT, 'vendor/katex-0.16.11/katex.min.js'));
+const katex = require(path.join(ROOT, 'vendor/katex-0.16.47/katex.min.js'));
 const katexOk = tex =>
     !/katex-error/.test(
         katex.renderToString(tex, { throwOnError: false, strict: 'ignore', trust: c => c.command === '\\htmlData' })
@@ -140,50 +140,56 @@ suite('2. La pissarra de cada problema (bateria comuna i model independent)');
     const maryam = { signe: [], paraules: [], decimal: [] };
     function* exercicis() {
         for (const opc of VARIANTS)
-        for (const nivell of R.NIVELLS)
-            for (let k = 0; k < (opc.maryam ? 60 : 300); k++) {
-                if (opc.signe && nivell !== 2) continue;
-                const ex = R.exercici(nivell, opc);
-                const passos = R.passos(ex);
-                const on = `nivell ${nivell}${opc.maryam ? ' (Maryam' + (opc.signe ? ', signe ' + opc.signe : '') + ')' : ''}, «${ex.enunciat}»`;
-                if (opc.signe && ex.dades.signe !== Number(opc.signe)) anota(maryam.signe, on);
-                if (opc.maryam && passos.some(p => /índex/.test(p.text))) anota(maryam.paraules, on);
-                if (opc.maryam && nivell === 1 && (ex.dades.ambFraccio || !/proporció/.test(passos[2].text) || !passos.some(p => /^Expressa .* com un decimal/.test(p.text))))
-                    anota(maryam.decimal, on);
-                const tots = R.passos(ex, { oberts: new Set(passos.filter(p => p.teDetall).map(p => p.id)) });
-                const x = incognita(ex);
-                const files = passos[passos.length - 1].files.filter(Boolean);
-                if (k < 30)
-                    for (const ps of [passos, tots])
-                        for (const p of ps) {
-                            for (const f of p.files.filter(f => f && !f.startsWith('<')))
-                                if (!katexOk(f)) anota(dolents.katex, `${on}: ${f}`);
-                            for (const m of p.text.matchAll(/\$([^$]+)\$/g))
-                                if (!katexOk(m[1])) anota(dolents.katex, `${on}: ${m[1]}`);
-                            if (PLURAL.test(p.text)) anota(dolents.plurals, `${on}: «${p.text}»`);
-                        }
-                // L'enunciat: les dades marcades (amb clau)
-                if ((files[0].match(/class="pis-dada" data-k=/g) || []).length !== 2)
-                    anota(dolents.dades, `${on}: ${files[0]}`);
-                if (x) {
-                    // La barra i la proporció amb la x: cada quantitat sobre el seu percentatge (amb la Maryam, al
-                    // nivell 1 la proporció és al detall del darrer pas)
-                    if (!files[1].startsWith('<svg') || !/>x( %)?<\/text>/.test(files[1]))
-                        anota(dolents.proporcio, `${on}: la barra`);
-                    const filesTots = tots[tots.length - 1].files.filter(Boolean);
-                    const prop = textPla(files[2]);
-                    if (!/^\(\(.+\)\/\(.+\)\)=\(\(.+\)\/\(.+\)\)$/.test(prop) || !/x/.test(prop))
-                        anota(dolents.proporcio, `${on}: ${prop}`);
+            for (const nivell of R.NIVELLS)
+                for (let k = 0; k < (opc.maryam ? 60 : 300); k++) {
+                    if (opc.signe && nivell !== 2) continue;
+                    const ex = R.exercici(nivell, opc);
+                    const passos = R.passos(ex);
+                    const on = `nivell ${nivell}${opc.maryam ? ' (Maryam' + (opc.signe ? ', signe ' + opc.signe : '') + ')' : ''}, «${ex.enunciat}»`;
+                    if (opc.signe && ex.dades.signe !== Number(opc.signe)) anota(maryam.signe, on);
+                    if (opc.maryam && passos.some(p => /índex/.test(p.text))) anota(maryam.paraules, on);
+                    if (
+                        opc.maryam &&
+                        nivell === 1 &&
+                        (ex.dades.ambFraccio ||
+                            !/proporció/.test(passos[2].text) ||
+                            !passos.some(p => /^Expressa .* com un decimal/.test(p.text)))
+                    )
+                        anota(maryam.decimal, on);
+                    const tots = R.passos(ex, { oberts: new Set(passos.filter(p => p.teDetall).map(p => p.id)) });
+                    const x = incognita(ex);
+                    const files = passos[passos.length - 1].files.filter(Boolean);
+                    if (k < 30)
+                        for (const ps of [passos, tots])
+                            for (const p of ps) {
+                                for (const f of p.files.filter(f => f && !f.startsWith('<')))
+                                    if (!katexOk(f)) anota(dolents.katex, `${on}: ${f}`);
+                                for (const m of p.text.matchAll(/\$([^$]+)\$/g))
+                                    if (!katexOk(m[1])) anota(dolents.katex, `${on}: ${m[1]}`);
+                                if (PLURAL.test(p.text)) anota(dolents.plurals, `${on}: «${p.text}»`);
+                            }
+                    // L'enunciat: les dades marcades (amb clau)
+                    if ((files[0].match(/class="pis-dada" data-k=/g) || []).length !== 2)
+                        anota(dolents.dades, `${on}: ${files[0]}`);
+                    if (x) {
+                        // La barra i la proporció amb la x: cada quantitat sobre el seu percentatge (amb la Maryam, al
+                        // nivell 1 la proporció és al detall del darrer pas)
+                        if (!files[1].startsWith('<svg') || !/>x( %)?<\/text>/.test(files[1]))
+                            anota(dolents.proporcio, `${on}: la barra`);
+                        const filesTots = tots[tots.length - 1].files.filter(Boolean);
+                        const prop = textPla(files[2]);
+                        if (!/^\(\(.+\)\/\(.+\)\)=\(\(.+\)\/\(.+\)\)$/.test(prop) || !/x/.test(prop))
+                            anota(dolents.proporcio, `${on}: ${prop}`);
+                    }
+                    // L'últim pas: ressaltat, i el resultat (el de la x) també hi és
+                    const ultim = passos[passos.length - 1];
+                    const fi = ultim.files
+                        .map((f, i) => [f, i])
+                        .filter(([f]) => f)
+                        .pop();
+                    if (!/\bfinal\b/.test(ultim.classes[fi[1]])) anota(dolents.final, `${on}: no és ressaltat`);
+                    yield { on, passos, vista: ({ oberts }) => R.passos(ex, { oberts }), files: R.files(ex), ex, x };
                 }
-                // L'últim pas: ressaltat, i el resultat (el de la x) també hi és
-                const ultim = passos[passos.length - 1];
-                const fi = ultim.files
-                    .map((f, i) => [f, i])
-                    .filter(([f]) => f)
-                    .pop();
-                if (!/\bfinal\b/.test(ultim.classes[fi[1]])) anota(dolents.final, `${on}: no és ressaltat`);
-                yield { on, passos, vista: ({ oberts }) => R.passos(ex, { oberts }), files: R.files(ex), ex, x };
-            }
     }
     function veritat(fila, item) {
         if (fila.startsWith('<')) return '';
@@ -230,7 +236,11 @@ suite('2. La pissarra de cada problema (bateria comuna i model independent)');
     ok('l’últim pas, ressaltat', !dolents.final.length, llista(dolents.final));
     ok('amb la Maryam, &signe tria augment o rebaixa', !maryam.signe.length, llista(maryam.signe));
     ok('amb la Maryam, «factor multiplicador», mai «índex»', !maryam.paraules.length, llista(maryam.paraules));
-    ok('amb la Maryam, el nivell 1: primer la proporció i després «Expressa … com un decimal», sense fraccions', !maryam.decimal.length, llista(maryam.decimal));
+    ok(
+        'amb la Maryam, el nivell 1: primer la proporció i després «Expressa … com un decimal», sense fraccions',
+        !maryam.decimal.length,
+        llista(maryam.decimal)
+    );
 }
 
 suite('3. El model no s’ho empassa tot');

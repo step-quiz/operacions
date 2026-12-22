@@ -9,6 +9,8 @@
 
 import { FixedSessions } from '../fixed-sessions.js';
 import { initCustomKeyboard, injectaTeclat } from '../teclat.js';
+import { parseNombre } from '../utils.js';
+import { novaMatriu, seguentPas } from './esglaonar.js';
 
 // Teclat numèric comú (js/teclat.js) per als aparells tàctils: la tecla «→» fa el mateix que Enter
 injectaTeclat(document.querySelector('.app-card'));
@@ -22,15 +24,11 @@ let matrix = [];
 let matrixHistory = [];
 let currentCols = 4;
 let isManualMode = false;
-let currentStepIdx = 0;
+let pas = null; // el pas que toca (esglaonar.js), calculat amb la matriu d'ara
 let feedbackOffset = 0;
 let exerciseFinished = false;
 
-const steps = [
-    { tRow: 1, pRow: 0, label: 'Fila 2' },
-    { tRow: 2, pRow: 0, label: 'Fila 3' },
-    { tRow: 2, pRow: 1, label: 'Fila 3' },
-];
+const PISTA_PERMUTA = 'El pivot és 0: permuta aquesta fila amb una de sota.';
 
 window.onload = initApp;
 
@@ -45,7 +43,6 @@ function initApp() {
     currentCols = parseInt(document.getElementById('sizeSelect').value);
     isManualMode = document.getElementById('originSelect').value === 'manual';
     document.documentElement.style.setProperty('--cols', currentCols);
-    currentStepIdx = 0;
     exerciseFinished = false;
     feedbackOffset = 0;
     document.getElementById('feedback').innerText = '';
@@ -56,49 +53,23 @@ function initApp() {
     if (isManualMode) renderManualInput();
     else {
         FixedSessions?.next('c' + currentCols);
-        generateSmartMatrix();
+        matrix = novaMatriu(currentCols);
         matrixHistory = [matrix.map(r => [...r])];
         renderStep();
     }
 }
 
-function generateSmartMatrix() {
-    const getInt = (canBeZero = true) => {
-        if (canBeZero && Math.random() < 0.1) return 0;
-        let v = 0;
-        while (v === 0) v = Math.floor(Math.random() * 17) - 8;
-        return v;
-    };
-    let m = [];
-    let success = false;
-    let attempts = 0;
-    while (!success && attempts < 200) {
-        attempts++;
-        m = [];
-        m.push([getInt(false), getInt(), getInt(), getInt()].slice(0, currentCols));
-        m.push([getInt(false), getInt(), getInt(), getInt()].slice(0, currentCols));
-        let r3 = [];
-        const scenario = Math.random();
-        if (currentCols === 4) {
-            if (scenario < 0.125) {
-                const c1 = getInt(false),
-                    c2 = getInt(false);
-                for (let j = 0; j < currentCols; j++) r3.push(c1 * m[0][j] + c2 * m[1][j]);
-            } else if (scenario < 0.25) {
-                const c1 = getInt(false),
-                    c2 = getInt(false);
-                for (let j = 0; j < currentCols; j++) r3.push(c1 * m[0][j] + c2 * m[1][j]);
-                r3[currentCols - 1] += Math.random() < 0.5 ? 2 : -2;
-            } else {
-                r3 = [getInt(false), getInt(), getInt(), getInt()].slice(0, currentCols);
-            }
-        } else {
-            r3 = [getInt(false), getInt(), getInt()].slice(0, currentCols);
-        }
-        m.push(r3);
-        success = m.every(row => row.every(v => Math.abs(v) <= 18)) && m[2][0] !== 0;
-    }
-    matrix = m;
+/** Un enter escrit per l'alumne, o NaN (abans, amb parseInt, 1/2 era 1 i 0,5 era 0). */
+function enter(text) {
+    const n = parseNombre(text);
+    return Number.isInteger(n) ? n : NaN;
+}
+
+function avisaEnters() {
+    const fb = document.getElementById('feedback');
+    fb.innerText = '⚠️ Escriu nombres enters.';
+    fb.style.color = 'var(--warning)';
+    fb.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 function renderManualInput() {
@@ -120,7 +91,7 @@ function renderManualInput() {
         cell.className = 'cell';
         cell.style.animationDelay = `${i * 0.02}s`;
         if (currentCols === 4 && i % currentCols === 3) cell.classList.add('sep-column');
-        cell.innerHTML = `<input type="text" inputmode="numeric" class="manual-cell" placeholder="?" onfocus="this.select()">`;
+        cell.innerHTML = `<input type="text" inputmode="numeric" class="manual-cell" aria-label="Fila ${Math.floor(i / currentCols) + 1}, columna ${(i % currentCols) + 1}" placeholder="?" onfocus="this.select()">`;
         grid.appendChild(cell);
     }
     wrapper.appendChild(title);
@@ -148,7 +119,7 @@ function setManualMatrix() {
         for (let j = 0; j < currentCols; j++) {
             const valStr = inputs[idx++].value.trim();
             if (valStr === '') allFilled = false;
-            row.push(parseInt(valStr));
+            row.push(enter(valStr));
         }
         m.push(row);
     }
@@ -160,6 +131,9 @@ function setManualMatrix() {
         return;
     }
 
+    if (m.flat().some(Number.isNaN)) return avisaEnters();
+
+    fb.innerText = '';
     document.getElementById('centralPanel').style.display = 'flex';
     document.getElementById('wrapperRight').style.display = 'flex';
 
@@ -170,7 +144,13 @@ function setManualMatrix() {
 }
 
 function renderStep() {
-    const step = steps[currentStepIdx];
+    pas = seguentPas(matrix);
+    if (!pas) {
+        exerciseFinished = true;
+        finishExercise();
+        return;
+    }
+    const step = pas;
     const order = document.getElementById('orderSelect').value;
 
     // ── MODE PERMUTACIÓ ──
@@ -190,16 +170,16 @@ function renderStep() {
 
     // ── MODE OPERACIÓ DE FILA ──
     document.getElementById('helpRow').style.display = '';
-    document.getElementById('matrixTitleRight').innerText = step.label;
+    document.getElementById('matrixTitleRight').innerText = `Fila ${step.tRow + 1}`;
     const targetL = `F<sub>${step.tRow + 1}</sub>`;
     const pivotL = `F<sub>${step.pRow + 1}</sub>`;
 
     if (order === 'pivotFirst') {
         document.getElementById('opText').innerHTML =
-            `${targetL} ⮕ <input type="text" inputmode="numeric" id="cLeft" class="op-input" onfocus="this.select()"> ${pivotL} + <input type="text" inputmode="numeric" id="cRight" class="op-input" onfocus="this.select()"> ${targetL}`;
+            `${targetL} ⮕ <input type="text" inputmode="numeric" id="cLeft" class="op-input" aria-label="Primer coeficient de l'operació" onfocus="this.select()"> ${pivotL} + <input type="text" inputmode="numeric" id="cRight" class="op-input" aria-label="Segon coeficient de l'operació" onfocus="this.select()"> ${targetL}`;
     } else {
         document.getElementById('opText').innerHTML =
-            `${targetL} ⮕ <input type="text" inputmode="numeric" id="cLeft" class="op-input" onfocus="this.select()"> ${targetL} + <input type="text" inputmode="numeric" id="cRight" class="op-input" onfocus="this.select()"> ${pivotL}`;
+            `${targetL} ⮕ <input type="text" inputmode="numeric" id="cLeft" class="op-input" aria-label="Primer coeficient de l'operació" onfocus="this.select()"> ${targetL} + <input type="text" inputmode="numeric" id="cRight" class="op-input" aria-label="Segon coeficient de l'operació" onfocus="this.select()"> ${pivotL}`;
     }
     document.getElementById('cLeft').addEventListener('input', updateHelp);
     document.getElementById('cRight').addEventListener('input', updateHelp);
@@ -215,7 +195,7 @@ function renderStep() {
             cell.style.animationDelay = `${(i * currentCols + j) * 0.018}s`;
             if (currentCols === 4 && j === 3) cell.classList.add('sep-column');
             if (i === step.tRow) {
-                cell.innerHTML = `<input type="text" inputmode="numeric" id="r${j}" placeholder="?" onfocus="this.select()">`;
+                cell.innerHTML = `<input type="text" inputmode="numeric" id="r${j}" aria-label="Fila ${i + 1}, columna ${j + 1}" placeholder="?" onfocus="this.select()">`;
             } else {
                 cell.innerText = val;
             }
@@ -225,6 +205,15 @@ function renderStep() {
     document.getElementById('sideAction').innerHTML =
         `<button id="mainBtn" class="btn-check" onclick="checkStep()">Comprovar</button>`;
     updateHelp();
+    if (step.permuta) mostraPistaPermuta();
+}
+
+/** El pivot és 0: cap operació de fila no pot fer el zero de sota, cal permutar. */
+function mostraPistaPermuta() {
+    const fb = document.getElementById('feedback');
+    fb.innerText = `💡 ${PISTA_PERMUTA}`;
+    fb.style.color = 'var(--warning)';
+    fb.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 function renderHistoryChain() {
@@ -248,11 +237,9 @@ function renderHistoryChain() {
                 cell.className = 'cell';
                 cell.style.animationDelay = `${(i * currentCols + j) * 0.018}s`;
                 if (currentCols === 4 && j === 3) cell.classList.add('sep-column');
-                // boxed zeros per als passos ja fets
-                let isA21Done = currentStepIdx > 0 && i === 1 && j === 0;
-                let isA31Done = currentStepIdx > 1 && i === 2 && j === 0;
-                let isA32Done = exerciseFinished && i === 2 && j === 1;
-                if (val === 0 && idx === matrixHistory.length - 1 && (isA21Done || isA31Done || isA32Done)) {
+                // Els zeros ja fets, sota la diagonal de l'última matriu
+                const colFeta = j === 0 || (j === 1 && mat[1][0] === 0 && mat[2][0] === 0);
+                if (val === 0 && idx > 0 && idx === matrixHistory.length - 1 && i > j && colFeta) {
                     cell.innerHTML = `<span class="boxed-zero">0</span>`;
                 } else {
                     cell.innerText = val;
@@ -266,10 +253,10 @@ function renderHistoryChain() {
 }
 
 function updateHelp() {
-    const step = steps[currentStepIdx];
+    const step = pas;
     const order = document.getElementById('orderSelect').value;
-    const valL = parseInt(document.getElementById('cLeft').value);
-    const valR = parseInt(document.getElementById('cRight').value);
+    const valL = enter(document.getElementById('cLeft').value);
+    const valR = enter(document.getElementById('cRight').value);
     const active = document.getElementById('helpToggle').checked;
     document.getElementById('scaffold').style.opacity = active ? '1' : '0';
     const vL1 = document.getElementById('vL1'),
@@ -292,7 +279,7 @@ function updateHelp() {
     vV1.innerText = `(${rL.map(x => valL * x).join(',')})`;
     vL2.innerText = `${valR}·${labR}`;
     vV2.innerText = `(${rR.map(x => valR * x).join(',')})`;
-    const colIdx = currentStepIdx === 2 ? 1 : 0;
+    const colIdx = step.col;
     const isZero = valL * rL[colIdx] + valR * rR[colIdx] === 0;
     document.getElementById('strategyCheck').style.display = isZero && (valL !== 0 || valR !== 0) ? 'block' : 'none';
 }
@@ -371,13 +358,15 @@ function applySwap() {
 }
 
 function checkStep() {
-    const step = steps[currentStepIdx];
+    const step = pas;
     const order = document.getElementById('orderSelect').value;
-    const valL = parseInt(document.getElementById('cLeft').value);
-    const valR = parseInt(document.getElementById('cRight').value);
+    const valL = enter(document.getElementById('cLeft').value);
+    const valR = enter(document.getElementById('cRight').value);
     const res = [];
-    for (let j = 0; j < currentCols; j++) res.push(parseInt(document.getElementById(`r${j}`).value));
+    for (let j = 0; j < currentCols; j++) res.push(enter(document.getElementById(`r${j}`).value));
     const fb = document.getElementById('feedback');
+    const escrits = ['cLeft', 'cRight', ...res.map((_, j) => `r${j}`)].map(id => document.getElementById(id).value);
+    if (escrits.some(t => t.trim() !== '' && Number.isNaN(enter(t)))) return avisaEnters();
     if (isNaN(valL) || isNaN(valR) || res.some(isNaN)) {
         fb.innerText = `⚠️ Omple tota la fila.`;
         fb.style.color = 'var(--warning)';
@@ -394,7 +383,8 @@ function checkStep() {
     }
     let rowL = order === 'pivotFirst' ? matrix[step.pRow] : matrix[step.tRow];
     let rowR = order === 'pivotFirst' ? matrix[step.tRow] : matrix[step.pRow];
-    const colIdx = currentStepIdx === 2 ? 1 : 0;
+    const colIdx = step.col;
+    if (step.permuta) return mostraPistaPermuta();
     if (valL * rowL[colIdx] + valR * rowR[colIdx] !== 0) {
         fb.innerText = '❌ No genera el zero.';
         fb.style.color = 'var(--danger)';
@@ -405,15 +395,7 @@ function checkStep() {
         triggerSuccessFeedback(`✅ Pas correcte.`);
         matrix[step.tRow] = [...res];
         matrixHistory.push(matrix.map(r => [...r]));
-        setTimeout(() => {
-            if (currentStepIdx < steps.length - 1) {
-                currentStepIdx++;
-                renderStep();
-            } else {
-                exerciseFinished = true;
-                finishExercise();
-            }
-        }, 1000);
+        setTimeout(renderStep, 1000);
     } else {
         fb.innerText = '❌ Càlculs incorrectes.';
         fb.style.color = 'var(--danger)';

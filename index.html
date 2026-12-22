@@ -8,10 +8,9 @@
   <meta name="robots" content="index, follow" />
   <link rel="icon" href="icon.png" />
   <title>Step Quiz Matemàtiques</title>
+  <link rel="canonical" href="https://step-quiz.net/">
 
   <script>
-    const BASE_URL = 'https://step-quiz.net/';
-
     const ACTIVITIES_ESO = [
       { file: 'vocabulari.html', label: 'Vocabulari de geometria', yt: '', fixed: true },
       { file: 'area-perimetre.html', label: 'Àrea i perímetre', yt: 'area-perimetre-tutorial.html', fixed: true },
@@ -31,7 +30,7 @@
       { separator: true },
       { file: 'proporciodirecta.html', label: 'Proporció directa', yt: 'https://a.step-quiz.net/a-proporciodirecta-tutorial.html', difficulty: true, fixed: true },
       { file: 'fraccions.html', label: 'Fraccions', yt: 'https://youtu.be/5jTHP_4fWkI', difficulty: true, fixed: true },
-      { file: 'decimals.html', label: 'Nombres decimals', yt: 'https://a.step-quiz.net/a-decimals-tutorial.html', difficulty: true, fixed: true },
+      { file: 'decimals.html', label: 'Nombres decimals', yt: 'https://a.step-quiz.net/a-decimals-tutorial.html', difficulty: true, nivells: 4, fixed: true },
       { file: 'fraccio-decimal-percentatge.html', label: 'Fracció, decimal i percentatge', yt: '', difficulty: true, fixed: true },
       { file: 'percentatges.html', label: 'Percentatges', yt: '', difficulty: true, fixed: true },
       { separator: true },
@@ -525,7 +524,7 @@
         <div class="link-block">
           <div class="btn-row">
             <button id="c-eso" class="copy-btn">Copia</button>
-            <button id="h-eso" class="help-btn"><img src="https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg" alt="YT" class="yt-icon">Ajuda</button>
+            <button id="h-eso" class="help-btn"><svg class="yt-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M7.8 5.6 14.6 10l-6.8 4.4z" fill="#fff"/></svg>Ajuda</button>
             <button id="p-eso" class="open-btn">Obre</button>
           </div>
           <div id="st-eso" class="copy-status"></div>
@@ -552,7 +551,7 @@
         <div class="link-block" style="margin-top:0">
           <div class="btn-row">
             <button id="c-batx" class="copy-btn">Copia</button>
-            <button id="h-batx" class="help-btn"><img src="https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg" alt="YT" class="yt-icon">Ajuda</button>
+            <button id="h-batx" class="help-btn"><svg class="yt-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M7.8 5.6 14.6 10l-6.8 4.4z" fill="#fff"/></svg>Ajuda</button>
             <button id="p-batx" class="open-btn">Obre</button>
           </div>
           <div id="st-batx" class="copy-status"></div>
@@ -564,6 +563,10 @@
   </div>
 
   <script>
+    // Els enllaços es fan amb l'adreça des d'on s'ha obert l'índex: a la còpia de GitHub (la que es fa servir quan
+    // Cloudflare no respon) porten a la còpia, no a step-quiz.net
+    const BASE_URL = new URL('.', window.location.href).href;
+
     // ── Custom dropdown factory ──
     function makeCustomDropdown(wrapId, activities, defaultFile, onChangeCallback, stopAfterFile) {
       const wrap    = document.getElementById(wrapId);
@@ -780,6 +783,10 @@
         // nivellsLletres: el desplegable mostra A, B, C; el valor de l'enllaç continua sent 1, 2, 3
         if (els.d) {
           const lletres = !!(selected && selected.nivellsLletres);
+          // nivells: quants n'hi ha, si no són 3 (Nombres decimals: el 4, amb quantitats)
+          const nivells = (selected && selected.nivells) || 3;
+          while (els.d.options.length > nivells) els.d.remove(els.d.options.length - 1);
+          while (els.d.options.length < nivells) els.d.add(new Option('', String(els.d.options.length + 1)));
           Array.from(els.d.options).forEach((opt, k) => { opt.textContent = lletres ? 'ABC'[k] : String(k + 1); });
         }
       }
@@ -986,7 +993,7 @@
 
   <!-- El peu, flotant i sempre a la vista (css/peu.css, el mateix que a resolucio.html) -->
   <footer class="peu" title="© 2026 David Arso Civil · Departament de Matemàtiques, INS Miquel Tarradell. Contingut: CC BY-NC-SA 4.0 · Codi: MIT.">
-    <a class="peu-cc" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca"><img alt="Llicència CC BY-NC-SA" src="https://licensebuttons.net/l/by-nc-sa/4.0/88x31.png" width="62" height="22"></a>
+    <a class="peu-cc" rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca"><img alt="Llicència CC BY-NC-SA" src="vendor/cc-assets-0.1.0/by_nc_sa.svg" width="62" height="22"></a>
     <span class="peu-text">© 2026 <strong>David Arso Civil</strong> · <span class="peu-dept">Departament de Matemàtiques, </span>INS Miquel Tarradell<span class="peu-llicencies"> · Contingut: <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca">CC BY-NC-SA 4.0</a> · Codi: <a href="https://opensource.org/license/mit">MIT</a></span></span>
   </footer>
 

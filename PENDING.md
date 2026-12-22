@@ -75,6 +75,7 @@ a proposal to put to him (new wording → sentence-by-sentence review first), no
 | Item | Where | Finding | State |
 |---|---|---|---|
 | ~~Repte 3 of Potències~~ | `js/potencies/potencies.js` `checkStep` | «Mantissa incorrecta.» / «Exponent incorrecte.» cost no attempt, so the step could be tried without limit | **DONE 2026-12-21** (`tests/potencies-repte3.test.js`) |
+| ~~`decimals`~~ | `js/decimals/diners-feedback.js` | Three messages printed the correct cents (SWAP_DIGITS, SMALL_SWAP, EURO_FOR_CENTS) | **DONE 2026-12-22** (texts approved by David in the audit artifact, B6; `tests/decimals.test.js`) |
 | `percentatges` | `js/percentatges/errors.js` (the messages at lines 35 and 39) | The fixed examples in the messages («el 30 % de 40 és 12 (i en queden 28)») can coincide with the exercise's own numbers and then state its result: breaks the rule | open: needs a hint without numbers, or an example built from numbers that differ from the exercise's |
 | `sistemes-equacions` | `js/sistemes-equacions/sistemes-equacions.js` (lines 521 and 1143) | «Tria l'altra» says which variable to isolate, i.e. gives the answer to the step: breaks the rule | open: needs a hint that names the idea (a coefficient ±1) without naming the variable |
 | `equacions`, `enters`, `mcd-mcm`, `llenguatge-algebraic`, reptes 1–3 of Potències | their controllers | Report of an audit agent: no explanation is shown at the end of the attempts. **Not checked row by row**: verify in the code before proposing anything | open, unverified |

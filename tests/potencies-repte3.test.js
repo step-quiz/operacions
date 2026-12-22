@@ -43,6 +43,7 @@ suite('1. checkStep: qui resta intent');
                     },
                 },
             ],
+            avisaCasellaBuida: () => false, // cap casella buida
             flashError: () => calls.flash++,
             penalize: () => calls.penalitza++,
             clearAndFocus: () => calls.buida++,

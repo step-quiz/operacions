@@ -27,7 +27,11 @@ const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
         JSON.stringify([0, 1, 2, 3, 5, 6, 11, 12, 14].map(P.nivellDe)),
         JSON.stringify([1, 1, 1, 2, 2, 3, 4, 5, 5])
     );
-    eq('15 posicions i 16 preguntes com a màxim (la de reserva, 19/12/2026)', [P.POSICIONS, P.MAX_PREGUNTES].join(), '15,16');
+    eq(
+        '15 posicions i 16 preguntes com a màxim (la de reserva, 19/12/2026)',
+        [P.POSICIONS, P.MAX_PREGUNTES].join(),
+        '15,16'
+    );
     const cfg = require('fs').readFileSync(path.join(ROOT, 'js/config.js'), 'utf8');
     ok(
         'config.js permet 16 preguntes a la prova de nivell (MAX_PREGUNTES_PROVA)',
@@ -50,12 +54,18 @@ const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
 
     suite('Quan continua: fins a la segona que no surt bé (segona ocasió, 19/12/2026)');
     ok('al principi, i mentre totes surten bé', P.continua([]) && P.continua([B]) && P.continua([B, B2, B, B]));
-    ok('la primera que no surt bé no l\'atura: ve la de reserva', P.continua([F]) && P.continua([B, M3]) && P.continua([B, B, B, AJ]));
+    ok(
+        "la primera que no surt bé no l'atura: ve la de reserva",
+        P.continua([F]) && P.continua([B, M3]) && P.continua([B, B, B, AJ])
+    );
     ok(
         "la segona que no surt bé l'atura, també a mig nivell i d'un altre nivell",
         !P.continua([F, F]) && !P.continua([B, M3, B, AJ]) && !P.continua([F, B, B, B, B, F])
     );
-    ok("15 ben fetes: s'atura, amb la reserva o sense", P.continua(Array(14).fill(B)) && !P.continua(Array(15).fill(B)) && !P.continua([F, ...Array(15).fill(B)]));
+    ok(
+        "15 ben fetes: s'atura, amb la reserva o sense",
+        P.continua(Array(14).fill(B)) && !P.continua(Array(15).fill(B)) && !P.continua([F, ...Array(15).fill(B)])
+    );
 
     suite('Nivell assolit: tres ben fetes a cada nivell (la de reserva hi compta)');
     eq('cap', P.assolit([B, B, F, F]), 0);

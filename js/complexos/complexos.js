@@ -358,7 +358,7 @@ function initSumaResta() {
     h.classList.remove('visible');
     h.innerHTML = '';
     document.getElementById('answerSR').innerHTML =
-        `<div class="answer-inline"><span class="answer-label">Escriu el resultat:</span><input type="text" inputmode="numeric" autocomplete="off" class="step-input" id="sr-re"><span class="answer-symbol" id="sign-sr">+</span><input type="text" inputmode="numeric" autocomplete="off" class="step-input" id="sr-im" data-sign-id="sign-sr"><span class="answer-symbol-i">·&thinsp;i</span></div>`;
+        `<div class="answer-inline"><span class="answer-label">Escriu el resultat:</span><input type="text" inputmode="numeric" autocomplete="off" class="step-input" id="sr-re" aria-label="Part real"><span class="answer-symbol" id="sign-sr">+</span><input type="text" inputmode="numeric" autocomplete="off" class="step-input" id="sr-im" aria-label="Part imaginària" data-sign-id="sign-sr"><span class="answer-symbol-i">·&thinsp;i</span></div>`;
     setupInput(document.getElementById('sr-re'));
     setupInput(document.getElementById('sr-im'));
     setupImSignHandlers(document.getElementById('sr-im')); /* [ROUND 1] */

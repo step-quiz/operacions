@@ -44,7 +44,7 @@ const {
     corregeixPas,
     ERRORS_BI,
 } = w;
-const katex = require(path.join(ROOT, 'vendor/katex-0.16.11/katex.min.js'));
+const katex = require(path.join(ROOT, 'vendor/katex-0.16.47/katex.min.js'));
 const katexOk = tex => !/katex-error|cc0000/.test(katex.renderToString(tex, { throwOnError: false, strict: 'ignore' }));
 
 // ─────────────────────────────────────────────────────────────────────────────

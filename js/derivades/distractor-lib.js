@@ -701,8 +701,19 @@ export const DistractorLib = (() => {
         if (a === '0') return b;
         return b.startsWith('-') ? `${a}${b}` : `${a}+${b}`;
     }
+    /** Posa parèntesis a una suma: el que es resta és (x+3), no x+3 (un + o un − fora de parèntesis i claus). */
+    function _grup(tex) {
+        let depth = 0;
+        for (let i = 0; i < tex.length; i++) {
+            if ('({['.includes(tex[i])) depth++;
+            else if (')}]'.includes(tex[i])) depth--;
+            else if (depth === 0 && i > 0 && (tex[i] === '+' || tex[i] === '-')) return `(${tex})`;
+        }
+        return tex;
+    }
     function _sub(a, b) {
         if (b === '0') return a;
+        if (_grup(b) !== b) return `${a}-${_grup(b)}`;
         if (b.startsWith('-')) return `${a}+${b.slice(1)}`;
         return `${a}-${b}`;
     }

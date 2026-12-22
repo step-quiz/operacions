@@ -1,5 +1,8 @@
-/pau  /PAU  301
-/pau/*  /PAU/:splat  301
+# La PAU va ser a step-quiz.net/PAU/ fins al 12/06/2026; ara és un projecte a part, amb els mateixos noms de fitxer.
+/pau  https://pau.step-quiz.net/  301
+/pau/*  https://pau.step-quiz.net/:splat  301
+/PAU  https://pau.step-quiz.net/  301
+/PAU/*  https://pau.step-quiz.net/:splat  301
 # Les activitats adaptades van ser a step-quiz.net/a/ fins que es van passar al projecte a
 # (a.step-quiz.net). Els enllaços i els codis QR antics hi continuen portant.
 /a/a-index  https://a.step-quiz.net/  301

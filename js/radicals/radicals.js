@@ -174,6 +174,7 @@ function schemaTwoRadInputs(container) {
     inp1.type = 'text';
     inp1.className = 'schema-input';
     inp1.id = 'step-input-a';
+    inp1.setAttribute('aria-label', 'Radicand de la primera arrel');
     inp1.autocomplete = 'off';
     bar1.appendChild(inp1);
     container.appendChild(bar1); // [CANVI 2]
@@ -191,6 +192,7 @@ function schemaTwoRadInputs(container) {
     inp2.type = 'text';
     inp2.className = 'schema-input';
     inp2.id = 'step-input-b';
+    inp2.setAttribute('aria-label', 'Radicand de la segona arrel');
     inp2.autocomplete = 'off';
     bar2.appendChild(inp2);
     container.appendChild(bar2); // [CANVI 2]
@@ -222,6 +224,7 @@ function schemaCoefTwoRadInputs(container, coefVal) {
     inp1.type = 'text';
     inp1.className = 'schema-input';
     inp1.id = 'step-input-a';
+    inp1.setAttribute('aria-label', 'Radicand de la primera arrel');
     inp1.autocomplete = 'off';
     bar1.appendChild(inp1);
     container.appendChild(bar1); // [CANVI 2]
@@ -239,6 +242,7 @@ function schemaCoefTwoRadInputs(container, coefVal) {
     inp2.type = 'text';
     inp2.className = 'schema-input';
     inp2.id = 'step-input-b';
+    inp2.setAttribute('aria-label', 'Radicand de la segona arrel');
     inp2.autocomplete = 'off';
     bar2.appendChild(inp2);
     container.appendChild(bar2); // [CANVI 2]
@@ -254,6 +258,7 @@ function schemaCoefAndRadInput(container) {
     inpC.type = 'text';
     inpC.className = 'schema-input';
     inpC.id = 'step-input-c';
+    inpC.setAttribute('aria-label', "Nombre de fora de l'arrel");
     inpC.autocomplete = 'off';
     container.appendChild(inpC); // [CANVI 2]
     const dot = document.createElement('span');
@@ -270,6 +275,7 @@ function schemaCoefAndRadInput(container) {
     inpB.type = 'text';
     inpB.className = 'schema-input';
     inpB.id = 'step-input-b2';
+    inpB.setAttribute('aria-label', "Nombre de dins de l'arrel");
     inpB.autocomplete = 'off';
     bar.appendChild(inpB);
     container.appendChild(bar); // [CANVI 2]
@@ -347,6 +353,7 @@ function checkStep() {
         }
 
         if (res !== true) {
+            if (avisaCasellaBuida()) return; // una casella buida no és un error: no gasta cap intent
             flashError();
             penalize();
             if (state.attemptsLeft > 0) clearAndFocus();
@@ -981,6 +988,19 @@ document.addEventListener('keydown', e => {
 // ============================================================
 // [CANVI 5] Botó → del teclat custom: salta al primer input buit de l'esquema actiu;
 // si tots plens (o cap) → valida el pas.
+/** Si queda alguna casella buida a l'esquema, hi porta el focus, ho diu i torna true. */
+function avisaCasellaBuida() {
+    const buida = [...els.stepSchema.querySelectorAll('input')].find(i => i.value.trim() === '');
+    if (!buida) return false;
+    if (els.stepFeedback) {
+        els.stepFeedback.innerText = 'Escriu la resposta.';
+        els.stepFeedback.className = 'important';
+    }
+    if (isTouchDevice()) showCustomKeyboard(buida);
+    else buida.focus();
+    return true;
+}
+
 function checkCurrentCell() {
     const inputs = Array.from(els.stepSchema.querySelectorAll('input'));
     if (!inputs.length) return;

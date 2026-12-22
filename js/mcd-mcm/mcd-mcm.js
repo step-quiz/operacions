@@ -26,6 +26,7 @@ import {
     validateConfig,
     acabaPregunta,
     puntsDeLaPregunta,
+    resultatDeLaPregunta,
 } from '../game-core.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
@@ -219,7 +220,7 @@ function checkMcdMcm(answer, label) {
 }
 
 function finishExercise(levelPoints) {
-    recordResult(levelPoints > 0 ? Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3) : 4);
+    recordResult(resultatDeLaPregunta());
     // El MCD i el mcm calculats es queden a la vista fins que l'alumne prem «Següent»
     els.resolutionPanel.style.display = 'none';
     els.phaseBanner.style.display = 'none';

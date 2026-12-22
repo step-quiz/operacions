@@ -24,6 +24,7 @@ import {
     validateConfig,
     acabaPregunta,
     puntsDeLaPregunta,
+    resultatDeLaPregunta,
 } from '../game-core.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
@@ -303,7 +304,7 @@ function advancePhase() {
 
 // ---- FINALITZAR EXERCICI ----
 function finishExercise(levelPoints) {
-    recordResult(levelPoints > 0 ? Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3) : 4);
+    recordResult(resultatDeLaPregunta());
     // L'arbre i el resultat es queden a la vista fins que l'alumne prem «Següent»
     // (buildLevel() els buida a la pregunta nova)
     els.resolutionPanel.style.display = 'none';

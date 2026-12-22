@@ -54,7 +54,6 @@ function fraccio(x) {
     throw new Error(`no és una fracció senzilla: ${x}`);
 }
 
-
 (async () => {
     const servidor = await engegaServidor();
     const navegador = await chromium.launch();

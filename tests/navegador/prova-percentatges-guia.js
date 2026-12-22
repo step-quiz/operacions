@@ -64,7 +64,10 @@ const intents = pg => pg.evaluate(() => document.getElementById('attempts-displa
         const pg = await navegador.newPage();
         const errors = [];
         pg.on('pageerror', e => errors.push(String(e)));
-        pg.on('console', m => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errors.push(m.text()));
+        pg.on(
+            'console',
+            m => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errors.push(m.text())
+        );
 
         suite('1. Amb la Maryam: primer el resultat, pel camí que vulgui');
         await pg.goto(BASE + PAGINA + '&guia=1');
@@ -79,7 +82,11 @@ const intents = pg => pg.evaluate(() => document.getElementById('attempts-displa
 
         suite('2. Després, el decimal: un pas lliure');
         const plantilla = await pg.locator('#jp-plantilla').innerText();
-        ok('la lectura: (p · q)/100 = ▢ · q', plantilla.includes('100') && plantilla.includes(String(d.q).replace('.', ',')), plantilla);
+        ok(
+            'la lectura: (p · q)/100 = ▢ · q',
+            plantilla.includes('100') && plantilla.includes(String(d.q).replace('.', ',')),
+            plantilla
+        );
         await camp(pg, 'd').fill(String(d.p)); // sense dividir per 100
         await camp(pg, 'd').press('Enter');
         await pg.waitForTimeout(1300);

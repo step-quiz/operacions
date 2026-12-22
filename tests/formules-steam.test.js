@@ -42,7 +42,7 @@ const w = loadModule(
     { seed: 20261117 }
 );
 const { CASOS_FS, ERRORS_FS, corregeixPas, diagnosticaFS, generaPreguntaFS } = w;
-const katex = require(path.join(ROOT, 'vendor/katex-0.16.11/katex.min.js'));
+const katex = require(path.join(ROOT, 'vendor/katex-0.16.47/katex.min.js'));
 const BAD = /\bundefined\b|\bNaN\b|\bInfinity\b|\[object Object\]|\bnull\b/;
 // Ni errors ni trossos en vermell (una ordre que KaTeX no admet en aquell mode surt en #cc0000)
 const katexOk = tex => !/katex-error|cc0000/.test(katex.renderToString(tex, { throwOnError: false, strict: 'ignore' }));

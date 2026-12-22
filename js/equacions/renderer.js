@@ -110,7 +110,14 @@ export const Renderer = (() => {
             .map((t, i) => {
                 let cos, neg;
                 if (t.k === 'f') {
-                    const num = textTerms(t.b === 0 ? [{ k: 'x', c: t.a }] : [{ k: 'x', c: t.a }, { k: 'n', v: t.b }]);
+                    const num = textTerms(
+                        t.b === 0
+                            ? [{ k: 'x', c: t.a }]
+                            : [
+                                  { k: 'x', c: t.a },
+                                  { k: 'n', v: t.b },
+                              ]
+                    );
                     cos = t.b === 0 && t.a > 0 ? `${num}/${t.d}` : `(${num})/${t.d}`;
                     neg = t.s < 0;
                 } else {

@@ -6,6 +6,7 @@
     <meta name="description" content="Activitat interactiva de matemàtiques — Step Quiz">
     <link rel="icon" href="icon.png">
     <title>Operacions amb Fraccions</title>
+    <link rel="canonical" href="https://step-quiz.net/fraccions">
 
     <!-- 1. Configuració per defecte ESPECÍFICA d'aquest joc -->
     <script>
@@ -306,7 +307,7 @@
 
             <div class="step-container" id="step-1">
                 <div class="step-title">Escriu un denominador comú</div>
-                <input type="text" id="s1-den" autocomplete="off" class="math-cell">
+                <input type="text" id="s1-den" aria-label="Denominador comú" autocomplete="off" class="math-cell">
                 <button class="btn-submit step-btn">Comprovar</button>
             </div>
 
@@ -320,15 +321,15 @@
                         </div>
                         <div style="display: flex; flex-direction: column; align-items: center; gap: 5px; margin: 0 15px;">
                             <div style="color: var(--text-muted); font-weight: bold; display: flex; align-items: center;">
-                                <span style="margin-right: 4px;">×</span><input type="text" id="s2-f1-top" autocomplete="off" class="math-cell" style="width: 40px; height: 36px; font-size: 1.1rem;">
+                                <span style="margin-right: 4px;">×</span><input type="text" id="s2-f1-top" aria-label="Factor del numerador de la primera fracció" autocomplete="off" class="math-cell" style="width: 40px; height: 36px; font-size: 1.1rem;">
                             </div>
                             <span class="operator" style="margin: 0;">=</span>
                             <div style="color: var(--text-muted); font-weight: bold; display: flex; align-items: center;">
-                                <span style="margin-right: 4px;">×</span><input type="text" id="s2-f1-bot" autocomplete="off" class="math-cell" style="width: 40px; height: 36px; font-size: 1.1rem;">
+                                <span style="margin-right: 4px;">×</span><input type="text" id="s2-f1-bot" aria-label="Factor del denominador de la primera fracció" autocomplete="off" class="math-cell" style="width: 40px; height: 36px; font-size: 1.1rem;">
                             </div>
                         </div>
                         <div class="fraction">
-                            <input type="text" id="s2-n1" autocomplete="off" class="math-cell">
+                            <input type="text" id="s2-n1" aria-label="Numerador nou de la primera fracció" autocomplete="off" class="math-cell">
                             <hr><span id="s2-d1-text" class="math-cell"></span>
                         </div>
                     </div>
@@ -340,15 +341,15 @@
                         </div>
                         <div style="display: flex; flex-direction: column; align-items: center; gap: 5px; margin: 0 15px;">
                             <div style="font-weight: bold; display: flex; align-items: center; color: var(--primary);">
-                                <span style="margin-right: 4px;">×</span><input type="text" id="s2-f2-top" autocomplete="off" class="math-cell" style="width: 40px; height: 36px; font-size: 1.1rem; color: var(--primary); border-color: var(--primary);">
+                                <span style="margin-right: 4px;">×</span><input type="text" id="s2-f2-top" aria-label="Factor del numerador de la segona fracció" autocomplete="off" class="math-cell" style="width: 40px; height: 36px; font-size: 1.1rem; color: var(--primary); border-color: var(--primary);">
                             </div>
                             <span class="operator" style="margin: 0; color: var(--primary);">=</span>
                             <div style="font-weight: bold; display: flex; align-items: center; color: var(--primary);">
-                                <span style="margin-right: 4px;">×</span><input type="text" id="s2-f2-bot" autocomplete="off" class="math-cell" style="width: 40px; height: 36px; font-size: 1.1rem; color: var(--primary); border-color: var(--primary);">
+                                <span style="margin-right: 4px;">×</span><input type="text" id="s2-f2-bot" aria-label="Factor del denominador de la segona fracció" autocomplete="off" class="math-cell" style="width: 40px; height: 36px; font-size: 1.1rem; color: var(--primary); border-color: var(--primary);">
                             </div>
                         </div>
                         <div class="fraction">
-                            <input type="text" id="s2-n2" autocomplete="off" class="math-cell" style="color: var(--primary); border-color: var(--primary);">
+                            <input type="text" id="s2-n2" aria-label="Numerador nou de la segona fracció" autocomplete="off" class="math-cell" style="color: var(--primary); border-color: var(--primary);">
                             <hr style="border-top-color: var(--primary);"><span id="s2-d2-text" class="math-cell" style="color: var(--primary);"></span>
                         </div>
                     </div>

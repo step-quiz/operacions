@@ -30,6 +30,7 @@ import {
     acabaPregunta,
     puntsDeLaPregunta,
     fixaResumFinal,
+    resultatDeLaPregunta,
 } from '../game-core.js';
 import { MathEngine } from './math-engine.js';
 import { MODE_GUIA, TESTIMONI, anotaError, anotaMostra, dadesRetorn, marcaPregunta } from '../guia.js';
@@ -470,7 +471,7 @@ function advanceStep() {
 
 // ---- FINALITZAR EQUACIÓ I AVANÇAR ----
 function finishEquation(levelPoints) {
-    const codi = levelPoints > 0 ? Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3) : 4;
+    const codi = resultatDeLaPregunta();
     recordResult(codi);
     if (PROVA && !MODE_GUIA) provaLocal.push({ encert: codi <= 3, intents: codi, ajuda: ajudaAra });
     els.resolutionPanel.style.display = 'none';

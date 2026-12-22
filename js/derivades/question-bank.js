@@ -142,7 +142,7 @@ export const QuestionBank = (() => {
         const pool = DistractorLib.build(kv, fns, SCOPE_EXP_KX);
         const fallbacks = [
             {
-                tex: `e^{${kv.kx}}+${k}`,
+                tex: `e^{${kv.kx}}${k < 0 ? '' : '+'}${k}`,
                 feedback: 'Això sembla una integral, no una derivada.',
                 errorType: 'INTEGRAL_CONFUSION',
                 scope: 'family:exp',

@@ -28,6 +28,7 @@ import {
     validateConfig,
     acabaPregunta,
     puntsDeLaPregunta,
+    resultatDeLaPregunta,
 } from '../game-core.js';
 import { QuestionBank } from './question-bank.js';
 import { anotaError } from '../guia.js';
@@ -150,7 +151,7 @@ function checkAnswer(btn, selectedOption) {
         }
 
         const levelPoints = puntsDeLaPregunta();
-        setTimeout(() => finishQuestion(levelPoints), 700);
+        setTimeout(() => finishQuestion(levelPoints, true), 700);
     } else {
         // ❌ Incorrecte
         btn.classList.add('incorrect');
@@ -188,7 +189,7 @@ function penalize(btn) {
             // Intents esgotats O només queda 1 opció (trivial) → 0 punts
             state.isTransitioning = true;
             revealCorrectAnswer();
-            setTimeout(() => finishQuestion(0), 1500);
+            setTimeout(() => finishQuestion(0, false), 1500);
         }
 
         isPenalizing = false;
@@ -216,9 +217,11 @@ function disableAllOptions() {
 }
 
 // ── FINALITZAR PREGUNTA I AVANÇAR ────────────────────────────────────────────
-function finishQuestion(levelPoints) {
-    recordResult(levelPoints > 0 ? Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3) : 4);
-    acabaPregunta(levelPoints);
+// `resolta` es diu sempre: aquí una pregunta també acaba sense resoldre quan només queda una opció per triar,
+// encara que quedin intents
+function finishQuestion(levelPoints, resolta) {
+    recordResult(resolta ? resultatDeLaPregunta() : 4);
+    acabaPregunta(levelPoints, { encert: resolta });
 }
 
 // ── INICIALITZACIÓ ──────────────────────────────────────────────────────────

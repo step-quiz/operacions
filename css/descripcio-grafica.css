@@ -4,7 +4,7 @@
  * Paleta i tipografia coherents amb asimptotes.css.
  */
 
-@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap');
+@import url('../vendor/lletres-1/lletres.css');
 
 *,
 *::before,

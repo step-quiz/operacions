@@ -7,14 +7,43 @@
 # nou amb un js/resolucio/resolucio.js vell), que és el que feia que una pàgina no carregués bé
 # fins que s'obria en una finestra d'incògnit (el David, 24/11/2026).
 #
-# Les biblioteques de vendor/ porten la versió al nom de la carpeta (katex-0.16.11) i no canvien
+# Les biblioteques de vendor/ porten la versió al nom de la carpeta (katex-0.16.47) i no canvien
 # mai: aquestes sí que es poden guardar un any sense preguntar.
+
+#
+# Seguretat: HSTS fa que el navegador entri sempre per https (un any), i Permissions-Policy diu que cap pàgina no
+# fa servir la càmera, el micròfon ni la ubicació. No hi ha X-Frame-Options: les activitats es poden incrustar
+# (Moodle, Google Sites). La política de l'analitzador (Content-Security-Policy) és a la mateixa pàgina.
 
 /*
   Cache-Control: no-cache
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
 
 # (Si dues regles coincideixen, Cloudflare ajunta les capçaleres: «! Cache-Control» treu la de la
 # regla de dalt abans de posar-hi la pròpia.)
 /vendor/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
+
+# Fitxers de treball del repositori: que els cercadors no els mostrin
+/tests/*
+  X-Robots-Tag: noindex
+/tools/*
+  X-Robots-Tag: noindex
+/docs/*
+  X-Robots-Tag: noindex
+/README.md
+  X-Robots-Tag: noindex
+/CLAUDE.md
+  X-Robots-Tag: noindex
+/PENDING.md
+  X-Robots-Tag: noindex
+/CONTRIBUTING.md
+  X-Robots-Tag: noindex
+/COM-TREBALLAR.md
+  X-Robots-Tag: noindex
+/PROJECTS-TECHNICAL-REFERENCE.md
+  X-Robots-Tag: noindex
+/vendor/README.md
+  X-Robots-Tag: noindex
