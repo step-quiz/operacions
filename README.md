@@ -339,6 +339,7 @@ passos comú (`js/passos/joc-passos.js`) també admet l'esvaïment, de moment no
 `?guia=<testimoni>` (`SUPORTA_ESVAIMENT_GUIA`; el generador d'enllaços no l'ofereix). Els passos resolts surten d'un en
 un amb la seva consigna i l'etiqueta «exemple»; una resposta equivocada no resta cap intent: s'escriu la línia bona
 «amb ajuda» i es continua amb «Continua». Sense punts (★ i «Fas tu: k de n» a la capçalera) i mai la franja vermella.
+El comptador d'intents, amb la Maryam, no és mai vermell, a cap activitat (`css/shared.css`; el David, 22/12/2026).
 Per a la Maryam, una pregunta amb passos resolts o amb ajuda és «amb ajuda» (`marcaAjuda` de `js/guia.js`). Per
 provar-ho: `percentatges.html?tipus=calcul&nivell=2&esvaiment=1&guia=PROVAESV`. Prova al navegador:
 `tests/navegador/prova-esvaiment-percentatges.js`.

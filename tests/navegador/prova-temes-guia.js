@@ -331,6 +331,45 @@ async function encertaOperacio(pg) {
             await pg.close();
         }
 
+        suite('2b. Els intents, mai en vermell amb la Maryam');
+        {
+            const vermells = async (pagina, extra) => {
+                const pg = await ctx.newPage();
+                await pg.goto(`${BASE}/${pagina}&totaloperations=2&maxintents=2&totalsessions=1${extra}`);
+                await pg.waitForSelector(extra ? '.amb-maryam #attempts-display' : '#attempts-display', {
+                    state: 'attached',
+                });
+                const color = await pg.$eval('#attempts-display', e => {
+                    e.classList.add('danger'); // com amb el darrer intent
+                    e.style.transition = 'none';
+                    const v = document.createElement('i');
+                    v.style.color = 'var(--danger)';
+                    document.body.append(v);
+                    const [c, d] = [getComputedStyle(e), getComputedStyle(v).color];
+                    return c.color === d || c.borderTopColor === d;
+                });
+                await pg.close();
+                return color;
+            };
+            const dolentes = [];
+            for (const p of [
+                'enters.html?nivell=2',
+                'equacions.html?tipus=1',
+                'equacions-segon-grau.html?tipus=sense-c',
+                'expressions-algebraiques.html?nivell=1',
+                'fraccions.html?mode=suma',
+                'llenguatge-algebraic.html?nivell=1',
+                'mcd-mcm.html?nivell=1',
+                'percentatges.html?nivell=1',
+                'potencies.html?repte=1',
+                'recta.html?tipus=llegir',
+                'triangle-rectangle.html?nivell=1',
+            ])
+                if (await vermells(p, '&guia=INTENTS1')) dolentes.push(p);
+            eq('cap de les activitats que obre', dolentes.join(' '), '');
+            ok('sense la Maryam, com sempre', await vermells('enters.html?', ''));
+        }
+
         suite('3. «Costat», i els graons de 2n grau i de la recta');
         {
             let pg = await obre('/equacions-segon-grau.html?tipus=sense-b&nivell=1&totaloperations=2' + COMU);

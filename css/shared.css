@@ -629,6 +629,13 @@ input[type='number'] {
     display: none !important;
 }
 
+/* Amb la Maryam, el comptador d'intents no és mai vermell, a cap activitat (el David, 22/12/2026; Equacions ja ho feia):
+   en dona 2 (o 1) des del principi, i el vermell vol dir error. Quan se'n perd un, el comptador parpelleja. */
+.amb-maryam .attempts-counter.danger {
+    color: var(--text-muted);
+    border-color: var(--border-heavy);
+}
+
 /* La prova de nivell oberta per la Maryam: sense punts. I la frase de la pantalla final de qualsevol prova. */
 .prova-maryam #score-display {
     display: none !important;
