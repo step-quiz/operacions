@@ -105,7 +105,8 @@ iniciaJocPassos({
                   return !Prova.continua(fetesProva());
               },
               ambPunts: !PROVA_MARYAM,
-              noElSe: TEXTOS_PE.noElSe,
+              // amb la Maryam, el botó comú «No recordo res» (game-core.js) en lloc d'«Aquest no el sé»
+              ...(MODE_GUIA ? {} : { noElSe: TEXTOS_PE.noElSe }),
               capcalera: i => `${TEXTOS_PE.element} ${i + 1}`,
           }
         : {}),

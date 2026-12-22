@@ -619,10 +619,12 @@ input[type='number'] {
 
 /* ── Una activitat oberta per la Maryam (js/guia.js, body.amb-maryam) ─────────────────────────────────────────
    Decisió del David (versió 56 de la guia per a les equacions; M1, 16/12/2026, per a totes, «Ho voldré SEMPRE»):
-   ni «Codi», ni «Mira com es resol» (el de cada activitat i el del joc de passos), ni «Sessió 1 de 1». */
+   ni «Codi», ni «Mira com es resol» (el de cada activitat i el del joc de passos), ni «Sessió 1 de 1»; ni la icona
+   d'inici d'operacions (A3, 21/12/2026: l'alumne sortiria de l'activitat). */
 .amb-maryam #codi-icona,
 .amb-maryam #mira-com,
 .amb-maryam .jp-enllac,
+.amb-maryam .home-icon-link,
 .amb-maryam #session-display {
     display: none !important;
 }
@@ -636,4 +638,29 @@ html.arrenca-guia {
 }
 html.arrenca-guia body {
     visibility: hidden;
+}
+
+/* «No recordo res» (js/game-core.js, posaNoRecordo): la prova de nivell que obre la Maryam; discret, sense vermell */
+.no-recordo {
+    display: block;
+    margin: 18px auto 4px;
+    min-height: 44px;
+    padding: 8px 20px;
+    border: 1px dashed #94a3b8;
+    border-radius: 10px;
+    background: transparent;
+    color: #475569;
+    font: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+.no-recordo:hover {
+    background: #f1f5f9;
+}
+.no-recordo:focus-visible {
+    outline: 3px solid #6366f1;
+    outline-offset: 2px;
+}
+.no-recordo[hidden] {
+    display: none;
 }

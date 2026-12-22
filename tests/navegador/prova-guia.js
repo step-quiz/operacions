@@ -154,6 +154,66 @@ async function obre(ctx, adreca, errors) {
         ok('i el retorn encara porta les 5 preguntes', d2.preguntes.length === 5, String(d2.preguntes.length));
         await pg.close();
 
+        // «No recordo res» (el David, 22/12/2026): la prova de nivell d'equacions que obre la Maryam
+        pg = await ctx.newPage();
+        pg.on('pageerror', e => errors.push(String(e)));
+        await pg.goto(
+            BASE + '/equacions.html?prova=nivell&totaloperations=16&maxintents=2&totalsessions=1&guia=PROVA002'
+        );
+        await pg.waitForSelector('#no-recordo', { state: 'visible', timeout: 8000 });
+        const intents0 = await pg.textContent('#attempts-display').catch(() => '');
+        await pg.click('#no-recordo');
+        await pg.waitForTimeout(700);
+        const r1 = await pg.evaluate(async () => {
+            const d = (await import('/js/guia.js')).dadesRetorn();
+            const f = document.querySelector('.franja-final');
+            return {
+                n: d.preguntes.length,
+                p: d.preguntes[0],
+                franja: !!(f && f.offsetParent),
+                boto: !document.getElementById('no-recordo').hidden,
+            };
+        });
+        ok(
+            '«No recordo res»: la pregunta saltada (norecorda, nivell 1), sense franja, i el botó encara hi és',
+            r1.n === 1 &&
+                r1.p.norecorda === true &&
+                r1.p.encert === false &&
+                r1.p.nivell === 1 &&
+                !r1.franja &&
+                r1.boto,
+            JSON.stringify(r1)
+        );
+        ok(
+            'i la pregunta següent té els intents sencers',
+            (await pg.textContent('#attempts-display').catch(() => '')) === intents0
+        );
+        await pg.click('#no-recordo');
+        await pg.waitForSelector('.franja-final #btn-maryam', { timeout: 5000 });
+        const r2 = await pg.evaluate(async () => {
+            const d = (await import('/js/guia.js')).dadesRetorn();
+            const f = document.querySelector('.franja-final');
+            return {
+                n: d.preguntes.length,
+                totes: d.preguntes.every(p => p.norecorda && p.nivell === 1),
+                titol: f.querySelector('.franja-titol').textContent,
+                neutra: f.classList.contains('franja-neutra'),
+                amagat: document.getElementById('no-recordo').hidden,
+            };
+        });
+        ok(
+            "dues saltades al mateix nivell: s'acaba amb «Ja està, gràcies!» i «Torna a la Maryam», i el botó s'amaga",
+            r2.n === 2 && r2.totes && r2.titol === 'Ja està, gràcies!' && r2.neutra && r2.amagat,
+            JSON.stringify(r2)
+        );
+        await pg.close();
+        // sense la Maryam (sense ?guia=), no hi és
+        pg = await ctx.newPage();
+        await pg.goto(BASE + '/equacions.html?prova=nivell&totaloperations=16&maxintents=2&totalsessions=1');
+        await pg.waitForTimeout(1500);
+        ok('sense la Maryam, cap botó «No recordo res»', (await pg.locator('#no-recordo').count()) === 0);
+        await pg.close();
+
         suite('3. Un altre testimoni, sense guia i amb guia=1');
         pg = await obre(ctx, LA + '&guia=PROVA002', errors);
         ok('un altre testimoni: de zero', (await capcalera(pg)) === '1');

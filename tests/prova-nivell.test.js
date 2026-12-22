@@ -67,6 +67,24 @@ const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
         P.continua(Array(14).fill(B)) && !P.continua(Array(15).fill(B)) && !P.continua([F, ...Array(15).fill(B)])
     );
 
+    suite('«No recordo res» (el David, 22/12/2026): la pregunta saltada no és cap errada');
+    const S = { encert: false, intents: 1, ajuda: false, norecorda: true };
+    ok(
+        'una saltada no atura la prova ni gasta la reserva',
+        P.continua([S]) && P.continua([S, F]) && P.continua([B, S, B, F])
+    );
+    eq(
+        'la saltada repeteix la posició (ve una altra pregunta del mateix nivell)',
+        JSON.stringify([[S], [B, S], [B, S, B]].map(P.posicio)),
+        JSON.stringify([0, 1, 2])
+    );
+    ok(
+        "dues saltades a la mateixa posició l'aturen (aquell pas no se sap)",
+        !P.continua([S, S]) && !P.continua([B, S, S]) && !P.continua([S, F, S])
+    );
+    ok('dues saltades a posicions diferents, no', P.continua([S, B, S]) && P.continua([S, B, B, B, S]));
+    ok("una errada i una saltada no l'aturen; dues errades, sí", P.continua([F, S]) && !P.continua([F, S, F]));
+
     suite('Nivell assolit: tres ben fetes a cada nivell (la de reserva hi compta)');
     eq('cap', P.assolit([B, B, F, F]), 0);
     eq("el 2 (s'atura al 3)", P.assolit([B, B, B2, B, B, B, F, F]), 2);

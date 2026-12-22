@@ -68,7 +68,15 @@
  * ============================================================================
  */
 
-import { TOTAL_SESSIONS, TOTAL_OPERATIONS, MAX_ENLLOC_MITJANA, MAX_INTENTS, SENSE_CODI } from './config.js';
+import {
+    TOTAL_SESSIONS,
+    TOTAL_OPERATIONS,
+    MAX_ENLLOC_MITJANA,
+    MAX_INTENTS,
+    SENSE_CODI,
+    PROVA_NIVELL,
+} from './config.js';
+import * as Reserva from './prova-reserva.js'; // la prova de nivell: quan s'acaba (i «No recordo res»)
 import { EXERCISE_CODES } from './exercise-codes.js'; // taula única compartida amb l'analitzador
 import { avisaCodiLlest, generaCodi, obreFinestraCodi, posaIconaCodi } from './codi-finestra.js'; // icona i finestra del codi
 import { FixedSessions } from './fixed-sessions.js';
@@ -78,7 +86,17 @@ import { ESVAIMENT } from './esvaiment.js'; // mode «Esvaïment» (?esvaiment=1
 import { PUNTS_MAX, puntsAmbErrors, validaPunts } from './punts.js'; // la regla única dels punts
 import { mostraSeguent } from './seguent.js'; // la franja del final de pregunta amb el botó «Següent»
 import { hideCustomKeyboard, injectaTeclat } from './teclat.js'; // el teclat numèric propi
-import { botoTornada, desaProgres, llegeixProgres, restauraGuia, tancaPregunta } from './guia.js'; // el «mode guia» (?guia=): només fa res si la Maryam obre l'activitat
+import {
+    botoTornada,
+    dadesRetorn,
+    desaProgres,
+    llegeixProgres,
+    MODE_GUIA,
+    restauraGuia,
+    tancaPregunta,
+    tancaPreguntaNoRecorda,
+    TESTIMONI,
+} from './guia.js'; // el «mode guia» (?guia=): només fa res si la Maryam obre l'activitat
 import './arrencada.js'; // mostra la pàgina quan l'arrencada ha acabat (amb guia=, repte= o prova=)
 
 // ── NOMBRE MÀXIM DE RESULTATS AL CODI ────────────────────────────────────────
@@ -152,6 +170,7 @@ export function startGame() {
     state.sessionResults = [];
     state.preguntesFetes = 0;
     showScreen('game-screen');
+    posaNoRecordo(); // només a la prova de nivell que obre la Maryam
     // Mode guia: si l'alumne ja havia començat aquesta activitat (el mateix testimoni) i la va tancar sense voler,
     // continua on ho havia deixat, amb les mateixes preguntes (js/guia.js, js/fixed-sessions.js).
     const progres = llegeixProgres({ act: ACTIVITAT_GUIA, operacions: TOTAL_OPERATIONS, sessions: TOTAL_SESSIONS });
@@ -183,7 +202,7 @@ function reprenSessio(p) {
     }
     const marcador = document.getElementById('score-display');
     if (marcador) marcador.textContent = `Punts: ${state.sessionScore}`;
-    if (p.seguent >= TOTAL_OPERATIONS || p.final === true) {
+    if (p.final === true || (!PROVA_NIVELL && p.seguent >= TOTAL_OPERATIONS)) {
         state.currentOperation = Math.min(p.seguent, TOTAL_OPERATIONS) - 1;
         // Amb la Maryam, mai la pantalla final (el David): si l'alumne va tancar just quan havia de tornar, la franja
         // de l'última pregunta, «Ja està, gràcies!» i «Torna a la Maryam», com si l'acabés de respondre
@@ -314,11 +333,22 @@ export function sumaPunts(punts) {
  */
 export function acabaPregunta(
     punts,
-    { encert, alFinal = endSession, alSeguent, lloc, titol, darrera = false, ambPunts = true, boto = null } = {}
+    {
+        encert,
+        alFinal = endSession,
+        alSeguent,
+        lloc,
+        titol,
+        darrera = false,
+        ambPunts = true,
+        boto = null,
+        directe = false,
+    } = {}
 ) {
     const sumats = sumaPunts(punts);
     state.preguntesFetes++;
-    const ultima = darrera || state.currentOperation + 1 >= TOTAL_OPERATIONS;
+    // a la prova de nivell, la diu `darrera` (js/prova-reserva.js): una pregunta saltada en pot afegir una més
+    const ultima = darrera || (!PROVA_NIVELL && state.currentOperation + 1 >= TOTAL_OPERATIONS);
     // Mode guia: la pregunta acabada queda desada, per si l'alumne tanca la pestanya sense voler (js/guia.js)
     desaProgres({
         act: ACTIVITAT_GUIA,
@@ -331,6 +361,15 @@ export function acabaPregunta(
         fetes: state.preguntesFetes,
         final: ultima,
     });
+    // «No recordo res»: directament a la pregunta següent, sense franja
+    if (directe && !ultima) {
+        state.currentOperation++;
+        if (alSeguent) alSeguent();
+        else window.buildLevel();
+        return;
+    }
+    const noRecordo = document.getElementById('no-recordo');
+    if (noRecordo && ultima) noRecordo.hidden = true;
     state.isTransitioning = true;
     hideCustomKeyboard();
     // (la fila de «Torna a la Maryam» de la pantalla final, que ja no sortirà, passa a la franja: un sol #btn-maryam)
@@ -355,6 +394,33 @@ export function acabaPregunta(
             }
         },
     });
+}
+
+// ── «NO RECORDO RES» ─────────────────────────────────────────────────────────────────────────
+// A la prova de nivell que obre la Maryam (el David, 22/12/2026): l'alumne potser no sap fins a quin punt ha oblidat el
+// tema. El botó salta la pregunta sense gastar intents ni ensenyar la solució, i passa directament a la següent
+// (la de reserva de la mateixa posició, js/prova-reserva.js). Cada pàgina diu quantes posicions té la prova amb
+// totaloperations = posicions + la de reserva.
+export function posaNoRecordo(contenidor) {
+    if (!PROVA_NIVELL || !MODE_GUIA || !TESTIMONI || document.getElementById('no-recordo')) return;
+    const boto = document.createElement('button');
+    boto.type = 'button';
+    boto.id = 'no-recordo';
+    boto.className = 'no-recordo';
+    boto.textContent = 'No recordo res';
+    boto.addEventListener('click', () => {
+        if (state.isTransitioning) return;
+        tancaPreguntaNoRecorda();
+        if (state.sessionResults.length < MAX_RESULTS) state.sessionResults.push(4);
+        const posicions = Math.max(1, TOTAL_OPERATIONS - Reserva.RESERVES);
+        acabaPregunta(0, {
+            encert: false,
+            ambPunts: false,
+            directe: true,
+            darrera: !Reserva.continua(dadesRetorn().preguntes, posicions),
+        });
+    });
+    (contenidor || document.querySelector('.panel') || document.body).appendChild(boto);
 }
 
 // ── NOTA FINAL ───────────────────────────────────────────────────────────────

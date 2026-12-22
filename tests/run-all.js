@@ -133,6 +133,7 @@ const TESTS = [
     ['Esglaonar una matriu (el pas que toca i el final)', 'tests/esglaonar-matriu.test.js'],
     ['Nombres decimals (pistes i decimals de més)', 'tests/decimals.test.js'],
     ["Avisos de l'analitzador (codi repetit, d'un altre dia…)", 'tests/avisos-analitzador.test.js'],
+    ["Lector d'Excel de l'analitzador (dates a l'hora exacta)", 'tests/lector-excel.test.js'],
     ['Documentació ↔ codi', 'tests/docs_vs_codi.py'],
 ];
 

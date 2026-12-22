@@ -32,7 +32,7 @@ export const SENSE_CODI = window.APP_CONFIG?.senseCodi === true;
 // La prova de nivell d'equacions (?prova=nivell, 1 sessió) en pot tenir 16 (js/equacions/prova-nivell.js,
 // MAX_PREGUNTES: 15 posicions i la pregunta de reserva, js/prova-reserva.js): 1 × 16 resultats hi caben (RRR).
 export const MAX_PREGUNTES_PROVA = 16;
-const PROVA_NIVELL = new URLSearchParams(window.location.search).get('prova') === 'nivell';
+export const PROVA_NIVELL = new URLSearchParams(window.location.search).get('prova') === 'nivell';
 export const LIMITS = {
     totalsessions: { min: 1, max: 5 },
     totaloperations: { min: 1, max: PROVA_NIVELL ? MAX_PREGUNTES_PROVA : 10 },

@@ -106,6 +106,25 @@ export function tancaPregunta(codi) {
     actual = { errors: [], mostres: [], ajuda: false, t: ara };
 }
 
+/**
+ * «No recordo res» (el David, 22/12/2026), a la prova de nivell que obre la Maryam: la pregunta queda saltada, sense
+ * gastar intents ni ensenyar la solució. A la Maryam li arriba marcada (norecorda): no és cap errada (js/prova-reserva.js).
+ */
+export function tancaPreguntaNoRecorda() {
+    if (!MODE_GUIA || preguntes.length >= 100) return;
+    const ara = Date.now();
+    preguntes.push({
+        encert: false,
+        intents: 1,
+        ajuda: false,
+        segons: Math.min(86400, Math.max(0, Math.round((ara - actual.t) / 1000))),
+        errors: [],
+        norecorda: true,
+        ...(marca || {}),
+    });
+    actual = { errors: [], mostres: [], ajuda: false, t: ara };
+}
+
 /** El que «Torna a la Maryam» li porta (guia, ARCHITECTURE.md §7.2). */
 export function dadesRetorn(ara = Date.now()) {
     const f = rellotge ? rellotge.foto(ara) : { visible: 0, pauses: [] };

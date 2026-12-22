@@ -437,6 +437,11 @@ auditoria «Maryam i els cinc Aran» E2: amb 2, una equació de sort col·locava
 `js/equacions/prova-nivell.js` (pur), `math-engine.js` (`prova: true`), `equacions.js` i `acabaPregunta(…, { darrera })`
 de `game-core.js`. Proves: `tests/prova-nivell.test.js` i `tests/navegador/prova-nivell.js`.
 
+**«No recordo res»** (el David, 22/12/2026, a totes les proves de nivell que obre la Maryam; `js/game-core.js`,
+`posaNoRecordo`): un botó discret salta la pregunta sense gastar intents ni ensenyar la solució, i passa directament a
+una altra de la mateixa posició. A la Maryam li arriba marcada (`norecorda: true`): no és cap errada; dues saltades a la
+mateixa posició aturen la prova (`js/prova-reserva.js`, `dosSaltades`). Amb la Maryam substitueix «Aquest no el sé».
+
 ### Percentatges amb la Maryam
 
 - **La prova de nivell:** `percentatges.html?prova=nivell&totaloperations=6&maxintents=2&totalsessions=1`. La Maryam hi
