@@ -5,6 +5,8 @@
 #
 # Passos:
 #   1. Tests (node tests/run-all.js): només cal Node, sense instal·lar res.
+#      Se n'executen tants alhora com nuclis té la màquina. Els de navegador
+#      no: els executa proves-navegador.yml, un cop per setmana.
 #   2. ESLint: busca errors al codi JavaScript (variables no definides,
 #      codi que no s'executa mai…). Els avisos no fan fallar la revisió.
 #   3. Prettier: comprova el format del codi de js/, css/ i tests/.
@@ -15,6 +17,8 @@ name: Tests
 on:
   push:
     branches: [main]      # el que es puja directament a main (p. ex. "Add files via upload")
+    paths-ignore:
+      - '_uploads/**'     # un ZIP acabat de pujar encara no canvia res: les proves es llancen quan s'ha descomprimit
   pull_request:           # les pull requests, abans de fusionar-les
   workflow_dispatch:      # botó "Run workflow" per executar-ho a mà
 
@@ -24,7 +28,7 @@ permissions:
 jobs:
   tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

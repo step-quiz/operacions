@@ -1,0 +1,35 @@
+# Proves amb un navegador de debò (tests/navegador/): juguen les activitats
+# amb Chromium. Triguen massa per passar-les a cada pujada (tests.yml), així
+# que s'executen un cop per setmana, la matinada de diumenge.
+#
+# També es poden llançar a mà: Actions → «Proves de navegador» → Run workflow.
+# Si alguna falla, GitHub envia un correu, com amb les altres.
+name: Proves de navegador
+
+on:
+  schedule:
+    - cron: '17 3 * * 0'  # diumenge a les 3:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: proves-navegador
+  cancel-in-progress: true
+
+jobs:
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Instal·la Playwright i Chromium
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+      - name: Executa les proves de navegador
+        run: node tests/run-all.js --navegador

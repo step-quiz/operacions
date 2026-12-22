@@ -13,13 +13,22 @@
 #    deixa que una Action modifiqui els workflows, i el push fallaria sencer.
 #    Els workflows es canvien des de la web de GitHub.
 #  · S'ignoren les carpetes __MACOSX/ i els fitxers .DS_Store del Mac.
-#  · Un ZIP trencat es treu de _uploads/ (perquè no bloquegi els següents),
-#    no se'n desa res i l'execució acaba en vermell amb el seu nom: cal tornar
-#    a generar-lo i pujar-lo.
-#  · El missatge del commit no porta cap etiqueta per saltar la CI:
-#    Cloudflare Pages no el publicaria.
+#  · Abans de descomprimir res, es comprova el ZIP sencer (unzip -t). Un ZIP
+#    trencat es treu de _uploads/ (perquè no bloquegi els següents), no se'n
+#    desa res i l'execució acaba en vermell amb el seu nom: cal tornar a
+#    generar-lo i pujar-lo.
+#  · Abans de desar, es passen les comprovacions ràpides del projecte (uns
+#    segons: node tests/run-all.js --rapides). Si no passen, no es desa ni es
+#    publica res i l'execució acaba en vermell amb el que ha fallat. Per
+#    publicar-lo igualment, posa la paraula «igualment» al nom del ZIP.
+#  · El missatge del commit porta el nom del ZIP («ZIP: fraccions-pistes»), i
+#    cap etiqueta per saltar la CI: Cloudflare Pages no el publicaria.
 #  · També es pot llançar a mà: Actions → «Extract and commit zip uploads» →
 #    Run workflow (processa els ZIP que hi hagi a _uploads/).
+#
+# Esborrar fitxers: un ZIP només afegeix i substitueix. Si a l'arrel del ZIP hi
+# ha un ESBORRA.txt, s'esborren els fitxers i les carpetes que hi diu, un per
+# línia (el mateix ESBORRA.txt no es desa).
 #
 # Extra d'operacions: després de desar, llança tests.yml.
 name: Extract and commit zip uploads
@@ -45,6 +54,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
 
       # El que hi hagi hagut de nou mentre aquesta execució esperava el torn.
       - name: Posa la branca al dia
@@ -60,22 +72,70 @@ jobs:
           fi
           for z in "${zips[@]}"; do
             echo "::group::$z"
-            if unzip -Z1 "$z" 2>/dev/null | grep -q '^\.github/'; then
+            # 0 = correcte; 1 = avisos sense importància. Més d'1: trencat.
+            rc=0
+            unzip -tqq "$z" || rc=$?
+            if [ "$rc" -gt 1 ]; then
+              echo "::error::$z està trencat (codi $rc): es treu de _uploads/ sense desar-ne res. Torna a generar el ZIP i puja'l."
+              echo "$z" >> "$RUNNER_TEMP/zips-trencats.txt"
+              rm -- "$z"
+              echo "::endgroup::"
+              continue
+            fi
+            if grep -q '^\.github/' < <(unzip -Z1 "$z" 2>/dev/null); then
               echo "::warning::$z porta fitxers de .github/: s'ignoren (els workflows es canvien des de la web de GitHub)."
             fi
             rc=0
             unzip -o "$z" -d . -x '.github/*' '__MACOSX/*' '*.DS_Store' || rc=$?
-            # 0 = correcte; 1 = avisos, però s'ha descomprimit tot.
             if [ "$rc" -gt 1 ]; then
-              echo "::error::No s'ha pogut descomprimir $z (codi $rc): es treu de _uploads/ sense desar-ne res. Torna a generar el ZIP i puja'l."
-              echo "$z" >> "$RUNNER_TEMP/zips-trencats.txt"
+              echo "::error::No s'ha pogut descomprimir $z (codi $rc)."
+              exit 1
             fi
+            if [ -f ESBORRA.txt ]; then
+              while IFS= read -r f || [ -n "$f" ]; do
+                f=$(printf '%s' "$f" | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//; s:/*$::')
+                case "$f" in
+                  ''|'#'*) continue ;;
+                  /*|*..*|.git|.git/*|.github|.github/*|_uploads|_uploads/*)
+                    echo "::warning::ESBORRA.txt: «$f» no es pot esborrar des d'un ZIP; s'ignora."
+                    continue ;;
+                esac
+                echo "S'esborra: $f"
+                rm -rf -- "./$f"
+              done < ESBORRA.txt
+              rm -- ESBORRA.txt
+            fi
+            basename "$z" | sed 's/\.[zZ][iI][pP]$//' | tr -d '[]' >> "$RUNNER_TEMP/zips-bons.txt"
             rm -- "$z"
             echo "::endgroup::"
           done
 
+      - name: Comprovacions ràpides abans de publicar
+        id: rapides
+        run: |
+          if [ ! -s "$RUNNER_TEMP/zips-bons.txt" ] || ! grep -q -- '--rapides' tests/run-all.js; then
+            exit 0
+          fi
+          if grep -qi 'igualment' "$RUNNER_TEMP/zips-bons.txt"; then
+            echo "::warning::El nom del ZIP diu «igualment»: es desa sense les comprovacions ràpides."
+            exit 0
+          fi
+          if node tests/run-all.js --rapides > "$RUNNER_TEMP/rapides.txt" 2>&1; then
+            echo "Comprovacions ràpides: correctes."
+            exit 0
+          fi
+          cat "$RUNNER_TEMP/rapides.txt"
+          # Es desfà tot el que portaven els ZIP; de _uploads/ només se'n treuen els ZIP.
+          git reset -q --hard HEAD
+          git clean -fdq
+          shopt -s nullglob nocaseglob
+          rm -f -- _uploads/*.zip
+          echo "rebutjat=true" >> "$GITHUB_OUTPUT"
+
       - name: Desa els canvis
         id: desa
+        env:
+          REBUTJAT: ${{ steps.rapides.outputs.rebutjat }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -84,10 +144,20 @@ jobs:
             echo "No hi ha res a desar."
             exit 0
           fi
-          git commit -q -m "Auto-extract uploaded zip"
+          noms=$(paste -sd ',' "$RUNNER_TEMP/zips-bons.txt" 2>/dev/null | sed 's/,/, /g')
+          if [ "$REBUTJAT" = "true" ]; then
+            missatge="ZIP rebutjat, no passa les comprovacions: $noms"
+          elif [ -n "$noms" ]; then
+            missatge="ZIP: $noms"
+          else
+            missatge="ZIP trencat: es treu de _uploads"
+          fi
+          git commit -q -m "$missatge"
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
-          echo "desat=true" >> "$GITHUB_OUTPUT"
+          if [ "$REBUTJAT" != "true" ] && [ -n "$noms" ]; then
+            echo "desat=true" >> "$GITHUB_OUTPUT"
+          fi
           git diff --name-only HEAD~1 HEAD | sed 's/^/  /'
 
       # Un commit fet per aquest workflow no llança cap altre workflow (regla de
@@ -98,9 +168,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run tests.yml --ref "$GITHUB_REF_NAME"
 
-      - name: Comprova que cap ZIP no estigués trencat
+      - name: Diu si algun ZIP no s'ha aplicat
+        env:
+          REBUTJAT: ${{ steps.rapides.outputs.rebutjat }}
         run: |
+          mal=0
           if [ -s "$RUNNER_TEMP/zips-trencats.txt" ]; then
             echo "::error::Aquests ZIP estaven trencats i no s'han aplicat: $(tr '\n' ' ' < "$RUNNER_TEMP/zips-trencats.txt")"
-            exit 1
+            mal=1
           fi
+          if [ "$REBUTJAT" = "true" ]; then
+            echo "::error::No s'ha publicat $(paste -sd ' ' "$RUNNER_TEMP/zips-bons.txt"): no passa les comprovacions ràpides. $(grep -E '✗' "$RUNNER_TEMP/rapides.txt" | head -5 | tr '\n' ' ')"
+            mal=1
+          fi
+          exit $mal
