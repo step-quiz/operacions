@@ -224,7 +224,7 @@ function finishExercise(levelPoints) {
     // El MCD i el mcm calculats es queden a la vista fins que l'alumne prem «Següent»
     els.resolutionPanel.style.display = 'none';
     els.phaseBanner.style.display = 'none';
-    acabaPregunta(levelPoints);
+    acabaPregunta(levelPoints, { solucio: `MCD = ${mcdValue}, mcm = ${mcmValue}` });
 }
 
 // ============================================================

@@ -128,7 +128,6 @@ function renderDataGrid(data, unit) {
         cell.addEventListener('click', () => {
             const val = cell.dataset.val;
             if (valueColors[val] !== undefined) return; // ja assignat
-            const c = DATA_PALETTE[nextColorIdx % DATA_PALETTE.length];
             valueColors[val] = nextColorIdx;
             nextColorIdx++;
             // Aplica color a totes les cel·les amb el mateix valor
@@ -292,7 +291,7 @@ function renderFiPhase() {
         } else {
             html += `<td class="cell-fixed">${tableData.values[i]}</td>`;
         }
-        html += `<td><input class="cell-input" id="fi-${i}" inputmode="numeric" autocomplete="off"></td>`;
+        html += `<td><input class="cell-input" id="fi-${i}" aria-label="Freqüència, fila ${i + 1}" inputmode="numeric" autocomplete="off"></td>`;
         html += '</tr>';
     }
     html += `</tbody><tfoot><tr><td ${isGrouped ? 'colspan="2"' : ''} class="cell-label">Total</td><td class="cell-fixed">${tableData.n}</td></tr></tfoot></table>`;

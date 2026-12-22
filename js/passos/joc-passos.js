@@ -134,6 +134,7 @@ import { parabolaPerTresPunts, svgQuadricula } from './quadricula.js';
 import { creaRectaTrams, svgRecta } from './recta-intervals.js';
 import { creaTaulaSignes } from './taula-signes.js';
 import { TEXTOS_PASSOS } from './textos.js';
+import { nomFormula } from '../nom-formula.js';
 
 const MARCAT = `
     <div class="jp-resolucio" id="jp-resolucio" aria-live="polite"></div>
@@ -760,7 +761,10 @@ export function iniciaJocPassos(config) {
         btn.dataset.id = fitxa.id;
         btn.draggable = true;
         if (fitxa.svg) btn.innerHTML = fitxa.svg;
-        else katex.render(fitxa.tex, btn, { throwOnError: false });
+        else {
+            katex.render(fitxa.tex, btn, { throwOnError: false });
+            btn.setAttribute('aria-label', nomFormula(fitxa.tex));
+        }
         // Tocar una targeta la tria (o la torna al munt, si ja era en una casella)
         btn.addEventListener('click', () => {
             const forat = btn.parentElement;

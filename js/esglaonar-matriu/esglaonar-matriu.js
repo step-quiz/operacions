@@ -25,7 +25,6 @@ let matrixHistory = [];
 let currentCols = 4;
 let isManualMode = false;
 let pas = null; // el pas que toca (esglaonar.js), calculat amb la matriu d'ara
-let feedbackOffset = 0;
 let exerciseFinished = false;
 
 const PISTA_PERMUTA = 'El pivot és 0: permuta aquesta fila amb una de sota.';
@@ -44,7 +43,6 @@ function initApp() {
     isManualMode = document.getElementById('originSelect').value === 'manual';
     document.documentElement.style.setProperty('--cols', currentCols);
     exerciseFinished = false;
-    feedbackOffset = 0;
     document.getElementById('feedback').innerText = '';
 
     document.getElementById('centralPanel').style.display = 'flex';

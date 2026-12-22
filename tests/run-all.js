@@ -132,6 +132,7 @@ const TESTS = [
     ['Gràfica i funció (expressions i gràfiques)', 'tests/grafica-i-funcio.test.js'],
     ['Esglaonar una matriu (el pas que toca i el final)', 'tests/esglaonar-matriu.test.js'],
     ['Nombres decimals (pistes i decimals de més)', 'tests/decimals.test.js'],
+    ['Nom de les fórmules dels botons (lectors de pantalla)', 'tests/nom-formula.test.js'],
     ['Àrea i perímetre (figures)', 'tests/area-perimetre.test.js'],
     ['Gots i fitxes (equacions, passos i pistes)', 'tests/gots-fitxes.test.js'],
     ['Ordenar nombres enters (els tres reptes)', 'tests/enters-ordenar.test.js'],

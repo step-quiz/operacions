@@ -312,6 +312,9 @@ export function sumaPunts(punts) {
     return v.punts;
 }
 
+// El signe menys tipogràfic, com a les fórmules
+const ambMenys = text => String(text).replace(/-/g, '−');
+
 /**
  * Final de la pregunta actual: suma els punts, tanca el teclat i mostra la franja amb
  * el botó «Següent» (o «Veure resultats» a l'última pregunta de la sessió). Quan
@@ -323,6 +326,8 @@ export function sumaPunts(punts) {
  * @param {Function} [o.alSeguent] com es munta la pregunta següent (per defecte, window.buildLevel)
  * @param {Element} [o.lloc]     on va la franja (per defecte, al final de #game-screen)
  * @param {string} [o.titol]     text principal, si no és el de sempre
+ * @param {string} [o.solucio]   la solució: si no l'ha resolta, la franja diu «Intents esgotats. Solució: …» (mai a la
+ *                               prova de nivell, que no corregeix)
  * @param {boolean} [o.darrera]  cert si la sessió s'acaba aquí abans d'hora (la prova de nivell d'equacions)
  * @param {boolean} [o.ambPunts] fals: la franja no diu els punts (la prova de nivell amb la Maryam)
  * @param {Element} [o.boto]     a l'última pregunta, aquest botó en lloc de «Veure resultats», en una franja neutra
@@ -339,6 +344,7 @@ export function acabaPregunta(
         alSeguent,
         lloc,
         titol,
+        solucio,
         darrera = false,
         ambPunts = true,
         boto = null,
@@ -375,12 +381,16 @@ export function acabaPregunta(
     // (la fila de «Torna a la Maryam» de la pantalla final, que ja no sortirà, passa a la franja: un sol #btn-maryam)
     const tornada = () => document.getElementById('fila-maryam') || botoTornada();
     const propi = ultima && (boto || (state.currentSession + 1 >= TOTAL_SESSIONS ? tornada() : null));
+    const resolta = encert ?? (sumats > 0 || preguntaResolta());
+    const ambSolucio = solucio !== undefined && !resolta && !PROVA_NIVELL && !propi;
     mostraSeguent({
         punts: ambPunts && !propi ? sumats : null,
-        encert: encert ?? (sumats > 0 || preguntaResolta()),
+        encert: resolta,
         ultima,
         lloc,
-        titol: propi ? titol || 'Ja està, gràcies!' : titol,
+        titol: propi
+            ? titol || 'Ja està, gràcies!'
+            : titol || (ambSolucio ? `Intents esgotats. Solució: ${ambMenys(solucio)}` : undefined),
         boto: propi || undefined,
         neutre: !!propi,
         onSeguent: () => {

@@ -207,7 +207,7 @@ export const QuestionBank = (() => {
         };
     });
     pool.push(() => {
-        const n = randInt(4, 8);
+        randInt(4, 8); // (no es fa servir, però mou la seqüència: sense això, les sessions fixes canviarien)
         return {
             context: 'Nombres',
             text: `La quarta part d'un nombre ${V}.`,

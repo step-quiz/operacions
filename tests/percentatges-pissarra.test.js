@@ -176,7 +176,6 @@ suite('2. La pissarra de cada problema (bateria comuna i model independent)');
                         // nivell 1 la proporció és al detall del darrer pas)
                         if (!files[1].startsWith('<svg') || !/>x( %)?<\/text>/.test(files[1]))
                             anota(dolents.proporcio, `${on}: la barra`);
-                        const filesTots = tots[tots.length - 1].files.filter(Boolean);
                         const prop = textPla(files[2]);
                         if (!/^\(\(.+\)\/\(.+\)\)=\(\(.+\)\/\(.+\)\)$/.test(prop) || !/x/.test(prop))
                             anota(dolents.proporcio, `${on}: ${prop}`);

@@ -78,6 +78,19 @@ export function calculate(a, op, b) {
     }
 }
 
+/** El valor d'una expressió { type: 'num' | 'op', val }…: primer els productes i les divisions, d'esquerra a dreta. */
+export function valorExpressio(tokens) {
+    const t = tokens.map(x => (x.type === 'pow' ? { type: 'num', val: valorPotencia(x) } : { ...x }));
+    for (const ops of ['·:', '+-']) {
+        for (let i = 1; i < t.length - 1;) {
+            if (t[i].type === 'op' && ops.includes(t[i].val)) {
+                t.splice(i - 1, 3, { type: 'num', val: calculate(t[i - 1].val, t[i].val, t[i + 1].val) });
+            } else i++;
+        }
+    }
+    return t[0].val;
+}
+
 /** El valor d'una potència { base, exp, fora }: fora vol dir −(base^exp). */
 export function valorPotencia(t) {
     const v = t.base ** t.exp;

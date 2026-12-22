@@ -696,6 +696,29 @@ function penalize() {
     }, 300);
 }
 
+// Quan s'acaben els intents: el punt bo, en verd, i la solució a la franja
+function puntSolucio() {
+    if (exerciseMode !== 'quadrant-give') return [targetX, targetY];
+    // Se'n demana un de qualsevol d'aquella zona: un exemple
+    return (
+        { 'Q1': [2, 3], 'Q2': [-2, 3], 'Q3': [-2, -3], 'Q4': [2, -3], 'Eix X': [2, 0], 'Eix Y': [0, 3] }[
+            targetQuadrant
+        ] || [0, 0]
+    );
+}
+function textSolucio() {
+    const [x, y] = puntSolucio();
+    if (exerciseMode === 'quadrant-pick') return quadrantText(targetQuadrant);
+    return `${pointLabel}(${x}, ${y})`;
+}
+function mostraSolucioDibuix() {
+    const [x, y] = puntSolucio();
+    drawGrid();
+    if (x < GX_MIN || x > GX_MAX || y < GY_MIN || y > GY_MAX) return;
+    drawPoint(x, y, token('--success'), pointLabel, 9);
+    scrollCanvasToPoint(x, y);
+}
+
 function finalizeProblem(forcedPoints) {
     if (forcedPoints === undefined) forcedPoints = null;
     recordResult(forcedPoints === 0 ? 4 : Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3));
@@ -705,8 +728,10 @@ function finalizeProblem(forcedPoints) {
 
     var pts = forcedPoints !== null ? forcedPoints : puntsDeLaPregunta();
     // Punts, franja i botó «Següent» (game-core.js); la secció acaba amb endSection()
+    if (forcedPoints === 0) mostraSolucioDibuix();
     acabaPregunta(pts, {
         encert: forcedPoints === null,
+        solucio: textSolucio(),
         alFinal: endSection,
         alSeguent: function () {
             buildExercise();

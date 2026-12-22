@@ -479,7 +479,11 @@ function finishEquation(levelPoints) {
     // Punts, franja «Molt bé!» / «Intents esgotats» i botó «Següent» (game-core.js). A la prova de nivell, la
     // sessió s'acaba a la primera equació que no surt bé.
     // (amb la Maryam, l'última acaba amb «Torna a la Maryam» en una franja neutra: game-core.js, acabaPregunta)
-    acabaPregunta(levelPoints, { darrera: PROVA && !Prova.continua(fetesProva()), ambPunts: !PROVA_MARYAM });
+    acabaPregunta(levelPoints, {
+        solucio: `x = ${equation.xSol}`,
+        darrera: PROVA && !Prova.continua(fetesProva()),
+        ambPunts: !PROVA_MARYAM,
+    });
 }
 
 // La prova de nivell no posa nota: diu que ja està (i, amb la Maryam, que hi torni)

@@ -182,7 +182,7 @@ export function desaProgres(estat) {
 export function llegeixProgres({ act, operacions, sessions }) {
     const ls = CLAU && magatzem();
     if (!ls || sessions !== 1) return null;
-    let p = null;
+    let p;
     try {
         p = JSON.parse(ls.getItem(CLAU));
     } catch (e) {

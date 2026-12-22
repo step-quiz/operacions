@@ -13,9 +13,6 @@ export const QuestionBank = (() => {
 
     const INF = Infinity;
 
-    function _pick(arr) {
-        return arr[Math.floor(Math.random() * arr.length)];
-    }
     function _shuffle(arr) {
         const a = [...arr];
         for (let i = a.length - 1; i > 0; i--) {

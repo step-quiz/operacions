@@ -604,7 +604,6 @@ suite('Bugs UX/UI corregits');
         // Simulem generateProduct amb aquest parell fixat
         const fD = MathEngine.wrapIfNeeded(pairX3Ex.fTex);
         const gD = MathEngine.wrapIfNeeded(pairX3Ex.gTex);
-        const displayTex = `${fD}\\cdot ${gD}`;
         const promptTex = `${fD}${gD}`;
         const pairCtx = { ...pairX3Ex, promptTex, solutionTex: pairX3Ex.solutionProduct };
         const pool = DistractorLib.buildProduct(pairCtx);

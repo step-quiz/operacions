@@ -79,7 +79,6 @@ let isPenalizing = false;
 let currentProblem = null;
 let expectedAnswer = 0;
 let currentStep = 1;
-let totalSteps = 1;
 let stepsDoneList = []; // textos dels passos completats
 
 // ============================================================
@@ -117,15 +116,6 @@ function optimalBill(amount) {
         if (b >= amount) return b;
     }
     return 50;
-}
-
-/** Genera un preu amb cèntims variats dins [min, max] (passos de 0,05 €). */
-function randPrice(min, max) {
-    // Treballa en cèntims per evitar errors de coma flotant
-    const min5 = Math.ceil(min * 20); // unitats de 0,05
-    const max5 = Math.floor(max * 20);
-    const val5 = randInt(min5, max5);
-    return Math.round(val5 * 5) / 100;
 }
 
 /**
@@ -246,7 +236,6 @@ function generateProblem() {
             const coinsToTry = availableCoins.length > 0 ? availableCoins : CENT_COINS;
 
             let innerAttempts = 0;
-            validCombos = [];
             do {
                 prod = pickProduct();
                 validCombos = [];
@@ -654,7 +643,6 @@ function buildLevel() {
     els.valueInput.classList.remove('error-val');
 
     currentProblem = generateProblem();
-    totalSteps = currentProblem.steps.length;
 
     els.stepsDone.innerHTML = '';
     els.resolutionPanel.style.display = 'none';

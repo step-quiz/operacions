@@ -223,6 +223,25 @@ suite('3. Diagnòstic: cada error típic, a mà');
         !sense.length,
         `sense prova: ${sense}`
     );
+    // L'exemple d'una pista no pot dir la resposta de l'exercici (David, 22/12/2026)
+    const delata = [];
+    let mirats = 0;
+    for (const tipus of [...TIPUS, 'decimal'])
+        for (const nivell of [1, 2, 3])
+            for (let i = 0; i < 1000; i++) {
+                const q = w.generaPreguntaPE(tipus, nivell);
+                for (const pas of q.passos)
+                    for (const [camp, llista] of Object.entries(pas.dades.distractors))
+                        for (const [valor] of llista) {
+                            const d = w.diagnosticaPE(pas, { [camp]: valor });
+                            if (!d || ['COMA', 'INDEX_SIGNE'].includes(d.errorType)) continue; // sense exemple
+                            mirats++;
+                            const bo = num(pas.solucio[camp]);
+                            if (nombres(d.missatge).some(x => x !== 1 && x !== 100 && quasi(x, bo)))
+                                delata.push(`${q.enunciat} → ${d.missatge}`);
+                        }
+            }
+    ok(`${mirats} pistes: cap exemple no diu la resposta`, mirats > 1e4 && !delata.length, delata[0]);
     ok('el diagnòstic no peta amb dades absurdes', w.diagnosticaPE({ camps: {} }, null) === null);
 }
 

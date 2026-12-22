@@ -37,7 +37,6 @@ let opSign = '+';
 let expectedRe = 0,
     expectedIm = 0;
 let errorCount = 0,
-    finished = false,
     hintShown = false;
 
 // ─── UTILS ────────────────────────────────────────────────────────
@@ -348,7 +347,6 @@ function initSumaResta() {
     hideCustomKeyboard();
     generateSR();
     errorCount = 0;
-    finished = false;
     hintShown = false;
     srLocked = { re: false, im: false };
     document.getElementById('errCntSR').textContent = '0';
@@ -386,7 +384,6 @@ function checkSR() {
     if (r === 'ok') {
         hideCustomKeyboard();
         hideHint('SR');
-        finished = true; /* [ROUND 2] */
         document.getElementById('exDispSR').innerHTML =
             `( ${fmtComplex(z1.re, z1.im)} )&ensp;${opSign}&ensp;( ${fmtComplex(z2.re, z2.im)} )`;
         document.getElementById('answerSR').innerHTML =
@@ -414,7 +411,6 @@ function initProducte() {
     hideCustomKeyboard();
     generatePR();
     errorCount = 0;
-    finished = false;
     hintShown = false;
     prLocked = { re: false, im: false };
     document.getElementById('errCntPR').textContent = '0';
@@ -452,7 +448,6 @@ function checkPR() {
     if (r === 'ok') {
         hideCustomKeyboard();
         hideHint('PR');
-        finished = true; /* [ROUND 2] */
         document.getElementById('exDispPR').innerHTML =
             `( ${fmtComplex(z1.re, z1.im)} ) · ( ${fmtComplex(z2.re, z2.im)} )`;
         document.getElementById('answerPR').innerHTML =
@@ -496,7 +491,6 @@ function initDivisio() {
     generateDV();
     dvPhase = 1;
     errorCount = 0;
-    finished = false;
     hintShown = false;
     dvLocked1 = { re: false, im: false, den: false };
     dvStep2Groups = [];
@@ -798,7 +792,6 @@ function checkDV2() {
         fb.innerText = '';
         hideCustomKeyboard();
         hideHint('DV');
-        finished = true; /* [ROUND 2] */
         const z1h = fmtComplex(z1.re, z1.im),
             z2h = fmtComplex(z2.re, z2.im);
         document.getElementById('dvEnunciat').innerHTML = htmlFrac(z1h, z2h, 'frac-big') + `<span>&ensp;=</span>`;

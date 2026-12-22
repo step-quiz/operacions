@@ -260,7 +260,6 @@ export const DistractorLib = (() => {
         });
 
         // F2: Lectura directa ±step
-        const yStep = cloud[0] ? 1 : 1; // sempre 1 (enters)
         cloud.forEach(pt => {
             [-1, 1, -2, 2, -3, 3].forEach(d => {
                 const wy = pt.y + d;

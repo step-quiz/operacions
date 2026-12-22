@@ -318,7 +318,7 @@ function _finishOp(points) {
     recordAnswerToHistory(question, answer, preguntaResolta());
     recordResult(resultatDeLaPregunta());
 
-    acabaPregunta(points);
+    acabaPregunta(points, { solucio: answer });
 }
 
 /* ================================================================

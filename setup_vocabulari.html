@@ -46,7 +46,7 @@
         .top-bar button:hover { background: #64748b; }
         .top-bar button:disabled { opacity: 0.3; cursor: default; }
         .top-bar .figure-name { font-size: 1em; font-weight: 600; min-width: 220px; text-align: center; }
-        .btn-export { background: #059669 !important; }
+        .btn-export { background: #047857 !important; }
         .btn-export:hover { background: #047857 !important; }
 
         /* ── MAIN LAYOUT ── */
@@ -140,7 +140,7 @@
         }
         .coord-row input:focus { border-color: #7c3aed; outline: none; }
         .coord-row .sep { color: #cbd5e1; }
-        .label-anchor { color: #ef4444; font-weight: 700; }
+        .label-anchor { color: #dc2626; font-weight: 700; }
         .label-box    { color: #7c3aed; font-weight: 700; }
 
         /* ── STATUS BAR ── */
@@ -184,7 +184,7 @@
             flex-direction: column;
             gap: 12px;
         }
-        .modal h2 { color: #059669; font-size: 1.2em; }
+        .modal h2 { color: #047857; font-size: 1.2em; }
         .modal textarea {
             font-family: 'Courier New', monospace;
             font-size: 0.75em;
@@ -203,7 +203,7 @@
             font-weight: 700;
             cursor: pointer;
         }
-        .modal-actions .btn-copy { background: #059669; color: white; }
+        .modal-actions .btn-copy { background: #047857; color: white; }
         .modal-actions .btn-copy:hover { background: #047857; }
         .modal-actions .btn-close { background: #e2e8f0; color: #334155; }
         .modal-actions .btn-close:hover { background: #cbd5e1; }
@@ -380,7 +380,7 @@ import { VocabFigures } from './js/vocabulari/vocabulari-figures.js';
                     <input type="number" id="input-px-${i}" aria-label="${et.text}: x del punt" value="${et.px}" onchange="onInputChange(${i})">
                     <label class="label-anchor">py</label>
                     <input type="number" id="input-py-${i}" aria-label="${et.text}: y del punt" value="${et.py}" onchange="onInputChange(${i})">
-                    <span style="font-size:0.7em;color:#ef4444;">● punt</span>
+                    <span style="font-size:0.7em;color:#dc2626;">● punt</span>
                 </div>` : ''}
                 <div class="coord-row">
                     <label class="label-box">lx</label>

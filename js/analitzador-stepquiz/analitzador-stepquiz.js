@@ -709,39 +709,10 @@ function resetView() {
     expIdx = null;
 }
 
-function exportSummary() {
-    const hasCls = allRows.some(r => r.classe);
-    const ls = [
-        (hasCls ? 'Alumne,Classe,' : 'Alumne,') + 'Exercici,Nota,Dificultat,Sessions,Preguntes,Estat,Gap(min),Codi',
-    ];
-    filtRows.forEach(r => {
-        const p = r.parsed;
-        const base = hasCls ? [r.student, r.classe || ''] : [r.student];
-        ls.push(
-            [
-                ...base,
-                p.exercise || '',
-                p.note !== null ? p.note.toFixed(2) : '',
-                p.difficulty ?? '',
-                p.sessions ?? '',
-                p.questions ?? '',
-                r.status,
-                r.gap !== null ? r.gap : '',
-                '"' + r.raw.rawCode.replace(/"/g, '""') + '"',
-            ].join(',')
-        );
-    });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([ls.join('\n')], { type: 'text/csv;charset=utf-8;' }));
-    a.download = 'stepquiz-resum.csv';
-    a.click();
-}
-
 function handleFile(f) {
     if (!f) return;
     const name = (f.name || '').toLowerCase();
     const isXlsx = name.endsWith('.xlsx') || name.endsWith('.xls') || name.endsWith('.xlsm');
-    const isText = name.endsWith('.csv') || name.endsWith('.txt') || name.endsWith('.tsv');
 
     // Barrera 1: rebutgem tipus que sabem que NO són fulls de resultats
     const badExt = [

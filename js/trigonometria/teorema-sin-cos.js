@@ -771,7 +771,7 @@ function _finishOp(points) {
     recordAnswerToHistory(`${typeLabel} ${p.find.name} del triangle`, p.answer, preguntaResolta());
     recordResult(resultatDeLaPregunta());
 
-    acabaPregunta(points);
+    acabaPregunta(points, { solucio: `${p.find.name} = ${p.answer}` });
 }
 
 /* ================================================================

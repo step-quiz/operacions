@@ -34,9 +34,7 @@ Object.assign(window, {
 const FORMATS = ['vectorial', 'parametriques', 'continues', 'implicites'];
 let currentLine = { P: [0, 0, 0], v: [0, 0, 0] };
 let currentPlane = { P: [0, 0, 0], u: [0, 0, 0], v: [0, 0, 0], n: [0, 0, 0], D: 0 };
-let currentTab = 'rectes';
 let currentSourceFormat = '';
-let helpLevel = 0; // 0: cap, 1: ajuda, 2: més ajuda
 let rectesInitialized = true;
 let plansInitialized = false;
 
@@ -157,7 +155,6 @@ function renderWorkspace() {
     document.getElementById('btn-next').style.display = 'none';
 
     // Reset total de l'ajuda
-    helpLevel = 0;
     hb.style.display = 'none';
     hb.innerHTML = '';
 
@@ -712,9 +709,7 @@ function checkAnswerPlans() {
         }
     } else {
         let Pu, Uu, Vu;
-        let pIds = [],
-            uIds = [],
-            vIds = [];
+        let pIds, uIds, vIds;
         if (format === 'vectorial') {
             Pu = [getV('pp1'), getV('pp2'), getV('pp3')];
             Uu = [getV('pu1'), getV('pu2'), getV('pu3')];
@@ -800,7 +795,6 @@ function checkAnswerPlans() {
 }
 
 function switchTab(t) {
-    currentTab = t;
     document.getElementById('btn-rectes').classList.toggle('active', t === 'rectes');
     document.getElementById('btn-plans').classList.toggle('active', t === 'plans');
     document.getElementById('content-rectes').style.display = t === 'rectes' ? 'block' : 'none';

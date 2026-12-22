@@ -8,7 +8,7 @@
  */
 
 import { MAX_INTENTS, TOTAL_OPERATIONS, TOTAL_SESSIONS } from '../config.js';
-import { generateChallenge } from './reptes.js';
+import { generateChallenge, solucioRepte } from './reptes.js';
 import {
     state,
     hideCustomKeyboard,
@@ -212,7 +212,7 @@ function penalize() {
 
 function _finishOp(levelPoints) {
     recordResult(resultatDeLaPregunta());
-    acabaPregunta(levelPoints);
+    acabaPregunta(levelPoints, { solucio: solucioRepte(challengeType, challengeData) });
 }
 
 function checkRepte1(selectedSign, btnElement) {

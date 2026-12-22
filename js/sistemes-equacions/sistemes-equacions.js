@@ -518,7 +518,7 @@ function buildStepsRepte1(p) {
             if (canIso(chosenEq, selectedOption)) return true;
             if (els.stepFeedback) {
                 els.stepFeedback.innerHTML =
-                    "Aquesta variable no té coeficient 1 ni −1.<br>Tria l'altra, que es pot aïllar sense fraccions.";
+                    'Aquesta variable no té coeficient 1 ni −1: en aïllar-la, sortirien fraccions.';
                 els.stepFeedback.className = 'feedback-msg important';
             }
             return false;
@@ -1142,7 +1142,8 @@ function buildStepsRepte3(p) {
         validate: function () {
             if (canIgual(selectedOption)) return true;
             if (els.stepFeedback) {
-                els.stepFeedback.innerHTML = "Aquesta variable no té coef. ±1 a les dues equacions.<br>Tria l'altra.";
+                els.stepFeedback.innerHTML =
+                    'Per aïllar-la sense fraccions, el coeficient ha de ser 1 o −1 a les dues equacions.<br>Mira els coeficients.';
                 els.stepFeedback.className = 'feedback-msg important';
             }
             return false;
@@ -1485,10 +1486,6 @@ function checkStep() {
 function showCorrectAnswer(p) {
     renderSistema(p);
     showResultFinal(p.x0, p.y0);
-}
-
-function penalize() {
-    /* Desactivat en aquesta activitat */
 }
 
 function finalizeProblem(forcedPoints) {

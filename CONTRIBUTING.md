@@ -397,6 +397,7 @@ node tests/run-all.js --navegador   # només les proves de tests/navegador/ (cal
 | `tests/grafica-i-funcio.test.js` | «Gràfica i funció»: cada expressió és la de la gràfica que es dibuixa, i cap de les falses no dibuixa la mateixa |
 | `tests/esglaonar-matriu.test.js` | «Esglaonar una matriu»: partides senceres amb permutacions a l'atzar; quan diu que ha acabat, la matriu és esglaonada. També `parseNombre()` de `js/utils.js` (enters, decimals i fraccions) |
 | `tests/decimals.test.js` | «Nombres decimals»: cap pista no diu la resposta, i un import amb mil·lèsimes no és bo |
+| `tests/nom-formula.test.js` | El nom en paraules de les fórmules dels botons (`js/nom-formula.js`), que llegeixen els lectors de pantalla |
 | `tests/area-perimetre.test.js` | «Àrea i perímetre»: les 19 figures, el perímetre comptat d'una altra manera i cap repetida dins d'una sessió |
 | `tests/gots-fitxes.test.js` | «Gots i fitxes»: la solució i l'equació de cada pas, i que la pista de quantes fitxes cal treure no digui el nombre |
 | `tests/enters-ordenar.test.js` | «Ordenar nombres enters»: els tres reptes sempre tenen resposta i cap nombre repetit |

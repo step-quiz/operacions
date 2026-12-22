@@ -13,7 +13,7 @@ const { ROOT, suite, ok, finish } = require('./harness');
 const carrega = f => import(pathToFileURL(path.join(ROOT, f)).href);
 
 (async () => {
-    const { generateChallenge } = await carrega('js/enters-ordenar/reptes.js');
+    const { generateChallenge, solucioRepte } = await carrega('js/enters-ordenar/reptes.js');
     const N = 20000;
     const tots = t => Array.from({ length: N }, () => generateChallenge(t));
     const enRang = x => Number.isInteger(x) && x >= -9 && x <= 9;
@@ -42,5 +42,12 @@ const carrega = f => import(pathToFileURL(path.join(ROOT, f)).href);
         '3: cap nombre no comença marcat',
         r3.every(d => d.locked.length === 8 && !d.locked.some(Boolean))
     );
+
+    suite('La solució, quan s’acaben els intents');
+    const S = (t, d) => solucioRepte(t, d);
+    ok('1: el signe', S(1, { p: -3, q: 5, correctSign: '<' }) === '-3 < 5');
+    ok('2: tots, si són pocs', S(2, { p: 1, q: 6 }) === '2, 3, 4 o 5' && S(2, { p: 1, q: 3 }) === '2');
+    ok('2: escurçada, si són molts', S(2, { p: -9, q: 9 }) === '-8, -7, -6, … o 8');
+    ok('3: els menors, ordenats', S(3, { r: 0, nums: [4, -2, 0, -7] }) === '-7, -2');
     finish('Ordenar nombres enters');
 })();

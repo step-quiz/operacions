@@ -8,6 +8,20 @@
 
 import { randInt, shuffle } from '../utils.js';
 
+/** La solució d'un repte, per a quan s'acaben els intents. */
+export function solucioRepte(type, d) {
+    if (type === 1) return `${d.p} ${d.correctSign} ${d.q}`;
+    if (type === 3)
+        return d.nums
+            .filter(n => n < d.r)
+            .sort((a, b) => a - b)
+            .join(', ');
+    const tots = Array.from({ length: d.q - d.p - 1 }, (_, i) => d.p + 1 + i);
+    if (tots.length === 1) return String(tots[0]);
+    const cap = tots.length > 5 ? [...tots.slice(0, 3), '…'] : tots.slice(0, -1);
+    return `${cap.join(', ')} o ${tots[tots.length - 1]}`;
+}
+
 /** 1: el signe entre p i q · 2: un enter entre p i q · 3: els menors que r, entre vuit nombres. */
 export function generateChallenge(type) {
     let data = {};

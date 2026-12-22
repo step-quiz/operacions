@@ -86,11 +86,6 @@ export const QuestionBank = (() => {
             const sols = ME.findSolutions(k, LO, HI, conds, 5);
             if (sols.length < 5) return null;
 
-            const posText =
-                k === 3
-                    ? 'el segon valor (el del mig) un cop ordenats'
-                    : 'el tercer valor (el del mig) un cop ordenats';
-
             return {
                 k,
                 conditions: conds,

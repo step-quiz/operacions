@@ -15,6 +15,7 @@ import { PUNTS_MAX, puntsAmbErrors, validaPunts } from '../punts.js'; // la regl
 import { mostraSeguent } from '../seguent.js'; // la franja del final de pregunta amb «Següent»
 import { avisaCodiLlest, generaCodi, obreFinestraCodi, posaIconaCodi } from '../codi-finestra.js';
 import { getClampedInt } from '../utils.js';
+import { nomFormula } from '../nom-formula.js';
 // [ROUND 1 — bloc TEXTS centralitzat amb tots els strings de la UI]
 const TEXTS = {
     title: 'Asímptotes i Límits Laterals',
@@ -152,6 +153,7 @@ function buildLevel() {
         btn.style.animationDelay = `${idx * 60}ms`; // escalonat d'animació
         const span = document.createElement('span');
         katex.render(opt.tex, span, { throwOnError: false });
+        btn.setAttribute('aria-label', nomFormula(opt.tex));
         btn.appendChild(span);
         btn.addEventListener('click', () => checkAnswer(opt, btn));
         els.options.appendChild(btn);

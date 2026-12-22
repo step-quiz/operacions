@@ -391,7 +391,7 @@ function _finishOp(points) {
         acabaPregunta(points, { darrera: !Prova.continua(ESCALA, fetesProva()), ambPunts: !PROVA_MARYAM });
         return;
     }
-    acabaPregunta(points);
+    acabaPregunta(points, { solucio: `${LLETRA[p.find]} = ${p.answer}` });
 }
 
 // La prova de nivell no posa nota: diu que ja està (i, amb la Maryam, que hi torni)

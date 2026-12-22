@@ -74,6 +74,14 @@ function formatFactorization(n, factors) {
     );
 }
 
+// La mateixa factorització en text pla: 2 · 3²
+const textFactors = f =>
+    Object.keys(f)
+        .map(Number)
+        .sort((a, b) => a - b)
+        .map(p => p + (f[p] > 1 ? String(f[p]).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]) : ''))
+        .join(' · ');
+
 // ---- ARBRE DE FACTORS ----
 function createNode(value) {
     return {
@@ -309,7 +317,7 @@ function finishExercise(levelPoints) {
     // (buildLevel() els buida a la pregunta nova)
     els.resolutionPanel.style.display = 'none';
     els.phaseBanner.style.display = 'none';
-    acabaPregunta(levelPoints);
+    acabaPregunta(levelPoints, { solucio: textFactors(factorsA) });
 }
 // ---- PENALITZACIÓ ----
 function penalize() {

@@ -33,6 +33,7 @@ import {
 import { QuestionBank } from './question-bank.js';
 import { anotaError } from '../guia.js';
 import { tipusTraduccio } from '../guia-pur.js';
+import { nomFormula } from '../nom-formula.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
 // window només les que es criden des de fora: game-core.js (buildLevel) i els onclick de l'HTML.
@@ -129,7 +130,7 @@ function renderQuestion() {
         btn.className = 'btn-option';
         btn.innerHTML = renderExpr(opt);
         btn.dataset.value = opt; // valor raw per comparar
-        btn.setAttribute('aria-label', `Opció: ${opt}`);
+        btn.setAttribute('aria-label', nomFormula(opt));
         btn.addEventListener('click', () => checkAnswer(btn, opt));
         els.optionsGrid.appendChild(btn);
     });

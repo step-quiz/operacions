@@ -748,7 +748,6 @@ export const MathEngine = (() => {
             dispL = newDispL;
             dispR = newDispR;
             lA = newLA;
-            rC = 0;
         }
 
         // 8. group_num — passem el terme independent a la dreta
@@ -771,8 +770,6 @@ export const MathEngine = (() => {
             });
             dispL = newDispL;
             dispR = newDispR;
-            rD = newRD;
-            lB = 0;
         }
 
         // 9. solve — dividim pel coeficient de la x

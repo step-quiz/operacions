@@ -12,6 +12,7 @@
  *        6. Teclat: Enter sobre la icona d'inici i sobre «Codi» els obre.
  *        7. Ruffini: triar de pressa (un altre candidat, doble clic, sense «Següent pas») no trenca la taula.
  *        8. Gots i fitxes i «Ordenar nombres enters»: la pista sense la resposta i l'avís que dura.
+ *        9. Sense intents, la franja diu la solució (i a la prova de nivell, no).
  * - Si Playwright no hi és (p. ex. a tests.yml), la prova s'omet i no falla.
  * ÚS: node tests/navegador/prova-fins-al-final.js
  * ============================================================================
@@ -99,6 +100,7 @@ function engegaServidor() {
             const p = await obre('esglaonar-matriu.html');
             await p.selectOption('#sizeSelect', '3');
             await p.selectOption('#originSelect', 'manual');
+            await p.waitForTimeout(150); // la pàgina posa el cursor a la primera casella al cap de 50 ms
             const posa = async v => {
                 const caselles = await p.$$('.manual-cell');
                 for (let i = 0; i < 9; i++) await caselles[i].fill(v[i]);
@@ -187,7 +189,7 @@ function engegaServidor() {
                 let paga;
                 if (nivell === 3) {
                     const bitllets = await p.$$eval('.bill-option-btn', t => t.map(b => Number(b.dataset.bill) * 100));
-                    paga = Math.min(...bitllets.filter(b => b > total));
+                    paga = Math.min(...bitllets.filter(b => b >= total));
                     await p.click(`.bill-option-btn[data-bill="${paga / 100}"]`);
                     await p.waitForTimeout(650);
                 }
@@ -382,6 +384,54 @@ function engegaServidor() {
                 avis === 'Falta encara algun nombre.' && !(await text(p, '#r3-msg')),
                 avis
             );
+            await p.close();
+        }
+        suite('9. Quan s’acaben els intents, la franja diu la solució');
+        for (const [adreca, esperat] of [
+            ['equacions.html?', /x = −?\d+$/],
+            ['enters.html?', /Solució: −?\d+$/],
+            ['enters-ordenar.html?', /Solució: −?\d+ [<>] −?\d+$/],
+            ['factoritzar.html?', /Solució: \d+[⁰¹²³⁴⁵⁶⁷⁸⁹]*( · \d+[⁰¹²³⁴⁵⁶⁷⁸⁹]*)*$/],
+            ['mcd-mcm.html?', /MCD = \d+, mcm = \d+$/],
+            ['triangle-rectangle.html?', /Solució: [abc] = \S+/],
+            ['raons-trigonometria.html?', /Solució: (no existeix|−?[\d√/]+)$/],
+            ['teorema-sin-cos.html?', /Solució: [abcABC] = \S+/],
+            ['pla-cartesia.html?seccio=3a&nivell=2&', /Solució: (\dn?r?t? quadrant|[A-Z]\(−?\d, −?\d\))$/],
+        ]) {
+            let titol = '';
+            // Es respon a l'atzar fins que una pregunta no surt bé
+            for (let volta = 0; volta < 4 && !/esgotats/.test(titol); volta++) {
+                const p = await obre(`${adreca}maxintents=1&totaloperations=1`);
+                for (let i = 0; i < 25 && !(await p.$('.franja-titol')); i++) {
+                    await p.evaluate(() => {
+                        const visible = e => e.offsetParent && !e.disabled;
+                        const caselles = [...document.querySelectorAll('#game-screen input[type=text]')].filter(
+                            visible
+                        );
+                        caselles.forEach(e => (e.value = '97'));
+                        if (caselles.length) return caselles[0].focus();
+                        const b = [...document.querySelectorAll('#game-screen button, #game-screen .token-op')].filter(
+                            e => visible(e) && !/codi|ajuda/i.test(e.innerText + e.id)
+                        );
+                        if (b.length) b[Math.floor(Math.random() * b.length)].click();
+                    });
+                    await p.keyboard.press('Enter');
+                    await p.waitForTimeout(400);
+                }
+                if (await p.$('.franja-titol')) titol = await text(p, '.franja-titol');
+                await p.close();
+            }
+            ok(
+                `${adreca.split('?')[0]}: «${titol}»`,
+                /^Intents esgotats\. Solució: /.test(titol) && esperat.test(titol)
+            );
+        }
+        {
+            const p = await obre('equacions.html?prova=nivell&maxintents=1&totalsessions=1');
+            await p.fill('#value-input', '97');
+            await p.keyboard.press('Enter');
+            await p.waitForTimeout(1600);
+            ok('a la prova de nivell no es diu la solució', !(await text(p, '#game-screen')).includes('Solució'));
             await p.close();
         }
         ok('cap error de JavaScript', !errorsJs.length, errorsJs.join('\n      → '));

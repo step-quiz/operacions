@@ -32,6 +32,7 @@ import {
 } from '../game-core.js';
 import { DistractorLib } from './distractor-lib.js';
 import { QuestionBank } from './question-bank.js';
+import { nomFormula } from '../nom-formula.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
 // window només les que es criden des de fora: game-core.js (buildLevel) i els onclick de l'HTML.
@@ -83,6 +84,7 @@ function buildLevel() {
         btn.className = 'btn-option';
         const span = document.createElement('span');
         katex.render(opt.tex, span, { throwOnError: false, displayMode: false });
+        btn.setAttribute('aria-label', nomFormula(opt.tex));
         btn.appendChild(span);
         if (!/\\/.test(opt.tex)) btn.classList.add('opt-integer');
         btn.onclick = () => checkAnswer(opt, btn);

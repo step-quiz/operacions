@@ -9,7 +9,7 @@
  */
 
 import { MAX_INTENTS, TOTAL_OPERATIONS, TOTAL_SESSIONS } from '../config.js';
-import { generateExpression, calculate } from './math-engine.js';
+import { generateExpression, calculate, valorExpressio } from './math-engine.js';
 import { MODE_GUIA, anotaError } from '../guia.js';
 import {
     state,
@@ -58,6 +58,7 @@ let expectedSubAns = null;
 let opBlinkTimeoutId = null;
 let opCueDelayTimeoutId = null;
 let opCueLocked = false;
+let solucio = 0; // el valor de l'expressió, per a quan s'acaben els intents
 
 // ---- GENERACIÓ D'EXPRESSIONS ---- (generateExpression i calculate: math-engine.js)
 
@@ -219,6 +220,7 @@ function buildLevel() {
     state.attemptsLeft = MAX_INTENTS;
     netejaDiagnosi();
     tokens = generateExpression(state.currentOperation);
+    solucio = valorExpressio(tokens);
     // «Mira com es resol»: el nivell de la resolució pas a pas amb el mateix tipus d'expressió (com generateExpression:
     // pregunta 0 → 1, 1 → 2, 2–4 → 3, 5–7 → 4, 8 i més → 5)
     if (els.miraCom) {
@@ -259,7 +261,7 @@ function penalize() {
 
 function _finishOp(levelPoints) {
     recordResult(resultatDeLaPregunta());
-    acabaPregunta(levelPoints);
+    acabaPregunta(levelPoints, { solucio });
 }
 
 // ---- RESTAR UN NEGATIU (mode guia: js/guia.js) ----

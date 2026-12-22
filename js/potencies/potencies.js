@@ -200,22 +200,6 @@ function showResult(html) {
 // CONSTRUCTORS D'ESQUEMA (step-schema + step-btns)
 // ================================================================
 
-// Esquema amb un sol input: [prefixHTML] = [INPUT]
-function buildOneInput(prefixHTML) {
-    return c => {
-        c.innerHTML = '';
-        els.stepBtns.innerHTML = '';
-        if (prefixHTML) c.appendChild(mkSpan(prefixHTML, 'schema-text'));
-        c.appendChild(mkSpan('=', 'schema-eq'));
-        const inp = document.createElement('input');
-        inp.type = 'text';
-        inp.className = 'schema-input';
-        inp.id = 'step-input';
-        inp.autocomplete = 'off';
-        c.appendChild(inp);
-    };
-}
-
 // Esquema buit (el contingut va als botons)
 function buildEmpty() {
     return c => {

@@ -81,7 +81,6 @@ export const DistractorLib = (() => {
     const _fmtConst = MathEngine.fmtConst;
     const _kxArg = MathEngine.kxArg;
     const _trigTerm = MathEngine.trigTerm;
-    const _wrapIfNeeded = MathEngine.wrapIfNeeded;
     const _polyCoefTrig = MathEngine.polyCoefTrig;
 
     // =========================================================================
@@ -722,7 +721,7 @@ export const DistractorLib = (() => {
     }
 
     function _buildProductPool(pair) {
-        const { fTex, gTex, dfTex, dgTex, dfgTex, fdgTex, promptTex } = pair;
+        const { dfTex, dgTex, dfgTex, fdgTex, promptTex } = pair;
         const pool = [];
         const forgotSumTex = _mul(dfTex, dgTex);
         const wrongOrderTex = _sub(dfgTex, fdgTex);
@@ -765,7 +764,7 @@ export const DistractorLib = (() => {
     }
 
     function _buildQuotientPool(pair) {
-        const { fTex, gTex, dfTex, dgTex, dfgTex, fdgTex, g2Tex, promptTex } = pair;
+        const { gTex, dfgTex, fdgTex, g2Tex, promptTex } = pair;
         const numerator = _sub(dfgTex, fdgTex);
         const pool = [];
         const signErrTex = _frac(_add(dfgTex, fdgTex), g2Tex);
@@ -834,7 +833,6 @@ export const DistractorLib = (() => {
         const gTex = `\\${trig}(x)`;
         const gPrime = isSin ? `\\cos(x)` : `-\\sin(x)`;
         const pool = [];
-        const S_exp = isSin ? S.exp_sin : S.exp_cos;
 
         // NO_DERIVATIVE: funció original
         pool.push({

@@ -536,6 +536,11 @@ export function generaPreguntaPE(tipus, nivell, opcions = {}) {
     if (tipus === 'decimal' && (opcions.formes === 'calcul' || opcions.formes === 'variacio'))
         opc.formes = opcions.formes;
     const q = Object.keys(opc).length ? GENERADORS_PE[tipus](n, opc) : GENERADORS_PE[tipus](n);
+    // Els nombres de l'exercici: l'exemple d'una pista no en pot tenir cap (errors.js)
+    const evita = (String(q.enunciat).match(/\d+(,\d+)?/g) || []).map(x => Number(x.replace(',', '.')));
+    for (const pas of q.passos)
+        for (const v of Object.values(pas.solucio)) evita.push(Array.isArray(v) ? v[0] / v[1] : Number(v));
+    for (const pas of q.passos) pas.dades.evita = evita;
     return { tipus, tex: '', text: q.enunciat, ...q };
 }
 
