@@ -482,6 +482,7 @@ suite('3. Mode guia: el nivell de cada equació, la quota del nivell i el pas qu
         [2, null, 3],
         [3, null, 4],
         [4, null, 5],
+        [5, null, 6],
     ];
     for (const [nivell, formes, escala] of casos) {
         let mal = 0;
@@ -490,6 +491,35 @@ suite('3. Mode guia: el nivell de cada equació, la quota del nivell i el pas qu
             if (MathEngine.nivellEscala(e) !== escala) mal++;
         }
         eq(`nivell ${nivell}${formes ? ' ' + formes : ''} pur: 400 equacions del nivell ${escala} de l'escala`, mal, 0);
+    }
+    // la tanda graduada de la Maryam: comença per les formes senzilles del pas, i continua com sempre
+    {
+        const mal = [];
+        const un = i => (nivell, formes) =>
+            MathEngine.generateEquation(i, { nivell, formes, pur: i % 2 === 0, graduada: true, totalOperations: 5 });
+        const val = (ts, x) =>
+            ts.reduce((s, t) => s + (t.k === 'x' ? t.c * x : t.k === 'n' ? t.v : t.c * (x + t.n)), 0);
+        for (let k = 0; k < 400; k++) {
+            const a = un(0)(1, 'dos-passos');
+            if (a.leftA !== 1 || a.leftB === 0 || a.rightC !== 0) mal.push('x + a = b');
+            for (const i of [0, 1]) {
+                const e = un(i)(3, null);
+                const p = [...e.dispLeft, ...e.dispRight].filter(t => t.k === 'p').length;
+                if (p !== 1 || !!e.rightC !== (i === 1)) mal.push(`parèntesi ${i}`);
+                if (val(e.dispLeft, e.xSol) !== val(e.dispRight, e.xSol)) mal.push('solució');
+                if (MathEngine.nivellEscala(e) !== 4) mal.push('nivell');
+            }
+        }
+        eq('graduada: dos passos comença per x + a = b; parèntesis, per dues amb un sol parèntesi', mal.join(), '');
+        const menys = Array.from({ length: 400 }, () => un(0)(3, null)).filter(e => e.leftA === -1).length;
+        ok(`i un menys sol davant del parèntesi de tant en tant (${menys} de 400)`, menys > 30 && menys < 200);
+        const curta = Array.from({ length: 200 }, () =>
+            MathEngine.generateEquation(0, { nivell: 3, pur: true, graduada: true, totalOperations: 2 })
+        );
+        ok(
+            'una tanda de menys de 5 no és graduada',
+            curta.some(e => [...e.dispLeft, ...e.dispRight].filter(t => t.k === 'p').length === 2)
+        );
     }
     // la barreja (sense pur) té nivells d'abans, i tots són entre l'1 i el de la tanda
     {

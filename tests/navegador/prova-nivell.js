@@ -13,7 +13,10 @@
  *   4. Com l'obre la Maryam (maxintents=2): bé al 2n intent continua; dues equacions amb els dos intents malament
  *      l'acaben.
  *   5. Una tanda de la Maryam (versió 56 de la guia): sense «Codi», «Mira com es resol» ni «Sessió 1 de 1»;
- *      «Intents: 2» sense vermell.
+ *      «Intents: 2» sense vermell. L'última, si no surt, ensenya la solució; el cursor és a la casella en obrir; un
+ *      text que no és un enter no gasta cap intent; «+6» i els espais valen.
+ *   6. «No recordo res» just després d'un error no treu cap intent a l'equació nova; una prova amb més preguntes que
+ *      totaloperations (cada saltada n'afegeix una) es reprèn.
  *   Amb testimoni (versió 54 de la guia): només «Equació N», sense «Mira com es resol», punts, sessió ni «Codi», i a
  *   l'última, «Torna a la Maryam» directament, en una franja neutra.
  *   i cap error a la consola. Si Playwright no hi és, la prova s'omet.
@@ -215,6 +218,20 @@ const capcalera = pg => pg.innerText('#lvl-display');
             await capcalera(pg)
         );
         ok(
+            'en obrir, el cursor ja és a la casella',
+            (await pg.evaluate(() => document.activeElement && document.activeElement.id)) === 'value-input'
+        );
+        for (const mal of ['3/', 'x', '1.5']) {
+            await pg.fill('#value-input', mal);
+            await pg.press('#value-input', 'Enter');
+            await pg.waitForTimeout(1200);
+            ok(
+                `«${mal}»: «Escriu només un nombre enter.», sense gastar cap intent`,
+                (await pg.innerText('#step-diagnosi')) === 'Escriu només un nombre enter.' &&
+                    (await pg.innerText('#attempts-display')).trim() === 'Intents: 2'
+            );
+        }
+        ok(
             '«Intents: 2», sense vermell',
             (await pg.innerText('#attempts-display')).trim() === 'Intents: 2' &&
                 !(await pg.$eval('#attempts-display', e => e.classList.contains('danger'))),
@@ -237,6 +254,77 @@ const capcalera = pg => pg.innerText('#lvl-display');
         ok(
             'en acabar la tanda, «Torna a la Maryam» directament: ni «Veure resultats» ni vermell',
             !(await pg.$('.btn-next')) && (await pg.$eval('.franja-final', f => f.className)).includes('franja-neutra')
+        );
+        ok(
+            "l'última que no surt també ensenya la solució",
+            /^Solució: x = −?\d+\. Ja està, gràcies!$/.test(await pg.innerText('.franja-titol')),
+            await pg.innerText('.franja-titol')
+        );
+        await pg.close();
+        // un pas positiu amb «+» i espais
+        for (let k = 0; ; k++) {
+            pg = await obre(
+                ctx,
+                `/equacions.html?nivell=1&formes=un-pas&totaloperations=5&maxintents=2&totalsessions=1&guia=TANDB0${10 + k}`,
+                errors
+            );
+            x = await solucioNivell1(pg);
+            if (x > 0) break;
+            await pg.close();
+        }
+        await pg.fill('#value-input', `+ ${x} `);
+        await pg.press('#value-input', 'Enter');
+        await pg.waitForSelector('.btn-next', { timeout: 8000 });
+        ok(`«+ ${x} » val com ${x}`, /Molt bé/.test(await pg.innerText('.franja-titol')));
+        await pg.close();
+        pg = await obre(
+            ctx,
+            '/equacions.html?nivell=1&formes=dos-passos&totaloperations=5&maxintents=2&totalsessions=1&guia=TANDC001',
+            errors
+        );
+        ok(
+            'dos passos: la primera és x + a = b, i la casella demana el pas amb la frase de la pissarra',
+            /(^|=)x[+−-]\d+(=|$)/.test((await pg.innerText('.eq-original')).replace(/\s/g, '')) &&
+                (await pg.innerText('#step-instruction')) === 'Passa els nombres a la dreta.',
+            await pg.innerText('#step-instruction')
+        );
+        await pg.close();
+
+        suite('6. «No recordo res» i reprendre una prova llarga');
+        pg = await obre(ctx, MARYAM.replace('NIVELL02', 'NIVELL06'), errors);
+        await pg.fill('#value-input', '9999');
+        await pg.press('#value-input', 'Enter');
+        await pg.waitForTimeout(150);
+        await pg.click('#no-recordo');
+        const conf = await pg.$('#no-recordo-si, .confirma-norecordo button');
+        if (conf) await conf.click();
+        await pg.waitForFunction(() => /Equació 2/.test(document.getElementById('lvl-display').innerText));
+        await pg.waitForTimeout(1500);
+        ok(
+            "just després d'un error: l'equació 2 té els dos intents",
+            (await pg.innerText('#attempts-display')).trim() === 'Intents: 2'
+        );
+        // el desat d'una prova amb 17 preguntes fetes, una de les quals saltada
+        await pg.evaluate(() => {
+            const clau = Object.keys(localStorage).find(
+                k => localStorage.getItem(k).includes('"saltades"') || /NIVELL06/.test(k)
+            );
+            const p = JSON.parse(localStorage.getItem(clau));
+            const bona = { encert: true, intents: 1, ajuda: false, nivell: 1 };
+            p.guia.preguntes = [
+                ...p.guia.preguntes.filter(q => q.norecorda),
+                ...Array.from({ length: 14 }, () => bona),
+                { encert: false, intents: 2, ajuda: false, nivell: 5 },
+            ];
+            p.seguent = 17;
+            localStorage.setItem(clau, JSON.stringify(p));
+        });
+        await pg.close();
+        pg = await obre(ctx, MARYAM.replace('NIVELL02', 'NIVELL06'), errors);
+        ok(
+            "amb una de saltada, la prova es reprèn a l'equació 18",
+            (await capcalera(pg)) === 'Equació 18',
+            await capcalera(pg)
         );
         await pg.close();
         pg = await obre(ctx, '/equacions.html?nivell=1&totaloperations=5&totalsessions=1', errors);

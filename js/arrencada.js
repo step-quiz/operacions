@@ -16,6 +16,18 @@ const CLASSE = 'arrenca-guia';
 
 export function revelaPagina() {
     document.documentElement.classList.remove(CLASSE);
+    enfocaCasella();
+}
+
+/** Una casella no pot rebre el cursor mentre la pàgina està amagada: ara que es veu, el rep la primera (no als tàctils). */
+function enfocaCasella() {
+    const a = document.activeElement;
+    if ((a && a !== document.body) || (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches))
+        return;
+    const casella = [...document.querySelectorAll('input[type="text"], input[type="number"], input:not([type])')].find(
+        i => i.offsetParent && !i.disabled && !i.readOnly && i.tabIndex >= 0
+    );
+    if (casella) casella.focus({ preventScroll: true });
 }
 
 if (typeof document !== 'undefined' && document.documentElement.classList.contains(CLASSE)) setTimeout(revelaPagina, 0);

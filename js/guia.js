@@ -195,7 +195,8 @@ export function llegeixProgres({ act, operacions, sessions }) {
         p.operacions === operacions &&
         Number.isInteger(p.seguent) &&
         p.seguent >= 1 &&
-        p.seguent <= operacions &&
+        // a la prova de nivell, cada «No recordo res» n'afegeix una (js/prova-reserva.js)
+        p.seguent <= operacions + ((p.guia && p.guia.preguntes) || []).filter(q => q && q.norecorda).length &&
         Number.isFinite(p.punts) &&
         Array.isArray(p.resultats) &&
         Array.isArray(p.historial) &&

@@ -100,11 +100,21 @@ export const MathEngine = (() => {
      * pur (la resolució pas a pas: només equacions del nivell, sense les dels nivells d'abans que l'activitat
      * barreja per repassar; el David, 25/11/2026),
      * formes (només al nivell 1, mode guia: «un-pas» = ax = b, b = ax; «dos-passos» = ax + b = c, c = ax + b, amb
-     * una de cada quatre d'un pas, de repàs: els nivells 1 i 2 de l'escala de la Maryam, el David, 12/12/2026) }
+     * una de cada quatre d'un pas, de repàs: els nivells 1 i 2 de l'escala de la Maryam, el David, 12/12/2026),
+     * graduada (una tanda que obre la Maryam: comença per les formes més senzilles del pas, el David, 23/12/2026: als
+     * dos passos, x + a = b; als parèntesis, un sol parèntesi, sense x a la dreta i després amb x a la dreta) }
      */
     function generateEquation(
         opIndex,
-        { nivell = 0, leftToRight = false, totalOperations = 10, pur = false, prova = false, formes = null } = {}
+        {
+            nivell = 0,
+            leftToRight = false,
+            totalOperations = 10,
+            pur = false,
+            prova = false,
+            formes = null,
+            graduada = false,
+        } = {}
     ) {
         // La prova de nivell (prova-nivell.js): la pregunta opIndex és del nivell floor(opIndex / 3) + 1 de l'escala
         // (3 = PER_NIVELL de prova-nivell.js; tests/prova-nivell.test.js comprova que coincideixen)
@@ -115,6 +125,10 @@ export const MathEngine = (() => {
             if (l === 3) return Math.random() < 0.5 ? genBothSidesX() : genMultiTermX();
             if (l === 4) return genParens();
             return genDenominador();
+        }
+        if (graduada && totalOperations >= 5) {
+            if (nivell === 1 && formes === 'dos-passos' && opIndex === 0) return genXMesA();
+            if (nivell === 3 && opIndex < 2) return genUnParentesi(opIndex === 1);
         }
         if (nivell === 1 && formes === 'un-pas') return genN1(false, leftToRight ? ['A'] : ['A', 'B']);
         // pur (el mode guia, una de cada dues equacions de la tanda): només les de dos passos, sense la d'un pas de repàs
@@ -155,6 +169,51 @@ export const MathEngine = (() => {
         }
         // Sense ?nivell= → comportament legacy per opIndex
         return genLegacy(opIndex, totalOperations);
+    }
+
+    /** x + a = b o b = x + a: només cal passar el nombre. */
+    function genXMesA() {
+        const a = randIntNonZero(-9, 9);
+        let xSol = randIntNonZero(-9, 9);
+        while (xSol + a === 0) xSol = randIntNonZero(-9, 9);
+        return {
+            leftA: 1,
+            leftB: a,
+            rightC: 0,
+            rightD: xSol + a,
+            xSol,
+            dispLeft: [xT(1), nT(a)],
+            dispRight: [nT(xSol + a)],
+            swapInitial: Math.random() < 0.3,
+        };
+    }
+
+    /** Un sol parèntesi: a(x + b) = f o a(x + b) + d = f; amb `xDreta`, a(x + b) + d = gx + h. De tant en tant, −(x + b). */
+    function genUnParentesi(xDreta) {
+        for (;;) {
+            const a = Math.random() < 0.2 ? -1 : randIntNonZero(-5, 5);
+            const b = randIntNonZero(-6, 6);
+            const xSol = randIntNonZero(-7, 7);
+            const d = !xDreta && Math.random() < 0.5 ? 0 : randIntNonZero(-9, 9);
+            const g = xDreta ? randIntNonZero(-5, 5) : 0;
+            if (a === 1 || (a === -1 && d === 0 && !xDreta) || a === g) continue;
+            const lB = a * b + d;
+            const h = (a - g) * xSol + lB;
+            if (lB === 0 || h === 0 || Math.abs(h) > 40) continue;
+            const paren = pT(a, b);
+            // el menys sol davant del parèntesi es veu millor després d'un nombre: 5 − (x + 2)
+            const dispLeft = d === 0 ? [paren] : a === -1 ? [nT(d), paren] : [paren, nT(d)];
+            return {
+                leftA: a,
+                leftB: lB,
+                rightC: g,
+                rightD: h,
+                xSol,
+                dispLeft,
+                dispRight: g ? [xT(g), nT(h)] : [nT(h)],
+                swapInitial: false,
+            };
+        }
     }
 
     // -------- Nivells 4 i 5: un denominador (decisió 54, A1) --------
@@ -795,12 +854,12 @@ export const MathEngine = (() => {
 
     /**
      * El nivell de l'escala de la Maryam d'una equació generada (el mode guia: va amb cada pregunta, perquè una tanda
-     * barreja equacions de nivells d'abans): 5 amb un denominador, 4 amb parèntesis, 3 amb la x als dos costats o en
+     * barreja equacions de nivells d'abans): 6 amb un menys davant de la fracció, 5 amb un denominador, 4 amb parèntesis, 3 amb la x als dos costats o en
      * més d'un terme, 2 amb un nombre al costat de la x (ax + b = c), 1 la resta (ax = b). Pur: no sorteja res.
      */
     function nivellEscala(eq) {
         const tots = [...(eq.dispLeft || []), ...(eq.dispRight || [])];
-        if (tots.some(t => t.k === 'f')) return 5;
+        if (tots.some(t => t.k === 'f')) return tots.some(t => t.k === 'f' && t.s < 0) ? 6 : 5;
         if (tots.some(t => t.k === 'p')) return 4;
         const xs = c => (c || []).filter(t => t.k === 'x').length;
         const xL = xs(eq.dispLeft);

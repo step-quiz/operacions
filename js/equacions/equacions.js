@@ -119,6 +119,13 @@ const provaLocal = []; // sense mode guia, les preguntes de la prova: { encert, 
 // Les tandes que obre la Maryam (versió 56 de la guia, el David): tampoc «Codi», «Mira com es resol» ni «Sessió 1 de
 // 1», i els intents sense vermell (la Maryam les obre amb maxintents=2)
 const AMB_MARYAM = MODE_GUIA && !!TESTIMONI;
+// Amb la Maryam, la casella demana el pas amb les paraules de la pissarra (js/equacions/resolucio.js, frase), no «Quant
+// val el terme independent?» (el David, 23/12/2026). Aïllar la x, sense dir la divisió.
+const FRASES_PISSARRA = {
+    group_x: "Passa els termes amb x a l'esquerra.",
+    group_num: 'Passa els nombres a la dreta.',
+    solve: 'Aïlla la x.',
+};
 const PROVA_MARYAM = PROVA && AMB_MARYAM;
 if (AMB_MARYAM && typeof document !== 'undefined') document.body.classList.add('amb-maryam');
 if (PROVA_MARYAM && typeof document !== 'undefined') document.body.classList.add('prova-maryam');
@@ -159,6 +166,7 @@ function generateEquation(opIndex) {
         // segueixen la barreja de l'activitat. Així una tanda de 5 en porta com a mínim 3 del nivell (i una de 3, 2):
         // sense això, al nivell 3 (parèntesis, el 40 %) una tanda de cada tres en portava una o cap.
         pur: MODE_GUIA && !PROVA && opIndex % 2 === 0,
+        graduada: AMB_MARYAM && !PROVA,
     });
 }
 
@@ -242,7 +250,9 @@ function showCurrentStep() {
     els.resolutionPanel.style.display = 'flex';
     els.stepCounter.innerText = `Pas ${currentStepIndex + 1} de ${steps.length}`;
     // Amb la Maryam, «costat», mai «membre» (js/paraules-maryam.js)
-    els.stepInstruction.innerHTML = MODE_GUIA ? paraulesMaryam(step.instruction) : step.instruction;
+    els.stepInstruction.innerHTML = MODE_GUIA
+        ? paraulesMaryam(FRASES_PISSARRA[step.type] || step.instruction)
+        : step.instruction;
 
     renderStepHint(step);
 
@@ -395,8 +405,14 @@ function checkValue() {
     const step = steps[currentStepIndex];
 
     // Convertim l'input de text a número (ex: "-3" -> -3)
-    const userAnswer = parseStrictInt(rawValue);
-    if (isNaN(userAnswer)) return;
+    // amb la Maryam: «+6» i els espais valen, i si no és un enter es diu, sense gastar cap intent (el David, 23/12/2026)
+    const userAnswer = parseStrictInt(
+        AMB_MARYAM ? rawValue.replace(/\s+/g, '').replace(/^\+/, '').replace(/^[−–]/, '-') : rawValue
+    );
+    if (isNaN(userAnswer)) {
+        if (AMB_MARYAM && els.diagnosi) els.diagnosi.textContent = 'Escriu només un nombre enter.';
+        return;
+    }
 
     // Nom neutre de la pregunta per a l'informe
     const stepQuestion = 'Pas ' + (currentStepIndex + 1) + " de l'equació";

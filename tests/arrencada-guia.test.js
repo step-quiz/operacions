@@ -70,15 +70,24 @@ ok(
 ok('game-core.js importa arrencada.js', /^import '\.\/arrencada\.js';/m.test(llegeix('js/game-core.js')));
 
 (async () => {
-    const carrega = async (classes, n) => {
+    const carrega = async (classes, n, actiu = null) => {
         const timers = [];
+        const cursor = [];
+        const casella = (nom, amagada) => ({
+            offsetParent: amagada ? null : {},
+            tabIndex: 0,
+            focus: () => cursor.push(nom),
+        });
         const llista = new Set(classes);
         globalThis.document = {
             documentElement: { classList: { contains: c => llista.has(c), remove: c => llista.delete(c) } },
+            body: 'el cos',
+            activeElement: actiu || 'el cos',
+            querySelectorAll: () => [casella('amagada', true), casella('primera'), casella('segona')],
         };
         globalThis.setTimeout = (f, ms) => timers.push([f, ms]);
         const m = await import(pathToFileURL(path.join(ROOT, 'js/arrencada.js')).href + '?cas=' + n);
-        return { m, timers, llista };
+        return { m, timers, llista, cursor };
     };
     const realSetTimeout = globalThis.setTimeout;
     suite('js/arrencada.js');
@@ -87,6 +96,10 @@ ok('game-core.js importa arrencada.js', /^import '\.\/arrencada\.js';/m.test(lle
     ok('abans del temporitzador, la classe hi és', c.llista.has('arrenca-guia'));
     c.timers[0][0]();
     ok('en saltar, treu la classe', !c.llista.has('arrenca-guia'));
+    eq('i posa el cursor a la primera casella que es veu', c.cursor.join(), 'primera');
+    c = await carrega(['arrenca-guia'], 3, 'un botó');
+    c.timers[0][0]();
+    eq('si el cursor ja és en un altre lloc, no el mou', c.cursor.length, 0);
     c = await carrega([], 2);
     eq('sense la classe: cap temporitzador', c.timers.length, 0);
     globalThis.setTimeout = realSetTimeout;

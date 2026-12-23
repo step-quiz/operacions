@@ -389,8 +389,12 @@ export function acabaPregunta(
         encert: resolta,
         ultima,
         lloc,
+        // l'última que no surt també ensenya la solució, menys a la prova de nivell (el David, 23/12/2026)
         titol: propi
-            ? titol || 'Ja està, gràcies!'
+            ? titol ||
+              (TESTIMONI && solucio !== undefined && !resolta && !PROVA_NIVELL
+                  ? `Solució: ${ambMenys(solucio)}. Ja està, gràcies!`
+                  : 'Ja està, gràcies!')
             : titol ||
               (ambSolucio
                   ? `${TESTIMONI ? TITOL_NO_RESOLTA_MARYAM : 'Intents esgotats'}. Solució: ${ambMenys(solucio)}`
