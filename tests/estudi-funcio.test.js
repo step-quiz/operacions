@@ -32,6 +32,7 @@ const w = loadModule(
         'js/passos/esbos-funcio.js',
         'js/estudi-funcio/polinomis-ef.js',
         'js/estudi-funcio/strings.js',
+        'js/text-formula.js',
         'js/estudi-funcio/math-engine.js',
         'js/estudi-funcio/errors.js',
     ],
