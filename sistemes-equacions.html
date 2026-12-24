@@ -557,8 +557,8 @@
     }
     /* Mostrar només en mòbils en vertical (pantalla estreta + portrait) */
     @media (max-width: 600px) and (orientation: portrait) {
-        #portrait-block { display: flex; }
-        .panel, .title-row { display: none !important; }
+        body:not(.en-vertical) #portrait-block { display: flex; }
+        body:not(.en-vertical) .panel, body:not(.en-vertical) .title-row { display: none !important; }
     }
 
     /* ── Animacions ─────────────────────────────────────── */
@@ -604,6 +604,7 @@
     <div class="rotate-icon">📱</div>
     <p>Si us plau, gira el teu mòbil</p>
     <p class="sub-text">Les equacions es veuen millor en horitzontal</p>
+    <button type="button" class="btn-ok" onclick="document.body.classList.add('en-vertical')">Continua igualment</button>
 </div>
 
 <div class="title-row">

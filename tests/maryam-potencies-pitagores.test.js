@@ -130,9 +130,8 @@ const importa = f => import(pathToFileURL(path.join(ROOT, f)).href);
             /\? window\.APP_CONFIG\?\.opcions === true\s*\? INTENTS_GUIA_OPCIONS/.test(llegeix('js/config.js'))
     );
     ok(
-        'la coma decimal a les opcions (només amb les adreces noves)',
-        tr.includes("btn.textContent = MARYAM ? val.replace('.', ',') : val;") &&
-            tr.includes('generateDistractors(p, MARYAM && !MODE_GUIA)')
+        'amb les adreces noves, les opcions del mateix tipus que la bona (tests/opcions-i-enunciats.test.js)',
+        tr.includes('MARYAM ? distractorsDelMateixTipus(p, !MODE_GUIA) : generateDistractors(p)')
     );
 
     suite('4. Els problemes de cada nivell (problemes.js)');

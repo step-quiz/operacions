@@ -175,7 +175,7 @@ const CONTEXTOS = [
     {
         titol: "Com arriben a l'institut",
         categories: ['A peu', 'Bicicleta', 'Autobús', 'Cotxe', 'Metro'],
-        pregunta: "com véns a l'institut?",
+        pregunta: "com vens a l'institut?",
     },
     {
         titol: 'Fruita preferida',

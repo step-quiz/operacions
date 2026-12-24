@@ -206,104 +206,119 @@ export function evalVal(s) {
 }
 
 /**
- * Formata un número com a string matemàtic llegible.
- * Retorna: '5', '√2', '3√2', '2√5', etc.
+ * Formata un número com a string matemàtic llegible: '5', '√2', '3√2', '√674'… Un número que no és ni un enter ni
+ * l'arrel d'un enter torna null: cap opció no s'escriu amb decimals (el David, 24/12/2026: es descartava sense calcular).
  */
 export function formatVal(n, simplifica = false) {
     if (!isFinite(n) || n <= 0) return null;
     // Enter exacte?
     const ri = Math.round(n);
     if (Math.abs(ri - n) < 0.001 && ri > 0) return String(ri);
-    // Forma k√m (k enter 1..20, m enter 2..300)? Sense ?nivell= ni la prova, la de sempre (la primera k, √40); amb
+    // Forma k√m (k enter 1..20)? Sense ?nivell= ni la prova, la de sempre (la primera k, √40); amb
     // (simplifica), la més simplificada, com les respostes dels problemes nous: √40 → 2√10
     const ks = Array.from({ length: 20 }, (_, i) => (simplifica ? 20 - i : i + 1));
     for (const k of ks) {
         const m = (n * n) / (k * k);
         const mR = Math.round(m);
-        if (Math.abs(mR - m) < 0.001 && mR >= 2 && mR <= 300) {
-            if (Math.abs(k * Math.sqrt(mR) - n) < 0.001) {
-                return k === 1 ? `√${mR}` : `${k}√${mR}`;
-            }
-        }
+        if (Math.abs(mR - m) < 0.001 && mR >= 2 && Math.abs(k * Math.sqrt(mR) - n) < 0.001)
+            return k === 1 ? `√${mR}` : `${k}√${mR}`;
     }
-    // Decimal amb 1 xifra
-    return n.toFixed(1);
+    return null;
+}
+
+const barreja = xs => {
+    for (let i = xs.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [xs[i], xs[j]] = [xs[j], xs[i]];
+    }
+    return xs;
+};
+
+/** Els veïns de la resposta, barrejats, per omplir: ans ± 1, 2, 3 si és un enter; si és √q, √(q ± 1, 2, 3, 5, 6). */
+function veins(p) {
+    const ans = evalVal(p.answer);
+    if (!p.answer.includes('√')) return barreja([1, 2, 3].flatMap(d => [ans - d, ans + d]));
+    const q = Math.round(ans * ans);
+    return barreja([1, 2, 3, 5, 6].flatMap(d => [q - d, q + d]))
+        .filter(x => x > 1)
+        .map(Math.sqrt);
 }
 
 /**
- * Genera dinàmicament 3 distractors intel·ligents per a un problema:
+ * Els errors típics d'un problema, com a números (molts no són ni enters ni arrels d'enters: formatVal els deixa fora):
+ *   { formula: la de l'altre cas (restar per trobar la hipotenusa, sumar per trobar un catet), altres: [els costats
+ *   sumats o restats sense elevar, el quadrat sense fer l'arrel, el doble en lloc del quadrat, l'arrel sense elevar] }
+ */
+function errorsTipics(p) {
+    const v = k => evalVal(p.given[k]);
+    if (p.find === 'a') {
+        const b = v('b'),
+            c = v('c');
+        return {
+            formula: Math.sqrt(Math.abs(b * b - c * c)),
+            altres: [b + c, b * b + c * c, Math.abs(b - c), Math.sqrt(2 * b + 2 * c), Math.sqrt(b + c)],
+        };
+    }
+    const a = v('a'),
+        x = v(p.find === 'b' ? 'c' : 'b');
+    return {
+        formula: Math.sqrt(a * a + x * x),
+        altres: [a - x, a * a - x * x, a + x, Math.sqrt(2 * a - 2 * x), Math.sqrt(a - x)],
+    };
+}
+
+/** El que afegeix un distractor a `triats` si té forma, no és la resposta i no hi és ja: retorna si l'ha afegit. */
+function recull(p, triats, simplifica, serveix = () => true) {
+    const ans = evalVal(p.answer);
+    return val => {
+        const s = typeof val === 'number' ? formatVal(val, simplifica) : val;
+        if (!s || triats.length >= 3 || !serveix(s)) return false;
+        const n = evalVal(s);
+        if (!isFinite(n) || n <= 0 || Math.abs(n - ans) < 0.001) return false;
+        if (triats.some(c => Math.abs(evalVal(c) - n) < 0.001)) return false;
+        triats.push(s);
+        return true;
+    };
+}
+
+/**
+ * Tres distractors del mateix tipus que la resposta: tots enters si és un enter, tots arrels si és una arrel (el David,
+ * 24/12/2026). Per a la Maryam (?nivell= i la prova): amb un sol intent, una opció que es veu diferent de les altres es
+ * descarta sense calcular. Primer, si surten del mateix tipus, la fórmula de l'altre cas i els costats sumats o restats
+ * sense elevar; la resta, altres errors típics barrejats amb veïns de la resposta: si no, la bona seria sempre la segona
+ * més petita.
+ */
+export function distractorsDelMateixTipus(p, simplifica = false) {
+    const arrel = p.answer.includes('√');
+    const triats = [];
+    const afegeix = recull(p, triats, simplifica, s => s.includes('√') === arrel);
+    const { formula, altres } = errorsTipics(p);
+    const [senseElevar, ...errors] = altres;
+    const propers = veins(p);
+    for (const n of [formula, senseElevar, ...barreja([...errors, ...propers.slice(0, 3)]), ...propers]) afegeix(n);
+    return triats;
+}
+
+/**
+ * Genera dinàmicament 3 distractors intel·ligents per a un problema dels 20 de sempre:
  *   A (sempre)   — fórmula errònia (suma↔resta invertida)
  *   B (40%)      — la solució al quadrat
  *   C (40%)      — suma catets (si cerquem hipotenusa) o
  *                  hipotenusa − catet conegut (si cerquem un catet)
  * Els buits restants s'omplen amb els distractors originals del problema
- * i, si cal, amb variacions numèriques simples.
+ * i, si cal, amb veïns de la resposta.
  */
 export function generateDistractors(p, simplifica = false) {
-    const fv = n => formatVal(n, simplifica); // simplifica: ?nivell= i la prova (els problemes nous), √40 → 2√10
     const ans = evalVal(p.answer);
     const chosen = []; // strings ja triats
-
-    // Afegeix un valor si és vàlid, diferent de la resposta i no duplicat
-    function add(val) {
-        if (val == null) return false;
-        const s = String(val);
-        const n = evalVal(s);
-        if (!isFinite(n) || n <= 0) return false;
-        if (Math.abs(n - ans) < 0.001) return false; // igual a la resposta
-        if (chosen.some(c => Math.abs(evalVal(c) - n) < 0.001)) return false; // duplicat
-        chosen.push(s);
-        return true;
-    }
-
-    // ── A. Fórmula errònia (sempre present) ──────────────────────────────
-    let dA = null;
-    if (p.find === 'a') {
-        // Calien b²+c²; en canvi: √(max²−min²)
-        const bN = evalVal(p.given.b),
-            cN = evalVal(p.given.c);
-        const diff = Math.abs(bN * bN - cN * cN);
-        if (diff > 0.001) dA = fv(Math.sqrt(diff));
-    } else {
-        // Calia a²−x²; en canvi: √(a²+x²)
-        const aN = evalVal(p.given.a);
-        const xN = p.find === 'b' ? evalVal(p.given.c) : evalVal(p.given.b);
-        dA = fv(Math.sqrt(aN * aN + xN * xN));
-    }
-    if (!add(dA)) add(p.distractors[0]); // fallback si dA = 0 o coincideix
-
-    // ── B. Solució al quadrat (40%) ───────────────────────────────────────
-    if (Math.random() < 0.4) {
-        add(fv(ans * ans));
-    }
-
-    // ── C. Suma catets / Resta hipotenusa−catet (40%) ─────────────────────
-    if (Math.random() < 0.4) {
-        let dC;
-        if (p.find === 'a') {
-            dC = fv(evalVal(p.given.b) + evalVal(p.given.c));
-        } else if (p.find === 'b') {
-            dC = fv(evalVal(p.given.a) - evalVal(p.given.c));
-        } else {
-            dC = fv(evalVal(p.given.a) - evalVal(p.given.b));
-        }
-        add(dC);
-    }
-
-    // ── Farcit amb distractors originals ─────────────────────────────────
-    for (const d of p.distractors) {
-        if (chosen.length >= 3) break;
-        add(d);
-    }
-
-    // ── Farcit amb variacions numèriques si encara en falten ─────────────
-    const extras = [ans + 2, ans + 4, ans - 2, ans * 2, ans + 6, ans + 1];
-    for (const e of extras) {
-        if (chosen.length >= 3) break;
-        add(fv(e));
-    }
-
-    return chosen.slice(0, 3);
+    const add = recull(p, chosen, simplifica);
+    const { formula, altres } = errorsTipics(p);
+    if (!add(formula) && p.distractors.length) add(p.distractors[0]); // A (o el primer, si dA = 0 o coincideix)
+    if (Math.random() < 0.4) add(ans * ans); // B
+    if (Math.random() < 0.4) add(altres[0]); // C
+    for (const d of p.distractors) add(d);
+    for (const n of veins(p)) add(n);
+    return chosen;
 }
 
 /** El nivell d'un problema: 3 si hi ha alguna arrel; si no, 1 la hipotenusa i 2 un catet. */

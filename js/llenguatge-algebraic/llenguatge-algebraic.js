@@ -80,7 +80,7 @@ function updateHeader() {
     els.scoreDisplay.innerText = `Punts: ${state.sessionScore}`;
     els.attemptsDisplay.innerText = `Intents: ${state.attemptsLeft}`;
     els.attemptsDisplay.className = 'attempts-counter';
-    if (state.attemptsLeft < 5) els.attemptsDisplay.classList.add('danger');
+    if (state.attemptsLeft < 3) els.attemptsDisplay.classList.add('danger');
 }
 
 // ── RENDERITZAR EXPRESSIÓ MATEMÀTICA ─────────────────────────────────────────

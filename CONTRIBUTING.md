@@ -398,6 +398,8 @@ node tests/run-all.js --navegador   # només les proves de tests/navegador/ (cal
 | `tests/esglaonar-matriu.test.js` | «Esglaonar una matriu»: partides senceres amb permutacions a l'atzar; quan diu que ha acabat, la matriu és esglaonada. També `parseNombre()` de `js/utils.js` (enters, decimals i fraccions) |
 | `tests/decimals.test.js` | «Nombres decimals»: cap pista no diu la resposta, i un import amb mil·lèsimes no és bo |
 | `tests/nom-formula.test.js` | El nom en paraules de les fórmules dels botons (`js/nom-formula.js`), que llegeixen els lectors de pantalla |
+| `tests/opcions-i-enunciats.test.js` | Milers de preguntes de cada generador (revisió a cegues, 24/12/2026): a Pitàgores, cap opció amb decimals ni de tipus diferent de la bona; cap signe doble a La recta; cap opció dolenta equivalent a la bona a Llenguatge algebraic; cap descompte del 100 % o més; dades possibles a Fórmules STEAM; quatre opcions diferents a Integrals i Derivades; cap tros de TeX a la vista (`js/text-formula.js`) |
+| `tests/navegador/prova-mides.js` | A les mides dels aparells de l'aula: «No recordo res» a la vista a totes les proves de nivell, la gràfica sencera de «Lectura de gràfiques» i «Continua igualment» als Sistemes |
 | `tests/area-perimetre.test.js` | «Àrea i perímetre»: les 19 figures, el perímetre comptat d'una altra manera i cap repetida dins d'una sessió |
 | `tests/gots-fitxes.test.js` | «Gots i fitxes»: la solució i l'equació de cada pas, i que la pista de quantes fitxes cal treure no digui el nombre |
 | `tests/enters-ordenar.test.js` | «Ordenar nombres enters»: els tres reptes sempre tenen resposta i cap nombre repetit |

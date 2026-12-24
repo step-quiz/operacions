@@ -64,6 +64,8 @@ export function equacioRC(m, n, tex = true) {
     return `y = ${escriuPolinomi([monomi(m, { x: 1 }), monomi(n)], { tex })}`;
 }
 const par = x => (x < 0 ? `(${x})` : String(x));
+/** Un coeficient racional en TeX, entre parèntesis si és negatiu: després d'un «−», −4 − (−1) · 3 i mai −4 − −1 · 3. */
+const parRacional = m => (comRacional(m)[0] < 0 ? `\\left(${texRacional(m)}\\right)` : texRacional(m));
 
 /** Els punts de coordenades enteres de la recta que es veuen bé a la quadrícula. */
 export function puntsEntersRC(m, n, marge = 1) {
@@ -266,7 +268,7 @@ function dosPuntsRC(nivell, opcions) {
             pasRC('ordenadaDosPunts', {
                 enunciat: TEXTOS_RC.enunciat.ordenadaDosPunts,
                 plantilla: [
-                    { tex: `n = y_A - m\\,x_A = ${ya} - ${texRacional(m)} \\cdot ${par(xa)} =` },
+                    { tex: `n = y_A - m\\,x_A = ${ya} - ${parRacional(m)} \\cdot ${par(xa)} =` },
                     { camp: 'n' },
                 ],
                 camps: { n: 'racional' },

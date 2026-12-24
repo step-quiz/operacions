@@ -164,6 +164,7 @@ const signe = t => Math.sign(t.y1 - t.y0);
 
 // ── HISTÒRIES DE SEGMENTS ────────────────────────────────────────────────────
 const NOMS = ['la Marta', 'en Pau', 'la Laia', 'en Biel', 'la Júlia', 'en Nil'];
+const de = nom => (nom.startsWith('en ') ? `d'${nom}` : `de ${nom}`); // «d'en Pau», «de la Marta»
 const maj = t => t.charAt(0).toUpperCase() + t.slice(1);
 
 const HISTORIES = {
@@ -297,7 +298,7 @@ const HISTORIES = {
         inici: () => pick([100, 90, 80]),
         final: null,
         canvi: () => randInt(2, 4),
-        enunciat: nom => `La gràfica diu la càrrega de la bateria del mòbil de ${nom} al llarg del dia.`,
+        enunciat: nom => `La gràfica diu la càrrega de la bateria del mòbil ${de(nom)} al llarg del dia.`,
         q: {
             valor: x => `Al cap de ${tn(x)} h, quina càrrega té la bateria (%)?`,
             antiimatge: y => `Al cap de quantes hores té el ${tn(y)} %?`,

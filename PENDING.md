@@ -86,6 +86,15 @@ a proposal to put to him (new wording → sentence-by-sentence review first), no
 Also noted while doing S9 (guia side, not operacions): the Potències board level 4 includes −(−t)ⁿ, which no set asks
 (`guia` `OBSERVACIONS.md` S9). Left as it is.
 
+## 2d. Blind review (2026-12-23, artifact «Revisió a cegues: què en penso»): what was left for later
+
+Everything else of that review is done (`PROJECTS-TECHNICAL-REFERENCE.md`, 2026-12-24). Two points wait, by David's answer:
+
+| Item | What | When |
+|---|---|---|
+| M8 | Accessibility, one mechanical ZIP: `<main>` is missing on 62 of 63 pages; no `h1` in `esglaonar-matriu.html` and `inversa-matriu.html`; accessible names that do not contain the visible label; the link `#torna` of `resolucio.html` without a name; LaTeX inside `aria-label` in `estudi-funcio.html` | after the pilot |
+| M4 | On a small phone (375 × 667) the options of `descripcio-grafica.html` and `grafica-i-funcio.html` sit in an inner scroller and only one or two of the four are in view. Tablets and laptops show all four | only if phones become a target |
+
 ## 3. «Resolució pas a pas» engine plan (`docs/pissarra/STATE.md`)
 
 | Stage / wave | Content | Status |

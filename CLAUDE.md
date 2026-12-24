@@ -60,6 +60,10 @@ són del David (o passen per la seva revisió frase a frase). Feta a Potències,
 que ja hi eren no es canvien sense el seu OK. Sense `?guia=`, cada
 pàgina fa el de sempre.
 
+**Es publica tot el repositori** (decisió del David, 23/12/2026, la mateixa que a `guia` del 13/12/2026): els documents,
+les proves i les eines es poden obrir des del web, i no cal cap carpeta a part ni cap pas de compilació. Per tant, no s'hi
+ha de desar mai res que no pugui ser públic. No és cap descuit: no cal tornar-ho a proposar.
+
 Proves (des de l'arrel del repositori):
 
 ```

@@ -134,7 +134,7 @@ function nodesQueEsMouen(p) {
 /** Els valors d'una fórmula, amb nombres que encaixen (decimals exactes, positius, dades diferents). */
 function valorsDe(f, x) {
     for (let k = 0; k < 400; k++) {
-        const v = f.genera();
+        const v = (f.aillar[x].genera || f.genera)();
         // positius, amb pocs decimals i cap 1 (amb un 1, «80 = Δx / 1» ja no tindria res per aïllar)
         const nets = Object.values(v).every(y => signeCoef(y) > 0 && decimals(y) <= 3 && !coefsIguals(y, 1));
         // dues dades iguals no es podrien distingir al pas de dir a quina lletra va cada una

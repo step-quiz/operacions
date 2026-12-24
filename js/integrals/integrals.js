@@ -36,6 +36,7 @@ import {
 import { DistractorLib } from './distractor-lib.js';
 import { QuestionBank } from './question-bank.js';
 import { nomFormula } from '../nom-formula.js';
+import { htmlDeText } from '../text-formula.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
 // window només les que es criden des de fora: game-core.js (buildLevel) i els onclick de l'HTML.
@@ -46,6 +47,9 @@ Object.assign(window, { buildLevel });
 // ?tipus= (immediates · quasi · buit: totes) el llegeix question-bank.js;
 // ?constant= (exacta · ajust · buit: progressiu) fixa el nivell de les quasi-immediates.
 const NIVELL_CONSTANT = { exacta: 1, ajust: 2 }[new URLSearchParams(window.location.search).get('constant')] || 0;
+
+/** Una primitiva amb la constant: totes les opcions en porten, com la solució (el David, 24/12/2026). */
+const ambConstant = tex => `${tex} + C`;
 
 let errorHistory = [];
 let challengeData = null;
@@ -87,8 +91,8 @@ function buildLevel() {
         // Retard escalonat per a l'animació popIn
         btn.style.animationDelay = `${i * 60}ms`;
         const span = document.createElement('span');
-        katex.render(opt.tex, span, { throwOnError: false });
-        btn.setAttribute('aria-label', nomFormula(opt.tex));
+        katex.render(ambConstant(opt.tex), span, { throwOnError: false });
+        btn.setAttribute('aria-label', nomFormula(ambConstant(opt.tex)));
         btn.appendChild(span);
         btn.onclick = () => checkAnswer(opt, btn);
         els.optionsContainer.appendChild(btn);
@@ -119,7 +123,7 @@ function renderFeedback(opt, showSolution = false) {
             const eq = document.createElement('div');
             eq.className = 'feedback-formula';
             const lhs = challengeData.promptTex.replace('\\displaystyle', '');
-            katex.render(`${lhs} = ${challengeData.solutionTex} + C`, eq, { throwOnError: false });
+            katex.render(`${lhs} = ${ambConstant(challengeData.solutionTex)}`, eq, { throwOnError: false });
             fc.appendChild(eq);
         }
         fc.style.opacity = '1';
@@ -127,7 +131,7 @@ function renderFeedback(opt, showSolution = false) {
     }
 
     // ── Nivell 1: feedback immediat
-    fc.innerHTML = `<span class="feedback-wrong">${opt.feedback}</span>`;
+    fc.innerHTML = `<span class="feedback-wrong">${htmlDeText(opt.feedback)}</span>`;
     fc.style.opacity = '1';
 
     // ── Nivell 2: botó "+ ajuda" que desplega el hint (si existeix)
@@ -139,7 +143,7 @@ function renderFeedback(opt, showSolution = false) {
 
         const hintBox = document.createElement('div');
         hintBox.className = 'hint-box';
-        hintBox.textContent = hint;
+        hintBox.innerHTML = htmlDeText(hint);
         hintBox.style.display = 'none';
 
         toggleBtn.addEventListener('click', () => {
@@ -164,7 +168,7 @@ function renderFeedback(opt, showSolution = false) {
 
         const formula = document.createElement('span');
         formula.className = 'solution-formula';
-        katex.render(challengeData.solutionTex, formula, { throwOnError: false });
+        katex.render(ambConstant(challengeData.solutionTex), formula, { throwOnError: false });
 
         solutionRow.appendChild(label);
         solutionRow.appendChild(formula);
@@ -182,7 +186,7 @@ function checkAnswer(opt, clickedBtn) {
         state.isTransitioning = true;
         renderFeedback(opt);
 
-        recordAnswerToHistory(challengeData.promptTex, opt.tex, true);
+        recordAnswerToHistory(challengeData.promptTex, ambConstant(opt.tex), true);
         errorHistory.push({
             question: challengeData.promptTex,
             questionN: state.currentOperation,
@@ -224,7 +228,7 @@ function checkAnswer(opt, clickedBtn) {
 
         if (isLastAttempt) {
             state.isTransitioning = true;
-            recordAnswerToHistory(challengeData.promptTex, opt.tex, false);
+            recordAnswerToHistory(challengeData.promptTex, ambConstant(opt.tex), false);
             recordResult(4);
             Array.from(els.optionsContainer.children).forEach(b => (b.style.pointerEvents = 'none'));
             _finishOp(0); // la solució es queda a la vista fins que l'alumne prem «Següent»
@@ -318,7 +322,7 @@ function showSessionSummary() {
                         <span class="summary-error-type">${_errorTypeLabel(type)}</span>
                         <span class="summary-error-count">${times}</span>
                     </div>
-                    ${hint ? `<div class="summary-error-hint">${hint}</div>` : ''}
+                    ${hint ? `<div class="summary-error-hint">${htmlDeText(hint)}</div>` : ''}
                 </div>`;
         });
         html += `</div>`;

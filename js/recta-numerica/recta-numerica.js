@@ -185,7 +185,7 @@ function renderSVG(cloud, yr) {
         );
     });
 
-    return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;display:block">${lines.join('')}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMin meet" style="width:100%;height:100%;display:block">${lines.join('')}</svg>`;
 }
 
 // ============================================================================

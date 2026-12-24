@@ -134,7 +134,7 @@ const tots = (R, ex, maryam) => {
             simplificades = 0;
         for (let i = 0; i < 1500; i++) {
             const p = Pr.problemaDeNivell(3, new Set(), { arrelsSimples: true });
-            if ([p.answer, ...Pr.generateDistractors(p, false)].some(v => /\d√/.test(v))) dolents++;
+            if ([p.answer, ...Pr.distractorsDelMateixTipus(p, false)].some(v => /\d√/.test(v))) dolents++;
             if (/\d√/.test(Pr.problemaDeNivell(3, new Set()).answer)) simplificades++;
         }
         eq('cap 2√2 a la resposta ni als distractors', dolents, 0);

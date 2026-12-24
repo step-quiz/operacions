@@ -55,6 +55,7 @@ import { racional } from '../algebra/racionals.js';
 import { columnesTaula, htmlTaula, puntDeProva } from '../passos/taula-signes.js';
 import { finestraEsbos, svgEsbos } from '../passos/esbos-funcio.js';
 import { TEXTOS_EF } from './strings.js';
+import { textDeFormula } from '../text-formula.js';
 
 const T = TEXTOS_EF;
 const tria = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -759,7 +760,7 @@ export function preguntaDeFuncio(def) {
     const texF = `f(x) = ${est.texF}`;
     return {
         tex: texF,
-        text: `f(x) = ${textDeTex(est.texF)}`,
+        text: `f(x) = ${textDeFormula(est.texF)}`,
         clau: `${def.id}|${JSON.stringify(def.params)}`,
         passos,
         opcional: {
@@ -774,18 +775,6 @@ export function preguntaDeFuncio(def) {
         },
         dades: { familia: def.id, params: def.params, tipus: def.tipus },
     };
-}
-
-/** Un TeX senzill (polinomis i \dfrac) en text pla, per a l'historial. */
-export function textDeTex(tex) {
-    return tex
-        .replace(/\\dfrac\{([^{}]*)\}\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, '($1)/($2)')
-        .replace(/\^\{(\d+)\}/g, (_, n) => [...n].map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join(''))
-        .replace(/\\tfrac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2')
-        .replace(/\\sqrt\{(\d+)\}/g, '√$1')
-        .replace(/ - /g, ' − ')
-        .replace(/^-/, '−')
-        .replace(/[{}\\]/g, '');
 }
 
 /**

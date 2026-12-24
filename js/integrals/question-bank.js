@@ -56,10 +56,10 @@ export const QuestionBank = (() => {
      */
     function _selectDistractors(pool, correctTex, count, fallbacks = []) {
         // 1. Deduplicació: pool primer, fallbacks només si cal
-        //    Es compara SENSE espais: en LaTeX "\frac{1}{2} e^{x}" i "\frac{1}{2}e^{x}" es veuen
-        //    iguals. Si no, podien sortir dues opcions idèntiques o, fins i tot, la
-        //    resposta correcta repetida com a opció "incorrecta".
-        const key = tex => tex.replace(/\s+/g, '');
+        //    Es compara SENSE espais ni punts de multiplicar: "\frac{1}{2} e^{x}" i "\frac{1}{2}e^{x}" es veuen
+        //    iguals, i "6x\,e^{f}" i "6x\cdot e^{f}" són la mateixa expressió. Si no, podien sortir dues opcions
+        //    idèntiques o, fins i tot, la resposta correcta repetida com a opció "incorrecta".
+        const key = tex => tex.replace(/(\d)\s*\\cdot\s*(?=\d)/g, '$1*').replace(/\\cdot|\\[,;! ]|\s+/g, '');
         const seen = new Set([key(correctTex)]);
         const valid = [];
         [...pool, ...fallbacks].forEach(d => {

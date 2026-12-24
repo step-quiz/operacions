@@ -652,7 +652,8 @@ export const QuestionBank = (() => {
             context: 'Nombres',
             text: `${a === 2 ? 'El doble' : a === 3 ? 'El triple' : 'El quàdruple'} de la suma d'un nombre ${V} i ${b}.`,
             answer: `${a}(x + ${b})`,
-            distractors: [`${a}x + ${b}`, `${a}x + ${a + b}`, `x + ${a * b}`],
+            // amb a = b = 2, 2x + (2 + 2) és 2(x + 2): la mateixa expressió que la bona (24/12/2026)
+            distractors: [`${a}x + ${b}`, a * b === a + b ? `${a}x + ${b + 1}` : `${a}x + ${a + b}`, `x + ${a * b}`],
         };
     });
     pool.push(() => {

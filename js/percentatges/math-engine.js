@@ -148,7 +148,9 @@ function calculPE(nivell, { unaXifra = false, resultatPrimer = false } = {}) {
         const r = per(cent(p), q);
         if (!decimalsMax(r)) continue;
         const ambFraccio = nivell === 1 && [10, 20, 25, 50, 75].includes(p) && randInt(0, 1) === 1;
-        const botiga = randInt(0, 1) === 1;
+        // un descompte no passa mai del 100 % (24/12/2026): el 120, el 150 i el 200 %, només sense context
+        const [pn, pd] = comRacional(p);
+        const botiga = randInt(0, 1) === 1 && pn < 100 * pd;
         const prod = pick(TEXTOS_PE.productes);
         const enunciat = botiga
             ? TEXTOS_PE.problema.descompte({ prod, p: tt(p), q: tt(q, true) })

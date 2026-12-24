@@ -21,7 +21,7 @@
 'use strict';
 const path = require('path');
 const { spawn } = require('child_process');
-const { ROOT, suite, ok, finish } = require('../harness');
+const { ROOT, suite, ok, eq, finish } = require('../harness');
 
 let chromium;
 try {
@@ -154,6 +154,36 @@ async function obre(ctx, adreca, errors) {
         ok('acabada i tornada a obrir: «Ja està, gràcies!» i «Torna a la Maryam», sense el Resum', reobre);
         const d2 = await pg.evaluate(() => import('/js/guia.js').then(m => m.dadesRetorn()));
         ok('i el retorn encara porta les 5 preguntes', d2.preguntes.length === 5, String(d2.preguntes.length));
+        // falla la xarxa just en tornar (24/12/2026): el resultat no arriba, i l'activitat, reoberta, el pot tornar a dur
+        await pg.route(/guia\.step-quiz\.net|step-quiz\.github\.io|\/guia\//, r => r.abort('internetdisconnected'));
+        await pg.click('.franja-final #btn-maryam');
+        await pg.waitForTimeout(600);
+        await pg.goto(BASE + LA + '&guia=PROVA001');
+        await pg.waitForSelector('.franja-final #btn-maryam', { timeout: 8000 });
+        const perdut = await pg.evaluate(() => import('/js/guia.js').then(m => m.dadesRetorn().preguntes.length));
+        eq('sense xarxa en tornar: reoberta, encara hi ha les 5 preguntes i el botó', perdut, 5);
+        // i els progressos caducats els treu l'activitat següent
+        await pg.evaluate(() => {
+            localStorage.setItem(
+                'guia:progres:VELL0001',
+                JSON.stringify({ v: 1, desat: Date.now() - 13 * 3600 * 1000 })
+            );
+            localStorage.setItem('guia:progres:TRENCAT1', 'no és JSON');
+            localStorage.setItem('altra-cosa', 'es queda');
+        });
+        await pg.goto(BASE + LA + '&guia=PROVA001');
+        await pg.waitForTimeout(700);
+        eq(
+            'els progressos caducats (12 hores) o il·legibles desapareixen; els altres, no',
+            await pg.evaluate(() =>
+                ['VELL0001', 'TRENCAT1', 'PROVA001']
+                    .map(k => !!localStorage.getItem('guia:progres:' + k))
+                    .concat(!!localStorage.getItem('altra-cosa'))
+                    .join()
+            ),
+            'false,false,true,true'
+        );
+        await pg.evaluate(() => localStorage.removeItem('altra-cosa'));
         await pg.close();
 
         // «No recordo res» (el David, 22/12/2026): la prova de nivell d'equacions que obre la Maryam

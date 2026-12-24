@@ -41,7 +41,15 @@ import {
 } from '../game-core.js';
 import { MODE_GUIA, TESTIMONI, dadesRetorn, marcaPregunta } from '../guia.js';
 import * as Prova from '../prova-nivell.js';
-import { NIVELLS, PROBLEMS, evalVal, generateDistractors, nivellDelProblema, problemaDeNivell } from './problemes.js';
+import {
+    NIVELLS,
+    PROBLEMS,
+    distractorsDelMateixTipus,
+    evalVal,
+    generateDistractors,
+    nivellDelProblema,
+    problemaDeNivell,
+} from './problemes.js';
 
 // Colors del tema (css/temes.css) i d'estat (css/tokens.css) per al dibuix: un canvas o un atribut
 // SVG no entenen var(--x), i així la figura té sempre el mateix color que el text de la pàgina.
@@ -312,9 +320,9 @@ function buildLevel() {
 /* ── BOTONS DE VALOR (4 opcions múltiples barrejades) ───────────────────── */
 function buildValueButtons() {
     const p = currentProblem;
-    // amb ?nivell= o la prova (la Maryam): els distractors simplificats com les respostes (√40 → 2√10)
-    // amb la Maryam (mode guia), cap arrel simplificada tampoc als distractors: √40, no 2√10 (P1)
-    const options = [p.answer, ...generateDistractors(p, MARYAM && !MODE_GUIA)];
+    // amb ?nivell= o la prova (la Maryam): totes les opcions del mateix tipus que la bona (el David, 24/12/2026), i les
+    // arrels simplificades com les respostes (√40 → 2√10); amb la Maryam (mode guia), cap arrel simplificada (P1)
+    const options = [p.answer, ...(MARYAM ? distractorsDelMateixTipus(p, !MODE_GUIA) : generateDistractors(p))];
 
     // Fisher–Yates shuffle
     for (let i = options.length - 1; i > 0; i--) {
@@ -326,8 +334,7 @@ function buildValueButtons() {
     options.forEach(val => {
         const btn = document.createElement('button');
         btn.className = 'btn-value';
-        // amb ?nivell= o la prova, la coma decimal, com s'escriu en català (el valor no canvia: la comparació, igual)
-        btn.textContent = MARYAM ? val.replace('.', ',') : val;
+        btn.textContent = val;
         btn.setAttribute('aria-label', btn.textContent);
         btn.onclick = () => checkValue(val, btn);
         els.valueButtons.appendChild(btn);

@@ -180,7 +180,6 @@ body {
     flex-direction: column;
     align-items: flex-start;
     padding: 12px 16px 12px 12px;
-    overflow-y: auto; /* [ROUND 2 — scroll vertical quan el gràfic no hi cap (Chromebook, etc.)] */
     min-height: 0;
 }
 
@@ -195,20 +194,16 @@ body {
 }
 
 /* ---- GRÀFIC SVG ---- */
+/* Sempre sencera (24/12/2026): omple l'espai que deixa la capçalera i s'hi adapta (el viewBox en guarda la proporció).
+   Abans, en un portàtil, quedaven a sota els valors negatius i l'eix X, i la pregunta no es podia contestar. */
 #graph-container {
     width: 100%;
+    flex: 1 1 0;
+    min-height: 0;
 }
 #graph-container svg {
     border-radius: 6px;
     display: block;
-    /* [ROUND 9 — width=90% de .game-right; aspect-ratio 560:420 calcula l'alçada automàticament.
-       Robust a qualsevol viewport, zoom o plataforma. Tots els punts sempre visibles
-       per construcció (cloud-engine garanteix x∈[-5,5] i y∈[p,q] dins el viewBox).] */
-    width: 90%;
-    height: auto;
-    aspect-ratio: 560 / 420;
-    height: auto;
-    aspect-ratio: 560 / 420;
 }
 
 /* ---- PREGUNTA ---- */
@@ -625,13 +620,30 @@ body {
 
 /* Tablet: columnes més estretes però mantenim layout horitzontal */
 @media (max-width: 780px) {
+    /* Una sola columna: es desplaça tota la pàgina, amb la gràfica sencera damunt de la pregunta */
+    body {
+        height: auto;
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow: visible;
+    }
+    .panel,
+    #game-screen,
+    .game-body {
+        flex: 1 0 auto;
+    }
     .game-body {
         flex-direction: column-reverse;
+        justify-content: flex-end;
     }
     .game-left,
     .game-right {
         width: 100%;
         border-right: none;
+        overflow: visible;
+    }
+    #graph-container {
+        flex: none;
     }
     .game-left {
         border-top: 1px solid var(--border);

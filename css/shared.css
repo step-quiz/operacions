@@ -620,11 +620,13 @@ input[type='number'] {
 /* ── Una activitat oberta per la Maryam (js/guia.js, body.amb-maryam) ─────────────────────────────────────────
    Decisió del David (versió 56 de la guia per a les equacions; M1, 16/12/2026, per a totes, «Ho voldré SEMPRE»):
    ni «Codi», ni «Mira com es resol» (el de cada activitat i el del joc de passos), ni «Sessió 1 de 1»; ni la icona
-   d'inici d'operacions (A3, 21/12/2026: l'alumne sortiria de l'activitat). */
+   d'inici d'operacions (A3, 21/12/2026: l'alumne sortiria de l'activitat) ni, pel mateix motiu, «← Torna al menú de
+   potències» (24/12/2026). */
 .amb-maryam #codi-icona,
 .amb-maryam #mira-com,
 .amb-maryam .jp-enllac,
 .amb-maryam .home-icon-link,
+.amb-maryam .back-menu-bar,
 .amb-maryam #session-display {
     display: none !important;
 }
@@ -660,6 +662,7 @@ html.arrenca-guia body {
 /* «No recordo res» (js/game-core.js, posaNoRecordo): la prova de nivell que obre la Maryam; discret, sense vermell */
 .no-recordo {
     display: block;
+    align-self: center; /* en una finestra baixa el plafó és una fila: que no l'estiri de dalt a baix */
     margin: 18px auto 4px;
     min-height: 44px;
     padding: 8px 20px;
@@ -670,6 +673,18 @@ html.arrenca-guia body {
     font: inherit;
     font-size: 0.95rem;
     cursor: pointer;
+}
+/* A la fila d'«OK» o al racó del pas (js/game-core.js, colocaNoRecordo, hi posa left i top); .panel: position relative */
+.no-recordo.al-costat {
+    position: absolute;
+    margin: 0;
+    white-space: nowrap;
+}
+@media (max-width: 480px) {
+    .no-recordo {
+        padding: 8px 7px;
+        font-size: 0.85rem;
+    }
 }
 .no-recordo:hover {
     background: #f1f5f9;

@@ -44,7 +44,7 @@ La columna **Codi** és el camp `EE` del codi de verificació. La taula completa
 | Àrea i perímetre | AP | `area-perimetre.html` | sí |
 | Nombres enters | EN | `enters.html` | sí |
 | Ordenar nombres enters | EO | `enters-ordenar.html` | sí |
-| Recta numèrica | RN | `recta-numerica.html` | sí |
+| Lectura de gràfiques | RN | `recta-numerica.html` | sí |
 | Potències | PT | `potencies.html` | sí |
 | Prioritat d'operacions | PO | `prioritat.html` | sí |
 | Descompondre en factors primers | FA | `factoritzar.html` | sí |
@@ -384,7 +384,9 @@ Quan la Maryam obre una activitat, l'adreça porta `&guia=<testimoni>` (8 caràc
 - **Les preguntes depenen del testimoni** (`js/fixed-sessions.js`: la llavor és el testimoni, una per pregunta), i
   després de cada pregunta acabada es desa el progrés al navegador (`guia:progres:<testimoni>`, 12 hores). Si
   l'alumne tanca la pestanya sense voler i la Maryam li torna a obrir l'activitat, continua on ho havia deixat:
-  mateixes preguntes, mateixos punts i el temps d'abans. La pregunta que estava fent torna a començar.
+  mateixes preguntes, mateixos punts i el temps d'abans. La pregunta que estava fent torna a començar. «Torna a la
+  Maryam» **no l'esborra**: si la xarxa falla en aquell moment, l'activitat reoberta diu «Ja està, gràcies!» i hi pot
+  tornar (`tests/navegador/prova-guia.js`). L'activitat següent treu els que ja han caducat.
 - **Les còpies de GitHub.** Quan step-quiz.net no està disponible, les activitats es fan servir des de
   `https://step-quiz.github.io/operacions/`. Llavors «Torna a la Maryam» porta el resultat a la Maryam de GitHub
   (`https://step-quiz.github.io/guia/`); des de step-quiz.net, a guia.step-quiz.net. Cada activitat torna sempre a la
@@ -441,7 +443,9 @@ de `game-core.js`. Proves: `tests/prova-nivell.test.js` i `tests/navegador/prova
 
 **«No recordo res»** (el David, 22/12/2026, a totes les proves de nivell que obre la Maryam; `js/game-core.js`,
 `posaNoRecordo`): un botó discret salta la pregunta sense gastar intents ni ensenyar la solució, i passa directament a
-una altra de la mateixa posició. A la Maryam li arriba marcada (`norecorda: true`): no és cap errada; dues saltades a la
+una altra de la mateixa posició. És a la mateixa fila que «OK», ben separat, o al racó de baix a la dreta del pas si és
+un pas d'opcions (`colocaNoRecordo`, el David, 24/12/2026: a sota de tot, el teclat de la tauleta el deixava fora de la
+vista); només es queda a sota si tapés alguna cosa (`tests/navegador/prova-mides.js`). A la Maryam li arriba marcada (`norecorda: true`): no és cap errada; dues saltades a la
 mateixa posició aturen la prova (`js/prova-reserva.js`, `dosSaltades`). Amb la Maryam substitueix «Aquest no el sé». Amb la
 pregunta acabada, quan només queda «Següent», s'amaga. Un
 doble clic en salta una, no dues; i si l'error d'ara encara no ha restat l'intent, el botó s'espera (si no, el restava a
@@ -597,8 +601,10 @@ percentatges, sistemes i fraccions continuen amb la seva.
   negatiu abans de la notació científica, que ja el fa servir; 2 de cada). Cada nivell de la prova comença com un
   repte nou (`dinsDelNivell`).
 - **Teorema de Pitàgores:** `triangle-rectangle.html?nivell=1|2|3` només problemes d'aquell nivell, amb nombres nous
-  (1 la hipotenusa i 2 un catet, enters: ternes pitagòriques; 3 amb arrels, simplificades: √13, 2√3), i les opcions amb
-  coma decimal i les arrels simplificades; sense `nivell`, els 20 problemes de sempre, igual que sempre. Codi pur:
+  (1 la hipotenusa i 2 un catet, enters: ternes pitagòriques; 3 amb arrels, simplificades: √13, 2√3), i les opcions
+  **totes del mateix tipus que la bona** (enters als nivells 1 i 2, arrels al 3; el David, 24/12/2026: amb un sol intent,
+  una opció amb decimals es descartava sense calcular; `distractorsDelMateixTipus`); sense `nivell`, els 20 problemes de
+  sempre, amb els seus distractors. Cap opció, enlloc, no té decimals (`formatVal`). Codi pur:
   `js/triangle-rectangle/problemes.js`. La prova: `triangle-rectangle.html?prova=nivell&escala=1,2,3&per=3&totaloperations=9&maxintents=1&totalsessions=1`,
   sense «Mira com es resol» ni «Ajuda». **Un sol intent per pregunta amb la Maryam** (`APP_CONFIG.opcions` de la pàgina,
   `INTENTS_GUIA_OPCIONS` de `js/config.js`): quatre opcions a la vista, un segon intent seria triar a l'atzar entre tres

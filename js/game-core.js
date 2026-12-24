@@ -86,6 +86,7 @@ import { ESVAIMENT } from './esvaiment.js'; // mode «Esvaïment» (?esvaiment=1
 import { PUNTS_MAX, puntsAmbErrors, validaPunts } from './punts.js'; // la regla única dels punts
 import { TITOL_NO_RESOLTA_MARYAM, mostraSeguent } from './seguent.js'; // la franja del final de pregunta amb el botó «Següent»
 import { hideCustomKeyboard, injectaTeclat } from './teclat.js'; // el teclat numèric propi
+import { htmlDeResposta } from './text-formula.js'; // l'informe final, sense codi TeX a la vista
 import {
     botoTornada,
     dadesRetorn,
@@ -420,6 +421,86 @@ export function acabaPregunta(
 // tema. El botó salta la pregunta sense gastar intents ni ensenyar la solució, i passa directament a la següent
 // (la de reserva de la mateixa posició, js/prova-reserva.js). Cada pàgina diu quantes posicions té la prova amb
 // totaloperations = posicions + la de reserva.
+
+/** Els rectangles del que es veu al plafó (controls i text), menys els de `boto`: el que no pot tapar. */
+function ocupats(boto, panell) {
+    const visible = e => e !== boto && !boto.contains(e) && e.offsetParent !== null;
+    const rs = [...panell.querySelectorAll('button, input, select, a[href], svg')]
+        .filter(visible)
+        .map(e => e.getBoundingClientRect());
+    const textos = document.createTreeWalker(panell, NodeFilter.SHOW_TEXT);
+    const tros = document.createRange();
+    while (textos.nextNode()) {
+        const t = textos.currentNode;
+        if (!t.data.trim() || !t.parentElement || !visible(t.parentElement)) continue;
+        tros.selectNodeContents(t);
+        rs.push(...tros.getClientRects());
+    }
+    return rs.filter(r => r.width > 0 && r.height > 0);
+}
+
+/**
+ * El posa a la mateixa fila que «OK», ben separat (el David, 24/12/2026): a sota de tot, el teclat de la tauleta o la
+ * gràfica de «La recta» el deixaven fora de la vista. En un pas d'opcions, sense «OK», al racó de baix a la dreta del
+ * requadre del pas. Si no hi cap sense tapar res, es queda a sota de tot.
+ */
+function colocaNoRecordo(boto, panell) {
+    const p = panell.getBoundingClientRect();
+    boto.classList.add('al-costat'); // les mides que hi tindria: en una finestra baixa el plafó és una fila i l'estira
+    const w = boto.offsetWidth,
+        h = boto.offsetHeight;
+    const llocs = [];
+    const ok = [...panell.querySelectorAll('.btn-submit, .btn-submit-schema, .btn-ok')]
+        .filter(b => b.offsetParent !== null && /^(ok|comprovar?)$/i.test(b.textContent.trim()))
+        .pop();
+    if (ok) {
+        const o = ok.getBoundingClientRect();
+        const separat = Math.min(40, p.right - 8 - w - o.right);
+        if (separat >= 8) llocs.push([o.right + separat, o.top + (o.height - h) / 2]);
+    } else {
+        const pas = [...panell.querySelectorAll('.resolution-panel, .jp-pas')].filter(e => e.offsetParent !== null)[0];
+        const r = pas && pas.getBoundingClientRect();
+        if (r) llocs.push([r.right - 16 - w, r.bottom - 12 - h]);
+    }
+    const plens = boto.hidden || !llocs.length ? [] : ocupats(boto, panell);
+    const lloc = boto.hidden
+        ? null
+        : llocs.find(([x, y]) =>
+              plens.every(r => r.left >= x + w + 6 || r.right <= x - 6 || r.top >= y + h + 4 || r.bottom <= y - 4)
+          );
+    boto.classList.toggle('al-costat', !!lloc);
+    boto.style.left = lloc ? `${Math.round(lloc[0] - p.left - panell.clientLeft + panell.scrollLeft)}px` : '';
+    boto.style.top = lloc ? `${Math.round(lloc[1] - p.top - panell.clientTop + panell.scrollTop)}px` : '';
+}
+
+/** El torna a col·locar cada cop que canvia el pas, la pregunta o la mida del plafó. */
+function segueixNoRecordo(boto, panell) {
+    if (typeof requestAnimationFrame !== 'function' || typeof MutationObserver !== 'function') return;
+    let demanat = false;
+    const recol = () => {
+        if (demanat) return;
+        demanat = true;
+        requestAnimationFrame(() => {
+            demanat = false;
+            colocaNoRecordo(boto, panell);
+        });
+    };
+    new MutationObserver(canvis => {
+        if (canvis.some(c => c.target !== boto || c.attributeName === 'hidden')) recol();
+    }).observe(panell, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class', 'style', 'hidden', 'disabled'],
+    });
+    if (typeof ResizeObserver === 'function') new ResizeObserver(recol).observe(panell);
+    window.addEventListener('resize', recol);
+    // un pas nou entra amb una animació: «OK» no és al seu lloc fins que s'acaba
+    panell.addEventListener('animationend', recol);
+    panell.addEventListener('transitionend', recol);
+    recol();
+}
+
 export function posaNoRecordo(contenidor) {
     if (!PROVA_NIVELL || !MODE_GUIA || !TESTIMONI || document.getElementById('no-recordo')) return;
     const boto = document.createElement('button');
@@ -451,7 +532,9 @@ export function posaNoRecordo(contenidor) {
         await espera(500);
         ocupat = false;
     });
-    (contenidor || document.querySelector('.panel') || document.body).appendChild(boto);
+    const panell = contenidor || document.querySelector('.panel') || document.body;
+    panell.appendChild(boto);
+    segueixNoRecordo(boto, panell);
 }
 
 // ── NOTA FINAL ───────────────────────────────────────────────────────────────
@@ -591,12 +674,6 @@ export function escapeHtml(unsafe) {
         .replace(/'/g, '&#039;');
 }
 
-// Converteix \frac{num}{den} → num/den per a la visualització en text pla (informe)
-export function plainFrac(str) {
-    if (!str) return '';
-    return String(str).replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '$1/$2');
-}
-
 export function recordAnswerToHistory(question, answer, isCorrect) {
     state.sessionHistory.push({ question, answer, isCorrect });
 }
@@ -637,7 +714,7 @@ export function showHistorySummary() {
         ? encerts
               .map(
                   e =>
-                      `<li class="history-item history-item--ok"><div class="history-q"><strong>P:</strong> <span class="history-mono">${escapeHtml(e.question)}</span></div><div class="history-a--ok"><strong>R:</strong> <span class="history-mono">${escapeHtml(plainFrac(e.answer))}</span></div></li>`
+                      `<li class="history-item history-item--ok"><div class="history-q"><strong>P:</strong> <span class="history-mono">${htmlDeResposta(e.question)}</span></div><div class="history-a--ok"><strong>R:</strong> <span class="history-mono">${htmlDeResposta(e.answer)}</span></div></li>`
               )
               .join('')
         : '<li class="history-empty">Cap encert en aquesta partida.</li>';
@@ -645,7 +722,7 @@ export function showHistorySummary() {
         ? errades
               .map(
                   e =>
-                      `<li class="history-item history-item--bad"><div class="history-q"><strong>P:</strong> <span class="history-mono">${escapeHtml(e.question)}</span></div><div class="history-a--bad"><strong>R:</strong> <span class="history-mono">${escapeHtml(plainFrac(e.answer))}</span></div></li>`
+                      `<li class="history-item history-item--bad"><div class="history-q"><strong>P:</strong> <span class="history-mono">${htmlDeResposta(e.question)}</span></div><div class="history-a--bad"><strong>R:</strong> <span class="history-mono">${htmlDeResposta(e.answer)}</span></div></li>`
               )
               .join('')
         : '<li class="history-empty">Cap errada! Partida perfecta 🎉</li>';

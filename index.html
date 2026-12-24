@@ -20,7 +20,7 @@
       { separator: true },
       { file: 'enters.html', label: 'Nombres enters', yt: 'https://youtu.be/7M6oAKwovag', fixed: true },
       { file: 'enters-ordenar.html', label: 'Ordenar nombres enters', yt: '', fixed: true },
-      { file: 'recta-numerica.html', label: 'Recta numèrica', yt: '', difficulty: true, fixed: true },
+      { file: 'recta-numerica.html', label: 'Lectura de gràfiques', yt: '', difficulty: true, fixed: true },
       { separator: true },
       { file: 'potencies.html', label: 'Potències', yt: '', fixed: true },
       { file: 'prioritat.html', label: "Prioritat d'operacions", yt: '', fixed: true, modalitat: true, esvaiment: true },
@@ -326,8 +326,10 @@
     .copy-status { font-size: 13px; color: #059669; margin-top: 0px; min-height: 0px; font-weight: 700; text-align: center; }
 
     /* Mòbil */
-    .mobile-nav { display: none; margin-bottom: 20px; padding: 5px; background: #e2e8f0; border-radius: 12px; width: 100%; max-width: var(--panel-w); }
-    .mobile-nav input { display: none; }
+    .mobile-nav { display: none; position: relative; margin-bottom: 20px; padding: 5px; background: #e2e8f0; border-radius: 12px; width: 100%; max-width: var(--panel-w); }
+    /* Amagats a la vista, però no al teclat: el tabulador i les fletxes trien ESO o Batxillerat */
+    .mobile-nav input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+    .mobile-nav input:focus-visible + label { outline: 3px solid #1d4ed8; outline-offset: -3px; }
     .mobile-nav label { flex: 1; text-align: center; padding: 10px 0; font-weight: 700; cursor: pointer; border-radius: 8px; color: var(--text-muted); }
     .mobile-nav label:hover { background-color: #cbd5e1; }
     .mobile-nav input:checked + label { background: #ffffff; color: var(--text-main); box-shadow: 0 2px 5px rgba(0,0,0,0.1); }

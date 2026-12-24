@@ -36,6 +36,7 @@ import {
 import { DistractorLib } from './distractor-lib.js';
 import { QuestionBank } from './question-bank.js';
 import { nomFormula } from '../nom-formula.js';
+import { htmlDeText } from '../text-formula.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
 // window només les que es criden des de fora: game-core.js (buildLevel) i els onclick de l'HTML.
@@ -99,13 +100,13 @@ function renderFeedback(opt, showSolution = false) {
     const fc = els.feedback;
 
     if (opt.isCorrect) {
-        fc.innerHTML = `<strong class="feedback-correct">${opt.feedback}</strong>`;
+        fc.innerHTML = `<strong class="feedback-correct">${htmlDeText(opt.feedback)}</strong>`;
         fc.style.opacity = '1';
         return;
     }
 
     // --- Nivell 1: feedback immediat (innerHTML primer) ---
-    fc.innerHTML = `<span class="feedback-wrong">${opt.feedback}</span>`;
+    fc.innerHTML = `<span class="feedback-wrong">${htmlDeText(opt.feedback)}</span>`;
     fc.style.opacity = '1';
 
     // --- Nivell 2: botó "+ ajuda" que desplega el hint (si existeix) ---
@@ -117,7 +118,7 @@ function renderFeedback(opt, showSolution = false) {
 
         const hintBox = document.createElement('div');
         hintBox.className = 'hint-box';
-        hintBox.textContent = hint;
+        hintBox.innerHTML = htmlDeText(hint);
         hintBox.style.display = 'none';
 
         toggleBtn.addEventListener('click', () => {
@@ -293,7 +294,7 @@ function showSessionSummary() {
                         <span class="summary-error-type">${_errorTypeLabel(type)}</span>
                         <span class="summary-error-count">${times}</span>
                     </div>
-                    ${hint ? `<div class="summary-error-hint">${hint}</div>` : ''}
+                    ${hint ? `<div class="summary-error-hint">${htmlDeText(hint)}</div>` : ''}
                 </div>`;
         });
         html += `</div>`;

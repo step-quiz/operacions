@@ -141,9 +141,12 @@ export function dadesRetorn(ara = Date.now()) {
 // ── CONTINUAR ON HO HAVIA DEIXAT (David, 2026-12-11) ─────────────────────────────────────────────────────
 // Si l'alumne tanca la pestanya sense voler i la Maryam li torna a obrir l'activitat (el mateix testimoni), continua
 // on ho havia deixat: les preguntes són les mateixes (js/fixed-sessions.js: la llavor és el testimoni) i aquí es
-// desa, després de cada pregunta acabada, el que cal per reprendre-la. Només amb testimoni; s'esborra quan torna a la
-// Maryam, i caduca en 12 hores. La pregunta que estava fent quan va tancar torna a començar (sense els intents gastats).
-const CLAU = TESTIMONI ? 'guia:progres:' + TESTIMONI : null;
+// desa, després de cada pregunta acabada, el que cal per reprendre-la. Només amb testimoni; caduca en 12 hores. La
+// pregunta que estava fent quan va tancar torna a començar (sense els intents gastats).
+// Quan torna a la Maryam NO s'esborra (24/12/2026): si en aquell moment falla la xarxa, el resultat no arriba, i així
+// l'activitat, reoberta, diu «Ja està, gràcies!» i hi pot tornar. Els desats caducats els treu l'activitat següent.
+const PREFIX = 'guia:progres:';
+const CLAU = TESTIMONI ? PREFIX + TESTIMONI : null;
 const CADUCA = 12 * 3600 * 1000;
 
 function magatzem() {
@@ -153,6 +156,27 @@ function magatzem() {
         return null; // el navegador no deixa desar: no es pot reprendre, i prou
     }
 }
+
+/** Treu els progressos caducats d'altres obertures (n'hi ha un per activitat oberta). */
+function treuCaducats() {
+    const ls = CLAU && magatzem();
+    if (!ls || typeof ls.key !== 'function') return;
+    try {
+        const claus = Array.from({ length: ls.length }, (_, i) => ls.key(i)).filter(k => k && k.startsWith(PREFIX));
+        for (const k of claus) {
+            let desat = 0;
+            try {
+                desat = JSON.parse(ls.getItem(k)).desat;
+            } catch (e) {
+                /* no es pot llegir: tampoc no serveix */
+            }
+            if (!(Date.now() - desat < CADUCA)) ls.removeItem(k);
+        }
+    } catch (e) {
+        /* el magatzem no respon: ja els traurà la següent */
+    }
+}
+treuCaducats();
 
 /** Desa l'estat després d'una pregunta acabada (game-core.js, acabaPregunta). Sense testimoni, res. */
 export function desaProgres(estat) {
@@ -227,15 +251,6 @@ export function restauraGuia(g) {
     actual = { errors: [], mostres: [], ajuda: false, t: Date.now() };
 }
 
-function esborraProgres() {
-    const ls = CLAU && magatzem();
-    try {
-        if (ls) ls.removeItem(CLAU);
-    } catch (e) {
-        /* res */
-    }
-}
-
 /** El botó «Torna a la Maryam» per a la pantalla final, o null si l'activitat no l'ha obert la Maryam. */
 // La icona de la Maryam: 力 (lì, «esforç»), dos traços violetes en un cercle blanc (dins el botó violeta). La mateixa forma que a guia
 // (js/ui/screen.js, ICONA): l'alumne reconeix el botó d'un cop d'ull. Cap tipus de lletra xinesa.
@@ -278,7 +293,6 @@ const ESPERA_ACK = 1500;
  */
 function tornaALaMaryam(boto) {
     const dades = dadesRetorn();
-    esborraProgres(); // ja ha tornat: una nova obertura (un altre testimoni) comença de zero
     const adreca = adrecaRetorn(dades);
     const op = window.opener;
     if (!op || op.closed) {

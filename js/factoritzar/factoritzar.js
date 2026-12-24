@@ -350,7 +350,7 @@ function updateHeader() {
     els.lvlDisplay.innerText = `Exercici ${state.currentOperation + 1} de ${TOTAL_OPERATIONS}`;
     els.scoreDisplay.innerText = `Punts: ${state.sessionScore}`;
     els.attemptsDisplay.innerText = `Intents: ${state.attemptsLeft}`;
-    els.attemptsDisplay.className = 'attempts-counter' + (state.attemptsLeft < 5 ? ' danger' : '');
+    els.attemptsDisplay.className = 'attempts-counter' + (state.attemptsLeft < 3 ? ' danger' : '');
 }
 
 // ---- TECLAT FÍSIC ----
