@@ -32,6 +32,8 @@
  *   unaXifra    (opció de generaPreguntaPE, només per a calcul i variacio de nivell 2) un percentatge d'una
  *               xifra: el mode guia en posa almenys un a cada tanda (decisió C3); sense l'opció, l'atzar
  *               es consumeix com sempre
+ *   nombres     (opció de generaPreguntaPE, la primera activitat: primera-families.js) els nombres del problema, triats, en
+ *               lloc de sortejats: { p, q } · { p, q, signe, prod } · { a, t, k } · { s1, p1, s2, p2 }
  *
  * DEPENDÈNCIES: utils.js, algebra/racionals.js, passos/textos.js i strings.js.
  * ============================================================================
@@ -131,10 +133,11 @@ function pasIndexPE(id, p, signe, camp = 'i') {
 }
 
 // ── Els cinc tipus ───────────────────────────────────────────────────────────
-function calculPE(nivell, { unaXifra = false, resultatPrimer = false } = {}) {
+function calculPE(nivell, { unaXifra = false, resultatPrimer = false, nombres = null } = {}) {
     for (;;) {
         let p, q;
-        if (nivell === 1) {
+        if (nombres) ({ p, q } = nombres);
+        else if (nivell === 1) {
             p = pick([10, 20, 25, 50, 75, 5, 30, 40]);
             q = (100 / gcd(p, 100)) * randInt(1, 8);
             if (q < 10 || q > 400) continue;
@@ -150,7 +153,7 @@ function calculPE(nivell, { unaXifra = false, resultatPrimer = false } = {}) {
         const ambFraccio = nivell === 1 && [10, 20, 25, 50, 75].includes(p) && randInt(0, 1) === 1;
         // un descompte no passa mai del 100 % (24/12/2026): el 120, el 150 i el 200 %, només sense context
         const [pn, pd] = comRacional(p);
-        const botiga = randInt(0, 1) === 1 && pn < 100 * pd;
+        const botiga = !nombres && randInt(0, 1) === 1 && pn < 100 * pd;
         const prod = pick(TEXTOS_PE.productes);
         const enunciat = botiga
             ? TEXTOS_PE.problema.descompte({ prod, p: tt(p), q: tt(q, true) })
@@ -250,20 +253,25 @@ function calculPE(nivell, { unaXifra = false, resultatPrimer = false } = {}) {
     }
 }
 
-function variacioPE(nivell, { unaXifra = false, signe: signeFix = 0, dosCamins = false, iva = false } = {}) {
+function variacioPE(
+    nivell,
+    { unaXifra = false, signe: signeFix = 0, dosCamins = false, iva = false, nombres = null } = {}
+) {
     for (;;) {
-        const p = iva
-            ? 21
-            : nivell === 1
-              ? pick([10, 20, 25, 50])
-              : nivell === 2
-                ? unaXifra
-                    ? randInt(2, 9)
-                    : randInt(2, 60)
-                : pick([randInt(1, 9), randInt(10, 90)]);
-        const signe = iva ? 1 : signeFix === 1 || signeFix === -1 ? signeFix : pick([1, -1]);
-        const prod = pick(TEXTOS_PE.productes);
-        const q = randInt(prod.preu[0], prod.preu[1]);
+        const p = nombres
+            ? nombres.p
+            : iva
+              ? 21
+              : nivell === 1
+                ? pick([10, 20, 25, 50])
+                : nivell === 2
+                  ? unaXifra
+                      ? randInt(2, 9)
+                      : randInt(2, 60)
+                  : pick([randInt(1, 9), randInt(10, 90)]);
+        const signe = nombres ? nombres.signe : iva ? 1 : signeFix === 1 || signeFix === -1 ? signeFix : pick([1, -1]);
+        const prod = nombres ? nombres.prod : pick(TEXTOS_PE.productes);
+        const q = nombres ? nombres.q : randInt(prod.preu[0], prod.preu[1]);
         const index = indexPE(p, signe);
         const r = per(q, index);
         if (!decimalsMax(r)) continue;
@@ -298,12 +306,18 @@ function variacioPE(nivell, { unaXifra = false, signe: signeFix = 0, dosCamins =
     }
 }
 
-function inversPreuPE(nivell, { iva = false } = {}) {
+function inversPreuPE(nivell, { iva = false, nombres = null } = {}) {
     for (;;) {
-        const signe = iva ? 1 : randInt(1, 100) <= 70 ? -1 : 1;
-        const p = iva ? 21 : signe < 0 ? pick([10, 15, 20, 25, 30, 40, 50]) : pick([10, 20, 25, 50]);
-        const prod = pick(TEXTOS_PE.productes);
-        const q = randInt(prod.preu[0], prod.preu[1]);
+        const signe = nombres ? nombres.signe : iva ? 1 : randInt(1, 100) <= 70 ? -1 : 1;
+        const p = nombres
+            ? nombres.p
+            : iva
+              ? 21
+              : signe < 0
+                ? pick([10, 15, 20, 25, 30, 40, 50])
+                : pick([10, 20, 25, 50]);
+        const prod = nombres ? nombres.prod : pick(TEXTOS_PE.productes);
+        const q = nombres ? nombres.q : randInt(prod.preu[0], prod.preu[1]);
         const index = indexPE(p, signe);
         const f = per(q, index);
         if (!decimalsMax(f)) continue;
@@ -337,12 +351,12 @@ function inversPreuPE(nivell, { iva = false } = {}) {
     }
 }
 
-function inversPartPE() {
-    const t = pick([20, 25, 40, 50, 80, 125, 200, 250, 400, 500]);
-    const a = randInt(1, t - 1);
+function inversPartPE(nivell, { nombres = null } = {}) {
+    const t = nombres ? nombres.t : pick([20, 25, 40, 50, 80, 125, 200, 250, 400, 500]);
+    const a = nombres ? nombres.a : randInt(1, t - 1);
     const quocient = entre(a, t);
     const percent = per(quocient, 100);
-    const k = randInt(0, TEXTOS_PE.problema.part.length - 1);
+    const k = nombres ? nombres.k : randInt(0, TEXTOS_PE.problema.part.length - 1);
     const enunciat = TEXTOS_PE.problema.part[k]({ a, t });
     return {
         enunciat,
@@ -377,17 +391,19 @@ function inversPartPE() {
     };
 }
 
-function encadenatsPE() {
+function encadenatsPE(nivell, { nombres = null } = {}) {
     for (;;) {
-        const [s1, s2] = pick([
-            [1, -1],
-            [1, -1],
-            [1, -1],
-            [-1, -1],
-            [1, 1],
-        ]);
-        const p1 = pick([10, 20, 25, 30, 40, 50]);
-        const p2 = pick([10, 20, 25, 30, 40]);
+        const [s1, s2] = nombres
+            ? [nombres.s1, nombres.s2]
+            : pick([
+                  [1, -1],
+                  [1, -1],
+                  [1, -1],
+                  [-1, -1],
+                  [1, 1],
+              ]);
+        const p1 = nombres ? nombres.p1 : pick([10, 20, 25, 30, 40, 50]);
+        const p2 = nombres ? nombres.p2 : pick([10, 20, 25, 30, 40]);
         const [i1, i2] = [indexPE(p1, s1), indexPE(p2, s2)];
         const total = per(i1, i2);
         if (coefsIguals(total, 1)) continue;
@@ -537,6 +553,7 @@ export function generaPreguntaPE(tipus, nivell, opcions = {}) {
     if ((tipus === 'variacio' || tipus === 'inversPreu') && opcions.iva) opc.iva = true;
     if (tipus === 'decimal' && (opcions.formes === 'calcul' || opcions.formes === 'variacio'))
         opc.formes = opcions.formes;
+    if (opcions.nombres) opc.nombres = opcions.nombres;
     const q = Object.keys(opc).length ? GENERADORS_PE[tipus](n, opc) : GENERADORS_PE[tipus](n);
     // Els nombres de l'exercici: l'exemple d'una pista no en pot tenir cap (errors.js)
     const evita = (String(q.enunciat).match(/\d+(,\d+)?/g) || []).map(x => Number(x.replace(',', '.')));

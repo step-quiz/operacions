@@ -55,6 +55,23 @@ if (MODE_GUIA && typeof document !== 'undefined') {
     document.addEventListener('auxclick', ajuda, true);
 }
 
+// ── LA REVISIÓ DE LES FRASES ─────────────────────────────────────────────────
+/** ?frases=1 (el David, 25/12/2026): sota cada frase de la pàgina, una casella per canviar-la. Un alumne no ho veu mai. */
+async function revisaFrases() {
+    const primera = urlParams.get('primera') === '1' ? await import('./primera/pantalla.js') : null;
+    const { engega } = await import('./frases.js');
+    const fixos = ['guia', 'frases', 'paraula', 'maxintents', 'totalsessions', 'totaloperations'];
+    const activitat = [...urlParams].filter(([k]) => !fixos.includes(k)).map(([k, v]) => `${k}=${v}`);
+    engega({
+        web: 'operacions',
+        pare: ORIGEN_GUIA,
+        lloc: () => [window.location.pathname.split('/').pop(), ...activitat].join(' '),
+        fora: '#customKeyboard, #btn-submit-val, #jp-ok, .pis-escenari, footer, .back-menu-bar',
+        germanes: () => (primera ? primera.variants() : []),
+    });
+}
+if (urlParams.get('frases') === '1' && typeof document !== 'undefined') revisaFrases();
+
 /** Un error reconegut en aquesta pregunta (l'etiqueta del catàleg de l'activitat). Sense mode guia, res. */
 export function anotaError(etiqueta) {
     if (!MODE_GUIA || !etiqueta || actual.errors.length >= 20) return;
@@ -73,12 +90,31 @@ export function anotaMostra(m) {
     actual.mostres.push({ eq, etiqueta: m.etiqueta, escrit: m.escrit, bo: m.bo });
 }
 
-/** El nivell de la pregunta actual (la prova de nivell d'equacions): va amb la pregunta a la Maryam. */
+/**
+ * El que l'activitat diu de la pregunta actual, que va amb ella a la Maryam: el `nivell` de la seva escala i, a la primera
+ * activitat (js/primera/pantalla.js), quina pregunta és (`id`) i què n'havia dit l'alumne (`diu`: 'facil', «Això em
+ * surt fàcilment»; 'costava', «Això recordo que em costava»).
+ */
 export function marcaPregunta(dades) {
     marca =
         dades && Number.isInteger(dades.nivell) && dades.nivell >= 1 && dades.nivell <= 9
-            ? { nivell: dades.nivell }
+            ? {
+                  nivell: dades.nivell,
+                  ...(dades.id ? { id: dades.id } : {}),
+                  ...(dades.diu ? { diu: dades.diu } : {}),
+              }
             : null;
+}
+
+/** La pregunta comença ara: el que l'alumne ha estat mirant (la pissarra) no compta com a temps de la pregunta. */
+export function comencaPregunta() {
+    actual.t = Date.now();
+}
+
+let primera = null;
+/** El resum de la primera activitat, per a la Maryam (el contracte: guia, ARCHITECTURE.md §7.2). */
+export function posaPrimera(resum) {
+    primera = resum;
 }
 
 /**
@@ -135,6 +171,7 @@ export function dadesRetorn(ara = Date.now()) {
         visible: Math.min(86400, previ.visible + f.visible),
         pauses: previ.pauses.concat(f.pauses).slice(0, 1000),
         preguntes: preguntes.slice(),
+        ...(primera ? { primera } : {}),
     };
 }
 

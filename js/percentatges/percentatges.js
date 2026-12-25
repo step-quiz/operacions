@@ -7,7 +7,8 @@
  * PARÀMETRES: ?tipus= (buit: segons el nivell · calcul · variacio · preu · part ·
  *      invers, els dos inversos · encadenats · decimal, les centèsimes) i ?nivell=1-3 (0 o absent:
  *      progressiu). ?prova=nivell: la prova de nivell de la Maryam (prova-nivell.js), un problema dels
- *      passos 2, 3, 5 i 6 de la seva escala, amb «Aquest no el sé».
+ *      passos 2, 3, 5 i 6 de la seva escala, amb «Aquest no el sé». ?primera=1 (només si l'obre la Maryam): «la primera
+ *      activitat», quan encara no sap què recorda l'alumne (js/percentatges/primera.js).
  *      Amb la Maryam (?guia=, js/guia.js), cada tanda de càlcul o de variació de nivell 2 porta almenys
  *      un percentatge d'una xifra (decisió C3 del David): la segona pregunta. Sense ?guia=, res no canvia.
  * DEPENDÈNCIES: Mòdul ES (<script type="module">). KaTeX (global, vendor/).
@@ -20,6 +21,7 @@ import { MODE_GUIA, TESTIMONI, dadesRetorn, marcaPregunta } from '../guia.js';
 import { iniciaJocPassos } from '../passos/joc-passos.js';
 import { diagnosticaPE } from './errors.js';
 import { TIPUS_PE, generaPreguntaPE, textRespostaPE, tipusPE } from './math-engine.js';
+import * as Primera from './primera.js';
 import * as Prova from './prova-nivell.js';
 import { TEXTOS_PE } from './strings.js';
 
@@ -40,7 +42,9 @@ function ambFactor(pregunta) {
     return pregunta;
 }
 
-const PROVA = urlParams.get('prova') === 'nivell';
+// Quin problema toca, a la primera activitat, ho decideix js/primera/pantalla.js; aquí es fa com sempre
+const PRIMERA = MODE_GUIA && !!TESTIMONI && Primera.demanada(window.location.search);
+const PROVA = !PRIMERA && urlParams.get('prova') === 'nivell';
 // La prova oberta per la Maryam: ni punts ni «Sessió 1 de 1» (percentatges.html, .prova-maryam)
 const PROVA_MARYAM = PROVA && MODE_GUIA && !!TESTIMONI;
 if (PROVA_MARYAM) document.body.classList.add('prova-maryam');
@@ -108,6 +112,16 @@ iniciaJocPassos({
               // amb la Maryam, el botó comú «No recordo res» (game-core.js) en lloc d'«Aquest no el sé»
               ...(MODE_GUIA ? {} : { noElSe: TEXTOS_PE.noElSe }),
               capcalera: i => `${TEXTOS_PE.element} ${i + 1}`,
+          }
+        : {}),
+    ...(PRIMERA
+        ? {
+              capcalera: i => `${TEXTOS_PE.element} ${i + 1}`,
+              primera: {
+                  comenca: joc => Primera.comenca({ ...joc, posa: (q, opcions) => joc.posa(ambFactor(q), opcions) }),
+                  esPregunta: Primera.esPregunta,
+                  acabada: Primera.acabada,
+              },
           }
         : {}),
 });

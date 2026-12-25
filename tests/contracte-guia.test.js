@@ -8,7 +8,8 @@
  *   - el testimoni (js/guia-pur.js testimoniValid) i a quina Maryam es torna (destiDe, origenDe);
  *   - el rellotge (creaRellotge): cada foto ha de ser la mateixa que la de la Maryam;
  *   - l'adreça de tornada (textRetorn): exactament el text que la Maryam llegeix;
- *   - la prova de nivell (js/equacions/prova-nivell.js): «ben feta», el nivell assolit i les constants.
+ *   - la prova de nivell (js/equacions/prova-nivell.js): «ben feta», el nivell assolit i les constants;
+ *   - la primera activitat: la confiança que arriba a l'adreça (js/confianca.js) i quants passos té l'escala.
  *   El JSON no s'edita aquí: es canvia a la guia, s'hi regenera i es copia, igual, a operacions i a repas.
  * ÚS: node tests/contracte-guia.test.js
  * ============================================================================
@@ -26,6 +27,8 @@ const json = JSON.stringify;
 (async () => {
     const P = await load('js/guia-pur.js');
     const N = await load('js/equacions/prova-nivell.js');
+    const Confianca = await load('js/confianca.js');
+    const { PASSOS } = await load('js/primera/regles.js');
 
     suite('Les constants');
     eq('una pausa és de 60 s o més', P.PAUSA_MIN, C.constants.PAUSA_MIN);
@@ -71,6 +74,10 @@ const json = JSON.stringify;
         ok(`${p.nom}: la prova s'acaba on diu`, !N.continua(p.preguntes) || p.preguntes.length < N.MAX_PREGUNTES);
         eq(`${p.nom}: nivell ${p.nivell}`, N.assolit(p.preguntes), p.nivell);
     }
+
+    suite('La primera activitat');
+    eq('els passos de l’escala', PASSOS, C.constants.PRIMERA_PASSOS);
+    for (const p of C.paraules) eq(`paraula=${p.text}`, json(Confianca.llegeix(p.text)), json(p.paraula));
 
     finish('Contracte amb la Maryam');
 })();

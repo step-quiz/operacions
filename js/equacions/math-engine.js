@@ -20,10 +20,10 @@
  *   es demanen nombres a l'atzar, canvien les preguntes de les sessions fixes:
  *   tests/equacions.test.js en guarda una empremta (el codi es va moure aquí des
  *   del controlador el 27/10/2026 sense canviar-ne cap pregunta).
- * DEPENDÈNCIES: utils.js (randIntNonZero).
+ * DEPENDÈNCIES: utils.js (randInt, randIntNonZero).
  * ============================================================================
  */
-import { randIntNonZero } from '../utils.js';
+import { randInt, randIntNonZero } from '../utils.js';
 
 // Errors de signe que es reconeixen als passos d'agrupar i de resoldre: [valor equivocat, missatge, etiqueta].
 // Amb etiqueta, el missatge només es veu en mode guia (?guia=, js/guia.js), i l'etiqueta es porta a la Maryam.
@@ -101,8 +101,8 @@ export const MathEngine = (() => {
      * barreja per repassar; el David, 25/11/2026),
      * formes (només al nivell 1, mode guia: «un-pas» = ax = b, b = ax; «dos-passos» = ax + b = c, c = ax + b, amb
      * una de cada quatre d'un pas, de repàs: els nivells 1 i 2 de l'escala de la Maryam, el David, 12/12/2026),
-     * graduada (una tanda que obre la Maryam: comença per les formes més senzilles del pas, el David, 23/12/2026: als
-     * dos passos, x + a = b; als parèntesis, un sol parèntesi, sense x a la dreta i després amb x a la dreta) }
+     * graduada (una tanda que obre la Maryam: les dues primeres són senzilles, com les de la primera activitat, i les
+     * altres, com sempre; el David, 23 i 24/12/2026: genSenzilla) }
      */
     function generateEquation(
         opIndex,
@@ -127,8 +127,9 @@ export const MathEngine = (() => {
             return genDenominador();
         }
         if (graduada && totalOperations >= 5) {
-            if (nivell === 1 && formes === 'dos-passos' && opIndex === 0) return genXMesA();
-            if (nivell === 3 && opIndex < 2) return genUnParentesi(opIndex === 1);
+            if (nivell && opIndex < 2) return genSenzilla(nivell, formes, opIndex);
+            // de tant en tant, un menys sol davant del parèntesi: als altres generadors no surt mai (el David, 23/12/2026)
+            if (nivell === 3 && opIndex === 3 && Math.random() < 0.35) return genMenysParentesi();
         }
         if (nivell === 1 && formes === 'un-pas') return genN1(false, leftToRight ? ['A'] : ['A', 'B']);
         // pur (el mode guia, una de cada dues equacions de la tanda): només les de dos passos, sense la d'un pas de repàs
@@ -171,46 +172,75 @@ export const MathEngine = (() => {
         return genLegacy(opIndex, totalOperations);
     }
 
-    /** x + a = b o b = x + a: només cal passar el nombre. */
-    function genXMesA() {
-        const a = randIntNonZero(-9, 9);
-        let xSol = randIntNonZero(-9, 9);
-        while (xSol + a === 0) xSol = randIntNonZero(-9, 9);
-        return {
-            leftA: 1,
-            leftB: a,
-            rightC: 0,
-            rightD: xSol + a,
+    /**
+     * Les dues primeres equacions d'una tanda de la Maryam (i = 0 i 1), i la primera pissarra de cada pas (&neta=1 de
+     * resolucio.html, amb i = 1): una sola cosa de cada i tots els nombres positius, també la solució.
+     *   ax = b · x + b = c, ax + b = c · ax + b = cx + d · a(x + b) = c, a(x + b) = cx + d · (x + b)/d = f, (x + b)/d + e = f
+     *   · e − (x + b)/d = f
+     */
+    function genSenzilla(nivell, formes, i) {
+        const canonic = (leftA, leftB, rightC, rightD, xSol, dispLeft, dispRight, denominador) => ({
+            leftA,
+            leftB,
+            rightC,
+            rightD,
             xSol,
-            dispLeft: [xT(1), nT(a)],
-            dispRight: [nT(xSol + a)],
-            swapInitial: Math.random() < 0.3,
-        };
+            dispLeft,
+            dispRight,
+            swapInitial: false,
+            ...(denominador ? { denominador } : {}),
+        });
+        const b = randInt(1, 9);
+        if (nivell >= 4) {
+            for (;;) {
+                const d = randInt(2, 5);
+                const k = randInt(nivell === 4 ? 2 : 1, nivell === 4 ? 8 : 5); // el que val la fracció
+                const x = d * k - b;
+                const e = nivell === 5 ? k + randInt(1, 6) : i ? randInt(1, 9) : 0;
+                if (x < 1 || e * d === b) continue;
+                if (nivell === 5)
+                    return canonic(-1, e * d - b, 0, (e - k) * d, x, [nT(e), fT(-1, 1, b, d)], [nT(e - k)], d);
+                const dispLeft = [fT(1, 1, b, d), ...(e ? [nT(e)] : [])];
+                return canonic(1, b + e * d, 0, (k + e) * d, x, dispLeft, [nT(k + e)], d);
+            }
+        }
+        const x = randInt(2, 9);
+        if (nivell === 1) {
+            if (formes === 'un-pas' || (!formes && i === 0)) {
+                const a = randInt(2, 9);
+                return canonic(a, 0, 0, a * x, x, [xT(a)], [nT(a * x)]);
+            }
+            const a = i === 0 ? 1 : randInt(2, 6);
+            return canonic(a, b, 0, a * x + b, x, [xT(a), nT(b)], [nT(a * x + b)]);
+        }
+        const a = randInt(3, 6);
+        const c = randInt(1, a - 2);
+        if (nivell === 2) {
+            const f = (a - c) * x + b;
+            return canonic(a, b, c, f, x, [xT(a), nT(b)], [xT(c), nT(f)]);
+        }
+        const n = randInt(1, 6); // al parèntesi
+        const f = (a - (i ? c : 0)) * x + a * n;
+        return canonic(a, a * n, i ? c : 0, f, x, [pT(a, n)], i ? [xT(c), nT(f)] : [nT(f)]);
     }
 
-    /** Un sol parèntesi: a(x + b) = f o a(x + b) + d = f; amb `xDreta`, a(x + b) + d = gx + h. De tant en tant, −(x + b). */
-    function genUnParentesi(xDreta) {
+    /** d − (x + b) = gx + h. */
+    function genMenysParentesi() {
         for (;;) {
-            const a = Math.random() < 0.2 ? -1 : randIntNonZero(-5, 5);
             const b = randIntNonZero(-6, 6);
             const xSol = randIntNonZero(-7, 7);
-            const d = !xDreta && Math.random() < 0.5 ? 0 : randIntNonZero(-9, 9);
-            const g = xDreta ? randIntNonZero(-5, 5) : 0;
-            if (a === 1 || (a === -1 && d === 0 && !xDreta) || a === g) continue;
-            const lB = a * b + d;
-            const h = (a - g) * xSol + lB;
-            if (lB === 0 || h === 0 || Math.abs(h) > 40) continue;
-            const paren = pT(a, b);
-            // el menys sol davant del parèntesi es veu millor després d'un nombre: 5 − (x + 2)
-            const dispLeft = d === 0 ? [paren] : a === -1 ? [nT(d), paren] : [paren, nT(d)];
+            const d = randIntNonZero(-9, 9);
+            const g = randIntNonZero(-5, 5);
+            const h = d - b - (1 + g) * xSol;
+            if (g === -1 || d === b || h === 0 || Math.abs(h) > 40) continue;
             return {
-                leftA: a,
-                leftB: lB,
+                leftA: -1,
+                leftB: d - b,
                 rightC: g,
                 rightD: h,
                 xSol,
-                dispLeft,
-                dispRight: g ? [xT(g), nT(h)] : [nT(h)],
+                dispLeft: [nT(d), pT(-1, b)],
+                dispRight: [xT(g), nT(h)],
                 swapInitial: false,
             };
         }

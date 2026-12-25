@@ -105,6 +105,13 @@
  *     ambPunts: false,        // la franja no diu els punts
  *     noElSe: 'Aquest no el sé',  // un botó al costat de «Comprova»: la pregunta compta com a no feta (codi 4)
  *     capcalera: index => text,   // el text de #lvl-display (per defecte, «Problema 2 de 5»)
+ *     // Opcional, la primera activitat que obre la Maryam (js/primera/pantalla.js), que decideix quin exercici toca:
+ *     primera: {
+ *         comenca({ posa, amaga, enfoca }),  // en lloc de la sessió: posa(pregunta, { fets, meus }) la mostra (amb els
+ *                                            //   primers passos ja escrits); amaga() la treu; enfoca() torna a la casella
+ *         esPregunta(),                      // si el resultat compta per a la Maryam
+ *         acabada(r, solucio),               // bé a la primera (1), a la segona (2) o no (0); solucio: pregunta.solucio
+ *     },
  *   });
  *   La pàgina ha de tenir la capçalera habitual (#session-display, #lvl-display,
  *   #score-display, #attempts-display) i un <div id="jp-joc"></div> dins de #game-screen.
@@ -229,6 +236,11 @@ export function iniciaJocPassos(config) {
             if ((pregunta.clau || pregunta.tex) !== darrera) break;
         }
         darrera = pregunta.clau || pregunta.tex;
+        posaPregunta();
+    }
+
+    /** La pregunta, a la pantalla. fets: quants dels primers passos surten ja escrits, amb la seva consigna. */
+    function posaPregunta(fets = 0) {
         passos = pregunta.passos;
         index = 0;
 
@@ -259,8 +271,44 @@ export function iniciaJocPassos(config) {
         intentsPerPas = MODE_GUIA && !esv && !pregunta.opcional && (pregunta.llarga ?? passos.length >= PASSOS_LLARGA);
         botoEsv(null);
         actualitzaCapcalera();
+        for (; index < fets; index++) {
+            zona.appendChild(paragraf(diu(passos[index].enunciat), 'jp-esv-perque'));
+            afegeixLinia(passos[index].linia, 'jp-esv-exemple');
+        }
         if (esv && esv.nExemple > 0) mostraExemple();
         else mostraPas();
+    }
+
+    // ---- LA PRIMERA ACTIVITAT (config.primera, js/primera/pantalla.js) ----
+    function engegaPrimera() {
+        const posa = (nova, { fets = 0, meus = null } = {}) => {
+            state.attemptsLeft = MAX_INTENTS;
+            state.isTransitioning = penalitzant = false;
+            errorsPregunta = 0;
+            pregunta = nova;
+            els.resolucio.hidden = false;
+            posaPregunta(
+                Math.min(nova.passos.length - 1, meus === null ? fets : Math.max(0, nova.passos.length - meus))
+            );
+        };
+        const amaga = () => {
+            state.isTransitioning = true;
+            hideCustomKeyboard();
+            els.resolucio.hidden = els.pas.hidden = true;
+        };
+        const enfocaCasella = () => {
+            const buida = caselles().find(inp => inp.value === '') || caselles()[0];
+            if (buida) enfoca(buida);
+        };
+        config.primera.comenca({ posa, amaga, enfoca: enfocaCasella });
+    }
+
+    function acabaPrimera(codi) {
+        if (config.primera.esPregunta()) recordResult(codi);
+        state.isTransitioning = true;
+        els.pas.hidden = true;
+        hideCustomKeyboard();
+        config.primera.acabada(codi <= MAX_INTENTS ? codi : 0, pregunta.solucio);
     }
 
     // ---- ESVAÏMENT ----
@@ -1157,6 +1205,7 @@ export function iniciaJocPassos(config) {
             return;
         }
         const codi = Math.min(errorsPregunta + 1, 3);
+        if (config.primera) return acabaPrimera(codi);
         recordResult(codi);
         els.pas.hidden = true;
         const final = opcionsFinal(codi);
@@ -1201,6 +1250,7 @@ export function iniciaJocPassos(config) {
     // Intents esgotats (o «Aquest no el sé», renuncia): s'escriu la resta de la resolució i l'alumne continua quan
     // vol (la franja «Intents esgotats · 0 punts» i el botó «Següent», de game-core.js)
     function esgota(renuncia = false) {
+        if (config.primera) return acabaPrimera(4); // la resolució, si cal, la fa la pissarra
         recordResult(4);
         desmarca();
         const fi = pregunta.opcional && !ambOpcionals ? pregunta.opcional.desDe : passos.length;
@@ -1259,5 +1309,6 @@ export function iniciaJocPassos(config) {
     injectSharedHTML();
     validateConfig();
     initCustomKeyboard(config.teclat || { allowNegative: true });
-    startGame();
+    if (config.primera) engegaPrimera();
+    else startGame();
 }

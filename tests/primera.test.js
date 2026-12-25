@@ -1,0 +1,542 @@
+/**
+ * ============================================================================
+ * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
+ * FITXER: tests/primera.test.js
+ * ROL: «La primera activitat» que obre la Maryam (equacions.html?primera=1 i percentatges.html?primera=1; David, 24/12/2026):
+ *      la confiança en la paraula de l'alumne (js/confianca.js), les regles i l'ordre dels exercicis (js/primera/), els
+ *      exercicis de cada tema (primera-families.js) i els seus textos (primera.js).
+ *      Al navegador, tests/navegador/prova-primera.js.
+ * ÚS: node tests/primera.test.js
+ * ============================================================================
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { pathToFileURL } = require('url');
+const { ROOT, suite, ok, eq, finish } = require('./harness');
+const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
+const llegeix = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+
+/** Un atzar amb llavor (Mulberry32): si una prova falla, es pot repetir. */
+const atzar = llavor => () => {
+    llavor = (llavor + 0x6d2b79f5) | 0;
+    let t = Math.imul(llavor ^ (llavor >>> 15), 1 | llavor);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+(async () => {
+    const C = await load('js/confianca.js');
+    const R = await load('js/primera/regles.js');
+    const T_ = await load('js/primera/torns.js');
+    const F = await load('js/equacions/primera-families.js');
+    const { MathEngine: M } = await load('js/equacions/math-engine.js');
+    const { Renderer } = await load('js/equacions/renderer.js');
+
+    suite('La confiança: complir la paraula en fa guanyar, i no complir-la en fa perdre');
+    const despres = (...ys) => ys.reduce(C.afegeix, C.inicial());
+    const V = (...ys) => C.valor(despres(...ys));
+    ok('al principi, ni se’l creu ni en desconfia', V() < C.CREU && V() >= C.SALT);
+    ok(
+        'complir-la dues vegades no n’hi ha prou perquè se’l cregui; tres, sí',
+        V(1, 1) < C.CREU && V(1, 1, 1) >= C.CREU
+    );
+    ok('una sola mentida, i la frase deixa de fer-lo pujar de pressa', V(0) < C.SALT);
+    ok(
+        'la recupera a poc a poc: després d’una mentida, amb cinc de seguides encara no; amb sis, sí',
+        V(0, 1, 1, 1, 1, 1) < C.CREU && V(0, 1, 1, 1, 1, 1, 1) >= C.CREU
+    );
+    ok('una mitja veritat (bé a la segona) en treu menys que una mentida', V(0.5) > V(0) && V(0.5) < V(1));
+    ok(
+        'el que és recent pesa més que el que és antic',
+        V(0, 0, 0, 1, 1, 1) > V(1, 1, 1, 0, 0, 0),
+        `${V(0, 0, 0, 1, 1, 1)} ${V(1, 1, 1, 0, 0, 0)}`
+    );
+    const molts = n => Array(n).fill(1);
+    ok(
+        'mai no és certesa: ni complint-la sempre ni mentint sempre',
+        V(...molts(500)) < 0.95 && V(...Array(500).fill(0)) > 0.05
+    );
+    eq(
+        'compta quantes n’ha dit, quantes li han sortit a la primera i quantes a la segona',
+        JSON.stringify((({ dites, certes, mitges }) => [dites, certes, mitges])(despres(1, 0, 0.5, 1))),
+        '[4,2,1]'
+    );
+    eq('la certesa de cada resultat', [1, 2, 0].map(C.certesa).join(), '1,0.5,0');
+    eq(
+        'la que la Maryam ja en tenia, a l’adreça',
+        JSON.stringify(C.llegeix('4.71_1.5_4_3_1')),
+        '{"a":4.71,"b":1.5,"dites":4,"certes":3,"mitges":1}'
+    );
+    ok(
+        '… i si no hi és, o no és bona, la del principi',
+        [null, '', '4.71', '4.71_1.5_4_3', '1_1_0_0_0', '3_1_1_1_1', '3_1_1_1_0_', '-3_1_1_1_0', '3,1,1,1,0'].every(
+            t => JSON.stringify(C.llegeix(t)) === JSON.stringify(C.inicial())
+        )
+    );
+
+    suite('Les regles: la pujada i les dues frases');
+    const fa = (...fs_) => fs_.reduce(R.fet, R.inicial());
+    const veu = e => {
+        const m = e.mostra;
+        return m.tipus === 'exercici' ? `${m.pas}${m.com}` : m.tipus === 'fi' ? 'fi' : `${m.pas}${m.tipus}`;
+    };
+    const B = { r: 1 };
+    const S = { r: 2 };
+    const X = { r: 0 };
+    const facil = { diu: 'facil' };
+    const costava = { diu: 'costava' };
+    const vist = { vist: 'clar' };
+    const recordo = { vist: 'recordo' };
+    const encaraNo = { vist: 'encaraNo' };
+    const despistat = { vist: 'despistat' };
+    const altra = { vist: 'altra' };
+    const res = { vist: 'res' };
+    eq('comença per la més curta', veu(fa()), '1nova');
+    eq('un encert, un pas', veu(fa(B, B)), '3nova');
+    eq('«em surt fàcilment»: encara ha de fer aquella', veu(fa(B, facil)), '2nova');
+    eq('… i si li surt a la primera, puja dos passos', veu(fa(B, facil, B)), '4nova');
+    ok('… i el pas saltat queda com «ho diu ell»', R.resum(fa(B, facil, B)).passos[2] === 'diu');
+    eq('… però si no li surt, la hi expliquem', veu(fa(B, facil, X)), '2pissarra');
+    ok('… i la paraula val menys', C.valor(fa(B, facil, X).confianca) < C.SALT);
+    eq(
+        'qui ha complert la paraula tres vegades: se’l creu sense fer-li fer la següent',
+        veu(R.fet(R.inicial(despres(1, 1, 1)), facil)),
+        '2nova'
+    );
+    ok(
+        '… però l’última equació de totes es fa sempre',
+        veu([B, B, B, B, B, facil].reduce(R.fet, R.inicial(despres(...molts(9))))) === '6nova'
+    );
+    ok(
+        '… i després d’una ensopegada, també ho ha de demostrar',
+        veu([B, X, vist, B, facil].reduce(R.fet, R.inicial(despres(...molts(9))))) === '2semblant'
+    );
+    eq('«em costava»: en veu una de resolta abans de fallar', veu(fa(B, costava)), '2pissarra');
+    eq('… i després fa la seva', veu(fa(B, costava, recordo)), '2seva');
+    ok('… i no toca la confiança', C.valor(fa(B, costava, recordo, X).confianca) === C.valor(C.inicial()));
+    const dubta = fa(B, costava, recordo, costava);
+    ok(
+        '… si l’hi torna a dir després de veure’n una, la prova igualment: la mateixa equació',
+        veu(dubta) === '2seva' && dubta.mostra.dubta && R.mateixa(dubta.mostra) && dubta.lloc === null
+    );
+    eq('… i si li surt, continua', veu([B, costava, B].reduce(R.fet, dubta)), '3nova');
+    ok('… si no, aquí és on ha de treballar', [X, B].reduce(R.fet, dubta).lloc === 2);
+    ok(
+        'l’última frase és la que val: «em surt fàcilment» després d’«em costava», i al revés',
+        R.fet(dubta, facil).mostra.segur &&
+            !R.fet(dubta, facil).mostra.dubta &&
+            !R.fet(R.fet(dubta, facil), costava).mostra.segur
+    );
+    const nomesDubta = (e, n = 0) =>
+        e.mostra.tipus === 'fi' || n > 200
+            ? e
+            : nomesDubta(
+                  R.fet(
+                      e,
+                      e.mostra.tipus === 'pissarra'
+                          ? recordo
+                          : e.mostra.tipus === 'mitges' || e.mostra.dubta
+                            ? B
+                            : costava
+                  ),
+                  n + 1
+              );
+    eq('qui diu a cada una que li costava, però li surten totes, arriba a dalt', nomesDubta(R.inicial()).lloc, 7);
+    eq('bé a la segona: una altra de semblant abans de pujar', veu(fa(B, S)), '2dubte');
+    eq('… i si surt, puja', veu(fa(B, S, B)), '3nova');
+    eq('no li surt: la pissarra, i una de semblant', veu(fa(B, X, vist)), '2semblant');
+    eq('després de la primera ensopegada, en calen dos de seguits', veu(fa(B, X, vist, B)), '2semblant');
+    eq('… i amb dos, puja', veu(fa(B, X, vist, B, B)), '3nova');
+    eq('… i el pas queda com a recuperat', R.resum(fa(B, X, vist, B, B)).passos[1], 'recuperat');
+    eq('… i entre els que ha vist resolts', R.resum(fa(B, X, vist, B, B)).mirats.join(), '2');
+    eq('ni amb la pissarra: abans de decidir, un pas enrere', veu(fa(B, X, vist, X)), '1enrere');
+    eq('… i si surt, ja sap on ha de treballar: una equació a mitges', veu(fa(B, X, vist, X, B)), '2mitges');
+    eq('… amb un pas més llarg si li surt, i s’acaba', veu(fa(B, X, vist, X, B, B, B)), 'fi');
+    eq('el lloc', fa(B, X, vist, X, B, B, B).lloc, 2);
+    eq('qui ho sap tot: sis equacions, i els problemes', fa(B, B, B, B, B, B).lloc, R.PASSOS + 1);
+    eq('… amb «em surt fàcilment», quatre', veu(fa(facil, B, facil, B, facil, B, B)), 'fi');
+
+    suite('Les regles: el que diu al final d’una explicació (el David, 24/12/2026)');
+    const opcions = (...f) => fa(...f).mostra.opcions.join(' ');
+    eq('d’una que no li ha sortit, cinc opcions', opcions(B, X), 'clar encaraNo despistat altra res');
+    eq('d’una que ha demanat, dues', opcions(B, costava), 'recordo encaraNo');
+    eq('«res a dir»: com «ara ho veig clar», una de semblant', veu(fa(B, X, res)), '2semblant');
+    ok(
+        '… i se sap que ja l’hi hem explicat, però no què n’ha dit',
+        R.resum(fa(B, X, res)).explicacions.length === 0 && R.resum(fa(B, X, res)).mirats.join() === '2'
+    );
+    eq('«encara no ho veig clar»: primer, una a mitges', veu(fa(B, B, X, encaraNo)), '3mitges');
+    ok('… on el que té de nou ja surt fet', fa(B, B, X, encaraNo).mostra.ajuda === true);
+    eq('… després, una de sencera', veu(fa(B, B, X, encaraNo, B)), '3semblant');
+    eq('… i si li surten dues, puja', veu(fa(B, B, X, encaraNo, B, B, B)), '4nova');
+    eq('… si no li surt ni a mitges, un pas enrere', veu(fa(B, B, X, encaraNo, X)), '2enrere');
+    const noHoVeu = fa(B, B, X, encaraNo, B, X, B);
+    ok('… si no li surt la sencera, aquí és on ha de treballar', noHoVeu.lloc === 3 && noHoVeu.mostra.ajuda === true);
+    eq('… i s’acaba amb una a mitges, com la que li ha sortit', veu(R.fet(noHoVeu, B)), 'fi');
+    eq('… la Maryam li ho ha de tornar a explicar', R.resum(noHoVeu).mirats.join(), '');
+    eq('… (si havia dit que ho veia clar, no)', R.resum(fa(B, B, X, vist, X, B)).mirats.join(), '3');
+    eq('al primer pas no hi ha res a mitges: una altra explicació', veu(fa(X, encaraNo)), '1pissarra');
+    eq('… i si encara no, ho prova', veu(fa(X, encaraNo, encaraNo)), '1semblant');
+    eq('l’ha demanada i encara no ho veu clar: una a mitges…', veu(fa(B, B, costava, encaraNo)), '3mitges');
+    eq('… i després, la seva', veu(fa(B, B, costava, encaraNo, B)), '3seva');
+    eq('«m’havia despistat»: en fa una altra', veu(fa(B, X, despistat)), '2despistat');
+    eq('… li surt a la primera: l’errada s’oblida, i un sol encert el fa pujar', veu(fa(B, X, despistat, B)), '3nova');
+    ok(
+        '… i no queda com a recuperat: ja en sabia',
+        R.resum(fa(B, X, despistat, B)).passos[1] === 'surt' && R.resum(fa(B, X, despistat, B)).mirats.length === 0
+    );
+    const val = (...f) => C.valor(fa(...f).confianca);
+    ok('… la paraula val més', val(B, X, despistat, B) > C.valor(C.inicial()));
+    ok('… si no li surt, val menys', val(B, X, despistat, X) < val(B, X, despistat));
+    eq('… i aquí és on ha de treballar', fa(B, B, X, despistat, X, B).lloc, 3);
+    eq('… bé, però a la segona: una altra abans de decidir', veu(fa(B, X, despistat, S)), '2dubte');
+    const malaFama = R.inicial(despres(0, 0));
+    eq('qui ja no és de fiar: l’errada no s’oblida', veu([B, X, despistat, B].reduce(R.fet, malaFama)), '2semblant');
+    eq(
+        '… un sol cop a cada pas: si hi torna a ensopegar, el botó ja no hi és',
+        opcions(B, X, vist, B, B, X, despistat, B, X),
+        'clar encaraNo res'
+    );
+    eq('«vull veure’n una altra»: una segona explicació, d’una altra equació', veu(fa(B, X, altra)), '2pissarra');
+    ok('… de la mateixa mena', fa(B, X, altra).mostra.altra === true);
+    eq('… i ja no en pot demanar cap més', opcions(B, X, altra), 'clar encaraNo despistat res');
+    ok(
+        '… una opció que no hi és no fa res',
+        veu(fa(B, X, altra, altra)) === '2pissarra' && veu(fa(B, X, { vist: true })) === '2pissarra'
+    );
+    eq('… si llavors diu que s’havia despistat, també val', veu(fa(B, X, altra, despistat, B)), '3nova');
+    eq(
+        'la Maryam en sap què n’ha dit, i de quin pas',
+        JSON.stringify(R.resum(fa(B, X, altra, encaraNo, B, B, B, costava, recordo)).explicacions),
+        JSON.stringify([
+            { pas: 2, diu: 'altra' },
+            { pas: 2, diu: 'encaraNo' },
+            { pas: 3, diu: 'recordo' },
+        ])
+    );
+    ok(
+        'si la pissarra no es pot carregar, continua, i la Maryam sap que encara li ho ha d’explicar',
+        veu(fa(B, X, { vist: 'sense' })) === '2semblant' &&
+            veu(fa(B, costava, { vist: 'sense' })) === '2seva' &&
+            JSON.stringify(R.resum(fa(B, X, { vist: 'sense' }))).includes('"mirats":[],"explicacions":[]')
+    );
+
+    suite('Les regles: qualsevol seqüència de fets s’acaba, i les regles no toquen l’estat d’abans');
+    const U = atzar(24122026);
+    let llarga = 0;
+    let dolenta = '';
+    const fites = new Set();
+    for (let i = 0; i < 60000 && !dolenta; i++) {
+        let e = R.inicial(U() < 0.3 ? despres(...molts(6)) : undefined);
+        let n = 0;
+        const boniques = {};
+        while (e.mostra.tipus !== 'fi' && n < 300) {
+            const m = e.mostra;
+            const u = U();
+            let f;
+            if (m.tipus === 'pissarra') f = { vist: m.opcions[Math.floor(u * m.opcions.length)] };
+            else if (m.tipus === 'mitges') f = [X, B, S][Math.floor(u * 3)];
+            else f = u < 0.25 ? facil : u < 0.4 ? costava : [X, B, S][Math.floor(U() * 3)];
+            const abans = JSON.stringify(e);
+            const nou = R.fet(e, f);
+            if (JSON.stringify(e) !== abans) dolenta = 'toca l’estat d’abans';
+            if (m.pas < 1 || m.pas > R.PASSOS) dolenta = `pas ${m.pas}`;
+            if (m.tipus === 'exercici') boniques[m.pas] = (boniques[m.pas] || 0) + 1;
+            e = nou;
+            n++;
+        }
+        if (n >= 300) dolenta = 'no s’acaba';
+        const r = R.resum(e);
+        if (!(r.lloc >= 1 && r.lloc <= R.PASSOS + 1) || r.passos.length !== R.PASSOS) dolenta = `lloc ${r.lloc}`;
+        if (r.lloc <= R.PASSOS && r.passos.slice(r.lloc).some(p => p !== 'nose'))
+            dolenta = 'sap més amunt d’on treballa';
+        if (r.passos.slice(0, r.lloc - 1).includes('nose')) dolenta = `un forat a sota: ${r.lloc} ${r.passos}`;
+        fites.add(r.lloc);
+        llarga = Math.max(llarga, n);
+    }
+    ok(`60.000 seqüències a l’atzar s’acaben (la més llarga, ${llarga} fets)`, !dolenta && llarga < 80, dolenta);
+    eq('i arriben a tots els passos', [...fites].sort().join(), '1,2,3,4,5,6,7');
+
+    suite('Les famílies: cada equació és l’anterior amb una cosa més');
+    const textos = new Set();
+    const malament = [];
+    F.FAMILIES.forEach((f, i) => {
+        for (let p = 1; p <= R.PASSOS; p++) {
+            const e = F.equacio(i, p);
+            const passos = M.determineSteps(e);
+            const t = `${Renderer.textTerms(e.dispLeft)} = ${Renderer.textTerms(e.dispRight)}`;
+            textos.add(t);
+            if (M.nivellEscala(e) !== p) malament.push(`${t}: nivell ${M.nivellEscala(e)}`);
+            if (passos[passos.length - 1].answer !== e.xSol || !(e.xSol > 0)) malament.push(`${t}: solució`);
+            if (passos.some(s => !Number.isInteger(s.answer) || Math.abs(s.answer) > 99))
+                malament.push(`${t}: nombres`);
+            if (p > 1 && f.x[p - 1] === f.x[p - 2]) malament.push(`${t}: la mateixa solució que l’anterior`);
+            if (e.dispRight.some(q => (q.k === 'n' ? q.v : q.c) === 0)) malament.push(`${t}: un zero`);
+        }
+    });
+    ok(
+        `${textos.size} equacions, totes diferents, amb solució entera i positiva`,
+        !malament.length,
+        malament.slice(0, 5).join(' · ')
+    );
+    eq('deu famílies de sis passos', textos.size, F.FAMILIES.length * R.PASSOS);
+    const o = T_.ordre('ABCD2345', F.FAMILIES.length);
+    ok(
+        'l’ordre: totes les famílies, sempre igual per al mateix testimoni i diferent per a un altre',
+        [...o].sort((a, b) => a - b).join() === F.FAMILIES.map((_, i) => i).join() &&
+            o.join() === T_.ordre('ABCD2345', F.FAMILIES.length).join() &&
+            o.join() !== T_.ordre('ABCD2346', F.FAMILIES.length).join()
+    );
+
+    const reparteix = T_.repartidor('ABCD2345', F.FAMILIES.length);
+    const surt = (...ms) => ms.map(m => (e => `${e.familia}.${e.pas}`)(reparteix(m)));
+    const eq_ = (pas, com = 'nova') => ({ tipus: 'exercici', pas, com });
+    eq(
+        'el repartidor: la mateixa família mentre puja, una altra per a una de semblant, i la seva quan hi torna',
+        surt(
+            eq_(1),
+            eq_(2),
+            { tipus: 'pissarra', pas: 2, de: 'errada' },
+            eq_(2, 'semblant'),
+            eq_(3),
+            { tipus: 'pissarra', pas: 3, de: 'demanada' },
+            eq_(3, 'seva'),
+            { tipus: 'mitges', pas: 3, meus: 1 }
+        ).join(),
+        [o[0] + '.1', o[0] + '.2', o[0] + '.2', o[1] + '.2', o[0] + '.3', o[1] + '.3', o[0] + '.3', o[2] + '.3'].join()
+    );
+    const reparteix2 = T_.repartidor('ABCD2345', F.FAMILIES.length);
+    eq(
+        '… una segona explicació és d’una altra família, i la seva l’espera encara que pel mig n’acabi una a mitges',
+        [
+            eq_(2),
+            { tipus: 'pissarra', pas: 2, de: 'errada' },
+            { tipus: 'pissarra', pas: 2, de: 'errada', altra: true },
+            eq_(3),
+            { tipus: 'pissarra', pas: 3, de: 'demanada' },
+            { tipus: 'mitges', pas: 3, ajuda: true, de: 'demanada' },
+            eq_(3, 'seva'),
+        ]
+            .map(m => (e => `${o.indexOf(e.familia)}.${e.pas}`)(reparteix2(m)))
+            .join(),
+        '0.2,0.2,1.2,0.3,1.3,2.3,0.3'
+    );
+    ok(
+        'el que té de nou cada pas: sempre queda alguna cosa per fer, i ja es veu el que és nou',
+        F.FAMILIES.every((_, i) =>
+            [2, 3, 4, 5, 6].every(p => {
+                const tipus = M.determineSteps(F.equacio(i, p)).map(q => q.type);
+                const [fets, queden] = [tipus.slice(0, F.nous(p)), tipus.slice(F.nous(p))];
+                const nou = {
+                    2: 'group_num',
+                    3: 'group_x',
+                    4: 'distribute_left',
+                    5: 'clear_den',
+                    6: 'distribute_left',
+                }[p];
+                return fets.includes(nou) && queden.length > 0 && !queden.includes(nou);
+            })
+        ) && F.nous(1) === 0
+    );
+
+    const { Resolucio } = await load('js/equacions/resolucio.js');
+    ok(
+        'la primera pissarra de cada pas (&neta=1) és com les d’aquí: del mateix pas, i amb tots els nombres positius',
+        [
+            [1, 'un-pas', 1],
+            [1, 'dos-passos', 2],
+            [2, null, 3],
+            [3, null, 4],
+            [4, null, 5],
+            [5, null, 6],
+        ].every(([nivell, formes, pas]) =>
+            Array.from({ length: 200 }, () => Resolucio.exercici(nivell, { formes, neta: '1' })).every(
+                e =>
+                    M.nivellEscala(e) === pas &&
+                    !/−/.test(Renderer.textTerms(e.dispLeft).slice(pas === 6 ? 5 : 0)) &&
+                    e.xSol > 0
+            )
+        ) && /opcions: Object\.freeze\(\['formes', 'neta'\]\)/.test(llegeix('js/resolucio/activitats.js'))
+    );
+
+    suite('Percentatges: els problemes');
+    const P = await load('js/percentatges/primera-families.js');
+    const { corregeixPas } = await load('js/passos/correccio.js');
+    const { ResolucioPE } = await load('js/percentatges/resolucio.js');
+    const TIPUS = ['calcul', 'inversPart', 'variacio', 'variacio', 'inversPreu', 'encadenats'];
+    const cada = f => P.FAMILIES.flatMap((_, i) => [1, 2, 3, 4, 5, 6].map(pas => f(P.problema(i, pas), pas, i)));
+    const resposta = q => Object.values(q.passos[0].solucio)[0];
+    eq('deu famílies de sis passos, sense repetir-ne cap', new Set(cada(q => q.enunciat)).size, 60);
+    ok(
+        'un problema del tipus de cada pas, amb un sol nombre per respondre i sense dir per quin camí',
+        cada(
+            (q, pas) =>
+                q.tipus === TIPUS[pas - 1] &&
+                (q.tipus !== 'variacio' || q.dades.signe === (pas === 3 ? 1 : -1)) &&
+                q.passos.length === 1 &&
+                q.passos[0].enunciat === '' &&
+                q.passos[0].plantilla.every(t => t.camp || !/\d/.test(t.tex))
+        ).every(Boolean)
+    );
+    ok(
+        'la resposta és un enter, no surt a l’enunciat i no és la del problema d’abans',
+        P.FAMILIES.every((_, i) =>
+            [1, 2, 3, 4, 5, 6].every((pas, k) => {
+                const q = P.problema(i, pas);
+                const r = resposta(q);
+                return (
+                    Number.isInteger(r) &&
+                    r > 0 &&
+                    !(q.enunciat.match(/\d+/g) || []).map(Number).includes(r) &&
+                    (k === 0 || r !== resposta(P.problema(i, pas - 1)))
+                );
+            })
+        )
+    );
+    ok(
+        'el joc de passos la dona per bona, i sumar els percentatges encadenats és un error reconegut',
+        cada((q, pas) => {
+            const [pasQ] = q.passos;
+            const [camp] = Object.keys(pasQ.camps);
+            const r = corregeixPas(pasQ, { [camp]: { v: String(pasQ.solucio[camp]), p: '' } });
+            return (
+                r.estat === 'ok' && (pas !== 6 || pasQ.dades.distractors.v.some(([, e]) => e === 'SUMA_PERCENTATGES'))
+            );
+        }).every(Boolean)
+    );
+    ok(
+        'a mitges: el mateix problema pas a pas, i el que té de nou no és mai tot el problema',
+        cada((q, pas, i) => {
+            const m = P.problema(i, pas, { aMitges: true });
+            return (
+                m.enunciat === q.enunciat &&
+                m.passos.length > 1 &&
+                P.nous(pas) >= 1 &&
+                P.nous(pas) < m.passos.length &&
+                m.solucio === q.solucio
+            );
+        }).every(Boolean)
+    );
+    ok(
+        'la pissarra resol aquell mateix problema',
+        cada(q => {
+            const ps = ResolucioPE.passos({
+                nivell: ResolucioPE.nivellDe(q.tipus),
+                tipus: q.tipus,
+                enunciat: q.enunciat,
+                dades: q.dades,
+                maryam: true,
+            });
+            return ps.length > 2 && JSON.stringify(ps[ps.length - 1]).includes(String(resposta(q)));
+        }).every(Boolean)
+    );
+    const FILES = Number(/export const FILES = (\d+);/.exec(llegeix('js/primera/pantalla.js'))[1]);
+    const files = passos => Math.max(...passos.flatMap(p => p.files.map((tex, i) => (tex ? i + 1 : 0))));
+    ok(
+        'a la pissarra hi caben totes les línies de cada explicació (si no, es perdia l’última: el resultat)',
+        [...F.FAMILIES.keys()].every(i =>
+            [1, 2, 3, 4, 5, 6].every(
+                pas =>
+                    files(Resolucio.passos(F.equacio(i, pas), { oberts: new Set(), intermedi: true, maryam: true })) <=
+                    FILES
+            )
+        ) &&
+            cada(q => files(ResolucioPE.passos({ ...q, nivell: ResolucioPE.nivellDe(q.tipus), maryam: true }))).every(
+                n => n <= FILES
+            )
+    );
+    ok(
+        'el primer pas també es pot deixar a mitges (el càlcul en té dos: el decimal i multiplicar)',
+        (() => {
+            const e = [X, { vist: 'encaraNo' }].reduce(R.fet, R.inicial(undefined, { mitgesDes: 1 }));
+            return e.mostra.tipus === 'mitges' && e.mostra.pas === 1 && e.mostra.ajuda === true;
+        })()
+    );
+
+    suite('Els textos i la pàgina');
+    const COMU = llegeix('js/primera/pantalla.js');
+    const frases = js => [...js.matchAll(/^ {4,8}(?:\w+: )?(?:'([^']*)'|"([^"]*)"),$/gm)].map(m => m[1] || m[2]);
+    const claus = js =>
+        [
+            ...js
+                .split('export const TEXTOS = {')[1]
+                .split('\n};')[0]
+                .matchAll(/^ {4}(\w+): /gm),
+        ].map(m => m[1]);
+    const TEMES = { equacions: 'una equació', percentatges: 'un problema' };
+    const comuns = frases(COMU);
+    eq(
+        'els mateixos textos als dos temes',
+        claus(llegeix('js/percentatges/primera.js')).join(),
+        claus(llegeix('js/equacions/primera.js')).join()
+    );
+    for (const [act, nom] of Object.entries(TEMES)) {
+        const js = llegeix(`js/${act}/primera.js`);
+        const T = [...comuns, ...frases(js)];
+        const llista = k =>
+            [
+                ...js
+                    .split(`    ${k}: [\n`)[1]
+                    .split('\n    ],')[0]
+                    .matchAll(/'([^']*)'/g),
+            ].map(m => m[1]);
+        const [complexa, senzilla] = [llista('complexa'), llista('senzilla')];
+        ok(
+            `${act}: hi ha els textos, amb ${complexa.length} maneres de dir que ve ${nom} de més dificultat i ${senzilla.length}, de menys`,
+            T.length > 40 && complexa.length >= 10 && senzilla.length >= 8 && new Set(T).size === T.length,
+            String(T.length)
+        );
+        const avalua = /intent|punts?\b|nota|examen|prova de|encert|error|malament|membre|nivell/i;
+        ok(
+            `${act}: cap no recorda una avaluació ni diu «membre» (S1 del David; js/paraules-maryam.js)`,
+            !T.some(t => avalua.test(t)),
+            T.filter(t => avalua.test(t)).join(' · ')
+        );
+        ok(
+            `${act}: cap no entra en detalls de què té de nou, ni fa servir el masculí genèric (el David)`,
+            !T.some(t =>
+                /parèntesi|fracci|denominador|menys (al )?davant|signe|cosa més|augment|rebaixa|encadena|\bjunts\b|\bplegats\b|\btots dos\b|\bsol\b/i.test(
+                    t
+                )
+            )
+        );
+        ok(
+            `${act}: diu ${nom}, i no el nom de l’altre tema`,
+            T.some(t => t.includes(nom)) &&
+                !frases(js).some(t => (act === 'equacions' ? /problema(?!\. A)/ : /equaci/).test(t))
+        );
+        const torns = T_.perTorns('ABCD2345complexa', complexa);
+        const surten = complexa.map(torns);
+        ok(
+            `${act}: no se’n repeteix cap fins que han sortit totes, en el mateix ordre per al mateix testimoni`,
+            new Set(surten).size === complexa.length &&
+                torns() === surten[0] &&
+                T_.perTorns('ABCD2345complexa', complexa)() === surten[0] &&
+                [...'ABCDEFGH'].some(c => T_.perTorns(c, complexa)() !== surten[0])
+        );
+    }
+    ok(
+        'les dues frases són les del David',
+        comuns.includes('Això em surt fàcilment') && comuns.includes('Això recordo que em costava')
+    );
+    ok(
+        '«Intents» i els punts no es veuen (css/primera.css)',
+        /\.primera #score-display,\s*\.primera #attempts-display \{\s*display: none !important/.test(
+            llegeix('css/primera.css')
+        )
+    );
+    const eqs = llegeix('js/equacions/equacions.js');
+    ok(
+        'només si l’obre la Maryam: AMB_MARYAM && ?primera=1',
+        /const PRIMERA = AMB_MARYAM && Primera\.demanada\(window\.location\.search\);/.test(eqs) &&
+            /const PRIMERA = MODE_GUIA && !!TESTIMONI && Primera\.demanada\(window\.location\.search\);/.test(
+                llegeix('js/percentatges/percentatges.js')
+            )
+    );
+
+    finish('LA PRIMERA ACTIVITAT');
+})().catch(e => {
+    console.error(e);
+    process.exit(1);
+});

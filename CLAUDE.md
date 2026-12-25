@@ -50,7 +50,11 @@ activitat que no gasta intents sinó punts (Sistemes) dona dos intents per pas a
 mateix pas, la pregunta no surt i se'n veu la solució. El joc de passos (`js/passos/joc-passos.js`) fa el mateix amb les
 preguntes de 4 passos o més (`PASSOS_LLARGA`; David, 21/12/2026), i Nombres enters, a cada operació d'una expressió de més
 d'una (David, 22/12/2026). Tot el
-que és només per a la Maryam va darrere de `?guia=`: sense, la pàgina fa el de sempre.
+que és només per a la Maryam va darrere de `?guia=`: sense, la pàgina fa el de sempre. A «la primera activitat» d'un tema
+(`?primera=1`, ara Equacions i Percentatges; David, 24/12/2026) els dos intents hi són, però «Intents: 2» no es veu, i cap
+text no pot recordar una avaluació ni dir què li ha sortit i què no (README, «La primera activitat d'un tema»). **Cap text per a
+l'alumne fa servir el masculí genèric** («junts»; David, 24/12/2026). Els textos nous els revisa ell a la mateixa pàgina, amb
+`?frases=1` (README, «La revisió de les frases»), mai en un artifact.
 
 **Pista primer, solució al darrer intent** (decisió permanent del David, 21/12/2026, «regla permanent per a TOTES les
 activitats d'operacions»): amb `?guia=`, mentre queda un intent, el missatge d'error és una pista que **no diu el

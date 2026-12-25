@@ -196,8 +196,9 @@ export const ACTIVITATS = Object.freeze({
         ]),
         // Localitza l'errada: el nivell 1 hi és sense parèntesis; el 2, amb equacions més llargues
         errada: nivell => `equacions.html?nivell=${nivell === 1 ? 1 : 2}`,
-        // La Maryam (revisió «Coherència», R2): &formes=un-pas|dos-passos al nivell 1, com les seves tandes
-        opcions: Object.freeze(['formes']),
+        // La Maryam (revisió «Coherència», R2): &formes=un-pas|dos-passos al nivell 1, com les seves tandes; i &neta=1,
+        // la primera vegada que l'alumne mira la d'un pas: senzilla, com les que obren les tandes (MathEngine, graduada)
+        opcions: Object.freeze(['formes', 'neta']),
         carrega: () => import('../equacions/resolucio.js').then(m => m.Resolucio),
     }),
     'fraccions': Object.freeze({

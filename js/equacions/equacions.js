@@ -35,6 +35,7 @@ import {
 import { MathEngine } from './math-engine.js';
 import { MODE_GUIA, TESTIMONI, anotaError, anotaMostra, dadesRetorn, marcaPregunta } from '../guia.js';
 import { PISTA_GENERICA, paraulesMaryam } from '../paraules-maryam.js';
+import * as Primera from './primera.js';
 import * as Prova from './prova-nivell.js';
 import { Renderer } from './renderer.js';
 
@@ -130,6 +131,9 @@ const PROVA_MARYAM = PROVA && AMB_MARYAM;
 if (AMB_MARYAM && typeof document !== 'undefined') document.body.classList.add('amb-maryam');
 if (PROVA_MARYAM && typeof document !== 'undefined') document.body.classList.add('prova-maryam');
 let ajudaAra = false;
+// ?primera=1 (només si l'obre la Maryam): «la primera activitat», quan encara no sap què recorda l'alumne. Quina equació
+// toca ho decideix js/primera/pantalla.js; aquí es fa com sempre, pas a pas
+const PRIMERA = AMB_MARYAM && Primera.demanada(window.location.search);
 // Les preguntes ja acabades de la prova: en mode guia, les de la Maryam (també les d'abans de reprendre)
 const fetesProva = () => (MODE_GUIA ? dadesRetorn().preguntes : provaLocal);
 
@@ -196,22 +200,33 @@ function actualitzaMiraCom() {
 
 // ---- BUILD LEVEL (cridat per game-core) ----
 function buildLevel() {
-    state.attemptsLeft = MAX_INTENTS;
-    state.isTransitioning = false;
-
     // la prova de nivell: la posició de l'escala, les ben fetes fins ara (la segona ocasió repeteix la posició: una
     // equació de reserva del mateix nivell, js/prova-reserva.js)
-    equation = generateEquation(PROVA ? Prova.posicio(fetesProva()) : state.currentOperation);
+    const nova = generateEquation(PROVA ? Prova.posicio(fetesProva()) : state.currentOperation);
     if (PROVA) {
         ajudaAra = false;
         marcaPregunta({ nivell: Prova.nivellDe(Prova.posicio(fetesProva())) }); // va amb la pregunta a la Maryam
-    } else if (MODE_GUIA) marcaPregunta({ nivell: MathEngine.nivellEscala(equation) }); // el nivell de l'escala de la Maryam
+    } else if (MODE_GUIA) marcaPregunta({ nivell: MathEngine.nivellEscala(nova) }); // el nivell de l'escala de la Maryam
+    posaEquacio(nova);
+    actualitzaMiraCom();
+}
+
+/**
+ * Posa una equació a la pantalla, al primer pas. A la primera activitat, els primers passos poden sortir ja escrits, amb la
+ * seva frase: `fets`, quants; o `meus`, quants en fa l'alumne (els últims).
+ */
+function posaEquacio(eq, { meus = null, fets = 0 } = {}) {
+    state.attemptsLeft = MAX_INTENTS;
+    state.isTransitioning = false;
+    equation = eq;
     steps = determineSteps(equation);
+    const escrits = Math.min(steps.length - 1, meus === null ? fets : Math.max(0, steps.length - meus));
     currentStepIndex = 0;
 
     els.eqHistory.innerHTML = '';
     els.eqHistory.style.display = 'flex';
     els.stepHint.style.display = 'none';
+    if (els.diagnosi) els.diagnosi.textContent = ''; // la pista de l'equació d'abans
 
     // Per les formes b=ax i c=ax+b (swapInitial), invertim només la
     // primera línia visual; la resta del joc treballa en forma canònica.
@@ -219,20 +234,28 @@ function buildLevel() {
     const origRight = equation.swapInitial ? equation.dispLeft : equation.dispRight;
     addEquationToHistory(origLeft, origRight, 'eq-original');
     textEquacio = textTerms(origLeft) + ' = ' + textTerms(origRight);
-    actualitzaMiraCom();
+    for (; currentStepIndex < escrits; currentStepIndex++) escriuPas(currentStepIndex, true);
 
     updateHeader();
     showCurrentStep();
 }
 
+/** Treu l'equació de la pantalla (la primera activitat, mentre es veu la pissarra). */
+function amagaEquacio() {
+    state.isTransitioning = true;
+    hideCustomKeyboard();
+    for (const e of [els.eqHistory, els.stepHint, els.resolutionPanel]) e.style.display = 'none';
+}
+
 // ---- ACTUALITZAR INTERFÍCIE ----
 function updateHeader() {
     els.sessionDisplay.innerText = `Sessió ${state.currentSession + 1} de ${TOTAL_SESSIONS}`;
-    els.lvlDisplay.innerText = PROVA_MARYAM
-        ? `Equació ${state.currentOperation + 1}`
-        : PROVA
-          ? `Prova de nivell · equació ${state.currentOperation + 1}`
-          : `Equació ${state.currentOperation + 1} de ${TOTAL_OPERATIONS}`;
+    els.lvlDisplay.innerText =
+        PROVA_MARYAM || PRIMERA
+            ? `Equació ${state.currentOperation + 1}`
+            : PROVA
+              ? `Prova de nivell · equació ${state.currentOperation + 1}`
+              : `Equació ${state.currentOperation + 1} de ${TOTAL_OPERATIONS}`;
     els.scoreDisplay.innerText = `Punts: ${state.sessionScore}`;
     els.attemptsDisplay.innerText = `Intents: ${state.attemptsLeft}`;
     els.attemptsDisplay.className = 'attempts-counter';
@@ -465,15 +488,27 @@ function checkValue() {
 
     advanceStep();
 }
+// La línia que deixa el pas i, sota l'equació. `ambFrase`: un pas que ja surt fet, amb el que s'hi ha fet
+function escriuPas(i, ambFrase = false) {
+    const step = steps[i];
+    // Treure el denominador: la línia nova s'escriu quan ja s'han multiplicat tots els termes
+    const seguent = steps[i + 1];
+    if (step.type === 'clear_den' && seguent && seguent.type === 'clear_den') return;
+    addEquationToHistory(step.dispLeftAfter, step.dispRightAfter, i === steps.length - 1 ? 'eq-solved' : 'eq-latest');
+    if (!ambFrase) return;
+    const frase = document.createElement('small');
+    frase.className = 'eq-frase';
+    frase.textContent = paraulesMaryam(
+        step.type === 'clear_den'
+            ? `Treu el denominador: multiplica tots els termes per ${step.denominador}.`
+            : FRASES_PISSARRA[step.type] || step.instruction.replace(/<[^>]+>/g, '')
+    );
+    els.eqHistory.lastElementChild.prepend(frase);
+}
+
 // ---- AVANÇAR AL SEGÜENT PAS ----
 function advanceStep() {
-    const step = steps[currentStepIndex];
-
-    const isFinal = currentStepIndex === steps.length - 1;
-    // Treure el denominador: la línia nova s'escriu quan ja s'han multiplicat tots els termes
-    const seguent = steps[currentStepIndex + 1];
-    const parcial = step.type === 'clear_den' && seguent && seguent.type === 'clear_den';
-    if (!parcial) addEquationToHistory(step.dispLeftAfter, step.dispRightAfter, isFinal ? 'eq-solved' : 'eq-latest');
+    escriuPas(currentStepIndex);
     if (els.diagnosi) els.diagnosi.textContent = '';
 
     els.stepValue.classList.remove('active');
@@ -490,10 +525,16 @@ function advanceStep() {
 // ---- FINALITZAR EQUACIÓ I AVANÇAR ----
 function finishEquation(levelPoints) {
     const codi = resultatDeLaPregunta();
-    recordResult(codi);
+    if (!PRIMERA || Primera.esPregunta()) recordResult(codi);
     if (PROVA && !MODE_GUIA) provaLocal.push({ encert: codi <= 3, intents: codi, ajuda: ajudaAra });
     els.resolutionPanel.style.display = 'none';
     els.stepHint.style.display = 'none';
+    if (PRIMERA) {
+        state.isTransitioning = true;
+        hideCustomKeyboard();
+        Primera.acabada(codi <= 3 ? codi : 0, `x = ${equation.xSol}`);
+        return;
+    }
     // Punts, franja «Molt bé!» / «Intents esgotats» i botó «Següent» (game-core.js). A la prova de nivell, la
     // sessió s'acaba a la primera equació que no surt bé.
     // (amb la Maryam, l'última acaba amb «Torna a la Maryam» en una franja neutra: game-core.js, acabaPregunta)
@@ -539,4 +580,5 @@ function checkCurrentCell() {
 injectSharedHTML();
 validateConfig();
 initCustomKeyboard({ allowNegative: true });
-startGame();
+if (PRIMERA) Primera.comenca({ posaEquacio, amagaEquacio });
+else startGame();

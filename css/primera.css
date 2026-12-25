@@ -1,0 +1,259 @@
+/*
+============================================================================
+PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
+FITXER: css/primera.css
+ROL: «La primera activitat» que obre la Maryam quan encara no sap què recorda
+     l'alumne (js/primera/pantalla.js; David, 24/12/2026).
+ARQUITECTURA:
+- Tot penja de body.primera (el posa pantalla.js): sense la Maryam, res no canvia.
+- L'exercici és el de cada activitat: el tauler d'equacions (.resolution-panel) o el
+  joc de passos (.jp-…, css/passos.css).
+- Res no ha de recordar un examen: ni «Intents: 2», ni punts.
+- Colors de css/tokens.css i del tema de la pàgina (css/temes.css).
+DEPENDÈNCIES: css/tokens.css, css/temes.css, css/shared.css, css/passos.css.
+============================================================================
+*/
+.primera .subtitle,
+.primera #score-display,
+.primera #attempts-display {
+    display: none !important;
+}
+.primera .header-info {
+    padding: 12px 20px;
+}
+.primera .header-left {
+    flex: 1;
+    align-items: center;
+    text-align: center;
+}
+.primera .level-text {
+    font-size: 1em;
+    color: var(--text-muted);
+}
+
+/* El que en diu la Maryam */
+#primera-diu {
+    margin: 0;
+    color: var(--text-main);
+    font-size: 1.15em;
+    font-weight: 600;
+    line-height: 1.35;
+}
+#primera-diu:empty {
+    display: none;
+}
+
+/* Les frases dels passos que ja surten fets */
+.primera .eq-frase {
+    display: block;
+    color: var(--text-soft);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 0.95rem;
+    font-weight: normal;
+}
+
+/* El joc de passos: sense el problema mentre es mira la pissarra, i sense el forat d'una consigna buida */
+.primera .jp-resolucio[hidden],
+.primera .jp-enunciat:empty {
+    display: none;
+}
+
+/* «Això em surt fàcilment» i «Això recordo que em costava» */
+#primera-frases {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 16px 20px;
+    background: var(--bg-soft);
+}
+#primera-frases[hidden],
+#primera-mira[hidden],
+#primera-mira [hidden] {
+    display: none !important;
+}
+.primera-frase {
+    min-height: 48px;
+    padding: 8px 18px;
+    border: 2px solid var(--primary);
+    border-radius: 14px;
+    background: var(--panel-bg);
+    color: var(--primary-dark);
+    font: inherit;
+    line-height: 1.25;
+    cursor: pointer;
+}
+.primera-frase[aria-pressed='true'] {
+    background: var(--primary-light);
+    font-weight: 700;
+}
+.primera-frase[aria-pressed='true']::after {
+    content: ' ✓';
+}
+.primera-frase:focus-visible {
+    outline: 3px solid var(--primary-dark);
+    outline-offset: 2px;
+}
+@media (hover: hover) {
+    .primera-frase:hover {
+        background: var(--primary-light);
+    }
+}
+
+/* La pissarra, al lloc de l'equació */
+#primera-mira {
+    padding: 14px 16px 18px;
+}
+/* Sempre la mateixa alçada: la fletxa no es mou de lloc d'un pas a l'altre (i la pissarra es desplaça sola) */
+.primera-pissarra .pis-escenari {
+    height: clamp(200px, calc(100dvh - 375px), 440px);
+    overflow-y: auto;
+}
+.primera-pissarra .pis-explicacio-fila {
+    flex-wrap: nowrap;
+    min-height: 3.6em;
+}
+.primera-pissarra .pis-explicacio {
+    flex: 1 1 auto;
+}
+/* En un mòbil estret, «Pas 2 de 7» treu lloc a l'explicació, i la faria saltar: ja ho diuen els punts */
+@media (max-width: 480px) {
+    .primera-pissarra .pis-num-pas {
+        display: none;
+    }
+}
+/* Amb la Maryam, la pissarra no té ni «Vull més detall» ni «Vull comprovar la solució» (com a resolucio.html) */
+#primera-mira .pis-detall-boto {
+    display: none;
+}
+/* Sota la pissarra: al principi, com es passa; al final, la pregunta (sempre hi té el lloc: res no salta) */
+.primera-avis {
+    min-height: 1.4em;
+    margin: 12px 0 0;
+    color: var(--text-soft);
+    line-height: 1.4;
+    text-align: center;
+}
+.primera-avis.final {
+    color: var(--text-main);
+    font-weight: 600;
+}
+/* El final de l'explicació: com ho veu, l'alumne. Tots els botons iguals: cap no és «el bo» */
+.primera-opcions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 10px;
+    scroll-margin-bottom: 10px;
+}
+.primera-opcions .primera-frase {
+    padding: 8px 14px; /* a l'ordinador, tots cinc en una fila */
+}
+.primera-opcions [data-vist='res'] {
+    border-color: var(--border-heavy);
+    color: var(--text-soft);
+}
+
+@media (max-width: 820px) {
+    /* al mòbil, tot el lloc per a l'equació, les frases i el teclat */
+    .primera .title-row {
+        display: none;
+    }
+    .primera {
+        padding-top: 12px;
+    }
+    .primera .resolution-panel {
+        padding: 14px 15px 12px;
+    }
+    .primera .step-instruction {
+        margin-bottom: 8px;
+    }
+    .primera .jp-resolucio {
+        padding: 10px 12px 6px;
+    }
+    .primera .jp-pas {
+        gap: 10px;
+        padding: 12px;
+    }
+    #primera-frases {
+        gap: 8px;
+        padding: 0 10px 12px;
+    }
+    #primera-frases .primera-frase {
+        flex: 1;
+        padding: 7px 8px;
+        font-size: 0.98rem;
+    }
+    #primera-mira {
+        padding: 10px 8px 14px;
+    }
+    /* de dos en dos, i «Res a dir» tot sol a sota */
+    .primera-opcions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+    .primera-opcions .primera-frase {
+        min-height: 46px;
+        padding: 6px 8px;
+        font-size: 0.98rem;
+    }
+    .primera-opcions [data-vist='res'],
+    .primera-opcions [data-vist='sense'] {
+        grid-column: 1 / -1;
+        justify-self: center;
+        padding: 6px 24px;
+    }
+}
+/* En un mòbil baix, perquè el que diu la Maryam no quedi amagat a dalt quan surt el teclat: l'OK el fa la tecla → del
+   teclat de la pàgina (la condició és la d'isTouchDevice, js/teclat.js) */
+@media (max-width: 820px) and (max-height: 760px) and (pointer: coarse) and (hover: none) {
+    .primera {
+        padding-top: 6px;
+    }
+    .primera .header-info {
+        padding: 6px 14px;
+    }
+    .primera .step-counter,
+    .primera #btn-submit-val,
+    .primera .jp-comptador,
+    .primera #jp-ok {
+        display: none;
+    }
+    .primera .step-hint {
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
+    .primera .resolution-panel {
+        padding: 10px 15px 0;
+    }
+    #primera-frases {
+        padding-bottom: 8px;
+    }
+    .primera #customKeyboard {
+        margin-top: 6px;
+        padding: 8px 12px 10px;
+    }
+    .primera-mitges .level-text {
+        display: none;
+    }
+}
+/* Al joc de passos, un exercici a mitges és el més alt de tots: els passos ja fets, de costat i sense la consigna, i l'OK
+   també el fa la tecla → */
+@media (max-width: 820px) and (max-height: 900px) and (pointer: coarse) and (hover: none) {
+    .primera-mitges .jp-esv-perque,
+    .primera-mitges .jp-comptador,
+    .primera-mitges #jp-ok {
+        display: none;
+    }
+    .primera-mitges .jp-resolucio {
+        flex-flow: row wrap;
+        justify-content: center;
+        column-gap: 24px;
+    }
+    .primera-mitges .jp-problema,
+    .primera-mitges .jp-linia.jp-final {
+        flex: 1 0 100%;
+        max-width: none;
+    }
+}

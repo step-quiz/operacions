@@ -30,6 +30,7 @@ const TESTS = [
     ['Tests del mode guia (Torna a la Maryam)', 'tests/guia.test.js'],
     ['Contracte amb la Maryam (els casos de prova de la guia)', 'tests/contracte-guia.test.js'],
     ["Prova de nivell d'equacions (capítol 0 de la Maryam)", 'tests/prova-nivell.test.js'],
+    ["La primera activitat d'un tema (quan la Maryam encara no coneix l'alumne)", 'tests/primera.test.js'],
     ['Potències i Pitàgores per a la Maryam (prova de nivell genèrica)', 'tests/maryam-potencies-pitagores.test.js'],
     ['Punts de cada pregunta', 'tests/punts.test.js'],
     ['Lletra de control dels codis', 'tests/codi-verificacio.test.js'],
@@ -112,6 +113,8 @@ const TESTS = [
     ['Resolució amb la Maryam al navegador (si hi ha Playwright)', 'tests/navegador/prova-resolucio-guia.js'],
     ['Percentatges amb la Maryam al navegador (si hi ha Playwright)', 'tests/navegador/prova-percentatges-guia.js'],
     ["Prova de nivell d'equacions al navegador (si hi ha Playwright)", 'tests/navegador/prova-nivell.js'],
+    ["La primera activitat d'un tema al navegador (si hi ha Playwright)", 'tests/navegador/prova-primera.js'],
+    ['La revisió de les frases al navegador (si hi ha Playwright)', 'tests/navegador/prova-frases.js'],
     [
         'La recta, 2n grau i enters amb la Maryam al navegador (si hi ha Playwright)',
         'tests/navegador/prova-temes-guia.js',
