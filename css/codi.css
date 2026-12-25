@@ -56,6 +56,10 @@ DEPENDÈNCIES: css/tokens.css.
         padding-right: 64px;
         padding-left: 4px;
     }
+    /* (amb la Maryam no hi ha la icona: el títol, al mig) */
+    .amb-maryam .title-row {
+        padding-right: 4px;
+    }
     .codi-icona span {
         display: none;
     }

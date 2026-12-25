@@ -23,7 +23,7 @@ Spec: [`SPEC.md`](SPEC.md). Where they disagree, this file wins (it records late
 3. Worked steps are revealed **one at a time** with a «Següent pas» button, so the student acts before reading
    (spec §2.9 "one action per screen state"). A fully worked item (`k = 0`) still counts as error-free, so
    two of them promote to `k = 1` (backward fading).
-4. Reaching «Ja ho fas tot sol» shows the message; the session still runs for `totaloperations` items.
+4. Reaching «Ja ho fas sense ajuda!» shows the message; the session still runs for `totaloperations` items.
 5. No grade and no points: the final screen shows one star per error-free item and how many steps the student
    did in the last item. No verification code (like fixed sessions).
 6. On a wrong step: show the correct step, mark the row «amb ajuda», wait for «Continua» (no timer), next item

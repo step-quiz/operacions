@@ -13,7 +13,6 @@ ARQUITECTURA:
 DEPENDÈNCIES: css/tokens.css, css/temes.css, css/shared.css, css/passos.css.
 ============================================================================
 */
-.primera .subtitle,
 .primera #score-display,
 .primera #attempts-display {
     display: none !important;
@@ -234,13 +233,34 @@ DEPENDÈNCIES: css/tokens.css, css/temes.css, css/shared.css, css/passos.css.
         margin-top: 6px;
         padding: 8px 12px 10px;
     }
+    /* (un exercici a mitges és el més alt) */
     .primera-mitges .level-text {
-        display: none;
+        font-size: 0.85em;
+        line-height: 1.1;
+    }
+    .primera-mitges .header-info {
+        padding-top: 3px;
+        padding-bottom: 4px;
+    }
+    .primera-mitges #customKeyboard {
+        padding-top: 6px;
+        padding-bottom: 6px;
     }
 }
-/* Al joc de passos, un exercici a mitges és el més alt de tots: els passos ja fets, de costat i sense la consigna, i l'OK
-   també el fa la tecla → */
+/* Un exercici a mitges és el més alt de tots, pels passos ja fets. Al joc de passos, van de costat i sense la consigna. A
+   tots, l'OK el fa la tecla →, i quan no hi cap sencer, el que diu la Maryam i quin exercici és no pugen amb la resta: es
+   queden a dalt (sense el retall del .panel, que ho impediria) */
 @media (max-width: 820px) and (max-height: 900px) and (pointer: coarse) and (hover: none) {
+    .primera-mitges .panel {
+        overflow: visible;
+    }
+    .primera-mitges .header-info {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+    .primera-mitges .step-counter,
+    .primera-mitges #btn-submit-val,
     .primera-mitges .jp-esv-perque,
     .primera-mitges .jp-comptador,
     .primera-mitges #jp-ok {

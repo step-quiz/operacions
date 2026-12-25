@@ -11,7 +11,7 @@
 import * as Pantalla from '../primera/pantalla.js';
 import * as Families from './primera-families.js';
 
-export { acabada, demanada, esPregunta } from '../primera/pantalla.js';
+export { acabada, compte, demanada, esPregunta } from '../primera/pantalla.js';
 
 // Les d'equacions (js/equacions/primera.js), revisades pel David, amb «un problema» en lloc d'«una equació»
 export const TEXTOS = {

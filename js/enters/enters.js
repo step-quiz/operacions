@@ -15,7 +15,7 @@
  * ============================================================================
  */
 
-import { MAX_INTENTS, TOTAL_OPERATIONS, TOTAL_SESSIONS, urlParams } from '../config.js';
+import { MAX_INTENTS, TOTAL_SESSIONS, urlParams } from '../config.js';
 import { PREGUNTA_NIVELL, generateExpression, calculate, valorExpressio } from './math-engine.js';
 import { diagnosticaEN, resolucioEN } from './pistes.js';
 import { MODE_GUIA, TESTIMONI, anotaError, dadesRetorn, marcaPregunta } from '../guia.js';
@@ -37,6 +37,7 @@ import {
     startGame,
     validateConfig,
     acabaPregunta,
+    comptePreguntes,
 } from '../game-core.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
@@ -189,8 +190,7 @@ function showOpPriorityErrorThenCue() {
 
 function updateUI() {
     els.sessionDisplay.innerText = `Sessió ${state.currentSession + 1} de ${TOTAL_SESSIONS}`;
-    // la prova s'atura abans d'hora: no diu de quantes
-    els.lvlDisplay.innerText = `Operació ${state.currentOperation + 1}${ESCALA ? '' : ` de ${TOTAL_OPERATIONS}`}`;
+    els.lvlDisplay.innerText = `Operació ${comptePreguntes()}`;
     els.scoreDisplay.innerText = `Punts: ${state.sessionScore}`;
     els.attemptsDisplay.innerText = `Intents: ${state.attemptsLeft}`;
     els.attemptsDisplay.className = 'attempts-counter' + (state.attemptsLeft < 3 ? ' danger' : '');

@@ -23,6 +23,9 @@ let _tecla = null;
 
 /** Amb la Maryam (A1, el David 22/12/2026), una pregunta no resolta no és vermella ni diu «Intents esgotats». */
 export const TITOL_NO_RESOLTA_MARYAM = 'Passem a la següent';
+/** El final d'una activitat de la Maryam. abans: si n'havia anunciat més de les que han calgut; ho diu, perquè l'alumne no
+ *  es pensi que s'ha aturat perquè li anava malament. */
+export const titolFinal = abans => `Ja està, gràcies!${abans ? ' No cal fer-ne més.' : ''}`;
 const ambMaryam = () =>
     typeof document !== 'undefined' && !!document.body && document.body.classList.contains('amb-maryam');
 

@@ -197,11 +197,22 @@ async function encertaOperacio(pg) {
             const adreca = `/${pagina}.html?prova=nivell&escala=${escala}&per=${per}&totaloperations=${total + 1}${COMU}`;
             let pg = await obre(adreca);
             const amagats = [];
-            for (const s of ['#mira-com', '.jp-enllac', '#score-display', '#session-display', '#codi-icona'])
+            for (const s of [
+                '#mira-com',
+                '.jp-enllac',
+                '#score-display',
+                '#session-display',
+                '#codi-icona',
+                '.subtitle',
+            ])
                 if (await pg.isVisible(s)) amagats.push(s);
-            eq(`${pagina}: ni «Mira com es resol», ni punts, ni sessió, ni «Codi»`, amagats.join(), '');
+            eq(`${pagina}: ni «Mira com es resol», ni punts, ni sessió, ni «Codi», ni subtítol`, amagats.join(), '');
             ok(`${pagina}: hi ha «No recordo res»`, await pg.isVisible('#no-recordo'));
-            ok(`${pagina}: la capçalera no diu de quantes`, !/ de /.test(await text(pg, '#lvl-display')));
+            eq(
+                `${pagina}: la capçalera diu quina pregunta és i quantes n’hi haurà, com a màxim (el David, 25/12/2026)`,
+                (await text(pg, '#lvl-display')).replace(/^\D+/, ''),
+                `1 de ${total + 1}`
+            );
             do await fes(pg);
             while (await seguent(pg));
             let ps = await retorn(pg);

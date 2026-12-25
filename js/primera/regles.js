@@ -33,10 +33,14 @@
  *        · El primer que no li surt d'un pas, el veu resolt a la pissarra. Si després tampoc no li surt, aquell és el pas
  *          on ha de treballar (lloc). Abans de decidir-ho, si del pas anterior en sap poc, un pas enrere: potser el
  *          problema ve d'abans.
- *        · S'acaba amb un exercici a mitges: els primers passos ja hi són, i l'alumne fa el final.
+ *        · S'acaba amb un exercici a mitges, i un altre: els primers passos ja hi són, i l'alumne fa el final.
+ *        · No passa mai de `maxim` exercicis (el David, 25/12/2026: l'alumne ha de saber quants n'hi haurà). Quan ja només
+ *          hi caben els dos del final, el pas on ha de treballar es decideix amb el que se sap. Si se sap abans, acaba
+ *          abans. Mirar una explicació no compta.
  *
  *   inicial(confianca, opcions) → l'estat del principi. opcions.mitgesDes: el primer pas de l'escala que es pot deixar a
- *                         mitges (a equacions, el 2: 3x = 12 té un sol pas; a percentatges, l'1)
+ *                         mitges (a equacions, el 2: 3x = 12 té un sol pas; a percentatges, l'1). opcions.maxim: quants
+ *                         exercicis pot arribar a fer (3 o més)
  *   fet(estat, f)       → l'estat després d'un fet: { r: 1 | 2 | 0 } (bé a la primera, bé a la segona, no li ha
  *                         sortit), { diu: 'facil' | 'costava' } (davant d'un exercici) o { vist: <opció> } (el que diu al
  *                         final d'una explicació: una de mostra.opcions; o 'sense', si no s'ha pogut veure)
@@ -45,6 +49,7 @@
  *        com: nova · semblant · dubte (n'ha fet un a la segona) · seva (el d'abans de la pissarra) · despistat · enrere
  *        de: errada (aquell mateix) · demanada (un de semblant); amb altra, sempre un de diferent
  *        meus: quants passos fa, els últims; amb ajuda, tots menys el que té de nou aquell pas de l'escala
+ *   estat.n             → quin exercici és, dels que ha tingut al davant (1, 2, 3… fins a maxim)
  *   mateixa(mostra)     → és el mateix exercici d'abans, amb el que n'ha dit l'alumne: segur (li surt) o dubta (li costava)
  *   resum(estat)        → el que se'n guarda la Maryam: { lloc, passos, mirats, explicacions } (passos: de cada un, 'surt',
  *                         'recuperat', 'diu', 'treball' o 'nose'; mirats: els que ja no cal tornar-li a explicar;
@@ -61,14 +66,21 @@ export const PASSOS = 6;
 export const SEGUITS = 2;
 /** Explicacions d'un mateix pas, com a màxim. */
 export const EXPLICACIONS = 2;
+/** Exercicis de tota l'activitat, com a màxim, si l'adreça no en diu cap altre (totaloperations): amb els alumnes simulats de
+ *  la guia, amb 8 es troba el lloc tan bé com sense cap límit (n'hi havia que en feien 18), i s'acaba en uns 6 minuts. */
+export const MAXIM = 8;
+/** Els exercicis del final, a mitges. */
+export const FINAL = 2;
 /** El que pot dir al final d'una explicació: d'un exercici que no li ha sortit, i d'un que ha demanat. */
 export const OPCIONS = Object.freeze({
     errada: Object.freeze(['clar', 'encaraNo', 'despistat', 'altra', 'res']),
     demanada: Object.freeze(['recordo', 'encaraNo']),
 });
 
-export const inicial = (confianca = Confianca.inicial(), { mitgesDes = 2 } = {}) => ({
+export const inicial = (confianca = Confianca.inicial(), { mitgesDes = 2, maxim = MAXIM } = {}) => ({
     mitgesDes,
+    maxim,
+    n: 1,
     pas: 1,
     fase: 'puja',
     seguits: 0,
@@ -88,11 +100,30 @@ const encerts = (e, pas) => e.encerts[pas] || 0;
 const vistes = (e, pas) => e.explicacions.filter(x => x.pas === pas).length;
 const afegit = (llista, x) => (llista.includes(x) ? llista : [...llista, x]);
 
+/** Si ja només hi caben els exercicis del final. */
+const ple = e => e.n >= e.maxim - FINAL;
+
+/** Un exercici a la pantalla. El que ja tenia al davant quan ha demanat l'explicació («seva») no és cap de nou. */
+const eraAlDavant = (e, com) => com === 'seva' && e.mostra.tipus === 'pissarra';
+function posa(e, mostra) {
+    if (!eraAlDavant(e, mostra.com)) e.n++;
+    e.mostra = mostra;
+    return e;
+}
+
 function exercici(e, pas, com, mes = {}) {
+    // si no n'hi cap cap més, el pas on ha de treballar és el d'aquest; un pas enrere, només si d'aquell no n'ha fet cap
+    if (ple(e) && !eraAlDavant(e, com)) return acabaAqui(e, com === 'enrere' && encerts(e, pas) ? pas + 1 : pas);
     if (pas !== e.pas) e.seguits = 0;
     e.pas = pas;
-    e.mostra = { tipus: 'exercici', pas, com, ...mes };
-    return e;
+    return posa(e, { tipus: 'exercici', pas, com, ...mes });
+}
+
+/** Ha de treballar al pas `pas`: el final, amb un exercici a mitges. */
+function acabaAqui(e, pas) {
+    e.pas = pas;
+    e.lloc = pas;
+    return posa(e, { tipus: 'mitges', pas, ...(e.ajudats.includes(pas) ? { ajuda: true } : { meus: 1 }) });
 }
 
 /** Una explicació. abans: com anava abans de l'errada, per si era un despistament. */
@@ -120,10 +151,8 @@ function vist(e, m, diu) {
         e.despistats = afegit(e.despistats, m.pas);
         return exercici(e, m.pas, 'despistat', { abans: m.abans });
     }
-    if (diu === 'encaraNo' && !sencer) {
-        e.mostra = { tipus: 'mitges', pas: m.pas, ajuda: true, de: m.de };
-        return e;
-    }
+    if (diu === 'encaraNo' && !sencer)
+        return ple(e) ? acabaAqui(e, m.pas) : posa(e, { tipus: 'mitges', pas: m.pas, ajuda: true, de: m.de });
     return exercici(e, m.pas, m.de === 'demanada' ? 'seva' : 'semblant');
 }
 
@@ -141,10 +170,7 @@ function amunt(e, salt = 1, mes = {}) {
 /** Sembla que ha de treballar al pas `pas`: si de l'anterior en sap poc, primer un pas enrere. */
 function treballa(e, pas) {
     if (pas > 1 && encerts(e, pas - 1) < SEGUITS) return exercici(e, pas - 1, 'enrere');
-    e.pas = pas;
-    e.lloc = pas;
-    e.mostra = { tipus: 'mitges', pas, ...(e.ajudats.includes(pas) ? { ajuda: true } : { meus: 1 }) };
-    return e;
+    return acabaAqui(e, pas);
 }
 
 function despresDeMitges(e, m, r) {
@@ -154,10 +180,12 @@ function despresDeMitges(e, m, r) {
         e.ajudats = afegit(e.ajudats, m.pas);
         return exercici(e, m.pas, m.de === 'demanada' ? 'seva' : 'semblant');
     }
-    // el final: un altre de més curt si no li surt, i un tros més llarg si li surt
-    if (!r && !m.altra) e.mostra = { tipus: 'mitges', pas: m.pas, meus: 1, altra: true };
-    else if (r && m.meus === 1 && !m.altra) e.mostra = { tipus: 'mitges', pas: m.pas, meus: 2 };
-    else e.mostra = { tipus: 'fi' };
+    // el final: un altre de més curt si no li surt; i, si li surt, un tros més llarg, sempre que després encara n'hi pugui
+    // haver un de curt (que no acabi amb un que no li ha sortit)
+    if (!r && !m.altra) return posa(e, { tipus: 'mitges', pas: m.pas, meus: 1, altra: true });
+    if (r && m.meus === 1 && !m.altra && e.n + FINAL <= e.maxim)
+        return posa(e, { tipus: 'mitges', pas: m.pas, meus: 2 });
+    e.mostra = { tipus: 'fi' };
     return e;
 }
 
@@ -209,7 +237,9 @@ function resposta(e, m, r) {
             return treballa(e, m.pas + 1);
         }
         if (e.fase === 'puja') return amunt(e, salta ? 2 : 1);
-        if (m.com !== 'dubte' && e.seguits < SEGUITS) return exercici(e, m.pas, 'semblant');
+        // (si ja només hi cap el final, d'un pas que li surt sense haver-l'hi explicat n'hi ha prou amb un encert)
+        const nHiHaProu = m.com === 'dubte' || e.seguits >= SEGUITS || (ple(e) && !e.mirats.includes(m.pas));
+        if (!nHiHaProu) return exercici(e, m.pas, 'semblant');
         if (e.mirats.includes(m.pas)) e.recuperats = afegit(e.recuperats, m.pas);
         return amunt(e);
     }

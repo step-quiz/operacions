@@ -53,6 +53,12 @@ DEPENDÈNCIES: css/tokens.css.
 .franja-titol {
     font-size: 1.2em;
 }
+/* Amb la Maryam, una frase que no hi cap en una línia: al mig, i en dues de semblants («Ja està, gràcies! / No cal fer-ne
+   més.») */
+.amb-maryam .franja-titol {
+    text-align: center;
+    text-wrap: balance;
+}
 .franja-punts {
     font-family: monospace;
     font-size: 1.05em;

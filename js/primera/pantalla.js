@@ -14,6 +14,8 @@
  *      Res no ha de recordar una avaluació (S1 del David: «L'alumne ja ha escoltat massa vegades que no és bo en
  *      matemàtiques»): ni «Intents: 2» (en té dos, com sempre), ni punts, ni cap resum. S'acaba com qualsevol activitat de
  *      la Maryam: «Ja està, gràcies!» i «Torna a la Maryam».
+ *      Quants exercicis hi haurà, sí que ho diu («Equació 3 de 8»; el David, 25/12/2026: l'alumne ha de poder preveure quanta
+ *      estona hi estarà). Són com a màxim, i la Maryam li ho ha dit abans: si acaba abans, «No cal fer-ne més».
  *
  *      Què en rep la Maryam (js/guia.js, posaPrimera): el pas on ha de treballar, què se sap de cada pas, què ha dit al
  *      final de cada explicació i la confiança que es mereix la seva paraula (js/confianca.js), que l'alumne no veu mai.
@@ -23,6 +25,8 @@
  *      l'ordre dels exercicis surt del testimoni).
  *
  *   demanada(cerca)       → si l'adreça demana la primera activitat
+ *   compte()              → «3 de 8», per a la capçalera de l'exercici. Quants són com a màxim ho diu l'adreça de la Maryam
+ *                           (totaloperations); si no, regles.js, MAXIM
  *   comenca(tema)         → l'engega. El que hi posa cada tema:
  *        act              l'activitat, per desar-ne el progrés («equacions»)
  *        textos, finals   les frases del tema (les que diuen «equació» o «problema»); les que no canvien són aquí
@@ -41,6 +45,7 @@
  *      el primer cop que cal.
  * ============================================================================
  */
+import { TOTAL_OPERATIONS } from '../config.js';
 import { hideCustomKeyboard, showScreen, state } from '../game-core.js';
 import {
     TESTIMONI,
@@ -53,12 +58,13 @@ import {
     restauraGuia,
 } from '../guia.js';
 import { paraulesMaryam } from '../paraules-maryam.js';
-import { amagaSeguent, mostraSeguent } from '../seguent.js';
+import { amagaSeguent, mostraSeguent, titolFinal } from '../seguent.js';
 import * as Confianca from '../confianca.js';
 import * as Regles from './regles.js';
 import { perTorns, repartidor } from './torns.js';
 
 export const demanada = cerca => new URLSearchParams(cerca).get('primera') === '1';
+export const compte = () => `${estat.n} de ${estat.maxim}`;
 /** Les frases que diuen el mateix, i que surten per torns: la revisió de les frases (js/frases.js) les ensenya totes. */
 export const variants = () => ['complexa', 'senzilla'].map(k => TEXTOS[k] || []);
 
@@ -75,7 +81,6 @@ export const COMUNS = {
     comHoVeus: 'Com ho veus, ara?',
     sensePissarra: "Ara no et puc ensenyar l'explicació.",
     continua: 'Continua',
-    final: 'Ja està, gràcies!',
 };
 // El que pot dir al final d'una explicació (regles.js, OPCIONS); «Vull veure'n una altra» el posa cada tema
 export const FINALS = {
@@ -95,10 +100,9 @@ let reparteix = null; // quin exercici toca (torns.js)
 let ara = null; // { familia, pas }: l'exercici que es veu (o el de la pissarra)
 let unaDe = {}; // { complexa, senzilla }: una de les maneres de dir-ho, cada vegada una altra
 let frase = '';
-let numero = 0;
 
-/** Després d'un fet: quin exercici toca i què en diu la Maryam. abans: la mostra d'abans (null, al principi). */
-function prepara(abans) {
+/** Després d'un fet, f: quin exercici toca i què en diu la Maryam. abans: la mostra d'abans (null, al principi). */
+function prepara(abans, f) {
     const m = estat.mostra;
     if (m.tipus === 'fi' || Regles.mateixa(m)) return;
     ara = reparteix(m);
@@ -106,16 +110,15 @@ function prepara(abans) {
         frase = m.altra ? TEXTOS.miraAltra : m.de === 'demanada' ? TEXTOS.miraSemblant : TEXTOS.mira;
         return;
     }
-    numero++;
-    frase = fraseDe(m, abans);
+    frase = fraseDe(m, abans, f);
 }
 
-function fraseDe(m, abans) {
+function fraseDe(m, abans, f) {
     if (!abans) return TEXTOS.comenca;
     if (m.tipus === 'mitges') {
-        if (abans.tipus === 'pissarra') return TEXTOS.capProblema; // ha dit que encara no ho veu clar
-        if (m.ajuda) return TEXTOS.acabala;
         if (m.pas < tema.mitgesDes || m.altra) return TEXTOS.semblant; // d'un sol pas: no hi ha res a mitges
+        if (f.vist === 'encaraNo') return TEXTOS.capProblema;
+        if (m.ajuda) return TEXTOS.acabala;
         return m.meus === 1 ? TEXTOS.mitges : TEXTOS.mitgesMes;
     }
     if (m.com === 'enrere') return unaDe.senzilla();
@@ -132,7 +135,7 @@ function aplica(f) {
     const abans = estat.mostra;
     estat = Regles.fet(estat, f);
     fets.push(f);
-    prepara(abans);
+    prepara(abans, f);
 }
 
 // ── EL QUE ES DESA I EL QUE REP LA MARYAM ────────────────────────────────────────────────────────────────
@@ -227,7 +230,7 @@ function mostra() {
     document.body.classList.toggle('primera-mitges', m.tipus === 'mitges');
     if (mirant) return mira(m);
     frasesPremudes();
-    state.currentOperation = numero - 1;
+    state.currentOperation = estat.n - 1;
     comencaPregunta();
     marca();
     tema.posa(
@@ -261,7 +264,7 @@ function acaba() {
         punts: null,
         encert: true,
         ultima: true,
-        titol: TEXTOS.final,
+        titol: titolFinal(estat.n < estat.maxim),
         boto: document.getElementById('fila-maryam') || botoTornada(),
         neutre: true,
     });
@@ -355,11 +358,11 @@ export function comenca(elTema) {
     finals = { ...FINALS, ...tema.finals };
     reparteix = repartidor(TESTIMONI, tema.families);
     for (const k of ['complexa', 'senzilla']) unaDe[k] = perTorns(TESTIMONI + k, TEXTOS[k]);
-    const confianca = Confianca.llegeix(new URLSearchParams(window.location.search).get('paraula'));
-    estat = Regles.inicial(confianca, { mitgesDes: tema.mitgesDes });
+    const adreca = new URLSearchParams(window.location.search);
+    const maxim = adreca.has('totaloperations') ? Math.max(3, TOTAL_OPERATIONS) : Regles.MAXIM;
+    estat = Regles.inicial(Confianca.llegeix(adreca.get('paraula')), { mitgesDes: tema.mitgesDes, maxim });
     fets = [];
     ara = null;
-    numero = 0;
     munta();
     prepara(null);
     const desat = llegeixProgres(clauDesat());

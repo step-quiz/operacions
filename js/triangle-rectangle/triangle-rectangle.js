@@ -25,7 +25,7 @@
  * ============================================================================
  */
 
-import { MAX_INTENTS, TOTAL_OPERATIONS, TOTAL_SESSIONS, urlParams } from '../config.js';
+import { MAX_INTENTS, TOTAL_SESSIONS, urlParams } from '../config.js';
 import {
     state,
     injectSharedHTML,
@@ -34,6 +34,7 @@ import {
     startGame,
     validateConfig,
     acabaPregunta,
+    comptePreguntes,
     fixaResumFinal,
     puntsDeLaPregunta,
     resultatDeLaPregunta,
@@ -279,10 +280,7 @@ function buildLevel() {
     drawRightTriangle(currentProblem);
 
     els.sessionDisplay.innerText = `Sessió ${state.currentSession + 1} de ${TOTAL_SESSIONS}`;
-    // la prova s'atura abans d'hora: no diu de quants
-    els.lvlDisplay.innerText = PROVA
-        ? `Problema ${state.currentOperation + 1}`
-        : `Problema ${state.currentOperation + 1} de ${TOTAL_OPERATIONS}`;
+    els.lvlDisplay.innerText = `Problema ${comptePreguntes()}`;
     els.scoreDisplay.innerText = `Punts: ${state.sessionScore}`;
     els.attemptsDisplay.innerText = `Intents: ${state.attemptsLeft}`;
     els.attemptsDisplay.className = 'attempts-counter';

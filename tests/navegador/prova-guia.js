@@ -235,7 +235,7 @@ async function obre(ctx, adreca, errors) {
         });
         ok(
             "dues saltades al mateix nivell: s'acaba amb «Ja està, gràcies!» i «Torna a la Maryam», i el botó s'amaga",
-            r2.n === 2 && r2.totes && r2.titol === 'Ja està, gràcies!' && r2.neutra && r2.amagat,
+            r2.n === 2 && r2.totes && r2.titol === 'Ja està, gràcies! No cal fer-ne més.' && r2.neutra && r2.amagat,
             JSON.stringify(r2)
         );
         await pg.close();

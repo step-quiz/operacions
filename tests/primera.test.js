@@ -76,7 +76,9 @@ const atzar = llavor => () => {
     );
 
     suite('Les regles: la pujada i les dues frases');
-    const fa = (...fs_) => fs_.reduce(R.fet, R.inicial());
+    // (sense arribar mai al màxim d'exercicis, que té les seves proves més avall)
+    const comenca = confianca => R.inicial(confianca, { maxim: 99 });
+    const fa = (...fs_) => fs_.reduce(R.fet, comenca());
     const veu = e => {
         const m = e.mostra;
         return m.tipus === 'exercici' ? `${m.pas}${m.com}` : m.tipus === 'fi' ? 'fi' : `${m.pas}${m.tipus}`;
@@ -101,16 +103,16 @@ const atzar = llavor => () => {
     ok('… i la paraula val menys', C.valor(fa(B, facil, X).confianca) < C.SALT);
     eq(
         'qui ha complert la paraula tres vegades: se’l creu sense fer-li fer la següent',
-        veu(R.fet(R.inicial(despres(1, 1, 1)), facil)),
+        veu(R.fet(comenca(despres(1, 1, 1)), facil)),
         '2nova'
     );
     ok(
         '… però l’última equació de totes es fa sempre',
-        veu([B, B, B, B, B, facil].reduce(R.fet, R.inicial(despres(...molts(9))))) === '6nova'
+        veu([B, B, B, B, B, facil].reduce(R.fet, comenca(despres(...molts(9))))) === '6nova'
     );
     ok(
         '… i després d’una ensopegada, també ho ha de demostrar',
-        veu([B, X, vist, B, facil].reduce(R.fet, R.inicial(despres(...molts(9))))) === '2semblant'
+        veu([B, X, vist, B, facil].reduce(R.fet, comenca(despres(...molts(9))))) === '2semblant'
     );
     eq('«em costava»: en veu una de resolta abans de fallar', veu(fa(B, costava)), '2pissarra');
     eq('… i després fa la seva', veu(fa(B, costava, recordo)), '2seva');
@@ -142,7 +144,7 @@ const atzar = llavor => () => {
                   ),
                   n + 1
               );
-    eq('qui diu a cada una que li costava, però li surten totes, arriba a dalt', nomesDubta(R.inicial()).lloc, 7);
+    eq('qui diu a cada una que li costava, però li surten totes, arriba a dalt', nomesDubta(comenca()).lloc, 7);
     eq('bé a la segona: una altra de semblant abans de pujar', veu(fa(B, S)), '2dubte');
     eq('… i si surt, puja', veu(fa(B, S, B)), '3nova');
     eq('no li surt: la pissarra, i una de semblant', veu(fa(B, X, vist)), '2semblant');
@@ -191,7 +193,7 @@ const atzar = llavor => () => {
     ok('… si no li surt, val menys', val(B, X, despistat, X) < val(B, X, despistat));
     eq('… i aquí és on ha de treballar', fa(B, B, X, despistat, X, B).lloc, 3);
     eq('… bé, però a la segona: una altra abans de decidir', veu(fa(B, X, despistat, S)), '2dubte');
-    const malaFama = R.inicial(despres(0, 0));
+    const malaFama = comenca(despres(0, 0));
     eq('qui ja no és de fiar: l’errada no s’oblida', veu([B, X, despistat, B].reduce(R.fet, malaFama)), '2semblant');
     eq(
         '… un sol cop a cada pas: si hi torna a ensopegar, el botó ja no hi és',
@@ -222,13 +224,88 @@ const atzar = llavor => () => {
             JSON.stringify(R.resum(fa(B, X, { vist: 'sense' }))).includes('"mirats":[],"explicacions":[]')
     );
 
+    suite('Les regles: quants exercicis hi haurà, com a màxim (el David, 25/12/2026)');
+    const amb = (maxim, ...f) => f.reduce(R.fet, R.inicial(undefined, { maxim }));
+    const vuit = (...f) => f.reduce(R.fet, R.inicial());
+    eq('si la Maryam no en diu cap altre, vuit', [R.MAXIM, R.inicial().maxim].join(), '8,8');
+    eq(
+        'el número de cada un',
+        [fa(), fa(B), fa(B, X), fa(B, X, vist), fa(B, X, vist, B)].map(e => e.n).join(),
+        '1,2,2,3,4'
+    );
+    eq(
+        'demanar una explicació no en fa fer cap més: la seva té el mateix número',
+        [fa(B, B), fa(B, B, costava), fa(B, B, costava, recordo)].map(e => e.n).join(),
+        '3,3,3'
+    );
+    eq('qui ho sap tot n’acaba sis, i no en queda cap a mitges', veu(vuit(B, B, B, B, B, B)), 'fi');
+    eq('quan ja només hi caben els del final, el pas on era', veu(vuit(B, B, B, X, vist, B, X)), '4mitges');
+    eq('… (abans, encara no)', veu(fa(B, B, B, X, vist, B, X)), '3enrere');
+    ok(
+        '… si l’últim li ha sortit sense que l’hi hagin explicat, el de després',
+        vuit(B, B, S, B, B, B).lloc === 5 && amb(8, B, B, S, B, B).lloc === null
+    );
+    ok(
+        '… i si l’hi havien explicat, aquell',
+        vuit(B, B, X, vist, X, B).lloc === 3 && amb(6, B, X, vist, B, X).lloc === 2
+    );
+    ok(
+        'l’explicació de l’últim que no li surt, la veu igualment, i després ja ve el final',
+        veu(vuit(B, B, B, B, B, X)) === '6pissarra' && veu(vuit(B, B, B, B, B, X, vist)) === '6mitges'
+    );
+    eq('… també si diu que encara no ho veu clar', veu(vuit(B, B, B, B, B, X, encaraNo)), '6mitges');
+    ok(
+        '… i si demana l’explicació de l’últim, després encara fa la seva',
+        veu(vuit(B, B, B, B, B, costava, recordo)) === '6seva' && vuit(B, B, B, B, B, costava, recordo).n === 6
+    );
+    eq('si el del final li surt, s’ha acabat: amb un que li ha sortit', veu(vuit(B, B, B, B, B, X, vist, B)), 'fi');
+    ok(
+        '… i si no, encara n’hi ha un altre, el vuitè',
+        vuit(B, B, B, B, B, X, vist, X).n === 8 && veu(vuit(B, B, B, B, B, X, vist, X, X)) === 'fi'
+    );
+    const Um = atzar(25122026);
+    const maxims = {};
+    let passats = '';
+    for (const maxim of [3, 4, 5, 6, 7, 8, 9, 10, 12])
+        for (const mitgesDes of [1, 2])
+            for (let i = 0; i < 4000; i++) {
+                let e = R.inicial(Um() < 0.3 ? despres(...molts(6)) : undefined, { maxim, mitgesDes });
+                const encert = Um();
+                let contestats = 0;
+                let ultim = null;
+                while (e.mostra.tipus !== 'fi') {
+                    const m = e.mostra;
+                    let f;
+                    if (m.tipus === 'pissarra') f = { vist: m.opcions[Math.floor(Um() * m.opcions.length)] };
+                    else if (m.tipus === 'exercici' && !R.mateixa(m) && Um() < 0.3) f = Um() < 0.5 ? facil : costava;
+                    else {
+                        f = Um() < encert ? B : Um() < 0.5 ? S : X;
+                        contestats++;
+                        ultim = { ...f, altra: !!m.altra };
+                    }
+                    e = R.fet(e, f);
+                    if (e.n > maxim) passats = `número ${e.n} de ${maxim}`;
+                }
+                if (contestats > maxim) passats = `${contestats} exercicis de ${maxim}`;
+                if (!e.lloc) passats = 'sense lloc';
+                if (e.lloc <= R.PASSOS && !ultim.r && !ultim.altra)
+                    passats = 'acaba amb un que no li ha sortit, i sense un altre';
+                maxims[maxim] = Math.max(maxims[maxim] || 0, contestats);
+            }
+    ok('72.000 seqüències a l’atzar: ni els exercicis ni el número no passen mai del màxim', !passats, passats);
+    ok(
+        '… i sempre n’hi ha que hi arriben',
+        Object.entries(maxims).every(([m, n]) => n === +m),
+        JSON.stringify(maxims)
+    );
+
     suite('Les regles: qualsevol seqüència de fets s’acaba, i les regles no toquen l’estat d’abans');
     const U = atzar(24122026);
     let llarga = 0;
     let dolenta = '';
     const fites = new Set();
     for (let i = 0; i < 60000 && !dolenta; i++) {
-        let e = R.inicial(U() < 0.3 ? despres(...molts(6)) : undefined);
+        let e = comenca(U() < 0.3 ? despres(...molts(6)) : undefined);
         let n = 0;
         const boniques = {};
         while (e.mostra.tipus !== 'fi' && n < 300) {

@@ -41,7 +41,10 @@ repositori, si n'hi ha més avall, manen sobre aquestes quan diuen una altra cos
 (16/12/2026, «Ho voldré SEMPRE»): cap activitat oberta per la Maryam no mostra «Codi», «Mira com es resol» ni
 «Sessió 1 de 1». Ho fa `js/guia.js` (`body.amb-maryam`) amb les regles de `css/shared.css`; una pàgina nova que obri
 la Maryam ha d'enllaçar `css/shared.css` i fer servir els ids `#codi-icona`, `#mira-com` (o `.jp-enllac`) i
-`#session-display` (`tests/guia.test.js`). I **sempre dos intents per pregunta** (decisió del David, «SEMPRE», per
+`#session-display` (`tests/guia.test.js`). Tampoc cap subtítol (`.subtitle`, «Resol-la pas a pas»; 25/12/2026). I **la capçalera
+diu sempre quina pregunta és i quantes n'hi haurà**, també quan pot acabar abans (la prova de nivell, la primera activitat):
+«Equació 3 de 8» (`comptePreguntes` de `js/game-core.js`; David, 25/12/2026: l'alumne ha de poder preveure quanta estona hi
+estarà). I **sempre dos intents per pregunta** (decisió del David, «SEMPRE», per
 a qualsevol activitat d'ara o futura): amb `?guia=`, `js/config.js` fixa `MAX_INTENTS = INTENTS_GUIA = 2`, digui el que
 digui `?maxintents=` (`tests/intents-guia.test.js`); una activitat nova ha de llegir els intents de `MAX_INTENTS`. L'única excepció (David, 18/12/2026): una activitat de preguntes d'opció múltiple
 (`APP_CONFIG.opcions: true`, ara `triangle-rectangle.html`) en dona UN (`INTENTS_GUIA_OPCIONS`), com les preguntes

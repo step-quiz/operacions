@@ -103,25 +103,30 @@ const capcalera = pg => pg.innerText('#lvl-display');
         suite("1–2. Amb testimoni: puja mentre surt bé, s'atura a la segona que no; es pot reprendre");
         let pg = await obre(ctx, PROVA + '&guia=NIVELL01', errors);
         ok(
-            'capçalera: només «Equació 1» (versió 54 de la guia)',
-            (await capcalera(pg)) === 'Equació 1',
+            'capçalera: quina equació és i quantes n’hi haurà, com a màxim (el David, 25/12/2026)',
+            (await capcalera(pg)) === 'Equació 1 de 16',
             await capcalera(pg)
         );
         const amagats = [];
-        for (const s of ['#mira-com', '#score-display', '#session-display', '#codi-icona'])
+        for (const s of ['#mira-com', '#score-display', '#session-display', '#codi-icona', '.subtitle'])
             if (await pg.isVisible(s)) amagats.push(s);
-        ok('ni «Mira com es resol», ni punts, ni «Sessió 1 de 1», ni «Codi»', !amagats.length, amagats.join(', '));
+        ok(
+            'ni «Mira com es resol», ni punts, ni «Sessió 1 de 1», ni «Codi», ni «Resol-la pas a pas»',
+            !amagats.length,
+            amagats.join(', ')
+        );
         ok('«Mira com es resol» porta al nivell 1', (await pg.getAttribute('#mira-com', 'href')).endsWith('nivell=1'));
         await respon(pg, await solucioNivell1(pg));
         await pg.close();
         pg = await obre(ctx, PROVA + '&guia=NIVELL01', errors);
-        ok("tornada a obrir: continua a l'equació 2", (await capcalera(pg)) === 'Equació 2', await capcalera(pg));
+        ok("tornada a obrir: continua a l'equació 2", (await capcalera(pg)) === 'Equació 2 de 16', await capcalera(pg));
         await respon(pg, await solucioNivell1(pg));
-        ok("l'equació 3, encara del nivell 1", (await capcalera(pg)) === 'Equació 3', await capcalera(pg));
+        ok("l'equació 3, encara del nivell 1", (await capcalera(pg)) === 'Equació 3 de 16', await capcalera(pg));
         await respon(pg, await solucioNivell1(pg));
         ok(
             "nivell 1 superat: l'equació 4 és del nivell 2 (dos passos)",
-            (await capcalera(pg)) === 'Equació 4' && (await pg.getAttribute('#mira-com', 'href')).endsWith('nivell=1')
+            (await capcalera(pg)) === 'Equació 4 de 16' &&
+                (await pg.getAttribute('#mira-com', 'href')).endsWith('nivell=1')
         );
         // malament dues vegades: amb ?guia= sempre hi ha dos intents (js/config.js INTENTS_GUIA), digui el que digui maxintents
         await responSol(pg, 9999);
@@ -133,7 +138,8 @@ const capcalera = pg => pg.innerText('#lvl-display');
         await pg.waitForTimeout(400);
         ok(
             "l'equació 5, de reserva: també del nivell 2",
-            (await capcalera(pg)) === 'Equació 5' && (await pg.getAttribute('#mira-com', 'href')).endsWith('nivell=1')
+            (await capcalera(pg)) === 'Equació 5 de 16' &&
+                (await pg.getAttribute('#mira-com', 'href')).endsWith('nivell=1')
         );
         await responSol(pg, 9999);
         await pg.waitForTimeout(1300);
@@ -144,10 +150,10 @@ const capcalera = pg => pg.innerText('#lvl-display');
             await pg.isVisible('#btn-maryam')
         );
         ok(
-            'directament: ni «Veure resultats» ni «Intents esgotats», i la franja ni verda ni vermella',
+            'directament: ni «Veure resultats» ni «Intents esgotats», i la franja ni verda ni vermella; no en calen més',
             !(await pg.$('.btn-next')) &&
                 (await pg.$eval('.franja-final', f => f.className)).includes('franja-neutra') &&
-                (await pg.innerText('.franja-titol')) === 'Ja està, gràcies!' &&
+                (await pg.innerText('.franja-titol')) === 'Ja està, gràcies! No cal fer-ne més.' &&
                 !(await pg.isVisible('#final-screen'))
         );
         ok('els intents, sense vermell', !(await pg.$eval('#attempts-display', e => e.classList.contains('danger'))));
@@ -175,7 +181,7 @@ const capcalera = pg => pg.innerText('#lvl-display');
             (await pg.isVisible('#value-input')) && !(await pg.$('.btn-next'))
         );
         await respon(pg, x);
-        ok("bé al 2n intent: continua a l'equació 2", (await capcalera(pg)) === 'Equació 2', await capcalera(pg));
+        ok("bé al 2n intent: continua a l'equació 2", (await capcalera(pg)) === 'Equació 2 de 16', await capcalera(pg));
         for (const k of [2, 3]) {
             await pg.fill('#value-input', '9999');
             await pg.press('#value-input', 'Enter');
@@ -187,7 +193,7 @@ const capcalera = pg => pg.innerText('#lvl-display');
                 await pg.waitForTimeout(400);
                 ok(
                     "dos intents malament: no s'acaba, ve l'equació 3 (la de reserva)",
-                    (await capcalera(pg)) === 'Equació 3',
+                    (await capcalera(pg)) === 'Equació 3 de 16',
                     await capcalera(pg)
                 );
             }
@@ -298,22 +304,30 @@ const capcalera = pg => pg.innerText('#lvl-display');
         await pg.click('#no-recordo');
         const conf = await pg.$('#no-recordo-si, .confirma-norecordo button');
         if (conf) await conf.click();
-        await pg.waitForFunction(() => /Equació 2/.test(document.getElementById('lvl-display').innerText));
+        await pg.waitForFunction(() => import('/js/guia.js').then(m => m.dadesRetorn().preguntes.length === 1));
         await pg.waitForTimeout(1500);
         ok(
-            "just després d'un error: l'equació 2 té els dos intents",
+            "just després d'un error: la que ve després té els dos intents",
             (await pg.innerText('#attempts-display')).trim() === 'Intents: 2'
         );
-        // el desat d'una prova amb 17 preguntes fetes, una de les quals saltada
+        ok(
+            '… i encara és la primera: la que ha saltat no compta',
+            (await capcalera(pg)) === 'Equació 1 de 16',
+            await capcalera(pg)
+        );
+        // el desat d'una prova amb 17 preguntes fetes, dues de les quals saltades (de dos llocs diferents)
         await pg.evaluate(() => {
             const clau = Object.keys(localStorage).find(
                 k => localStorage.getItem(k).includes('"saltades"') || /NIVELL06/.test(k)
             );
             const p = JSON.parse(localStorage.getItem(clau));
             const bona = { encert: true, intents: 1, ajuda: false, nivell: 1 };
+            const saltada = p.guia.preguntes.find(q => q.norecorda);
             p.guia.preguntes = [
-                ...p.guia.preguntes.filter(q => q.norecorda),
-                ...Array.from({ length: 14 }, () => bona),
+                saltada,
+                ...Array.from({ length: 7 }, () => bona),
+                saltada,
+                ...Array.from({ length: 7 }, () => bona),
                 { encert: false, intents: 2, ajuda: false, nivell: 5 },
             ];
             p.seguent = 17;
@@ -322,8 +336,8 @@ const capcalera = pg => pg.innerText('#lvl-display');
         await pg.close();
         pg = await obre(ctx, MARYAM.replace('NIVELL02', 'NIVELL06'), errors);
         ok(
-            "amb una de saltada, la prova es reprèn a l'equació 18",
-            (await capcalera(pg)) === 'Equació 18',
+            "amb dues de saltades, la prova es reprèn a l'última: l'equació 16",
+            (await capcalera(pg)) === 'Equació 16 de 16',
             await capcalera(pg)
         );
         await pg.close();

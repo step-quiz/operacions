@@ -28,6 +28,7 @@ import {
     startGame,
     validateConfig,
     acabaPregunta,
+    comptePreguntes,
     puntsDeLaPregunta,
     fixaResumFinal,
     resultatDeLaPregunta,
@@ -250,12 +251,9 @@ function amagaEquacio() {
 // ---- ACTUALITZAR INTERFÍCIE ----
 function updateHeader() {
     els.sessionDisplay.innerText = `Sessió ${state.currentSession + 1} de ${TOTAL_SESSIONS}`;
-    els.lvlDisplay.innerText =
-        PROVA_MARYAM || PRIMERA
-            ? `Equació ${state.currentOperation + 1}`
-            : PROVA
-              ? `Prova de nivell · equació ${state.currentOperation + 1}`
-              : `Equació ${state.currentOperation + 1} de ${TOTAL_OPERATIONS}`;
+    els.lvlDisplay.innerText = PRIMERA
+        ? `Equació ${Primera.compte()}`
+        : `${PROVA && !PROVA_MARYAM ? 'Prova de nivell · equació' : 'Equació'} ${comptePreguntes()}`;
     els.scoreDisplay.innerText = `Punts: ${state.sessionScore}`;
     els.attemptsDisplay.innerText = `Intents: ${state.attemptsLeft}`;
     els.attemptsDisplay.className = 'attempts-counter';

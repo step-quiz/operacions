@@ -44,7 +44,7 @@
   })();
   ```
 
-  `k` has no fixed maximum. When `k ≥ nPassos` the item is the normal exercise, and the session can end with a banner «Ja ho fas tot sol».
+  `k` has no fixed maximum. When `k ≥ nPassos` the item is the normal exercise, and the session can end with a banner «Ja ho fas sense ajuda!».
 - **Step-provider adapter per exercise:** `getPassos(pregunta) → [{ id, instruccio, resposta, renderFet(contenidor), renderBuit(contenidor), comprova(valor) → { ok, diag? } }]`. The first `nPassos − passosAlumne` steps render as **worked**: completed, greyed, labelled «Exemple», each with its one-line `instruccio` as justification. The rest render as inputs.
 - **Pilots, in this order:**
   1. **`prioritat`.** `js/prioritat/math-engine.js` is already pure and has `nextStep`, `applyAt` and `solve(line)`, and `modalitat=passos` already does the step-by-step UI. Build the adapter on `solve`. Lowest risk.

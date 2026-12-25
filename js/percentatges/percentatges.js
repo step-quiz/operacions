@@ -111,12 +111,11 @@ iniciaJocPassos({
               ambPunts: !PROVA_MARYAM,
               // amb la Maryam, el botó comú «No recordo res» (game-core.js) en lloc d'«Aquest no el sé»
               ...(MODE_GUIA ? {} : { noElSe: TEXTOS_PE.noElSe }),
-              capcalera: i => `${TEXTOS_PE.element} ${i + 1}`,
           }
         : {}),
     ...(PRIMERA
         ? {
-              capcalera: i => `${TEXTOS_PE.element} ${i + 1}`,
+              compte: Primera.compte,
               primera: {
                   comenca: joc => Primera.comenca({ ...joc, posa: (q, opcions) => joc.posa(ambFactor(q), opcions) }),
                   esPregunta: Primera.esPregunta,

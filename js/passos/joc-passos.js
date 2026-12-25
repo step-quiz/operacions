@@ -104,7 +104,7 @@
  *                             //   s'acaba aquí abans d'hora
  *     ambPunts: false,        // la franja no diu els punts
  *     noElSe: 'Aquest no el sé',  // un botó al costat de «Comprova»: la pregunta compta com a no feta (codi 4)
- *     capcalera: index => text,   // el text de #lvl-display (per defecte, «Problema 2 de 5»)
+ *     compte: () => text,         // quina pregunta és i quantes n'hi ha (per defecte, comptePreguntes de game-core: «2 de 5»)
  *     // Opcional, la primera activitat que obre la Maryam (js/primera/pantalla.js), que decideix quin exercici toca:
  *     primera: {
  *         comenca({ posa, amaga, enfoca }),  // en lloc de la sessió: posa(pregunta, { fets, meus }) la mostra (amb els
@@ -128,6 +128,7 @@ import { nivellProgressiu } from '../utils.js';
 import {
     state,
     acabaPregunta,
+    comptePreguntes,
     getKbActiveInput,
     hideCustomKeyboard,
     initCustomKeyboard,
@@ -359,9 +360,7 @@ export function iniciaJocPassos(config) {
 
     function actualitzaCapcalera() {
         els.sessionDisplay.innerText = `${ui.sessio} ${state.currentSession + 1} ${ui.de} ${TOTAL_SESSIONS}`;
-        els.lvlDisplay.innerText = config.capcalera
-            ? config.capcalera(state.currentOperation)
-            : `${config.element} ${state.currentOperation + 1} ${ui.de} ${TOTAL_OPERATIONS}`;
+        els.lvlDisplay.innerText = `${config.element} ${(config.compte || comptePreguntes)()}`;
         if (esv) {
             // l'esvaïment: les estrelles (exercicis sense errors) i quants passos fa l'alumne, sense intents
             els.scoreDisplay.innerText = `★ ${ESVAIMENT.estrelles()}`;

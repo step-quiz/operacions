@@ -84,7 +84,7 @@ import { FixedSessions } from './fixed-sessions.js';
 const SESSIO_FIXA = !!FixedSessions && !FixedSessions.guia;
 import { ESVAIMENT } from './esvaiment.js'; // mode «Esvaïment» (?esvaiment=1): no dona codi
 import { PUNTS_MAX, puntsAmbErrors, validaPunts } from './punts.js'; // la regla única dels punts
-import { TITOL_NO_RESOLTA_MARYAM, mostraSeguent } from './seguent.js'; // la franja del final de pregunta amb el botó «Següent»
+import { TITOL_NO_RESOLTA_MARYAM, mostraSeguent, titolFinal } from './seguent.js'; // la franja del final de pregunta amb el botó «Següent»
 import { hideCustomKeyboard, injectaTeclat } from './teclat.js'; // el teclat numèric propi
 import { htmlDeResposta } from './text-formula.js'; // l'informe final, sense codi TeX a la vista
 import {
@@ -216,7 +216,7 @@ function reprenSessio(p) {
                 punts: null,
                 encert: true,
                 ultima: true,
-                titol: 'Ja està, gràcies!',
+                titol: titolDelFinal(),
                 boto: tornada,
                 neutre: true,
                 onSeguent: endSession,
@@ -316,6 +316,22 @@ export function sumaPunts(punts) {
 // El signe menys tipogràfic, com a les fórmules
 const ambMenys = text => String(text).replace(/-/g, '−');
 
+// Les que l'alumne salta amb «No recordo res» no compten: la de després és una altra del mateix lloc
+const numeroPregunta = () => state.currentOperation + 1 - dadesRetorn().preguntes.filter(Reserva.saltada).length;
+
+/**
+ * «3 de 8»: quina pregunta és i quantes n'hi ha, per a la capçalera. Amb la Maryam, també a la prova de nivell (el David,
+ * 25/12/2026: l'alumne ha de poder preveure quanta estona hi estarà): són com a màxim, i la Maryam li ho ha dit abans.
+ * Sense la Maryam, la prova, que s'atura abans d'hora, no diu de quantes.
+ */
+export function comptePreguntes() {
+    if (PROVA_NIVELL && !TESTIMONI) return String(state.currentOperation + 1);
+    return `${numeroPregunta()} de ${TOTAL_OPERATIONS}`;
+}
+
+/** El que diu la franja quan s'acaba una activitat de la Maryam. */
+const titolDelFinal = () => titolFinal(PROVA_NIVELL && !!TESTIMONI && numeroPregunta() < TOTAL_OPERATIONS);
+
 /**
  * Final de la pregunta actual: suma els punts, tanca el teclat i mostra la franja amb
  * el botó «Següent» (o «Veure resultats» a l'última pregunta de la sessió). Quan
@@ -395,7 +411,7 @@ export function acabaPregunta(
             ? titol ||
               (TESTIMONI && solucio !== undefined && !resolta && !PROVA_NIVELL
                   ? `Solució: ${ambMenys(solucio)}. Ja està, gràcies!`
-                  : 'Ja està, gràcies!')
+                  : titolDelFinal())
             : titol ||
               (ambSolucio
                   ? `${TESTIMONI ? TITOL_NO_RESOLTA_MARYAM : 'Intents esgotats'}. Solució: ${ambMenys(solucio)}`
@@ -561,7 +577,7 @@ function resumEsvaiment() {
     const ultim = r[r.length - 1];
     let fins = '';
     if (ultim && ultim.senseErrors && ultim.nAlumne >= ultim.nPassos)
-        fins = 'Ja ho fas tot sol! L’últim exercici l’has fet sencer.';
+        fins = 'Ja ho fas sense ajuda! L’últim exercici l’has fet sencer.';
     else if (ultim) fins = `A l’últim exercici has fet tu ${ultim.nAlumne} de ${ultim.nPassos} passos.`;
     return (
         `<div class="esv-resum">` +

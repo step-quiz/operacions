@@ -335,7 +335,7 @@ export const Strings = (() => {
         ferAixi: (line, i, ok) => `Es fa així: ${opText(line, i)} = ${fmt(ok)}.`,
         capcalera: (nAlumne, nPassos) => `Fas tu: ${nAlumne} de ${nPassos}`,
         fetSencer: 'Has vist l’exemple sencer.',
-        totSol: 'Ja ho fas tot sol!',
+        totSol: 'Ja ho fas sense ajuda!',
         beFet: n =>
             n === 1 ? 'Molt bé! Has fet l’últim pas sense ajuda.' : `Molt bé! Has fet ${n} passos sense ajuda.`,
         ambAjuda: 'Has acabat amb una mica d’ajuda.',

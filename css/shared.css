@@ -621,12 +621,13 @@ input[type='number'] {
    Decisió del David (versió 56 de la guia per a les equacions; M1, 16/12/2026, per a totes, «Ho voldré SEMPRE»):
    ni «Codi», ni «Mira com es resol» (el de cada activitat i el del joc de passos), ni «Sessió 1 de 1»; ni la icona
    d'inici d'operacions (A3, 21/12/2026: l'alumne sortiria de l'activitat) ni, pel mateix motiu, «← Torna al menú de
-   potències» (24/12/2026). */
+   potències» (24/12/2026); ni el subtítol («Resol-la pas a pas», 25/12/2026). */
 .amb-maryam #codi-icona,
 .amb-maryam #mira-com,
 .amb-maryam .jp-enllac,
 .amb-maryam .home-icon-link,
 .amb-maryam .back-menu-bar,
+.amb-maryam .subtitle,
 .amb-maryam #session-display {
     display: none !important;
 }

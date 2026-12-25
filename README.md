@@ -27,7 +27,7 @@ No requereix instal·lació. Són arxius totalment estàtics, publicats a https:
 
    En carregar-se, la pàgina entra amb fosos suaus i pauses curtes (la sabatilla derrapa, el títol, el subtítol i els panells pugen una mica, després el dock i, als 2,5 s, el peu); els menús d'activitat no s'obren sols. Els temps són al comentari «Entrada de la pàgina» del CSS d'`index.html`.
 
-   A baix a l'esquerra hi ha el **dock**: el botó «Resolució pas a pas» (blanc, amb la lletra i la vora liles; en passar-hi el ratolí s'omple de lila), les icones (activitats adaptades, CB) i, a la fila de sota, la petjada que porta a `app.step-quiz.net` amb la llibreta (l'analitzador) just a la dreta.
+   A baix a l'esquerra hi ha el **dock**: el botó «Resolució pas a pas» (blanc, amb la lletra i la vora liles; en passar-hi el ratolí s'omple de lila), les icones (activitats adaptades, CB) i, a la fila de sota, REPÀS (`repas.step-quiz.net`), el llibre (`llibre.step-quiz.net`) i TOUR (`tour.html`, el tour pels webs per al professorat).
 3. Copia l'enllaç i comparteix-lo amb els alumnes.
 4. En acabar, l'alumne obté un **codi de verificació** (format v2, 59–79 caràcters) amb nota, data i checksum antifrau. Les Competències Bàsiques (`step-quiz/cb`) en donen un de més complet, el **v3**, que a més diu quina convocatòria, dificultats i sentits s'havien triat i porta una empremta de les preguntes (vegeu [CONTRIBUTING.md](CONTRIBUTING.md)).
 5. El professor carrega les respostes del formulari a `analitzador-stepquiz.html` per validar els codis i veure les notes. Si un alumne envia més d'un codi de la mateixa prova, la columna **Int.** de l'analitzador ho marca (`↻2/3` = 2n intent de 3, amb el canvi de nota) i el resum de Competències Bàsiques separa les proves de mida diferent i deixa triar quin intent compta (vegeu més avall). Un codi vàlid que convé mirar surt amb ⚠️ i el motiu: «Mateix codi que …» (l'han enviat dos alumnes), «Codi d'un altre dia» o «Enviat abans de fer-lo» (`js/analitzador-stepquiz/avisos.js`). L'avís no canvia la nota.
@@ -112,6 +112,7 @@ De Batxillerat, només asímptotes dona codi (el genera pel seu compte, sense el
 | `tests/navegador/pissarra-demo.html` | Banc de proves del motor de la **resolució pas a pas** (no és una pàgina del web; fins al 01/12/2026 era `pissarra-demo.html`, a l'arrel): el fan servir les proves de navegador (`tests/navegador/prova-pissarra.js`). Cinc exemples, a `tests/pissarra-demos.js` (prioritat d'operacions, una equació, una suma de fraccions, el teorema de Pitàgores, on les lletres i els catets volen del triangle a la fórmula, i una equació amb parèntesis amb el detall a demanda, on el 2 de fora vola als dos termes); cada pas s'escriu a sota de l'anterior |
 | `resolucio.html` | La **resolució pas a pas**. Sense paràmetres és el **portal** (una bombolla per bloc i una línia per activitat, i la secció de la PAU; l'obre el botó «Resolució pas a pas» de l'índex); amb `?activitat=equacions&nivell=2`, la resolució d'una activitat: l'alumne mira com es resol un exercici, pas a pas, i pot demanar més detall d'un pas (vegeu més avall). Amb `&guia=<testimoni>` (la Maryam, des del 14/12/2026): un sol exemple, sense «← Resolucions», el nivell, «Ara fes-ho tu», «Projectar», «Un altre exercici» ni «Ara busca l'errada», i a l'últim pas «Torna a la Maryam» |
 | `s.html` | Fitxa adaptada de la unitat 1 (Nombres reals) |
+| `tour.html` | El **tour** pels webs de Step Quiz, per al professorat (l'obre el cercle TOUR del dock de l'índex): cada web es veu dins de la pàgina, amb una frase que diu què és; «Anterior» i «Següent» passen de parada i el títol és un menú amb totes, per blocs. Pàgina autònoma, amb l'estil i el JS a dins. **Per afegir-hi un web**, una línia al seu bloc de la llista `BLOCS`, al principi del fitxer. Si el repositori d'aquell web té un `_headers` amb `frame-ancestors`, hi ha de dir `https://step-quiz.net` (com a `guia`, `errades` i `comptabilitat`): si no, el navegador no el deixa veure aquí dins. Per això aquests tres no es veuen quan el tour s'obre des de `localhost` o des de la còpia de GitHub |
 | `404.html` | El que veu qui obre una adreça que no existeix, amb un botó per anar a l'inici (sense aquest fitxer, Cloudflare ensenyava la portada) |
 | `arbre.html` | Arbres de factorització: l'alumne fa créixer l'arbre de factors primers d'un nombre. Pàgina autònoma, amb l'estil i el JS a dins; no fa servir el motor comú ni dona codi. L'índex l'enllaça al menú d'ESO («Arbres de factorització») amb l'enllaç net, sense sessions ni intents (`autonoma: true`) |
 
@@ -260,7 +261,7 @@ Un alumne pot fer la mateixa prova més d'un cop i enviar cada codi pel formular
 | Paràmetre | Valors | Per defecte | Descripció |
 |-----------|--------|-------------|------------|
 | `totalsessions` | 1-5 | Definit per cada joc | Nombre de sessions |
-| `totaloperations` | 1-10 | Definit per cada joc | Preguntes per sessió |
+| `totaloperations` | 1-10 | Definit per cada joc | Preguntes per sessió. A la primera activitat (`primera`), com a màxim (8 si no es diu) |
 | `maxintents` | 1-10 | Definit per cada joc | Intents per pregunta (amb `guia`, sempre 2) |
 | `maxenllocmitjana` | 0-1 | Definit per cada joc | 0=nota mitjana, 1=nota màxima |
 | `nivell` | 1-3 | 0 | Dificultat (jocs amb nivells). A Nombres enters, 1-5 i només amb `guia` |
@@ -439,7 +440,7 @@ David, 19/12/2026, a totes les proves de nivell; `js/prova-reserva.js`): la prim
 següent és de reserva, del mateix nivell, i la prova s'atura a la segona que no surt bé; un nivell se supera amb tres
 ben fetes, la de reserva inclosa. «Bé» = al 1r o al 2n intent i sense «Mira com es resol», la mateixa regla
 que la Maryam; per això la Maryam l'obre amb dos intents. Des del 15/12/2026 en són 3 per nivell (versió 62 de la guia,
-auditoria «Maryam i els cinc Aran» E2: amb 2, una equació de sort col·locava massa alumnes per sobre del seu nivell). Oberta per la Maryam (amb testimoni), des de la versió 54 de la guia només hi ha l'equació i els intents (sense vermell): ni «Codi», ni «Mira com es resol», ni punts, ni la sessió; i a l'última, «Torna a la Maryam» directament, en una franja neutra. Cada pregunta porta el seu nivell a la Maryam (`marcaPregunta` de
+auditoria «Maryam i els cinc Aran» E2: amb 2, una equació de sort col·locava massa alumnes per sobre del seu nivell). Oberta per la Maryam (amb testimoni), des de la versió 54 de la guia només hi ha l'equació, quina és («Equació 3 de 16»: vegeu «Quantes preguntes hi haurà») i els intents (sense vermell): ni «Codi», ni «Mira com es resol», ni punts, ni la sessió; i a l'última, «Torna a la Maryam» directament, en una franja neutra. Cada pregunta porta el seu nivell a la Maryam (`marcaPregunta` de
 `js/guia.js`), que en treu el nivell inicial de la temporada. La pantalla final no posa cap nota. Codi:
 `js/equacions/prova-nivell.js` (pur), `math-engine.js` (`prova: true`), `equacions.js` i `acabaPregunta(…, { darrera })`
 de `game-core.js`. Proves: `tests/prova-nivell.test.js` i `tests/navegador/prova-nivell.js`.
@@ -454,6 +455,12 @@ pregunta acabada, quan només queda «Següent», s'amaga. Un
 doble clic en salta una, no dues; i si l'error d'ara encara no ha restat l'intent, el botó s'espera (si no, el restava a
 la pregunta nova).
 
+**Quantes preguntes hi haurà** (el David, 25/12/2026, a totes les proves de nivell que obre la Maryam: l'alumne no ho sabia, i no
+podia preveure quanta estona hi estaria; `comptePreguntes` de `js/game-core.js`): la capçalera diu «Equació 3 de 16». El 16
+(`totaloperations`: les posicions de l'escala i la de reserva) és el màxim, i la Maryam li ho ha dit abans («Et proposo 16
+equacions, com a màxim»). Les que salta amb «No recordo res» no compten: la següent té el mateix número. Si s'acaba abans, la franja diu «Ja
+està, gràcies! No cal fer-ne més.» (`titolFinal` de `js/seguent.js`). Sense la Maryam, la prova no diu de quantes.
+
 **Una pregunta no resolta, amb la Maryam** (auditoria v140, A1; el David, 22/12/2026): la franja és neutra (ni verda ni
 vermella) i diu «Passem a la següent» en lloc d'«Intents esgotats» (`js/seguent.js`, `TITOL_NO_RESOLTA_MARYAM`; als
 conjunts, encara amb la solució). **Una resposta equivocada sense diagnosi** (A2): a Equacions, en mode guia i si encara
@@ -462,7 +469,7 @@ queda un intent, la pista genèrica «Encara no. Mira el pas amb calma i torna-h
 
 ### La primera activitat d'un tema (quan la Maryam encara no coneix l'alumne)
 
-`equacions.html?primera=1&totalsessions=1&maxintents=2` i, des del 25/12/2026, `percentatges.html?primera=1&…` (la Maryam
+`equacions.html?primera=1&totaloperations=8&totalsessions=1&maxintents=2` i, des del 25/12/2026, `percentatges.html?primera=1&…` (la Maryam
 hi afegeix `&guia=<testimoni>`; sense, no fa res). Decisions del David del 24/12/2026 («Primera activitat flexible», 17
 punts, i les preguntes de després). Substitueix la prova de nivell i la tanda que venia al darrere, que repetia el mateix:
 una sola activitat que troba per on ha de començar l'alumne i, pel camí, ja li ensenya el que no li surt. La prova de nivell
@@ -490,7 +497,14 @@ no s'esborra: la Maryam l'obre al final de la temporada, i hi continua per si s'
   posar-ne un de massa difícil és quatre vegades pitjor que fer-ne fer un de més (Elkan, 2001). L'alumne no la veu.
 - **Les regles** (`js/primera/regles.js`, pures): un encert per pujar fins a la primera ensopegada, i després dos de
   seguits; el primer que no surt d'un pas, resolt a la pissarra animada, al mateix lloc (KaTeX i la pissarra només es
-  carreguen aquí); abans de decidir on ha de treballar, un pas enrere; al final, dos exercicis a mitges.
+  carreguen aquí); abans de decidir on ha de treballar, un pas enrere; al final, un o dos exercicis a mitges.
+- **Quants exercicis hi haurà** (David, 25/12/2026: l'alumne ha de poder preveure quanta estona hi estarà): la capçalera diu
+  «Equació 3 de 8». El 8 és el màxim, i el diu la Maryam a l'adreça (`totaloperations`); si no, `MAXIM` de `regles.js`. Abans
+  no n'hi havia cap, i els alumnes simulats de la guia en feien entre 3 i 18. Quan ja només hi caben els del final (`FINAL`), el pas on
+  ha de treballar es decideix amb el que se sap; amb 8, comencen al seu lloc tan sovint com sense cap límit (el 83 % de
+  les vegades, a un pas com a molt; abans, el 80 %). Mirar una explicació no en fa fer cap més: l'exercici que l'alumne tenia al davant conserva el
+  número. Si acaba abans, la franja ho diu: «Ja està, gràcies! No cal fer-ne més.» (`titolFinal` de `js/seguent.js`), perquè
+  ningú no es pensi que s'ha aturat perquè li anava malament.
 - **Al final de cada explicació, i només llavors, diu com ho veu.** Mentre mira, cap botó, tret de les fletxes de la
   pissarra. Si no li havia sortit: «Ara ho veig clar» o «Res a dir» (en fa un de semblant), «Encara no ho veig clar» (un a
   mitges i després un de sencer), «M'havia despistat» (en fa un altre; si li surt a la primera, l'errada s'oblida, mentre la
@@ -539,7 +553,7 @@ buida la treu.
 
 ### Percentatges amb la Maryam
 
-- **La prova de nivell:** `percentatges.html?prova=nivell&totaloperations=6&maxintents=2&totalsessions=1`. La Maryam hi
+- **La prova de nivell:** `percentatges.html?prova=nivell&totaloperations=7&maxintents=2&totalsessions=1`. La Maryam hi
   afegeix `&guia=<testimoni>`. Prova quatre passos de l'escala de set de la Maryam (revisió «Coherència», 18/12/2026:
   1 calcular, 2 quin % és, 3 augments, 4 rebaixes, 5 preu d'abans, 6 encadenats, 7 problemes), del més fàcil al més
   difícil, 6 problemes com a màxim (decisió B1 del David; dos dels dos primers, 16/12/2026):
@@ -555,7 +569,7 @@ buida la treu.
   tutorial», A5, 19/12/2026). Cada pregunta porta el seu pas a
   la Maryam (`marcaPregunta`). Oberta per la Maryam, no mostra punts ni la sessió, i no té «Mira com es resol».
   Codi: `js/percentatges/prova-nivell.js` (pur) i `percentatges.js`. Al joc de passos comú, les opcions `darrera`,
-  `ambPunts`, `noElSe` i `capcalera` de `iniciaJocPassos`; sense elles, res no canvia.
+  `ambPunts`, `noElSe` i `compte` de `iniciaJocPassos`; sense elles, res no canvia.
 - **Les centèsimes:** `percentatges.html?tipus=decimal`, una activitat curta per a qui oblida dividir per 100
   (decisió D1). Hi ha una cosa per pregunta:
   - 4 % = 0,04;
@@ -591,7 +605,7 @@ buida la treu.
 
 ### Sistemes d'equacions amb la Maryam
 
-- **La prova de nivell:** `sistemes-equacions.html?prova=nivell&totaloperations=4&totalsessions=1` (la Maryam hi
+- **La prova de nivell:** `sistemes-equacions.html?prova=nivell&totaloperations=5&maxintents=2&totalsessions=1` (la Maryam hi
   afegeix `&guia=<testimoni>`). Dos nivells, 2 sistemes per nivell (4 com a màxim): 1 substitució, 2 reducció
   multiplicant una equació. Comença sense el menú i s'atura al primer sistema que no surt bé. Aquí un error no gasta
   cap intent: «bé» vol dir amb un error com a molt (codi 1 o 2) i sense «Mira com es resol». Cada pregunta porta el seu
@@ -657,8 +671,8 @@ fraccions».
 - **Cada nivell per l'adreça:** `fraccions.html?tipus=suma&nivell=1|2|3` (1 mateix denominador, 2 un denominador
   múltiple de l'altre, 3 denominadors qualssevol; sense `nivell`, el 3) i `fraccions.html?tipus=producte` comencen de
   seguida, sense el menú (públics, com `?metode=` dels sistemes). Sense `tipus`, el menú de sempre.
-- **Les dues proves de nivell:** `fraccions.html?prova=nivell&tipus=suma&totaloperations=9&maxintents=2&totalsessions=1`
-  (3 nivells, 3 operacions per nivell) i `…&tipus=producte&totaloperations=3…` (un nivell, 3 productes i divisions).
+- **Les dues proves de nivell:** `fraccions.html?prova=nivell&tipus=suma&totaloperations=10&maxintents=2&totalsessions=1`
+  (3 nivells, 3 operacions per nivell) i `…&tipus=producte&totaloperations=4…` (un nivell, 3 productes i divisions).
   S'aturen a la primera operació que no surt bé (al 1r o al 2n intent, sense «Mira com es resol»), i cada pregunta porta
   el seu nivell a la Maryam. Oberta per la Maryam, sense punts ni sessió, i una fallada no diu la solució: «Ja està,
   gràcies!» i «Torna a la Maryam», com la prova d'equacions. Codi: `js/fraccions/prova-nivell.js` (pur) i

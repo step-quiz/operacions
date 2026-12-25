@@ -11,7 +11,7 @@
  * ============================================================================
  */
 
-import { MAX_INTENTS, TOTAL_OPERATIONS, TOTAL_SESSIONS, urlParams } from '../config.js';
+import { MAX_INTENTS, TOTAL_SESSIONS, urlParams } from '../config.js';
 import { randInt } from '../utils.js';
 import {
     state,
@@ -29,6 +29,7 @@ import {
     startGame,
     validateConfig,
     acabaPregunta,
+    comptePreguntes,
     fixaResumFinal,
     puntsDeLaPregunta,
 } from '../game-core.js';
@@ -257,10 +258,7 @@ function showStep(id) {
 // ---- UI ----
 function updateUI() {
     els.sessionDisplay.innerText = `Sessió ${state.currentSession + 1} de ${TOTAL_SESSIONS}`;
-    // la prova s'atura abans d'hora: no diu de quantes
-    els.lvlDisplay.innerText = PROVA
-        ? `Operació ${state.currentOperation + 1}`
-        : `Operació ${state.currentOperation + 1} de ${TOTAL_OPERATIONS}`;
+    els.lvlDisplay.innerText = `Operació ${comptePreguntes()}`;
     els.scoreDisplay.innerText = `Punts: ${state.sessionScore}`;
     els.attemptsDisplay.innerText = `Intents: ${state.attemptsLeft}`;
     els.attemptsDisplay.className = 'attempts-counter';

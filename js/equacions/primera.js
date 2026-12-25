@@ -11,7 +11,7 @@
 import * as Pantalla from '../primera/pantalla.js';
 import * as Families from './primera-families.js';
 
-export { acabada, demanada, esPregunta } from '../primera/pantalla.js';
+export { acabada, compte, demanada, esPregunta } from '../primera/pantalla.js';
 
 // Revisats frase a frase pel David (24/12/2026); les regles d'estil, a js/primera/pantalla.js
 export const TEXTOS = {

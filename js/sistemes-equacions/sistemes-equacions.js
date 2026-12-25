@@ -13,7 +13,7 @@
  * ============================================================================
  */
 
-import { TOTAL_OPERATIONS, TOTAL_SESSIONS, INTENTS_GUIA, urlParams } from '../config.js';
+import { TOTAL_SESSIONS, INTENTS_GUIA, urlParams } from '../config.js';
 import {
     state,
     hideCustomKeyboard,
@@ -28,6 +28,7 @@ import {
     startGame,
     validateConfig,
     acabaPregunta,
+    comptePreguntes,
     fixaResumFinal,
 } from '../game-core.js';
 import { MODE_GUIA, TESTIMONI, dadesRetorn, marcaPregunta } from '../guia.js';
@@ -1530,10 +1531,7 @@ function selectRepte(n) {
 
 function updateUI() {
     els.sessionDisplay.innerText = 'Sessió ' + (state.currentSession + 1) + ' de ' + TOTAL_SESSIONS;
-    // la prova s'atura abans d'hora: no diu de quants
-    els.lvlDisplay.innerText = PROVA
-        ? 'Sistema ' + (state.currentOperation + 1)
-        : 'Exercici ' + (state.currentOperation + 1) + ' de ' + TOTAL_OPERATIONS;
+    els.lvlDisplay.innerText = (PROVA ? 'Sistema ' : 'Exercici ') + comptePreguntes();
     els.scoreDisplay.innerText = 'Punts: ' + state.sessionScore; // el total de la sessió
 }
 

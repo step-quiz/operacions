@@ -44,6 +44,5 @@ export function ambProva(config, permesos, genera) {
             return !Prova.continua(escala, fetes());
         },
         ambPunts: !maryam,
-        capcalera: i => `${config.element} ${i + 1}`,
     };
 }
