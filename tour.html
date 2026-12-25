@@ -9,19 +9,45 @@
     <link rel="canonical" href="https://step-quiz.net/tour">
 
     <script>
-        /* Les parades del tour, en l'ordre en què surten. Per afegir-hi un web, afegeix una línia:
+        /* Les parades del tour, per blocs i en l'ordre en què surten. Per afegir-hi un web, afegeix una línia al seu bloc:
              repo  el nom del repositori; l'adreça és https://<repo>.step-quiz.net/
              nom   el títol que es veu a dalt
              text  què és, en una frase per al professorat (pot ser buit: '')
              web   només si l'adreça és una altra
            Si el repositori té un _headers amb «frame-ancestors», hi ha de dir https://step-quiz.net: si no, el
            navegador no deixa veure aquell web aquí dins. */
-        const PARADES = [
-            { repo: 'guia', nom: 'Mates-PRO', text: "Una tutora virtual, la Maryam, proposa a cada alumne què practicar avui, un pas cada vegada, amb les activitats de Step Quiz." },
-            { repo: 'operacions', nom: 'Step Quiz', web: 'https://step-quiz.net/', text: "Activitats d'ESO i Batxillerat que es corregeixen soles: tria'n una, copia l'enllaç i passa'l a la classe." },
-            { repo: 'errades', nom: "Localitza l'errada", text: "Un alumne inventat s'equivoca en un exercici: la classe ha de trobar la línia de l'errada, explicar-la i corregir-la." },
-            { repo: 'parelles', nom: 'Parelles', text: '' },
-            { repo: 'tales', nom: 'Mesurar indirectament', text: "Teorema de Tales: escenes en 3D per mesurar alçades i distàncies sense arribar-hi, i un generador d'exercicis amb la solució." },
+        const BLOCS = [
+            { bloc: 'Per començar', parades: [
+                { repo: 'guia', nom: 'Mates-PRO', text: "Una tutora virtual, la Maryam, proposa a cada alumne què practicar avui, un pas cada vegada, amb les activitats de Step Quiz." },
+                { repo: 'operacions', nom: 'Step Quiz', web: 'https://step-quiz.net/', text: "Activitats d'ESO i Batxillerat que es corregeixen soles: tria'n una, copia l'enllaç i passa'l a la classe." },
+                { repo: 'errades', nom: "Localitza l'errada", text: "Un alumne inventat s'equivoca en un exercici: la classe ha de trobar la línia de l'errada, explicar-la i corregir-la." },
+                { repo: 'parelles', nom: 'Parelles', text: "Troba en què es diferencia un quadrat d'un rombe. O una aresta d'un costat. O l'àrea del perímetre..." },
+                { repo: 'tales', nom: 'Mesurar indirectament', text: "Teorema de Tales: escenes en 3D per mesurar alçades i distàncies sense arribar-hi, i un generador d'exercicis amb la solució." },
+            ] },
+            { bloc: "Activitats d'aula", parades: [
+                { repo: 'comptabilitat', nom: 'Comptes clars', text: "Per aprendre a llegir els papers que arriben a casa: tiquets, factures, nòmines, préstecs, hipoteques i targetes." },
+                { repo: 'calc', nom: 'La calculadora, pas a pas', text: "Ensenya a fer servir les calculadores CASIO, tecla a tecla, amb exercicis resolts d'ESO i de la PAU." },
+            ] },
+            { bloc: 'Geometria', parades: [
+                { repo: 'geom', nom: 'Geometria sintètica', text: "130 preguntes obertes de geometria per explorar i demostrar, sense puntuació." },
+                { repo: 'rajola', nom: 'La meva rajola', text: "L'alumne dissenya una rajola amb la meitat pintada, ho demostra i en fa un mosaic amb girs de 90°." },
+            ] },
+            { bloc: 'Reptes i Cangur', parades: [
+                { repo: 'cangurcat', nom: 'Prova Cangur', text: "Problemes de la prova Cangur d'ESO, del 2023 al 2026, amb pistes." },
+                { repo: 'inaba', nom: 'Puzzles de Naoki Inaba', text: "Trencaclosques matemàtics de Naoki Inaba, en català, per jugar a la pantalla o imprimir." },
+            ] },
+            { bloc: 'Pensament computacional', parades: [
+                { repo: 'karelcat', nom: 'KarelCat', text: "Curs per començar a programar en Python des de zero, amb en Karel, una medusa que recull perles." },
+            ] },
+            { bloc: 'Avaluació i exàmens', parades: [
+                { repo: 'cb', nom: 'Competències bàsiques', text: "Preguntes reals de les proves de competències bàsiques, per practicar amb pistes o en mode examen." },
+                { repo: 'pau', nom: 'PAU', text: "Exercicis de la PAU de Matemàtiques, del 2023 al 2026, amb pistes, solucions i procediments animats." },
+                { repo: 'repas', nom: "Repàs d'ESO", text: "Autoavaluació en 12 fulls per repassar l'ESO abans de començar 1r de Batxillerat." },
+            ] },
+            { bloc: 'Atenció a la diversitat', parades: [
+                { repo: 'a', nom: "Step Quiz per a l'aula d'acollida", text: "Activitats d'ESO per a l'aula d'acollida, amb suport visual i un català mínim." },
+                { repo: 'pi', nom: 'Material adaptat', text: "Unitats de 1r i 4t d'ESO adaptades per a alumnat amb dificultats de tipus cognitiu." },
+            ] },
         ];
     </script>
 
@@ -104,6 +130,7 @@
     <main id="web"></main>
 
     <script>
+        const PARADES = BLOCS.flatMap(b => b.parades);
         const el = id => document.getElementById(id);
         const adreca = p => p.web || `https://${p.repo}.step-quiz.net/`;
 
@@ -144,7 +171,12 @@
             });
         }
 
-        el('tria').append(...PARADES.map((p, i) => new Option(`${i + 1}. ${p.nom}`, p.repo)));
+        for (const { bloc, parades } of BLOCS) {
+            const grup = document.createElement('optgroup');
+            grup.label = bloc;
+            grup.append(...parades.map(p => new Option(`${PARADES.indexOf(p) + 1}. ${p.nom}`, p.repo)));
+            el('tria').append(grup);
+        }
         el('tria').addEventListener('change', e => { location.hash = e.target.value; });
         addEventListener('hashchange', mostra);
         mostra();

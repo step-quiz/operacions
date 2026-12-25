@@ -1154,9 +1154,14 @@ suite('14. El web publicat: adreces, cercadors i cap petició a tercers');
 // ─────────────────────────────────────────────────────────────────────────────
 suite('15. El tour pels webs (tour.html)');
 {
-    // El primer <script> només té les dades: la llista de parades
+    // El primer <script> només té les dades: els blocs, cadascun amb les seves parades
     const dades = stripNoise(read('tour.html')).match(/<script>([\s\S]*?)<\/script>/)[1];
-    const parades = vm.runInNewContext(`${dades}\nPARADES;`);
+    const blocs = vm.runInNewContext(`${dades}\nBLOCS;`);
+    const parades = blocs.flatMap(b => b.parades);
+    ok(
+        `els ${blocs.length} blocs tenen nom i alguna parada`,
+        blocs.every(b => b.bloc && b.parades.length)
+    );
     const mal = parades.filter(
         p =>
             !/^[a-z0-9-]+$/.test(p.repo) ||

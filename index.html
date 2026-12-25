@@ -224,7 +224,7 @@
          0,2 s   «Step» i «Quiz»: fos i pugen 24 px (0,5 s)
          0,3 s   «Matemàtiques» (i les pestanyes del mòbil): fos i puja 20 px (0,5 s)
          0,6 s   els panells ESO i Batxillerat: fos i pugen 20 px (0,2 s)
-         1,1 s   el dock (botó, icones, REPÀS i llibre): fos (0,3 s)
+         1,1 s   el dock (botó, icones, REPÀS, llibre i TOUR): fos (0,3 s)
          2,5 s   el peu, de cop
        Els menús d'activitat ja no s'obren sols. */
     :root { --corba-entrada: cubic-bezier(0.28, 0.11, 0.32, 1); }
@@ -453,7 +453,7 @@
 
     /* ── Dock de baix a l'esquerra (el David, 25/11/2026) ──
        De dalt a baix: el botó «Resolució pas a pas», les icones (adaptades, CB) i, a la fila 2, REPÀS
-       (repas.step-quiz.net) amb el llibre (llibre.step-quiz.net) just a la dreta. Va per sobre del peu flotant (css/peu.css), que ocupa fins a uns 46 px des de baix. */
+       (repas.step-quiz.net), el llibre (llibre.step-quiz.net) i TOUR (tour.html). Va per sobre del peu flotant (css/peu.css), que ocupa fins a uns 46 px des de baix. */
     .dock {
       position: fixed; left: 14px; bottom: calc(56px + env(safe-area-inset-bottom, 0px)); z-index: 101;
       display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
@@ -999,7 +999,7 @@
     <span class="peu-text">© 2026 <strong>David Arso Civil</strong> · <span class="peu-dept">Departament de Matemàtiques, </span>INS Miquel Tarradell<span class="peu-llicencies"> · Contingut: <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ca">CC BY-NC-SA 4.0</a> · Codi: <a href="https://opensource.org/license/mit">MIT</a></span></span>
   </footer>
 
-  <!-- Dock de baix a l'esquerra: «Resolució pas a pas», les icones, REPÀS i el llibre -->
+  <!-- Dock de baix a l'esquerra: «Resolució pas a pas», les icones, REPÀS, el llibre i TOUR -->
   <nav class="dock" aria-label="Altres eines">
     <a id="btn-resolucio" class="resolucio-boto" href="resolucio.html" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 10.5h3M14 9l3 3M17 9l-3 3"/></svg>
@@ -1055,6 +1055,19 @@
          onmouseover="this.style.opacity='1'; this.style.transform='scale(1.3)'"
          onmouseout="this.style.opacity='0.75'; this.style.transform='scale(1)'">
         📖
+      </a>
+      <!-- target="_top": a la parada «Step Quiz» del tour, aquesta pàgina és dins d'un marc, i el tour no s'ha d'obrir a dins del tour -->
+      <a href="tour.html" target="_top" title="Tour pels webs de Step Quiz, per al professorat" aria-label="Tour pels webs de Step Quiz" class="bottom-icon"
+         style="width: 48px; height: 48px; border-radius: 50%;
+                background: #e2e8f0; border: 2px solid #b8be8a;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+                display: flex; align-items: center; justify-content: center;
+                opacity: 0.75; transition: opacity 0.2s, transform 0.2s;
+                font-size: 11px; font-weight: 800; color: #000000;
+                text-decoration: none; letter-spacing: 0.2px;"
+         onmouseover="this.style.opacity='1'; this.style.transform='scale(1.4)'"
+         onmouseout="this.style.opacity='0.75'; this.style.transform='scale(1)'">
+        TOUR
       </a>
     </div>
   </nav>
