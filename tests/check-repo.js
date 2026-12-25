@@ -372,6 +372,7 @@ suite('6. Colors comuns (css/tokens.css)');
         'recta-numerica-tutorial.html',
         'googled9af5cf2562dfba3.html',
         '404.html',
+        'tour.html',
     ]);
     const activitats = htmlFiles.filter(f => !f.includes(path.sep) && !NO_ACTIVITATS.has(f));
     const TEMES = ['nombres', 'algebra', 'geometria', 'estadistica', 'funcions'];
@@ -1148,6 +1149,28 @@ suite('14. El web publicat: adreces, cercadors i cap petició a tercers');
         'l’índex fa els enllaços amb l’adreça des d’on s’ha obert (també a la còpia de GitHub)',
         /const BASE_URL = new URL\('\.', window\.location\.href\)\.href;/.test(read('index.html'))
     );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+suite('15. El tour pels webs (tour.html)');
+{
+    // El primer <script> només té les dades: la llista de parades
+    const dades = stripNoise(read('tour.html')).match(/<script>([\s\S]*?)<\/script>/)[1];
+    const parades = vm.runInNewContext(`${dades}\nPARADES;`);
+    const mal = parades.filter(
+        p =>
+            !/^[a-z0-9-]+$/.test(p.repo) ||
+            !p.nom ||
+            typeof p.text !== 'string' ||
+            (p.web && !/^https:\/\/([a-z0-9-]+\.)?step-quiz\.net\/$/.test(p.web))
+    );
+    ok(
+        `les ${parades.length} parades tenen repo, nom i text, i l'adreça és de step-quiz.net`,
+        parades.length > 0 && !mal.length,
+        mal.map(p => p.repo).join(', ')
+    );
+    const repetides = parades.map(p => p.repo).filter((r, i, tots) => tots.indexOf(r) !== i);
+    ok('cap web no hi surt dues vegades', !repetides.length, repetides.join(', '));
 }
 
 finish('COMPROVACIONS DEL REPOSITORI');

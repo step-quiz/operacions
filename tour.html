@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Un tour pels webs de Step Quiz, per al professorat: cada web s'obre aquí dins, amb una frase que explica què és.">
+    <link rel="icon" href="icon.png">
+    <title>Tour de Step Quiz</title>
+    <link rel="canonical" href="https://step-quiz.net/tour">
+
+    <script>
+        /* Les parades del tour, en l'ordre en què surten. Per afegir-hi un web, afegeix una línia:
+             repo  el nom del repositori; l'adreça és https://<repo>.step-quiz.net/
+             nom   el títol que es veu a dalt
+             text  què és, en una frase per al professorat (pot ser buit: '')
+             web   només si l'adreça és una altra
+           Si el repositori té un _headers amb «frame-ancestors», hi ha de dir https://step-quiz.net: si no, el
+           navegador no deixa veure aquell web aquí dins. */
+        const PARADES = [
+            { repo: 'guia', nom: 'Mates-PRO', text: "Una tutora virtual, la Maryam, proposa a cada alumne què practicar avui, un pas cada vegada, amb les activitats de Step Quiz." },
+            { repo: 'operacions', nom: 'Step Quiz', web: 'https://step-quiz.net/', text: "Activitats d'ESO i Batxillerat que es corregeixen soles: tria'n una, copia l'enllaç i passa'l a la classe." },
+            { repo: 'errades', nom: "Localitza l'errada", text: "Un alumne inventat s'equivoca en un exercici: la classe ha de trobar la línia de l'errada, explicar-la i corregir-la." },
+            { repo: 'parelles', nom: 'Parelles', text: '' },
+            { repo: 'tales', nom: 'Mesurar indirectament', text: "Teorema de Tales: escenes en 3D per mesurar alçades i distàncies sense arribar-hi, i un generador d'exercicis amb la solució." },
+        ];
+    </script>
+
+    <link rel="stylesheet" href="css/tokens.css">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            height: 100vh; height: 100dvh;
+            margin: 0;
+            display: grid;
+            grid-template: 'que passos' auto 'web web' minmax(0, 1fr) / minmax(0, 1fr) auto;
+            font: 15px/1.4 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: var(--text-main);
+            background: var(--panel-bg);
+        }
+        :focus-visible { outline: 3px solid #3b82f6; outline-offset: 2px; }
+        .tria:has(:focus-visible) { outline: 3px solid #3b82f6; outline-offset: 2px; }
+
+        /* Què s'està veient: el títol (que és el menú de les parades) i la frase */
+        .que { grid-area: que; display: flex; gap: 14px; padding: 10px 16px 12px; }
+        .logo { flex: none; align-self: flex-start; padding-top: 4px; border-radius: 6px; }
+        .logo img { display: block; width: 48px; height: 32px; }
+        .parada { min-width: 0; }
+        .parada p { margin: 0; max-width: 85ch; color: var(--text-soft); }
+        .parada a { color: #1d4ed8; white-space: nowrap; }
+        .tria { position: relative; display: inline-flex; align-items: center; gap: 8px; max-width: 100%; margin-left: -8px; padding: 4px 8px; border-radius: 8px; }
+        .tria select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; font-size: 16px; cursor: pointer; }
+        .tria svg { flex: none; width: 16px; height: 16px; color: var(--text-soft); }
+        h1 { min-width: 0; margin: 0; font-size: 20px; line-height: 1.25; font-weight: 800; }
+        #compte { flex: none; color: var(--text-soft); }
+
+        .passos { grid-area: passos; display: flex; align-items: flex-start; gap: 8px; padding: 12px 16px 12px 0; }
+        .boto {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-height: 44px; padding: 0 18px;
+            border: 1px solid var(--border-strong); border-radius: 10px;
+            background: var(--panel-bg); color: var(--text-main);
+            font-weight: 600; text-decoration: none; white-space: nowrap;
+        }
+        .principal { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+        @media (hover: hover) {
+            .tria:hover { background: var(--bg-soft-alt); }
+            .boto:hover { background: var(--border-light); border-color: #000; box-shadow: 0 0 0 1px #000; }
+            .principal:hover { background: #1e3a8a; }
+        }
+        .boto:not([href]) { visibility: hidden; } /* a la primera parada no hi ha anterior; a l'última, no hi ha següent */
+
+        #web { grid-area: web; position: relative; border-top: 1px solid var(--border-heavy); background: var(--panel-bg); }
+        #web iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        #web p { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; padding: 24px; text-align: center; font-size: 17px; color: var(--text-soft); }
+
+        /* Mòbil: els botons, a baix, a l'abast del dit */
+        @media (max-width: 700px) {
+            body { grid-template: 'que' auto 'web' minmax(0, 1fr) 'passos' auto / minmax(0, 1fr); }
+            .que { padding: 6px 14px 10px; }
+            .logo { display: none; }
+            .passos { padding: 8px 14px; border-top: 1px solid var(--border-heavy); }
+            .boto { flex: 1; }
+        }
+    </style>
+</head>
+<body>
+    <header class="que">
+        <a class="logo" href="./"><img src="icon.png" alt="Step Quiz: pàgina principal"></a>
+        <div class="parada" aria-live="polite">
+            <!-- El títol és el menú: a sobre hi ha un <select> transparent, que obre la llista de totes les parades -->
+            <div class="tria">
+                <h1 id="nom"></h1>
+                <span id="compte"></span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                <select id="tria" aria-label="Ves a una altra parada"></select>
+            </div>
+            <p><span id="text"></span> <a id="fora" target="_blank" rel="noopener">Obre'l a part</a></p>
+        </div>
+    </header>
+    <nav class="passos" aria-label="Tour">
+        <a class="boto" id="anterior">‹ Anterior</a>
+        <a class="boto principal" id="seguent">Següent ›</a>
+    </nav>
+    <main id="web"></main>
+
+    <script>
+        const el = id => document.getElementById(id);
+        const adreca = p => p.web || `https://${p.repo}.step-quiz.net/`;
+
+        /** El botó porta a la parada; si no n'hi ha cap, es queda sense enllaç i no es veu. */
+        function enllaca(boto, parada) {
+            if (parada) boto.href = '#' + parada.repo;
+            else boto.removeAttribute('href');
+        }
+
+        /** Ensenya la parada que diu l'adreça (tour.html#tales); si no en diu cap, la primera. */
+        function mostra() {
+            const i = Math.max(0, PARADES.findIndex(p => '#' + p.repo === location.hash));
+            const p = PARADES[i];
+            document.title = `${p.nom} · Tour de Step Quiz`;
+            el('nom').textContent = p.nom;
+            el('compte').textContent = `${i + 1} de ${PARADES.length}`;
+            el('text').textContent = p.text;
+            el('fora').href = adreca(p);
+            el('tria').value = p.repo;
+            enllaca(el('anterior'), PARADES[i - 1]);
+            enllaca(el('seguent'), PARADES[i + 1]);
+
+            // Un iframe nou a cada parada: canviar l'adreça del d'abans també quedaria a l'historial, i el botó
+            // «Enrere» del navegador s'hauria de prémer dues vegades
+            const marc = document.createElement('iframe');
+            marc.title = p.nom;
+            marc.allow = 'clipboard-write *; fullscreen *'; // els botons «Copia l'enllaç» i «Pantalla completa» dels webs
+            marc.src = adreca(p);
+            const avis = document.createElement('p');
+            avis.textContent = "S'està obrint…";
+            marc.addEventListener('load', () => avis.remove());
+            el('web').replaceChildren(avis, marc);
+
+            // Un web que no respon (encara no està publicat, no hi ha connexió…): una frase, no l'error del navegador
+            fetch(marc.src, { mode: 'no-cors' }).catch(() => {
+                avis.textContent = `«${p.nom}» no respon ara mateix. Torna-ho a provar més tard o continua el tour.`;
+                if (marc.isConnected) marc.replaceWith(avis);
+            });
+        }
+
+        el('tria').append(...PARADES.map((p, i) => new Option(`${i + 1}. ${p.nom}`, p.repo)));
+        el('tria').addEventListener('change', e => { location.hash = e.target.value; });
+        addEventListener('hashchange', mostra);
+        mostra();
+    </script>
+</body>
+</html>
