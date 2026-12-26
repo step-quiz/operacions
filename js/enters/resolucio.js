@@ -20,12 +20,17 @@
  * - La frase només diu el càlcul (B4). «Vull més detall» (B2): el signe i el valor en dos subpassos
  *   (la regla dels signes; mateix signe o signes diferents, guanya el més gran; la potència de base
  *   negativa; el menys de fora de −3²) i, al nivell 1, abans, la recta numèrica amb el salt (B5).
+ * - Amb la Maryam (passos(ex, { maryam: true }); 26/12/2026) no hi ha «Vull més detall», i el que explica el signe hi era a
+ *   dins: a les d'una sola operació (nivells 1 i 2) aquest detall surt obert, amb el resultat al final; i a les altres (3 a
+ *   5) la frase diu quina operació va primer («Primer, la multiplicació: …»).
  * - files(ex): les files del guió amb tot el detall obert.
- * DEPENDÈNCIES: pissarra/formules.js, enters/math-engine.js.
+ * DEPENDÈNCIES: pissarra/formules.js, enters/explicacions.js, enters/math-engine.js, enters/pistes.js.
  * ============================================================================
  */
 import { grup, guio, historial, P, pintaTex } from '../pissarra/formules.js';
+import { comencament, fraseSigne } from './explicacions.js';
 import { PREGUNTA_NIVELL, generateExpression, generatePowerExpression, valorPotencia } from './math-engine.js';
+import { escriu } from './pistes.js';
 
 export const ResolucioEN = (() => {
     const NIVELLS = Object.freeze([1, 2, 3, 4, 5, 6, 7]);
@@ -145,13 +150,13 @@ export const ResolucioEN = (() => {
     // ---- EL GUIÓ ----
 
     const sg = v => (v < 0 ? '-' : '+');
-    const SIGNE = { '-': 'negatiu', '+': 'positiu' };
 
     /**
      * Els subpassos d'una operació (B2: el signe, el valor; B5: abans, la recta al nivell 1). ids: els tokens marcats
-     * a la línia de dalt; torna [{ linia, text, opcions }] i les peces de la darrera línia per al resultat.
+     * a la línia de dalt; torna [{ linia, text, opcions }] i les peces de la darrera línia per al resultat. num: com
+     * s'escriu un nombre a les frases.
      */
-    function detallOperacio(op, a, b, r, { recta: ambRecta }) {
+    function detallOperacio(op, a, b, r, { recta: ambRecta, num }) {
         const subs = [];
         const [A, B] = [valor(a), valor(b)];
         if (op.v === '·' || op.v === ':') {
@@ -176,10 +181,7 @@ export const ResolucioEN = (() => {
                         P('sr', sg(r)),
                     ],
                 },
-                text:
-                    sg(A) === sg(B)
-                        ? 'Signes iguals: el resultat és positiu.'
-                        : 'Signes diferents: el resultat és negatiu.',
+                text: fraseSigne(A, op.v, B),
                 mou: { sa: a.id, so: op.id, sb: b.id },
             });
             const [x, y] = [Math.abs(A), Math.abs(B)];
@@ -203,14 +205,14 @@ export const ResolucioEN = (() => {
         if (ambRecta)
             subs.push({
                 linia: { figura: { a: A, s, r } },
-                text: `A la recta numèrica: surts del ${A} i ${s >= 0 ? 'avances' : 'retrocedeixes'} ${Math.abs(s)} ${s >= 0 ? 'cap a la dreta' : 'cap a l’esquerra'}.`,
+                text: `A la recta numèrica: surts del ${num(A)} i ${s >= 0 ? 'avances' : 'retrocedeixes'} ${Math.abs(s)} ${s >= 0 ? 'cap a la dreta' : 'cap a l’esquerra'}.`,
                 mou: { na: a.id },
             });
         const k = n => '@' + (n + (ambRecta ? 1 : 0)); // la línia de l'operació, n línies amunt sense la recta
         if (A === 0 || s === 0) {
             subs.push({
                 linia: { peces: [P('v', String(r))] },
-                text: `Un dels nombres és 0: el resultat és ${r}.`,
+                text: `Un dels nombres és 0: el resultat és ${num(r)}.`,
                 fusiona: { v: [a.id + k(1), op.id + k(1), b.id + k(1)] },
             });
             return { subs, resultat: ['v'] };
@@ -227,7 +229,7 @@ export const ResolucioEN = (() => {
         if (sg(A) === sg(s)) {
             subs.push({
                 linia: { peces: [P('sa', `(${sg(A)})`), P('sb', `(${sg(s)})`), P('to', '\\to'), P('sr', sg(r))] },
-                text: `Mateix signe: el resultat és ${SIGNE[sg(r)]}.`,
+                text: fraseSigne(A, op.v, B),
                 mou: { sa: a.id + k(1), sb: b.id + k(1) },
             });
             subs.push({
@@ -243,7 +245,7 @@ export const ResolucioEN = (() => {
                 linia: {
                     peces: [P('sa', String(g)), P('gt', '>'), P('sb', String(p)), P('to', '\\to'), P('sr', sg(r))],
                 },
-                text: `Signes diferents: guanya el ${g}, que és més gran; el resultat és ${SIGNE[sg(r)]}.`,
+                text: fraseSigne(A, op.v, B),
                 mou: x > y ? { sa: a.id + k(1), sb: b.id + k(1) } : { sa: b.id + k(1), sb: a.id + k(1) },
             });
             subs.push({
@@ -294,11 +296,13 @@ export const ResolucioEN = (() => {
         };
     }
 
-    function guioDe(ex, oberts, nFiles) {
+    function guioDe(ex, oberts, nFiles, maryam = false) {
         const g = guio(nFiles);
-        const H = historial(g, { pinta, oberts, objectiu: true });
+        const H = historial(g, { pinta, oberts, objectiu: !maryam });
+        const num = maryam ? escriu : String;
         let toks = ambIds(ex.tokens);
         let nou = toks.length;
+        let productes = 0; // les multiplicacions i divisions ja fetes
         H.escriu(linia(toks), `Calcula aquesta expressió: $${texDe(toks)}$.`);
         for (let pas = seguent(toks); pas; pas = seguent(toks)) {
             const { tipus, i } = pas;
@@ -327,8 +331,11 @@ export const ResolucioEN = (() => {
                 const [a, op, b] = toks.slice(i - 1, i + 2);
                 r.v = calcula(valor(a), op.v, valor(b));
                 [ini, fi] = [i - 1, i + 2];
-                det = detallOperacio(op, a, b, r.v, { recta: ex.nivell === 1 });
-                text = `Calcula $${texToken(a, true)} ${OPTEX[op.v]} ${texToken(b, false)} = ${r.v}$.`;
+                det = detallOperacio(op, a, b, r.v, { recta: ex.nivell === 1, num });
+                const ops = toks.filter(t => t.k === 'op').map(t => t.v);
+                const davant = maryam ? comencament(op.v, ops, productes) : 'Calcula ';
+                if (op.v === '·' || op.v === ':') productes++;
+                text = `${davant}$${texToken(a, true)} ${OPTEX[op.v]} ${texToken(b, false)} = ${r.v}$.`;
             }
             const marcats = toks.slice(ini, fi).map(t => t.id);
             const abans = toks;
@@ -342,7 +349,7 @@ export const ResolucioEN = (() => {
                 titol: 'El signe i el valor',
                 detall: D => {
                     subs.forEach(s => D.escriu(s.linia, s.text, { mou: s.mou, fusiona: s.fusiona }));
-                    D.acaba(`Surt ${r.v}.`, { fusiona: { [r.id]: resultat } });
+                    D.acaba(`Surt ${num(r.v)}.`, { fusiona: { [r.id]: resultat } });
                 },
             });
         }
@@ -351,19 +358,25 @@ export const ResolucioEN = (() => {
 
     /** Les files del guió: les de la vista amb tot el detall obert (la que en té més). */
     const filesCache = new WeakMap();
+    /** Tots els passos que tenen detall. */
+    const ambDetall = ex => new Set(guioDe(ex, new Set(), 200).passos.flatMap(p => (p.teDetall ? [p.id] : [])));
     function files(ex) {
         if (filesCache.has(ex)) return filesCache.get(ex);
-        const tancat = guioDe(ex, new Set(), 200).passos;
-        const oberts = new Set(tancat.filter(p => p.teDetall).map(p => p.id));
-        const tots = guioDe(ex, oberts, 200).passos;
+        const tots = guioDe(ex, ambDetall(ex), 200).passos;
         let n = 0;
         for (const p of tots) p.files.forEach((f, i) => f && (n = Math.max(n, i + 1)));
         filesCache.set(ex, n);
         return n;
     }
 
-    function passos(ex, { oberts = new Set() } = {}) {
-        return guioDe(ex, oberts, files(ex)).passos;
+    function passos(ex, { oberts = new Set(), maryam = false } = {}) {
+        if (!maryam) return guioDe(ex, oberts, files(ex)).passos;
+        if (ex.nivell > 2) return guioDe(ex, new Set(), files(ex), true).passos;
+        // el detall és l'explicació: els seus passos, com qualsevol altre (ni «2a» ni res per plegar)
+        return guioDe(ex, ambDetall(ex), files(ex), true).passos.map(({ pare, pares, tanca, ...p }, i) => ({
+            ...p,
+            id: String(i + 1),
+        }));
     }
 
     return Object.freeze({ NIVELLS, exercici, passos, files, avalua: toks => avalua(ambIds(toks)) });

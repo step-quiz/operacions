@@ -134,7 +134,7 @@ function ordreSG(nivell) {
     return randInt(1, 100) <= prob ? pick(DESORDRES_SG) : [0, 1, 2];
 }
 
-function equacioSG(tipus, a, b, c, ordre = [0, 1, 2]) {
+export function equacioSG(tipus, a, b, c, ordre = [0, 1, 2]) {
     const graus = tipus === 'biquadrada' ? [4, 2, 0] : [2, 1, 0];
     const coefs = [a, b, c];
     const termes = ordre.map(i => [coefs[i], graus[i]]);
@@ -245,9 +245,50 @@ const FORMES_SG = {
     3: ['(x+p)2=qx+r', '(x+p)(x+q)=r'],
 };
 
+// Cada membre és un producte de trossos: { t: termes } o { par: termes, exp } (entre parèntesis)
+const binomiSG = n => ({ par: polSG(0, 1, n) });
+
+function escriuMembreSG(membre, tex) {
+    return membre
+        .map(tros => {
+            if (tros.t) return termesSG(tros.t, 'x', tex);
+            const dins = `(${termesSG(tros.par, 'x', tex)})`;
+            return tros.exp ? dins + (tex ? `^${tros.exp}` : SUPER_SG[tros.exp]) : dins;
+        })
+        .join(tex ? '\\,' : '·');
+}
+
+/**
+ * Els dos membres de les formes que surten de x² + bx + c = 0 i prou (la resta, a generaOrdenarSG), amb les respostes
+ * equivocades típiques de la forma (trampes: errors.js les reconeix).
+ */
+function membresSG(forma, b, c) {
+    if (forma === 'x2=px+q') return { esq: [{ t: polSG(1, 0, 0) }], dre: [{ t: polSG(0, -b, -c) }], trampes: [] };
+    const dre = [{ t: polSG(0, 0, -c) }];
+    if (forma === 'x2+bx=q') return { esq: [{ t: polSG(1, b, 0) }], dre, trampes: [] };
+    return {
+        esq: [{ t: polSG(0, 1, 0) }, binomiSG(b)],
+        dre,
+        trampes: b + c === 0 ? [] : [{ coefs: [1, 0, b + c], errorType: 'ORDENA_DISTRIBUTIVA' }],
+    };
+}
+
+/** Una equació per ordenar: la que, ordenada, és ax² + bx + c = 0, escrita amb aquesta forma. */
+export function equacioOrdenarSG(forma, a, b, c, { esq, dre, trampes } = membresSG(forma, b, c)) {
+    return {
+        tipus: 'ordenar',
+        a,
+        b,
+        c,
+        forma,
+        membres: [esq, dre],
+        trampes,
+        tex: `${escriuMembreSG(esq, true)} = ${escriuMembreSG(dre, true)}`,
+        text: `${escriuMembreSG(esq, false)} = ${escriuMembreSG(dre, false)}`,
+    };
+}
+
 function generaOrdenarSG(nivell) {
-    // Cada membre és un producte de trossos: { t: termes } o { par: termes, exp } (entre parèntesis)
-    const binomi = n => ({ par: polSG(0, 1, n) });
     for (let i = 0; i < 500; i++) {
         const forma = pick(FORMES_SG[nivell]);
         const r1 = enterNoZeroSG(9);
@@ -256,19 +297,8 @@ function generaOrdenarSG(nivell) {
         const [a, b, c] = deFactorsSG(1, r1, 1, r2, k);
         if (b === 0 || (nivell === 1 && r1 === r2)) continue;
         let esq, dre;
-        // Respostes equivocades típiques d'aquesta forma (errors.js les reconeix)
         const trampes = [];
-        if (forma === 'x2=px+q') {
-            esq = [{ t: polSG(1, 0, 0) }];
-            dre = [{ t: polSG(0, -b, -c) }];
-        } else if (forma === 'x2+bx=q') {
-            esq = [{ t: polSG(1, b, 0) }];
-            dre = [{ t: polSG(0, 0, -c) }];
-        } else if (forma === 'x(x+p)=q') {
-            esq = [{ t: polSG(0, 1, 0) }, binomi(b)];
-            dre = [{ t: polSG(0, 0, -c) }];
-            if (b + c !== 0) trampes.push({ coefs: [1, 0, b + c], errorType: 'ORDENA_DISTRIBUTIVA' });
-        } else if (forma === 'dos-membres') {
+        if (forma === 'dos-membres') {
             const a2 = randInt(1, 3);
             const b1 = pick([b, enterNoZeroSG(9)]);
             const c1 = pick([0, enterNoZeroSG(9)]);
@@ -278,37 +308,19 @@ function generaOrdenarSG(nivell) {
             const p = enterNoZeroSG(5);
             const q = 2 * p - b;
             if (q === 0) continue;
-            esq = [{ ...binomi(p), exp: 2 }];
+            esq = [{ ...binomiSG(p), exp: 2 }];
             dre = [{ t: polSG(0, q, p * p - c) }];
             trampes.push({ coefs: [1, -q, c], errorType: 'ORDENA_QUADRAT' });
-        } else {
+        } else if (forma === '(x+p)(x+q)=r') {
             const p = enterNoZeroSG(6);
             const q = b - p;
             const r = p * q - c;
             if (q === 0 || r === 0) continue;
-            esq = [binomi(p), binomi(q)];
+            esq = [binomiSG(p), binomiSG(q)];
             dre = [{ t: polSG(0, 0, r) }];
             trampes.push({ coefs: [1, 0, c], errorType: 'ORDENA_DISTRIBUTIVA' });
-        }
-        const escriu = (membre, tex) =>
-            membre
-                .map(tros => {
-                    if (tros.t) return termesSG(tros.t, 'x', tex);
-                    const dins = `(${termesSG(tros.par, 'x', tex)})`;
-                    return tros.exp ? dins + (tex ? `^${tros.exp}` : SUPER_SG[tros.exp]) : dins;
-                })
-                .join(tex ? '\\,' : '·');
-        return {
-            tipus: 'ordenar',
-            a,
-            b,
-            c,
-            forma,
-            membres: [esq, dre],
-            trampes,
-            tex: `${escriu(esq, true)} = ${escriu(dre, true)}`,
-            text: `${escriu(esq, false)} = ${escriu(dre, false)}`,
-        };
+        } else return equacioOrdenarSG(forma, a, b, c);
+        return equacioOrdenarSG(forma, a, b, c, { esq, dre, trampes });
     }
     return generaCompletaSG(1);
 }

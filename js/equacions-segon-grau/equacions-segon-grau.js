@@ -10,18 +10,20 @@
  *      completes · ordenar · biquadrades; amb ?guia=, també sense-b i sense-c) i ?nivell=1-3 (0 o absent: progressiu).
  *      ?prova=nivell&escala=1,2,3,4: la prova de nivell (js/passos/prova-passos.js). Els seus nivells són els graons
  *      del tema de la Maryam: 1 sense b, 2 sense c, 3 completes, 4 per ordenar.
+ *      ?primera=1 (només si l'obre la Maryam): «la primera activitat», quan encara no sap què recorda l'alumne (primera.js).
  *      Amb la Maryam (?guia=), les equacions no passen del nivell 2, com les de la pissarra. Sense ?guia=, res no canvia.
  * DEPENDÈNCIES: Mòdul ES (<script type="module">). KaTeX (global, vendor/).
  * ============================================================================
  */
 
 import { urlParams } from '../config.js';
-import { MODE_GUIA } from '../guia.js';
+import { MODE_GUIA, TESTIMONI } from '../guia.js';
 import { pick } from '../utils.js';
 import { iniciaJocPassos } from '../passos/joc-passos.js';
 import { ambProva } from '../passos/prova-passos.js';
 import { diagnosticaSG } from './errors.js';
 import { TIPUS_MARYAM_SG, TIPUS_SG, calClassificarSG, generaEquacioSG, passosEquacioSG } from './math-engine.js';
+import * as Primera from './primera.js';
 import { TEXTOS_SG } from './strings.js';
 
 // ?tipus= : quines equacions surten (una opció desconeguda val com «totes»)
@@ -56,9 +58,14 @@ const config = {
     },
 };
 
+// Quina equació toca, a la primera activitat, ho decideix js/primera/pantalla.js; aquí es fa com sempre
+const PRIMERA = MODE_GUIA && !!TESTIMONI && Primera.demanada(window.location.search);
+
 iniciaJocPassos(
-    ambProva(config, [1, 2, 3, 4], (grao, k) => {
-        const equacio = generaEquacioSG(GRAONS[grao], Math.min(1 + k, 2));
-        return { ...equacio, llarga: llarga(equacio), passos: passosEquacioSG(equacio) };
-    })
+    PRIMERA
+        ? { ...config, compte: Primera.compte, primera: Primera }
+        : ambProva(config, [1, 2, 3, 4], (grao, k) => {
+              const equacio = generaEquacioSG(GRAONS[grao], Math.min(1 + k, 2));
+              return { ...equacio, llarga: llarga(equacio), passos: passosEquacioSG(equacio) };
+          })
 );

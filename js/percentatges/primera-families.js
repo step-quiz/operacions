@@ -16,6 +16,7 @@
  *      Els nombres són nets, i la resposta, un enter diferent del del pas anterior (no es pot respondre amb el d'abans). No se
  *      sortegen: són una llista, i cada alumne els veu en un ordre diferent (js/primera/torns.js).
  *
+ *   PASSOS                             → quants en té, de passos, l'escala de la Maryam
  *   problema(familia, pas, { aMitges }) → la pregunta, en el format de math-engine.js, amb la solució en text (solucio)
  *   nous(pas)                          → quants passos, els primers, surten fets quan l'alumne diu que encara no ho veu clar
  * DEPENDÈNCIES: math-engine.js, algebra/racionals.js, strings.js.
@@ -118,7 +119,7 @@ export const FAMILIES = Object.freeze([
 ]);
 
 /** Els nombres i el tipus de problema (math-engine.js) de cada pas. */
-const PASSOS = Object.freeze([
+const PROBLEMES = Object.freeze([
     ({ calcul: [p, q] }) => ['calcul', { p, q }],
     ({ part: [a, t, k] }) => ['inversPart', { a, t, k }],
     ({ augment: [p, q] }) => ['variacio', { p, q, signe: 1 }],
@@ -130,6 +131,8 @@ const PASSOS = Object.freeze([
     ],
 ]);
 
+export const PASSOS = PROBLEMES.length;
+
 /** El decimal, el quocient o el factor; als encadenats, els dos factors. */
 const NOUS = Object.freeze([1, 1, 1, 1, 1, 2]);
 export const nous = pas => NOUS[pas - 1];
@@ -137,7 +140,7 @@ export const nous = pas => NOUS[pas - 1];
 const tx = x => texDecimal(x);
 
 export function problema(familia, pas, { aMitges = false } = {}) {
-    const [tipus, nombres] = PASSOS[pas - 1](FAMILIES[familia]);
+    const [tipus, nombres] = PROBLEMES[pas - 1](FAMILIES[familia]);
     const q = generaPreguntaPE(tipus, 2, { nombres });
     const d = q.dades;
     const ultim = q.passos[q.passos.length - 1];

@@ -2,8 +2,8 @@
  * ============================================================================
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: tests/navegador/prova-primera.js
- * ROL: «La primera activitat» (equacions.html?primera=1 i percentatges.html?primera=1, la que obre la Maryam quan encara no
- *      sap què recorda l'alumne; js/primera/pantalla.js) en un navegador de debò (Chromium amb Playwright). Amb equacions:
+ * ROL: «La primera activitat» (?primera=1, la que obre la Maryam quan encara no sap què recorda l'alumne;
+ *      js/primera/pantalla.js) en un navegador de debò (Chromium amb Playwright). Amb equacions:
  *   1. Res no recorda un examen: ni «Intents», ni punts; hi ha les dues frases. Cada equació és l'anterior amb una cosa
  *      més; amb «Això em surt fàcilment» i un encert, amb dues.
  *   2. No li surt: la pissarra, al mateix lloc, pas a pas. Mentre mira, cap botó; al final, i només al final, com ho veu.
@@ -17,13 +17,16 @@
  *   8. Percentatges, en un mòbil: el problema es respon amb un sol nombre; la pissarra (sense el problema repetit), a mitges
  *      pas a pas, i el que rep la Maryam.
  *   9. Quants exercicis hi haurà: «Equació 3 de 8». No passa mai del que diu l'adreça; si acaba abans, ho diu.
+ *  10. Nombres enters, en un mòbil: la pissarra explica el signe i quina operació va primer; a mitges, el signe ja dit o les
+ *      primeres operacions fetes; acabar-la amb més d'un error no és no haver-la sabut fer.
+ *  11. Equacions de 2n grau, en un mòbil: pas a pas, i com a màxim les que diu l'adreça.
  *   I cap error a la consola. Si Playwright no hi és, la prova s'omet.
  * ÚS: node tests/navegador/prova-primera.js
  * ============================================================================
  */
 'use strict';
-const fs = require('fs');
 const path = require('path');
+const { pathToFileURL } = require('url');
 const { spawn } = require('child_process');
 const { ROOT, suite, ok, eq, finish } = require('../harness');
 
@@ -121,15 +124,7 @@ const seguent = async pg => {
 };
 const diu = pg => pg.innerText('#primera-diu');
 const capcalera = pg => pg.innerText('#lvl-display');
-const codi = fs.readFileSync(path.join(ROOT, 'js/equacions/primera.js'), 'utf8');
-const llista = k =>
-    [
-        ...codi
-            .split(`    ${k}: [\n`)[1]
-            .split('\n    ],')[0]
-            .matchAll(/'([^']*)'/g),
-    ].map(m => m[1]);
-const [complexa, senzilla] = [llista('complexa'), llista('senzilla')];
+let complexa, senzilla; // les maneres de dir-ho (js/primera/textos.js)
 const fletxa = '#primera-mira button[aria-label="Pas següent"]';
 
 /** Passa tots els passos de la pissarra (tocar-la acaba l'animació). Torna quants, i si pel camí hi havia cap botó. */
@@ -170,6 +165,8 @@ async function tria(pg, vist) {
 }
 
 (async () => {
+    const { femeni } = await import(pathToFileURL(path.join(ROOT, 'js/primera/textos.js')).href);
+    ({ complexa, senzilla } = femeni('equació', 'Resol-la').textos);
     const servidor = await engegaServidor();
     const navegador = await chromium.launch();
     try {
@@ -694,6 +691,311 @@ async function tria(pg, vist) {
         );
         ok('cap error a la consola', !errors9.length, errors9.slice(0, 3).join('\n      → '));
         await c9.close();
+
+        const errorsM = [];
+        const mobilM = await navegador.newContext({
+            viewport: { width: 390, height: 719 },
+            hasTouch: true,
+            isMobile: true,
+            reducedMotion: 'reduce',
+        });
+        const obreM = async (pagina, tk, n) => {
+            const nova = await mobilM.newPage();
+            nova.on('pageerror', e => errorsM.push(String(e)));
+            nova.on('console', m => m.type() === 'error' && errorsM.push(m.text()));
+            await nova.goto(
+                `${BASE}/${pagina}.html?primera=1&totaloperations=${n}&totalsessions=1&maxintents=2&guia=${tk}`
+            );
+            await nova.waitForSelector('#primera-diu', { state: 'attached', timeout: 10000 });
+            await nova.waitForTimeout(300);
+            return nova;
+        };
+        /** Fa l'exercici amb un pas darrere l'altre: errors, a quins passos s'equivoca un cop (0, 1…); o tots, els que calgui. */
+        const faM = async (pas, errors = []) => {
+            const pendents = errors === 'tots' ? null : new Set(errors);
+            for (let k = 0, i = 0; i < 40; i++) {
+                await pg.waitForFunction(
+                    () => document.querySelector('.franja-final') || !document.querySelector('.blink-warning, .blink')
+                );
+                if (await pg.$('.franja-final')) return pg.innerText('.franja-titol');
+                const malament = !pendents || pendents.delete(k);
+                await pas(!malament);
+                await pg.waitForTimeout(malament ? 1150 : 220);
+                if (!malament) k++;
+            }
+            throw new Error("l'exercici no s'acaba");
+        };
+        const res = s => pg.isVisible(s).then(v => !v);
+
+        suite('10. Nombres enters');
+        /** Un pas: tria l'operació, el signe o el valor. */
+        const pasEN = be =>
+            pg.evaluate(async be => {
+                const { calculate } = await import('/js/enters/math-engine.js');
+                const $ = id => document.getElementById(id);
+                if (!$('resolution-panel').offsetParent) {
+                    const ops = [...document.querySelectorAll('.token-op')];
+                    const de = signes => ops.find(o => signes.includes(o.innerText));
+                    return (be ? de('·:') || ops[0] : de('+-')).click();
+                }
+                const [a, op, b] = $('sub-problem-display').innerText.replace(/[()]/g, '').split(' ');
+                const r = calculate(Number(a), op, Number(b));
+                if ($('step-sign').classList.contains('active')) {
+                    const signe = r < 0 === be ? 'negatiu' : 'positiu';
+                    return [...document.querySelectorAll('.btn-sign')].find(x => x.textContent === signe).click();
+                }
+                $('value-input').value = String(be ? r : r + (r > 0 ? 1 : -1));
+                return window.checkCurrentCell();
+            }, be);
+        const faEN = errors => faM(pasEN, errors);
+        const expressio = () => pg.$eval('#expression-box', e => e.innerText.replace(/\s+/g, ' '));
+        const fets = () => pg.$$eval('.en-fets p', ps => ps.map(p => p.textContent.replace(/\u00a0/g, ' ')));
+        const frasesPissarra = async () => {
+            await pg.waitForSelector(fletxa, { timeout: 15000 });
+            const textos = [];
+            for (let i = 0; i < 20; i++) {
+                textos.push(await pg.$eval('#primera-mira .pis-text-pas', e => e.textContent));
+                if (await pg.isDisabled(fletxa)) break;
+                await pg.click(fletxa);
+                await pg.click('#primera-mira .pis-escenari', { position: { x: 5, y: 5 } });
+                await pg.waitForTimeout(150);
+            }
+            await pg.waitForSelector('.primera-opcions', { state: 'visible', timeout: 9000 });
+            return textos;
+        };
+        pg = await obreM('enters', 'ENTERS10', 8);
+        eq(
+            'comença per una de curta, i diu quantes n’hi haurà',
+            `${await capcalera(pg)} · ${await diu(pg)}`,
+            'Operació 1 de 8 · Comencem per una de curta.'
+        );
+        ok(
+            'res que recordi un examen, ni cap enllaç a la resolució',
+            (await res('#attempts-display')) && (await res('#score-display')) && (await res('#mira-com'))
+        );
+        await faEN([0]); // el signe, a la segona
+        await seguent(pg);
+        eq('bé, però a la segona: una altra de semblant', await diu(pg), 'Una altra de semblant.');
+        eq('«Molt bé!»', await faEN(), 'Molt bé!');
+        await seguent(pg);
+        ok(
+            'i puja: diu «una operació» o «una», mai «equació» ni «problema»',
+            /^-?\(?\d+\)? [·:]/.test(await expressio()) && !/equaci|problema/.test(await diu(pg)),
+            `${await expressio()} ${await diu(pg)}`
+        );
+        eq('no li surt', await faEN('tots'), 'Aquesta, mirem-la.');
+        await seguent(pg);
+        ok('mentre mira la pissarra, l’operació no es veu', (await res('#expression-box')) && (await res('.en-fets')));
+        const signe = await frasesPissarra();
+        ok(
+            'la pissarra explica el signe, sense haver de demanar més detall',
+            signe.some(t => /^Signes (iguals|diferents): el resultat és/.test(t)) && (await res('.pis-detall-boto')),
+            signe.join(' · ')
+        );
+        await tria(pg, 'encaraNo');
+        ok(
+            '«Encara no ho veig clar»: una a mitges, amb el signe ja dit; en fa el valor',
+            /^Signes (iguals|diferents): el resultat és/.test((await fets()).join()) &&
+                (await pg.isVisible('#step-value')) &&
+                (await res('#step-sign')) &&
+                (await pg.isVisible('#customKeyboard')),
+            (await fets()).join()
+        );
+        await faEN();
+        await seguent(pg);
+        eq('després, una de sencera', await diu(pg), 'Ara, una de sencera.');
+        await faEN();
+        await seguent(pg);
+        await faEN();
+        await seguent(pg);
+        const [tres] = await fets();
+        ok('dues bé: puja a les combinades', /^−?\d+ [−+] \d+ [·:]/.test(tres), tres);
+        eq('la setena operació, de vuit: ja toca acabar, a mitges', await capcalera(pg), 'Operació 7 de 8');
+        await pg.close();
+
+        pg = await obreM('enters', 'ENTERS11', 8);
+        for (let i = 0; i < 2; i++) {
+            await faEN();
+            await seguent(pg);
+        }
+        await pasEN(false);
+        await pg.waitForTimeout(150);
+        await pg.click('[data-diu="costava"]');
+        ok(
+            'mentre un error compta, les frases no fan res',
+            (await pg.isVisible('#expression-box')) && (await res('#primera-mira'))
+        );
+        await pg.waitForTimeout(1300);
+        ok(
+            'triar primer la suma: diu que hi ha una prioritat',
+            (await pg.innerText('#op-instruction')).includes('prioritat')
+        );
+        eq('un altre error a la mateixa operació, i «Mira com es fa»', await faEN('tots'), 'Aquesta, mirem-la.');
+        ok('… sense cap consigna antiga', !(await pg.innerText('#op-instruction')));
+        await seguent(pg);
+        const primer = await frasesPissarra();
+        ok(
+            'la pissarra diu quina va primer',
+            /^Primer, la (multiplicació|divisió): /.test(primer[1]),
+            primer.join(' · ')
+        );
+        await tria(pg, 'clar');
+        eq('acabada amb dos errors, un a cada operació: li ha sortit', await faEN([1, 3]), 'Molt bé!');
+        await seguent(pg);
+        ok(
+            '… però com que ja l’hi havien explicat, un pas enrere',
+            /^-?\(?\d+\)? [·:]/.test(await expressio()),
+            await expressio()
+        );
+        await faEN();
+        await pg.close();
+        pg = await obreM('enters', 'ENTERS11', 8);
+        eq(
+            'es tanca i es torna a obrir: continua',
+            await diu(pg),
+            "Aquesta la fem a mitges: l'últim pas et toca a tu."
+        );
+        const escrites = await fets();
+        const queda = await expressio();
+        ok(
+            'l’operació tal com era, la primera ja feta i el que en queda',
+            escrites.length === 2 && /^Primer, la /.test(escrites[1]) && /^-?\d+ [-+] \(?-?\d+\)?$/.test(queda),
+            `${escrites.join(' · ')} → ${queda}`
+        );
+        eq('… i s’acaba quan toca', await faEN(), 'Molt bé!');
+        await seguent(pg);
+        eq(
+            'un tros més llarg: sencera',
+            [await diu(pg), (await fets()).length].join(),
+            'Ara et deixo un tros més llarg.,0'
+        );
+        eq('… i ja està', await faEN(), 'Ja està, gràcies! No cal fer-ne més.');
+        const den = await pg.evaluate(() => import('/js/guia.js').then(m => m.dadesRetorn()));
+        eq(
+            'el que rep la Maryam: cinc passos',
+            [den.act, den.primera.lloc, den.primera.passos.join(' ')].join(' · '),
+            'enters · 3 · surt surt treball nose nose'
+        );
+        eq(
+            '… i les preguntes, sense les dues a mitges, amb quantes vegades s’ha equivocat',
+            den.preguntes.map(p => `${p.nivell}${p.encert ? '✓' : '✗'}${p.intents}`).join(' '),
+            '1✓1 2✓1 3✗2 3✓3 2✓1'
+        );
+        ok('… i l’error de prioritat', den.preguntes[2].errors.includes('PRIORITAT'));
+        await pg.close();
+
+        pg = await obreM('enters', 'ENTERS12', 8);
+        await pg.click('[data-diu="costava"]');
+        const recta = await frasesPissarra();
+        const salt = await pg.$eval('#primera-mira .jp-en-salt', e => getComputedStyle(e).stroke);
+        ok(
+            'una suma: la recta numèrica, i el salt es veu (css/pissarra-figures.css)',
+            recta.some(t => t.startsWith('A la recta numèrica')) && /^rgb/.test(salt),
+            `${salt} · ${recta.join(' · ')}`
+        );
+        await pg.close();
+
+        suite('11. Equacions de 2n grau');
+        /** Un pas del joc de passos: les caselles, o l'opció. */
+        const pasSG = be =>
+            pg.evaluate(async be => {
+                const F = await import('/js/equacions-segon-grau/primera-families.js');
+                const vista = document.querySelector('.jp-original annotation').textContent;
+                const num = /Pas (\d+) de/i.exec(document.getElementById('jp-comptador').textContent)[1];
+                for (let f = 0; f < F.FAMILIES.length; f++)
+                    for (let p = 1; p <= F.PASSOS; p++) {
+                        const q = F.equacio(f, p);
+                        if (q.tex !== vista) continue;
+                        const pas = q.passos[num - 1];
+                        if (pas.camps.tria) {
+                            const i = pas.opcions.findIndex(o => o[0] === pas.solucio.tria);
+                            const bs = document.querySelectorAll('#jp-opcions button');
+                            return bs[be ? i : (i + 1) % bs.length].click();
+                        }
+                        for (const c of document.querySelectorAll('#jp-plantilla input'))
+                            c.value = String(pas.solucio[c.dataset.nom] + (be ? 0 : 1));
+                        return window.checkCurrentCell();
+                    }
+                throw new Error(`cap equació com ${vista}`);
+            }, be);
+        const faSG = errors => faM(pasSG, errors);
+        const equacio = () => pg.$eval('.jp-original annotation', e => e.textContent.replace(/\s/g, ''));
+        pg = await obreM('equacions-segon-grau', 'SEGONG01', 6);
+        eq(
+            'comença per una de curta, i diu quantes n’hi haurà',
+            `${await capcalera(pg)} · ${await diu(pg)}`,
+            'Equació 1 de 6 · Comencem per una de curta.'
+        );
+        ok(
+            'res que recordi un examen, ni el subtítol, ni cap enllaç a la resolució',
+            (await res('#attempts-display')) &&
+                (await res('#score-display')) &&
+                (await res('.subtitle')) &&
+                !(await pg.$('.jp-enllac'))
+        );
+        const vistesSG = [];
+        for (let i = 0; i < 4; i++) {
+            if (i) await seguent(pg);
+            vistesSG.push(await equacio());
+            await faSG();
+        }
+        ok(
+            'les quatre, cada una l’anterior amb una cosa més',
+            /^\d?x\^\{2\}-\d+=0$/.test(vistesSG[0]) &&
+                /^x\^\{2\}[-+]\d+x=0$/.test(vistesSG[1]) &&
+                /^x\^\{2\}[-+]\d+x[-+]\d+=0$/.test(vistesSG[2]) &&
+                vistesSG[2].startsWith(vistesSG[1].slice(0, -2)) &&
+                !vistesSG[3].endsWith('=0'),
+            vistesSG.join(' · ')
+        );
+        eq('totes bé: s’acaba', await pg.innerText('.franja-titol'), 'Ja està, gràcies! No cal fer-ne més.');
+        const dsg = await pg.evaluate(() => import('/js/guia.js').then(m => m.dadesRetorn().primera));
+        eq('el que rep la Maryam: quatre passos', `${dsg.lloc} · ${dsg.passos.join(' ')}`, '5 · surt surt surt surt');
+        await pg.close();
+
+        pg = await obreM('equacions-segon-grau', 'SEGONG02', 6);
+        for (let i = 0; i < 2; i++) {
+            await faSG();
+            await seguent(pg);
+        }
+        const files = await pg.$$eval('#jp-plantilla > *', trossos => {
+            const mig = e => e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2;
+            return trossos.filter(e => Math.abs(mig(e) - mig(trossos[0])) > 10).length;
+        });
+        eq('els tres coeficients, en una sola fila: cap casella no queda lluny de la seva lletra', files, 0);
+        eq('una de completa, amb un error en dos dels passos: li ha sortit', await faSG([1, 3]), 'Molt bé!');
+        await seguent(pg);
+        eq('… i en fa una altra de semblant', await diu(pg), 'Una altra de semblant.');
+        eq('no li surt', await faSG('tots'), 'Aquesta, mirem-la.');
+        await seguent(pg);
+        await miraLaPissarra(pg);
+        const sols = await darreraLinia(pg);
+        ok('la pissarra arriba a la segona solució, i es veu', sols.esVeu && /^x2\u200b?=/.test(sols.text), sols.text);
+        await tria(pg, 'clar');
+        const alcades = await pg.evaluate(() => {
+            const r = s => document.querySelector(s).getBoundingClientRect();
+            return {
+                fets: document.querySelectorAll('.jp-esv-exemple').length,
+                camps: document.querySelectorAll('#jp-plantilla input').length,
+                numero: r('#lvl-display').top >= 0,
+                teclat: r('#customKeyboard').bottom <= innerHeight + 1,
+                casella: r('#jp-plantilla input').top > r('.header-info').bottom,
+            };
+        });
+        eq(
+            'la cinquena, de sis: a mitges, amb tot fet menys les solucions, i hi cap',
+            `${await capcalera(pg)} ${JSON.stringify(alcades)}`,
+            'Equació 5 de 6 {"fets":4,"camps":2,"numero":true,"teclat":true,"casella":true}'
+        );
+        eq('… i s’ha acabat', await faSG(), 'Ja està, gràcies! No cal fer-ne més.');
+        const dsg2 = await pg.evaluate(() => import('/js/guia.js').then(m => m.dadesRetorn()));
+        eq(
+            'ha de treballar a les completes',
+            `${dsg2.primera.lloc} · ${dsg2.primera.passos.join(' ')} · ${dsg2.preguntes.map(p => `${p.nivell}${p.encert ? '✓' : '✗'}${p.intents}`).join(' ')}`,
+            '3 · surt surt treball nose · 1✓1 2✓1 3✓3 3✗2'
+        );
+        ok('cap error a la consola', !errorsM.length, errorsM.slice(0, 3).join('\n      → '));
+        await mobilM.close();
     } finally {
         await navegador.close();
         servidor.kill();

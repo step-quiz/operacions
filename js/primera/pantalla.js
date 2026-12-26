@@ -4,7 +4,7 @@
  * FITXER: js/primera/pantalla.js
  * ROL: «La primera activitat» (?guia=<testimoni>&primera=1): la que fa l'alumne quan la Maryam encara no sap què recorda
  *      d'un tema. Substitueix la prova de nivell i la tanda que venia després (David, 24/12/2026). Comuna a tots els temes
- *      que en tenen: equacions (js/equacions/primera.js) i percentatges (js/percentatges/primera.js).
+ *      que en tenen (js/<activitat>/primera.js): equacions, percentatges, nombres enters i equacions de 2n grau.
  *      Què toca a cada moment ho decideixen les regles (regles.js); l'exercici es fa com sempre, a la pantalla de cada
  *      activitat. Aquí hi ha el que es veu de més:
  *        · les dues frases, sota l'exercici: «Això em surt fàcilment» i «Això recordo que em costava»;
@@ -29,8 +29,8 @@
  *                           (totaloperations); si no, regles.js, MAXIM
  *   comenca(tema)         → l'engega. El que hi posa cada tema:
  *        act              l'activitat, per desar-ne el progrés («equacions»)
- *        textos, finals   les frases del tema (les que diuen «equació» o «problema»); les que no canvien són aquí
- *        families         quantes famílies d'exercicis té (primera-families.js)
+ *        textos, finals   les frases, amb el nom que té l'exercici al tema (textos.js, femeni o masculi)
+ *        families, passos quantes famílies d'exercicis té, i quants passos l'escala (primera-families.js)
  *        mitgesDes        el primer pas de l'escala que es pot deixar a mitges (regles.js)
  *        nous(pas)        quants passos de l'exercici, els primers, són el que té de nou
  *        panell           l'element on es fa l'exercici: les frases i la pissarra van a sota
@@ -68,32 +68,8 @@ export const compte = () => `${estat.n} de ${estat.maxim}`;
 /** Les frases que diuen el mateix, i que surten per torns: la revisió de les frases (js/frases.js) les ensenya totes. */
 export const variants = () => ['complexa', 'senzilla'].map(k => TEXTOS[k] || []);
 
-// Els textos: tots passen per la revisió frase a frase del David. Cap no diu què té de nou l'exercici («No m'agrada que
-// entris en detalls»), i cap no fa servir el masculí genèric («junts»). Els que diuen «una equació» o «un problema» són al
-// fitxer de cada tema.
-export const COMUNS = {
-    facil: 'Això em surt fàcilment',
-    costava: 'Això recordo que em costava',
-    mitgesMes: 'Ara et deixo un tros més llarg.',
-    mira: 'Mirem com es fa.',
-    botoMira: 'Mira com es fa',
-    prem: 'Prem la fletxa per veure cada pas.',
-    comHoVeus: 'Com ho veus, ara?',
-    sensePissarra: "Ara no et puc ensenyar l'explicació.",
-    continua: 'Continua',
-};
-// El que pot dir al final d'una explicació (regles.js, OPCIONS); «Vull veure'n una altra» el posa cada tema
-export const FINALS = {
-    clar: 'Ara ho veig clar',
-    recordo: 'Ara ho recordo',
-    encaraNo: 'Encara no ho veig clar',
-    despistat: "M'havia despistat",
-    res: 'Res a dir',
-};
-
 let tema = null; // el que hi posa cada tema (capçalera)
-let TEXTOS = COMUNS;
-let finals = FINALS;
+let TEXTOS = {};
 let estat = null;
 let fets = []; // tot el que ha passat, en ordre: amb això es torna a fer l'estat
 let reparteix = null; // quin exercici toca (torns.js)
@@ -183,7 +159,10 @@ function munta() {
 /** L'alumne diu una de les dues frases. */
 function diuFrase(diu) {
     // mentre un error encara no ha restat l'intent (mig segon llarg), o amb l'exercici ja acabat, no
-    if (document.querySelector('.blink-warning') || (estat.mostra.tipus === 'exercici' && state.isTransitioning))
+    if (
+        document.querySelector('.blink-warning, .blink') ||
+        (estat.mostra.tipus === 'exercici' && state.isTransitioning)
+    )
         return;
     passa({ diu });
 }
@@ -273,17 +252,24 @@ function acaba() {
 // ── LA PISSARRA ──────────────────────────────────────────────────────────────────────────────────────────
 let eines = null; // una sola càrrega: { creaPissarra…, creaReproductor…, passos }
 
+/** Els mateixos estils que resolucio.html, i en el mateix ordre: el motor i les figures (la recta dels enters). */
+const ESTILS = ['css/pissarra.css', 'css/pissarra-figures.css'];
+const carregaEstil = href =>
+    new Promise(fet => {
+        const estil = crea('link', { rel: 'stylesheet', href });
+        estil.addEventListener('load', fet, { once: true });
+        document.head.append(estil);
+    });
+
 function carregaEines() {
     eines ||= (async () => {
-        const estil = crea('link', { rel: 'stylesheet', href: 'css/pissarra.css' });
-        const ambEstil = new Promise(fet => estil.addEventListener('load', fet, { once: true }));
-        document.head.append(estil);
+        const ambEstils = ESTILS.map(carregaEstil);
         const [P, R, passos] = await Promise.all([
             import('../pissarra/pissarra.js'),
             import('../pissarra/reproductor.js'),
             tema.carrega(),
         ]);
-        await Promise.all([P.carregaKatex(), ambEstil]);
+        await Promise.all([P.carregaKatex(), ...ambEstils]);
         return { ...P, ...R, passos };
     })().catch(error => {
         eines = null; // el proper cop ho torna a provar
@@ -322,7 +308,7 @@ function diuAvis(text, final = false) {
 
 async function mira(m) {
     tema.amaga();
-    posaOpcions(...m.opcions.map(o => [o, finals[o]]));
+    posaOpcions(...m.opcions.map(o => [o, tema.finals[o]]));
     diuAvis(TEXTOS.prem);
     const { familia, pas } = ara;
     try {
@@ -354,13 +340,13 @@ async function mira(m) {
 // ── L'ARRENCADA ──────────────────────────────────────────────────────────────────────────────────────────
 export function comenca(elTema) {
     tema = elTema;
-    TEXTOS = { ...COMUNS, ...tema.textos };
-    finals = { ...FINALS, ...tema.finals };
+    TEXTOS = tema.textos;
     reparteix = repartidor(TESTIMONI, tema.families);
     for (const k of ['complexa', 'senzilla']) unaDe[k] = perTorns(TESTIMONI + k, TEXTOS[k]);
     const adreca = new URLSearchParams(window.location.search);
     const maxim = adreca.has('totaloperations') ? Math.max(3, TOTAL_OPERATIONS) : Regles.MAXIM;
-    estat = Regles.inicial(Confianca.llegeix(adreca.get('paraula')), { mitgesDes: tema.mitgesDes, maxim });
+    const { passos, mitgesDes } = tema;
+    estat = Regles.inicial(Confianca.llegeix(adreca.get('paraula')), { passos, mitgesDes, maxim });
     fets = [];
     ara = null;
     munta();

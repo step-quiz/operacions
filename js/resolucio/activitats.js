@@ -385,7 +385,7 @@ export const ACTIVITATS = Object.freeze({
         ]),
         enllac: nivell =>
             `equacions-segon-grau.html?tipus=${{ 1: 'incompletes', 2: 'incompletes', 3: 'completes', 4: 'ordenar', 5: 'biquadrades' }[nivell] || 'completes'}`,
-        opcions: Object.freeze(['maryam']),
+        opcions: Object.freeze(['maryam', 'neta']),
         maryamSempre: true,
         carrega: () => import('../equacions-segon-grau/resolucio.js').then(m => m.ResolucioSG),
     }),

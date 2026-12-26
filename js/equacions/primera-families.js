@@ -13,6 +13,7 @@
  *      Només nombres positius a l'esquerra, i solucions enteres, positives i diferents d'un pas al següent (no es pot
  *      respondre amb la d'abans). No se sortegen: són una llista, i cada alumne les veu en un ordre diferent (js/primera/torns.js).
  *
+ *   PASSOS                      → quants en té, de passos, l'escala de la Maryam
  *   equacio(familia, pas)       → l'equació, en el format de math-engine.js
  *   nous(pas)                   → quants passos de la resolució, els primers, són el que té de nou: els que ja surten fets
  *                                 quan l'alumne diu que encara no ho veu clar i l'acaba ell
@@ -21,6 +22,8 @@
 import { MathEngine } from './math-engine.js';
 
 const { xT, nT, pT, fT } = MathEngine;
+
+export const PASSOS = 6;
 
 /**
  * Una família: a, el coeficient (i el denominador); b, el nombre que se suma; e, el coeficient de la x de la dreta;

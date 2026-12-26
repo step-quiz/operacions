@@ -8,8 +8,8 @@ ROL: «Resolució pas a pas»: l'estil de les figures i taules d'activitats conc
 ARQUITECTURA:
 - Tot va dins de .pis-escenari o .pis-fila (només val a la pissarra); fora de la
   pissarra, cada activitat té el seu estil (css/passos.css, prioritat.html…).
-- El carreguen les pàgines amb pissarra (resolucio.html, pissarra-demo.html), just
-  després de css/pissarra.css.
+- El carreguen les pàgines amb pissarra (resolucio.html, pissarra-demo.html) i la primera
+  activitat (js/primera/pantalla.js), just després de css/pissarra.css.
 DEPENDÈNCIES: css/tokens.css, css/pissarra.css (--pis-cat, --pis-cat-fons).
 ============================================================================
 */

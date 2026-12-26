@@ -16,6 +16,8 @@
  * - 3. Les decisions: l'operació marcada a la línia de dalt (B1), frases sense regles (B4), el
  *   parèntesi que cau (B3), la recta al nivell 1 (B5), «=» al davant (C1), el resultat ressaltat (C3),
  *   l'ordre (potències, · i :, + i −) i l'enllaç de l'activitat (D1).
+ * - 4. Amb la Maryam, que no té «Vull més detall»: la bateria comuna, i que cada explicació digui el signe (nivells 1 i 2) o
+ *   quina operació va primer (3 a 5).
  * ÚS: node tests/enters.test.js
  * ============================================================================
  */
@@ -28,13 +30,15 @@ const w = loadModule(
     [
         'js/utils.js',
         'js/enters/math-engine.js',
+        'js/enters/pistes.js',
+        'js/enters/explicacions.js',
         'js/pissarra/formules.js',
         'js/pissarra/comprova.js',
         'js/enters/resolucio.js',
     ],
     { seed: 20261128 }
 );
-const { generateExpression, generatePowerExpression, ResolucioEN: R } = w;
+const { generateExpression, generatePowerExpression, passosEN, valorExpressio, ResolucioEN: R } = w;
 const katex = require(path.join(ROOT, 'vendor/katex-0.16.47/katex.min.js'));
 const katexOk = tex => !/katex-error|cc0000/.test(katex.renderToString(tex, { throwOnError: false, strict: 'ignore' }));
 
@@ -332,6 +336,93 @@ suite('3. Les decisions del David (28/11/2026)');
             /resolucio\.html\?activitat=enters&nivell=\$\{nivell\}/.test(js) &&
             /from '\.\/math-engine\.js'/.test(js) &&
             !/function generateExpression/.test(js)
+    );
+}
+
+suite('4. Amb la Maryam: l’explicació, sense «Vull més detall»');
+{
+    const { provaActivitat } = require('./pissarra-activitat');
+    const seus = exercicis.filter(e => e.nivell <= 5);
+    const textos = ex => R.passos(ex, { maryam: true }).map(p => p.text);
+    provaActivitat('enters amb la Maryam', {
+        exercicis: seus.map(ex => ({
+            on: JSON.stringify(ex.tokens.map(t => t.val)),
+            passos: R.passos(ex, { maryam: true }),
+            ex,
+            files: R.files(ex),
+        })),
+        eines: w,
+        linies,
+        veritat,
+        maxPeces: 4,
+        minExercicis: 1250,
+    });
+    const ultim = ex => R.passos(ex, { maryam: true }).at(-1);
+    ok(
+        'l’última línia és el resultat, i fins llavors no es veu',
+        seus.every(ex => {
+            const u = ultim(ex);
+            const fila = u.files.findLastIndex(f => f);
+            return pla(u.files[fila]) === `=${valorEx(ex)}` && /\bfinal\b/.test(u.classes[fila]);
+        }) && !seus.some(ex => R.passos(ex, { maryam: true }).some(p => /objectiu/.test(p.classes.join(' '))))
+    );
+    const rar = ex => ex.tokens.some(t => t.val === 0) || valorEx(ex) === 0; // amb un 0, no cal la regla
+    ok(
+        'una sola operació: sempre explica el signe, i a les sumes, amb la recta',
+        seus
+            .filter(e => e.nivell <= 2 && !rar(e))
+            .every(
+                ex =>
+                    textos(ex).some(t => /signes?.*: .*el resultat és (positiu|negatiu)\.$/i.test(t)) &&
+                    (ex.nivell === 2 || textos(ex).some(t => t.startsWith('A la recta numèrica: ')))
+            )
+    );
+    ok(
+        'més d’una: la frase diu quina va primer',
+        seus.filter(e => e.nivell > 2).every(ex => /^Primer, (la|les) (multiplicaci|divisi)/.test(textos(ex)[1]))
+    );
+    eq(
+        'el guió de −9 + 4',
+        textos({ nivell: 1, tokens: T(-9, '+', 4) }).join(' | '),
+        'Calcula aquesta expressió: $-9 + 4$. | A la recta numèrica: surts del −9 i avances 4 cap a la dreta. | Signes diferents: guanya el 9, que és més gran; el resultat és negatiu. | Resta els valors: $9 - 4 = 5$. | Surt −5.'
+    );
+    eq(
+        'el de 2 · (−6) − 12 : 4',
+        textos({ nivell: 4, tokens: T(2, '·', -6, '-', 12, ':', 4) }).join(' | '),
+        'Calcula aquesta expressió: $2 \\cdot (-6) - 12 : 4$. | Primer, la multiplicació i la divisió: $2 \\cdot (-6) = -12$. | I també, $12 : 4 = 3$. | Calcula $-12 - 3 = -15$. Aquest és el resultat.'
+    );
+    ok(
+        'els passos es numeren seguits, i cap no té res per plegar',
+        seus.every(ex =>
+            R.passos(ex, { maryam: true }).every(
+                (p, i) => p.id === String(i + 1) && !p.pare && (i === 0 || !p.teDetall || ex.nivell > 2)
+            )
+        )
+    );
+    ok(
+        'sense la Maryam, la pissarra de sempre',
+        R.passos({ nivell: 3, tokens: T(6, '+', 2, '·', -4) })[1].text === 'Calcula $2 \\cdot (-4) = -8$.'
+    );
+    // les mateixes frases, als exercicis que ja surten mig fets (enters.js, posaExpressio)
+    ok(
+        'passosEN: les operacions en el mateix ordre, i el resultat',
+        seus.every(ex => {
+            const ps = passosEN(ex.tokens);
+            const primeres = textos(ex).filter(t => /^(Primer|I també)/.test(t)).length;
+            return (
+                ps.at(-1).r === valorExpressio(ex.tokens) &&
+                ps.length === (ex.tokens.length - 1) / 2 &&
+                ps.every((p, i) => p.tokens.length === ex.tokens.length - 2 * (i + 1)) &&
+                ps.filter(p => /^(Primer|I també)/.test(p.frase)).length === primeres
+            );
+        })
+    );
+    eq(
+        'passosEN de 5 · 2 + 3 · (−4) − 6 (~, un espai dur: en un mòbil, cap operació no queda partida en dues línies)',
+        passosEN(T(5, '·', 2, '+', 3, '·', -4, '-', 6))
+            .map(p => p.frase.replace(/\u00a0/g, '~'))
+            .join(' | '),
+        'Primer, les multiplicacions: 5~·~2~=~10. | I també, 3~·~(−4)~=~−12. | Calcula 10~+~(−12)~=~−2. | Calcula −2~−~6~=~−8.'
     );
 }
 

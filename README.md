@@ -277,7 +277,7 @@ Un alumne pot fer la mateixa prova més d'un cop i enviar cada codi pel formular
 | `tipus` | `suma`, `producte` | el menú | Fraccions: comença sense el menú; amb `suma`, `nivell` 1, 2 o 3 (sense, el 3) |
 | `metode` | `substitucio`, `reduccio`, `igualacio` | el menú | Sistemes d'equacions: comença amb aquest mètode. Amb `guia`, `metode=reduccio&tipus=multiplica` només fa sistemes on cal multiplicar una equació |
 | `prova` | `nivell` | — | La prova de nivell de la Maryam (equacions, percentatges, sistemes d'equacions, fraccions; amb `escala` i `per`: potències, Pitàgores, la recta, equacions de 2n grau, nombres enters) |
-| `primera` | `1` | — | A `equacions.html` i `percentatges.html`, la primera activitat (només amb `guia`): vegeu «La primera activitat d'un tema» |
+| `primera` | `1` | — | A `equacions.html`, `percentatges.html`, `enters.html` i `equacions-segon-grau.html`, la primera activitat (només amb `guia`): vegeu «La primera activitat d'un tema» |
 | `frases` | `1` | — | La revisió de les frases (el David): sota cada frase de la pàgina, una casella per canviar-la. Vegeu «La revisió de les frases» |
 | `paraula` | `<a>_<b>_<dites>_<certes>_<mitges>` | la del principi | Amb `primera`: la confiança que la Maryam ja té en la paraula de l'alumne (`js/confianca.js`) |
 | `escala`, `per`, `passos` | llistes, 1-5 | — | L'escala d'una prova de nivell genèrica (`js/prova-nivell.js`) |
@@ -469,21 +469,23 @@ queda un intent, la pista genèrica «Encara no. Mira el pas amb calma i torna-h
 
 ### La primera activitat d'un tema (quan la Maryam encara no coneix l'alumne)
 
-`equacions.html?primera=1&totaloperations=8&totalsessions=1&maxintents=2` i, des del 25/12/2026, `percentatges.html?primera=1&…` (la Maryam
-hi afegeix `&guia=<testimoni>`; sense, no fa res). Decisions del David del 24/12/2026 («Primera activitat flexible», 17
-punts, i les preguntes de després). Substitueix la prova de nivell i la tanda que venia al darrere, que repetia el mateix:
-una sola activitat que troba per on ha de començar l'alumne i, pel camí, ja li ensenya el que no li surt. La prova de nivell
-no s'esborra: la Maryam l'obre al final de la temporada, i hi continua per si s'hi ha de tornar.
+`equacions.html?primera=1&totaloperations=8&totalsessions=1&maxintents=2`, i el mateix a `percentatges.html` (des del
+25/12/2026), `enters.html` i `equacions-segon-grau.html` (des del 26/12/2026). La Maryam hi afegeix `&guia=<testimoni>`; sense, no
+fa res. Decisions del David del 24/12/2026 («Primera activitat flexible», 17 punts, i les preguntes de després). Substitueix
+la prova de nivell i la tanda que venia al darrere, que repetia el mateix: una sola activitat que troba per on ha de començar
+l'alumne i, pel camí, ja li ensenya el que no li surt. La prova de nivell no s'esborra: la Maryam l'obre al final de la
+temporada, i hi continua per si s'hi ha de tornar.
 
-**El que és comú** (`js/primera/`): les regles (`regles.js`), en quin ordre surten les coses (`torns.js`) i la pantalla
-(`pantalla.js`, amb els textos que no canvien). **El que hi posa cada tema** (`js/<activitat>/primera-families.js` i
-`primera.js`): els exercicis de cada pas, les frases que diuen «una equació» o «un problema» i la pissarra.
+**El que és comú** (`js/primera/`): les regles (`regles.js`), en quin ordre surten les coses (`torns.js`), la pantalla
+(`pantalla.js`) i els textos (`textos.js`: `femeni` per a «una equació» i «una operació», `masculi` per a «un problema»). **El
+que hi posa cada tema** (`js/<activitat>/primera-families.js` i `primera.js`): els exercicis de cada pas i la pissarra.
 
-| | Equacions | Percentatges |
-|---|---|---|
-| Els sis passos (els de l'escala de la Maryam) | 3x = 12 → 3x + 5 = 20 → 3x + 5 = x + 17 → 3(x + 5) = x + 29 → (x + 5)/3 = x − 5 → 2 − (x + 5)/3 = x − 5: cada una és l'anterior amb una sola cosa més | El 20 % de 80 → 12 de 40, quin percentatge és → 45 € més un 20 % → 60 € menys un 20 % → el preu d'abans de pujar un 20 % → puja un 20 % i baixa un 10 % |
-| Com es respon | Pas a pas, com sempre | Amb un sol nombre, pel camí que l'alumne vulgui (el criteri del David per a les tandes, 18/12/2026): si el primer pas fos «Expressa 20 % com un decimal», ja li diríem com es fa abans de saber què sap |
-| A mitges | El que té de nou l'equació ja surt fet (el denominador, el parèntesi…). Des del pas 2: 3x = 12 té un sol pas | El mateix problema, ara pas a pas, amb el decimal, el quocient o el factor ja fets. Des del pas 1 |
+| | Els passos: els de l'escala de la Maryam | Com es respon | A mitges, què surt fet |
+|---|---|---|---|
+| Equacions | Sis: 3x = 12 → 3x + 5 = 20 → 3x + 5 = x + 17 → 3(x + 5) = x + 29 → (x + 5)/3 = x − 5 → 2 − (x + 5)/3 = x − 5. Cada una és l'anterior amb una sola cosa més | Pas a pas, com sempre | El que té de nou l'equació (el denominador, el parèntesi…). Des del pas 2: 3x = 12 té un sol pas |
+| Percentatges | Sis: el 20 % de 80 → 12 de 40, quin percentatge és → 45 € més un 20 % → 60 € menys un 20 % → el preu d'abans de pujar un 20 % → puja un 20 % i baixa un 10 % | Amb un sol nombre, pel camí que l'alumne vulgui (el criteri del David per a les tandes, 18/12/2026): si el primer pas fos «Expressa 20 % com un decimal», ja li diríem com es fa abans de saber què sap | El mateix problema, ara pas a pas, amb el decimal, el quocient o el factor. Des del pas 1 |
+| Nombres enters | Cinc: −7 + 3 → 3 · (−4) → 5 + 3 · (−4) → 5 · 2 + 3 · (−4) → 5 · 2 + 3 · (−4) − 6. Des de la segona, cada una és l'anterior amb una cosa més; a la tercera, la suma és abans que el producte, per veure si sap quina va primer | Com sempre: quina operació va ara, el signe i el valor | A les d'una sola operació, el signe, amb la regla; a les altres, la primera multiplicació, o totes dues. Des del pas 1 |
+| Equacions de 2n grau | Quatre: x² − 9 = 0 → x² − 5x = 0 → x² − 5x + 6 = 0 → x² = 5x − 4 | Pas a pas, com sempre | Tot menys les solucions; el factor comú; els coeficients, el discriminant i quantes solucions hi ha; l'equació ordenada. Des del pas 1 |
 
 - **Els exercicis** són deu famílies fetes a mà, amb nombres nets; el testimoni diu en quin ordre surten. No es marca ni es
   diu mai què tenen de nou (David, 24/12/2026).
@@ -498,13 +500,18 @@ no s'esborra: la Maryam l'obre al final de la temporada, i hi continua per si s'
 - **Les regles** (`js/primera/regles.js`, pures): un encert per pujar fins a la primera ensopegada, i després dos de
   seguits; el primer que no surt d'un pas, resolt a la pissarra animada, al mateix lloc (KaTeX i la pissarra només es
   carreguen aquí); abans de decidir on ha de treballar, un pas enrere; al final, un o dos exercicis a mitges.
+- **Les preguntes llargues** (2n grau, i les operacions combinades) donen dos intents a cada pas, i es poden acabar amb més d'un
+  error. Llavors li ha sortit, però a la segona: en fa una altra de semblant abans de pujar, i no en veu la solució com si no
+  l'hagués sabut fer. La Maryam en rep els errors que hi ha fet, com sempre.
 - **Quants exercicis hi haurà** (David, 25/12/2026: l'alumne ha de poder preveure quanta estona hi estarà): la capçalera diu
   «Equació 3 de 8». El 8 és el màxim, i el diu la Maryam a l'adreça (`totaloperations`); si no, `MAXIM` de `regles.js`. Abans
   no n'hi havia cap, i els alumnes simulats de la guia en feien entre 3 i 18. Quan ja només hi caben els del final (`FINAL`), el pas on
   ha de treballar es decideix amb el que se sap; amb 8, comencen al seu lloc tan sovint com sense cap límit (el 83 % de
   les vegades, a un pas com a molt; abans, el 80 %). Mirar una explicació no en fa fer cap més: l'exercici que l'alumne tenia al davant conserva el
   número. Si acaba abans, la franja ho diu: «Ja està, gràcies! No cal fer-ne més.» (`titolFinal` de `js/seguent.js`), perquè
-  ningú no es pensi que s'ha aturat perquè li anava malament.
+  ningú no es pensi que s'ha aturat perquè li anava malament. A 2n grau són 6 (una de cada pas i les dues del final), perquè cada
+  equació completa té cinc passos: la meitat dels alumnes simulats hi passa uns 8 minuts, i nou de cada deu, com a molt 13; amb 8
+  equacions, 11 i 19, i no quedaven més ben situats.
 - **Al final de cada explicació, i només llavors, diu com ho veu.** Mentre mira, cap botó, tret de les fletxes de la
   pissarra. Si no li havia sortit: «Ara ho veig clar» o «Res a dir» (en fa un de semblant), «Encara no ho veig clar» (un a
   mitges i després un de sencer), «M'havia despistat» (en fa un altre; si li surt a la primera, l'errada s'oblida, mentre la
@@ -514,24 +521,28 @@ no s'esborra: la Maryam l'obre al final de la temporada, i hi continua per si s'
   «Intents: 2» (en té dos, com sempre), ni punts, ni cap resum del que li ha sortit (`css/primera.css`).
 - **El que rep la Maryam** (`posaPrimera` de `js/guia.js`; el contracte: guia, ARCHITECTURE.md §7.2): a cada pregunta, el
   pas (`nivell`), quina és (`id`: família i pas) i què n'havia dit l'alumne (`diu`: `facil` o `costava`); i un camp
-  `primera`: `lloc` (el pas on ha de treballar; 7, tots li surten), `passos` (de cada un: `surt`, `recuperat`, `diu`,
+  `primera`: `lloc` (el pas on ha de treballar; un més dels que té, tots li surten), `passos` (de cada un: `surt`, `recuperat`, `diu`,
   `treball` o `nose`), `mirats` (els que no cal tornar-li a explicar: hi falten els que ha acabat dient que encara no
   veia clars, o que s'havia despistat i no era cert), `explicacions` (què ha dit al final de cada una: `{ pas, diu }`; «Res
   a dir» no s'apunta) i `paraula` (la confiança). Els exercicis a mitges no són cap pregunta. La confiança d'un altre dia hi
   arriba amb `paraula=` a l'adreça.
-- **Els textos** (`COMUNS` i `FINALS` de `js/primera/pantalla.js`, `TEXTOS` i `FINALS` del `primera.js` de cada tema): els
-  d'equacions, revisats frase a frase pel David el 24/12/2026; els de percentatges són els mateixos, en masculí. No diuen mai
+- **Els textos** (`js/primera/textos.js`): els d'equacions, revisats frase a frase pel David el 24/12/2026; els dels altres
+  temes són els mateixos, amb el seu nom («un problema», «una operació»). No diuen mai
   què té de nou l'exercici («No m'agrada que entris en detalls»): hi ha dotze maneres de dir que en ve un de més complex i nou,
   de més senzill, i no se'n repeteix cap (`perTorns` de `torns.js`). Cap no fa servir el masculí genèric.
-- **Sense cap salt cap als capítols** (David, 24/12/2026; només equacions): les tandes de 5 o més de la Maryam comencen per
+- **La pissarra dels enters** (26/12/2026): amb la Maryam no hi ha «Vull més detall», i la regla dels signes hi era a dins; la
+  pissarra només deia «Calcula 4 : (−4) = −1». Ara, amb la Maryam (aquí i a «Mira com es resol»), a les d'una sola operació surt el
+  signe, per què i el valor (i, a les sumes, la recta), i a les combinades diu quina va primer (`js/enters/resolucio.js`,
+  `maryam`; `js/enters/explicacions.js`). Sense la Maryam, la de sempre.
+- **Sense cap salt cap als capítols** (David, 24/12/2026): a Equacions, les tandes de 5 o més de la Maryam comencen per
   dues equacions senzilles, com les d'aquí (`genSenzilla` de `math-engine.js`: una sola cosa de cada i nombres positius), i
   les altres són les de sempre; la primera pissarra que l'alumne mira de cada pas, també
-  (`resolucio.html?activitat=equacions&neta=1`). A percentatges no cal: els problemes de les tandes són els mateixos, amb
-  nombres menys nets.
+  (`resolucio.html?activitat=equacions&neta=1`), i la de 2n grau també: les seves tandes ja van de les fàcils a les difícils. A
+  percentatges i als enters no cal: els exercicis de les tandes són els mateixos, amb nombres menys nets.
 - **Un altre tema:** a la seva pàgina, `Pantalla.comenca({ … })` (la capçalera de `pantalla.js` diu què hi ha de posar) amb
-  els seus sis passos i les seves frases; si es fa amb el joc de passos (`js/passos/joc-passos.js`), n'hi ha prou amb
-  `config.primera`, com `percentatges.js`. Després, a la guia (docs/architecture, «The flexible first activity»).
-- **Per provar-ho:** `equacions.html?primera=1&guia=PROVA001` i `percentatges.html?primera=1&guia=PROVA001`. Proves:
+  els seus passos (`PASSOS`) i el nom de l'exercici; si es fa amb el joc de passos (`js/passos/joc-passos.js`), n'hi ha prou amb
+  `config.primera`, com `equacions-segon-grau.js`; si no, com `enters.js`. Després, a la guia (docs/architecture, «The flexible first activity»).
+- **Per provar-ho:** `<activitat>.html?primera=1&guia=PROVA001`. Proves:
   `tests/primera.test.js` i `tests/navegador/prova-primera.js`.
 
 ### La revisió de les frases (`?frases=1`)

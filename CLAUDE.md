@@ -54,7 +54,7 @@ mateix pas, la pregunta no surt i se'n veu la solució. El joc de passos (`js/pa
 preguntes de 4 passos o més (`PASSOS_LLARGA`; David, 21/12/2026), i Nombres enters, a cada operació d'una expressió de més
 d'una (David, 22/12/2026). Tot el
 que és només per a la Maryam va darrere de `?guia=`: sense, la pàgina fa el de sempre. A «la primera activitat» d'un tema
-(`?primera=1`, ara Equacions i Percentatges; David, 24/12/2026) els dos intents hi són, però «Intents: 2» no es veu, i cap
+(`?primera=1`, ara Equacions, Percentatges, Nombres enters i Equacions de 2n grau; David, 24/12/2026) els dos intents hi són, però «Intents: 2» no es veu, i cap
 text no pot recordar una avaluació ni dir què li ha sortit i què no (README, «La primera activitat d'un tema»). **Cap text per a
 l'alumne fa servir el masculí genèric** («junts»; David, 24/12/2026). Els textos nous els revisa ell a la mateixa pàgina, amb
 `?frases=1` (README, «La revisió de les frases»), mai en un artifact.

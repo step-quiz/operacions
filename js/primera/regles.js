@@ -2,11 +2,11 @@
  * ============================================================================
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: js/primera/regles.js
- * ROL: Les regles de «la primera activitat» (equacions.html?primera=1 i percentatges.html?primera=1), quan la Maryam encara
- *      no sap què recorda l'alumne: en lloc d'una prova de nivell i després una tanda, una sola activitat que comença per
- *      un exercici curt, puja segons com li surten i segons el que ell en diu, i ja li ensenya el que no li surt. Són les
- *      mateixes per a tots els temes. Decisions del David (24/12/2026, artifact «Primera activitat flexible», 17 punts).
- *      Pur: sense DOM ni atzar.
+ * ROL: Les regles de «la primera activitat» d'un tema (?primera=1: equacions, percentatges, nombres enters i equacions de
+ *      2n grau), quan la Maryam encara no sap què recorda l'alumne: en lloc d'una prova de nivell i després una tanda, una
+ *      sola activitat que comença per un exercici curt, puja segons com li surten i segons el que ell en diu, i ja li
+ *      ensenya el que no li surt. Són les mateixes per a tots els temes. Decisions del David (24/12/2026, artifact «Primera
+ *      activitat flexible», 17 punts). Pur: sense DOM ni atzar.
  *
  *      LES DUES FRASES, davant de qualsevol exercici:
  *        «Això em surt fàcilment»       s'ha de demostrar: fa aquell exercici i, si li surt a la primera, puja dos
@@ -38,9 +38,10 @@
  *          hi caben els dos del final, el pas on ha de treballar es decideix amb el que se sap. Si se sap abans, acaba
  *          abans. Mirar una explicació no compta.
  *
- *   inicial(confianca, opcions) → l'estat del principi. opcions.mitgesDes: el primer pas de l'escala que es pot deixar a
- *                         mitges (a equacions, el 2: 3x = 12 té un sol pas; a percentatges, l'1). opcions.maxim: quants
- *                         exercicis pot arribar a fer (3 o més)
+ *   inicial(confianca, opcions) → l'estat del principi. opcions.passos: quants passos té l'escala del tema (els diu el seu
+ *                         primera-families.js, PASSOS). opcions.mitgesDes: el primer que es pot deixar a mitges (a
+ *                         equacions, el 2: 3x = 12 té un sol pas; als altres temes, l'1). opcions.maxim: quants exercicis
+ *                         pot arribar a fer (3 o més)
  *   fet(estat, f)       → l'estat després d'un fet: { r: 1 | 2 | 0 } (bé a la primera, bé a la segona, no li ha
  *                         sortit), { diu: 'facil' | 'costava' } (davant d'un exercici) o { vist: <opció> } (el que diu al
  *                         final d'una explicació: una de mostra.opcions; o 'sense', si no s'ha pogut veure)
@@ -58,9 +59,7 @@
  */
 import * as Confianca from '../confianca.js';
 
-/** Els passos de l'escala de la Maryam, tant d'equacions (ax = b · ax + b = c · la x als dos costats · parèntesis · un
- *  denominador · un menys davant de la fracció) com de percentatges (el tant per cent d'una quantitat · quin tant per cent és
- *  · augments · rebaixes · el preu d'abans · encadenats). Si li surten tots, lloc = PASSOS + 1 (els problemes). */
+/** Els passos de l'escala de la Maryam, si el tema no en diu cap altre. Si li surten tots, lloc = passos + 1 (els problemes). */
 export const PASSOS = 6;
 /** Encerts seguits per pujar després de la primera ensopegada. */
 export const SEGUITS = 2;
@@ -77,7 +76,8 @@ export const OPCIONS = Object.freeze({
     demanada: Object.freeze(['recordo', 'encaraNo']),
 });
 
-export const inicial = (confianca = Confianca.inicial(), { mitgesDes = 2, maxim = MAXIM } = {}) => ({
+export const inicial = (confianca = Confianca.inicial(), { passos = PASSOS, mitgesDes = 2, maxim = MAXIM } = {}) => ({
+    passos,
     mitgesDes,
     maxim,
     n: 1,
@@ -157,12 +157,12 @@ function vist(e, m, diu) {
 }
 
 function amunt(e, salt = 1, mes = {}) {
-    if (e.pas >= PASSOS) {
-        e.lloc = PASSOS + 1;
+    if (e.pas >= e.passos) {
+        e.lloc = e.passos + 1;
         e.mostra = { tipus: 'fi' };
         return e;
     }
-    const pas = Math.min(PASSOS, e.pas + salt);
+    const pas = Math.min(e.passos, e.pas + salt);
     for (let p = e.pas + 1; p < pas; p++) e.dits = afegit(e.dits, p);
     return exercici(e, pas, 'nova', { salt: pas - e.pas, ...mes });
 }
@@ -206,7 +206,7 @@ function diu(e, m, frase) {
         Confianca.valor(e.confianca) >= Confianca.CREU &&
         e.fase === 'puja' &&
         m.com === 'nova' &&
-        m.pas < PASSOS // l'últim es fa sempre
+        m.pas < e.passos // l'últim es fa sempre
     ) {
         e.dits = afegit(e.dits, m.pas);
         return amunt(e, 1, { cregut: true });
@@ -265,7 +265,7 @@ export function fet(estat, f) {
 
 export function resum(e) {
     const dalt = Math.max(0, ...Object.keys(e.encerts).map(Number));
-    const passos = Array.from({ length: PASSOS }, (_, i) => {
+    const passos = Array.from({ length: e.passos }, (_, i) => {
         const p = i + 1;
         if (p === e.lloc) return 'treball';
         if (e.lloc && p > e.lloc) return 'nose'; // més amunt d'on ha de treballar, un encert solt no diu res

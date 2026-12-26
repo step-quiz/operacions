@@ -221,6 +221,11 @@ C new capabilities, P planned activities, X existing activities, N new activitie
     C2 a negative that is not first in parentheses. C3 last line highlighted. D1 link and shared generator. D2
     `enters-ordenar` stays out. Section «Scenario B for `enters`» below. Note: the `prioritat` board already has integer
     levels (6–8, `?nombres=enters`) with a different style (centred table, captions that say why); both stay.
+    **With Maryam (`passos(ex, { maryam: true })`, 2026-12-26; Claude's choice, told to David):** her boards have no «Vull
+    més detall» (2026-12-14), so B4 left them with no explanation at all («Calcula 4 : (−4) = −1»). One operation (levels
+    1 and 2): the detail comes open, as steps like any other, and the result only at the end. Several (3 to 5): the caption
+    of a product says that it goes first («Primer, la multiplicació: …», `js/enters/explicacions.js`). Without `?guia=`,
+    B1 and B4 as they were.
 
 27. **P1, the powers board** (review artifact «Pissarra: potències», https://claude.ai/artifact/Ue2qw4AhpchKGRb454tz8w,
     2026-11-28, all 12 points answered). A1 seven levels, one per exercise type of the five challenges: 1 product,

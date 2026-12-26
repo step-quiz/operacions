@@ -22,7 +22,8 @@
  * - Sense botó de comprovar (D2).
  * - Amb la Maryam (el mode guia; decisions del David, 22/12/2026), com al seu tema: les incompletes s'acaben al camí
  *   curt, perquè la fórmula encara no ha sortit; i les completes i les per ordenar calculen primer el discriminant en
- *   una línia pròpia, com l'activitat (formulaDelta). L'exemple té sempre dues solucions: s'hi veu tot el camí.
+ *   una línia pròpia, com l'activitat (formulaDelta). L'exemple té sempre dues solucions: s'hi veu tot el camí. La primera
+ *   que l'alumne mira de cada pas (&neta=1) és senzilla, com les de «la primera activitat» (primera-families.js).
  * DEPENDÈNCIES: pissarra/formules.js, algebra/racionals.js, equacions-segon-grau/math-engine.js, utils.js.
  * ============================================================================
  */
@@ -37,12 +38,13 @@ export const ResolucioSG = (() => {
 
     const discriminant = ({ a, b, c }) => b * b - 4 * a * c;
 
-    function exercici(nivell = 1, { maryam } = {}) {
+    function exercici(nivell = 1, { maryam, neta } = {}) {
         const nv = Math.min(Math.max(Number(nivell) || 1, 1), 5);
+        const senzilla = neta === '1';
         let eq;
-        do eq = generaEquacioSG(TIPUS[nv], randInt(1, 2));
+        do eq = generaEquacioSG(TIPUS[nv], senzilla ? 1 : randInt(1, 2));
         while (maryam && discriminant(eq) <= 0);
-        const sort = randInt(1, 10);
+        const sort = senzilla ? 1 : randInt(1, 10);
         const lletra = sort <= 8 ? 'x' : sort === 9 ? 'k' : 'm';
         return { nivell: nv, tipus: eq.tipus, a: eq.a, b: eq.b, c: eq.c, membres: eq.membres, forma: eq.forma, lletra };
     }

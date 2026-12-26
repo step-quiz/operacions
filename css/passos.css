@@ -298,6 +298,14 @@ h1 {
     .jp-pas {
         padding: 18px 12px;
     }
+    /* Amb la Maryam, tres caselles en una sola fila: que «c =» no quedi en una i la seva casella en una altra */
+    .amb-maryam .jp-plantilla:has(> .jp-camp ~ .jp-camp ~ .jp-camp) {
+        gap: 8px 4px;
+        font-size: 0.95em;
+    }
+    .amb-maryam .jp-plantilla:has(> .jp-camp ~ .jp-camp ~ .jp-camp) > .jp-camp:not(.jp-llarg) {
+        width: 46px;
+    }
 }
 
 /* L'enunciat d'un problema, a sobre de la resolució */

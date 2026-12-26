@@ -2,9 +2,9 @@
  * ============================================================================
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: tests/primera.test.js
- * ROL: «La primera activitat» que obre la Maryam (equacions.html?primera=1 i percentatges.html?primera=1; David, 24/12/2026):
- *      la confiança en la paraula de l'alumne (js/confianca.js), les regles i l'ordre dels exercicis (js/primera/), els
- *      exercicis de cada tema (primera-families.js) i els seus textos (primera.js).
+ * ROL: «La primera activitat» que obre la Maryam (?primera=1 a equacions, percentatges, enters i equacions-segon-grau; David,
+ *      24/12/2026): la confiança en la paraula de l'alumne (js/confianca.js), les regles, l'ordre dels exercicis i els textos
+ *      (js/primera/), i els exercicis de cada tema (primera-families.js).
  *      Al navegador, tests/navegador/prova-primera.js.
  * ÚS: node tests/primera.test.js
  * ============================================================================
@@ -335,6 +335,49 @@ const atzar = llavor => () => {
     ok(`60.000 seqüències a l’atzar s’acaben (la més llarga, ${llarga} fets)`, !dolenta && llarga < 80, dolenta);
     eq('i arriben a tots els passos', [...fites].sort().join(), '1,2,3,4,5,6,7');
 
+    suite('Les regles: una escala de quatre o cinc passos');
+    const curta = (passos, ...f) => f.reduce(R.fet, R.inicial(undefined, { passos, mitgesDes: 1, maxim: passos + 2 }));
+    eq('qui ho sap tot: un exercici de cada pas', [4, 5].map(p => curta(p, ...Array(p).fill(B)).lloc).join(), '5,6');
+    eq(
+        '«Això em surt fàcilment» puja dos passos, però mai per sobre de l’últim',
+        [curta(4, facil, B, facil, B), curta(5, facil, B, facil, B)].map(veu).join(),
+        '4nova,5nova'
+    );
+    ok(
+        'l’últim es fa sempre, encara que se’l cregui',
+        [B, B, B, facil].reduce(R.fet, R.inicial(despres(...molts(9)), { passos: 4 })).mostra.segur === true
+    );
+    eq(
+        'el resum té els passos del tema',
+        [curta(4, B, X, vist, X), curta(5, B, X, vist, X)].map(e => R.resum(e).passos.join(' ')).join(' · '),
+        'surt nose nose nose · surt nose nose nose nose'
+    );
+    let mal = '';
+    const llocs = { 4: new Set(), 5: new Set() };
+    for (const passos of [4, 5])
+        for (let i = 0; i < 20000; i++) {
+            let e = R.inicial(undefined, { passos, mitgesDes: 1, maxim: passos === 4 ? 6 : 8 });
+            while (e.mostra.tipus !== 'fi') {
+                const m = e.mostra;
+                if (m.pas < 1 || m.pas > passos) mal = `pas ${m.pas} de ${passos}`;
+                const f =
+                    m.tipus === 'pissarra'
+                        ? { vist: m.opcions[Math.floor(U() * m.opcions.length)] }
+                        : m.tipus === 'exercici' && !R.mateixa(m) && U() < 0.3
+                          ? U() < 0.5
+                              ? facil
+                              : costava
+                          : [X, B, B, S][Math.floor(U() * 4)];
+                e = R.fet(e, f);
+            }
+            const { lloc, passos: ps } = R.resum(e);
+            if (!(lloc >= 1 && lloc <= passos + 1) || ps.length !== passos || e.n > e.maxim)
+                mal = `lloc ${lloc}, ${ps}`;
+            llocs[passos].add(lloc);
+        }
+    ok('40.000 seqüències a l’atzar no en surten mai', !mal, mal);
+    eq('… i arriben a tots els passos', [4, 5].map(p => [...llocs[p]].sort().join('')).join(' '), '12345 123456');
+
     suite('Les famílies: cada equació és l’anterior amb una cosa més');
     const textos = new Set();
     const malament = [];
@@ -523,6 +566,8 @@ const atzar = llavor => () => {
                 n => n <= FILES
             )
     );
+    const passosDe = { equacions: F.PASSOS, percentatges: P.PASSOS };
+    eq('equacions i percentatges en tenen sis, de passos', Object.values(passosDe).join(), `${R.PASSOS},${R.PASSOS}`);
     ok(
         'el primer pas també es pot deixar a mitges (el càlcul en té dos: el decimal i multiplicar)',
         (() => {
@@ -531,36 +576,165 @@ const atzar = llavor => () => {
         })()
     );
 
-    suite('Els textos i la pàgina');
-    const COMU = llegeix('js/primera/pantalla.js');
-    const frases = js => [...js.matchAll(/^ {4,8}(?:\w+: )?(?:'([^']*)'|"([^"]*)"),$/gm)].map(m => m[1] || m[2]);
-    const claus = js =>
-        [
-            ...js
-                .split('export const TEXTOS = {')[1]
-                .split('\n};')[0]
-                .matchAll(/^ {4}(\w+): /gm),
-        ].map(m => m[1]);
-    const TEMES = { equacions: 'una equació', percentatges: 'un problema' };
-    const comuns = frases(COMU);
-    eq(
-        'els mateixos textos als dos temes',
-        claus(llegeix('js/percentatges/primera.js')).join(),
-        claus(llegeix('js/equacions/primera.js')).join()
+    suite('Nombres enters: les operacions');
+    const EN = await load('js/enters/primera-families.js');
+    const { valorExpressio, calculate } = await load('js/enters/math-engine.js');
+    const { ResolucioEN } = await load('js/enters/resolucio.js');
+    const { passosEN } = await load('js/enters/explicacions.js');
+    const quantesEN = [1, 2, 3, 4, 5];
+    const cadaEN = f => EN.FAMILIES.flatMap((_, i) => quantesEN.map(pas => f(EN.operacio(i, pas), pas, i)));
+    eq('deu famílies de cinc passos, sense repetir-ne cap', new Set(EN.FAMILIES.flat()).size, 10 * EN.PASSOS);
+    const MENA = [/^n[-+]n$/, /^n[·:]n$/, /^n[-+]n[·:]n$/, /^n[·:]n[-+]n[·:]n$/, /^(?=(.*[·:]){2})(?=.*[-+]).{9}$/];
+    ok(
+        'cada una és del seu pas: una suma o una resta; un producte o un quocient; un nombre i un producte; dos productes; tres termes',
+        cadaEN((ts, pas) => MENA[pas - 1].test(ts.map(t => (t.type === 'op' ? t.val : 'n')).join(''))).every(Boolean)
     );
-    for (const [act, nom] of Object.entries(TEMES)) {
-        const js = llegeix(`js/${act}/primera.js`);
-        const T = [...comuns, ...frases(js)];
-        const llista = k =>
-            [
-                ...js
-                    .split(`    ${k}: [\n`)[1]
-                    .split('\n    ],')[0]
-                    .matchAll(/'([^']*)'/g),
-            ].map(m => m[1]);
-        const [complexa, senzilla] = [llista('complexa'), llista('senzilla')];
+    ok(
+        'després de la suma, cada una és l’anterior amb una cosa més',
+        EN.FAMILIES.every(f =>
+            [1, 2, 3].every(k => {
+                const [abans, ara] = [f[k], f[k + 1]].map(t => t.replace(/ /g, ''));
+                const mes = ara.length - abans.length;
+                return Array.from(
+                    { length: abans.length + 1 },
+                    (_, i) => ara.slice(0, i) + ara.slice(i + mes)
+                ).includes(abans);
+            })
+        )
+    );
+    ok(
+        'les divisions són exactes, cap resultat no és 0 i, a cada família, són tots diferents',
+        cadaEN(ts => passosEN(ts).every(p => Number.isInteger(p.r) && p.r !== 0 && Math.abs(p.r) < 50)).every(
+            Boolean
+        ) && EN.FAMILIES.every((_, i) => new Set(quantesEN.map(pas => valorExpressio(EN.operacio(i, pas)))).size === 5)
+    );
+    ok(
+        'al pas 3, d’esquerra a dreta donaria un altre resultat: es veu si sap quina va primer',
+        EN.FAMILIES.every((_, i) => {
+            const [a, o, b, p, c] = EN.operacio(i, 3).map(t => t.val);
+            return calculate(calculate(a, o, b), p, c) !== valorExpressio(EN.operacio(i, 3));
+        })
+    );
+    ok(
+        'a mitges: el que té de nou ja surt fet, i sempre en queda alguna cosa (com les del pas d’abans, si n’hi ha)',
+        cadaEN((ts, pas) => {
+            const quants = pas < 3 ? 2 : (ts.length - 1) / 2; // el signe i el valor, o les operacions
+            const n = EN.nous(pas);
+            if (pas < 3) return n === 1;
+            const queda = passosEN(ts)[n - 1].tokens;
+            return n < quants && (pas !== 4 || MENA[2].test(queda.map(t => (t.type === 'op' ? t.val : 'n')).join('')));
+        }).every(Boolean)
+    );
+    ok(
+        'la pissarra resol aquella mateixa operació, i hi cap tota',
+        cadaEN((ts, pas) => {
+            const ps = ResolucioEN.passos({ nivell: pas, tokens: ts }, { maryam: true });
+            return (
+                files(ps) <= FILES && ps.length > 2 && JSON.stringify(ps.at(-1)).includes(String(valorExpressio(ts)))
+            );
+        }).every(Boolean)
+    );
+
+    suite('Equacions de 2n grau: les equacions');
+    const SG = await load('js/equacions-segon-grau/primera-families.js');
+    const { resolEquacioSG } = await load('js/equacions-segon-grau/math-engine.js');
+    const { ResolucioSG } = await load('js/equacions-segon-grau/resolucio.js');
+    const cadaSG = f => SG.FAMILIES.flatMap((_, i) => [1, 2, 3, 4].map(pas => f(SG.equacio(i, pas), pas, i)));
+    eq('deu famílies de quatre passos, sense repetir-ne cap', new Set(cadaSG(q => q.text)).size, 10 * SG.PASSOS);
+    eq(
+        'cada una és del seu pas',
+        [...new Set(cadaSG((q, pas) => `${pas} ${q.tipus}`))].sort().join(),
+        '1 senseB,2 senseC,3 completa,4 ordenar'
+    );
+    const solucions = q => resolEquacioSG(q).map(([n, d]) => n / d);
+    ok(
+        'tenen dues solucions enteres, i no són mai les de la d’abans',
+        cadaSG((q, pas, i) => {
+            const s = solucions(q);
+            return (
+                s.length === 2 &&
+                s.every(Number.isInteger) &&
+                (pas === 1 || solucions(SG.equacio(i, pas - 1)).join() !== s.join())
+            );
+        }).every(Boolean)
+    );
+    ok(
+        'del pas 2 al 4, cada una és l’anterior amb una cosa més: el mateix terme en x, el terme independent, i sense ordenar',
+        SG.FAMILIES.every((_, i) => {
+            const [dos, tres, quatre] = [2, 3, 4].map(pas => SG.equacio(i, pas));
+            return (
+                dos.b === tres.b &&
+                tres.b === quatre.b &&
+                tres.text.startsWith(dos.text.replace(' = 0', '')) &&
+                !/ = 0$/.test(quatre.text)
+            );
+        })
+    );
+    ok(
+        'la solució en text diu el mateix que l’últim pas, i cap no es parteix en dues línies',
+        cadaSG(q => {
+            const [a, b] = q.solucio.match(/-?\d+/g).map(Number);
+            const ultim = q.passos.at(-1);
+            return (
+                [a, b].sort((x, y) => y - x).join() === solucions(q).join() &&
+                ultim.solucio.x1 === a &&
+                ultim.linia.includes(`{x_1 = ${a}}`) &&
+                ultim.linia.includes(`{x_2 = ${b}}`)
+            );
+        }).every(Boolean)
+    );
+    ok(
+        'dos intents a cada pas, menys a les de dos passos, com a les tandes',
+        cadaSG((q, pas) => q.llarga === (pas !== 2) && (q.passos.length === 2) === (pas === 2)).every(Boolean)
+    );
+    ok(
+        'a mitges: en queda alguna cosa, i a les per ordenar, una de completa',
+        cadaSG((q, pas) => {
+            const fets = Math.min(q.passos.length - 1, SG.nous(pas));
+            return fets >= 1 && (pas !== 4 || q.passos.slice(0, fets).every(p => p.mena === 'ordena'));
+        }).every(Boolean)
+    );
+    ok(
+        'la pissarra resol aquella mateixa equació, i hi cap tota',
+        cadaSG((q, pas) => {
+            const ps = ResolucioSG.passos({ ...q, nivell: pas, lletra: 'x' }, { maryam: true });
+            const final = JSON.stringify(ps.at(-1).files);
+            return files(ps) <= FILES && ps.length > 2 && solucions(q).every(x => final.includes(`= ${x}`));
+        }).every(Boolean)
+    );
+
+    ok(
+        'la primera pissarra de cada pas (&neta=1) és com les d’aquí: amb x, solucions enteres i, al pas 3, x² sense coeficient',
+        [1, 2, 3, 4].every(nivell =>
+            Array.from({ length: 200 }, () => ResolucioSG.exercici(nivell, { maryam: '1', neta: '1' })).every(
+                e =>
+                    e.lletra === 'x' &&
+                    solucions(e).length === 2 &&
+                    solucions(e).every(Number.isInteger) &&
+                    (nivell === 1 || e.a === 1)
+            )
+        ) && /opcions: Object\.freeze\(\['maryam', 'neta'\]\)/.test(llegeix('js/resolucio/activitats.js'))
+    );
+
+    suite('Els textos i la pàgina');
+    const { femeni, masculi } = await load('js/primera/textos.js');
+    const TEMES = {
+        'equacions': [femeni, 'equació', 'Resol-la', 'una'],
+        'percentatges': [masculi, 'problema', 'Resol-lo', 'un'],
+        'enters': [femeni, 'operació', 'Fes-la', 'una'],
+        'equacions-segon-grau': [femeni, 'equació', 'Resol-la', 'una'],
+    };
+    const perAct = Object.fromEntries(Object.entries(TEMES).map(([act, [f, nom, fes]]) => [act, f(nom, fes)]));
+    ok(
+        'els mateixos textos a tots els temes',
+        new Set(Object.values(perAct).map(t => `${Object.keys(t.textos)} ${Object.keys(t.finals)}`)).size === 1
+    );
+    for (const [act, [fn, nom, fes, un]] of Object.entries(TEMES)) {
+        const { textos, finals } = perAct[act];
+        const { complexa, senzilla } = textos;
+        const T = Object.values(textos).flat().concat(Object.values(finals));
         ok(
-            `${act}: hi ha els textos, amb ${complexa.length} maneres de dir que ve ${nom} de més dificultat i ${senzilla.length}, de menys`,
+            `${act}: hi ha els textos, amb ${complexa.length} maneres de dir que ve ${un} ${nom} de més dificultat i ${senzilla.length}, de menys`,
             T.length > 40 && complexa.length >= 10 && senzilla.length >= 8 && new Set(T).size === T.length,
             String(T.length)
         );
@@ -573,15 +747,17 @@ const atzar = llavor => () => {
         ok(
             `${act}: cap no entra en detalls de què té de nou, ni fa servir el masculí genèric (el David)`,
             !T.some(t =>
-                /parèntesi|fracci|denominador|menys (al )?davant|signe|cosa més|augment|rebaixa|encadena|\bjunts\b|\bplegats\b|\btots dos\b|\bsol\b/i.test(
+                /parèntesi|fracci|denominador|menys (al )?davant|signe|cosa més|augment|rebaixa|encadena|multiplica|divisi|producte|fórmula|\bjunts\b|\bplegats\b|\btots dos\b|\bsol\b/i.test(
                     t
                 )
             )
         );
+        const noms = ['equació', 'operació', 'problema'];
         ok(
-            `${act}: diu ${nom}, i no el nom de l’altre tema`,
-            T.some(t => t.includes(nom)) &&
-                !frases(js).some(t => (act === 'equacions' ? /problema(?!\. A)/ : /equaci/).test(t))
+            `${act}: diu «${un} ${nom}», i no el nom de cap altre tema`,
+            T.some(t => t.includes(`${un} ${nom}`)) &&
+                !T.some(t => noms.some(x => x !== nom && new RegExp(`\\b(un|una) ${x}`).test(t))) &&
+                llegeix(`js/${act}/primera.js`).includes(`...${fn.name}('${nom}', '${fes}'),`)
         );
         const torns = T_.perTorns('ABCD2345complexa', complexa);
         const surten = complexa.map(torns);
@@ -592,10 +768,14 @@ const atzar = llavor => () => {
                 T_.perTorns('ABCD2345complexa', complexa)() === surten[0] &&
                 [...'ABCDEFGH'].some(c => T_.perTorns(c, complexa)() !== surten[0])
         );
+        ok(`${act}: la pàgina en porta l’estil`, llegeix(`${act}.html`).includes('href="css/primera.css"'));
     }
     ok(
         'les dues frases són les del David',
-        comuns.includes('Això em surt fàcilment') && comuns.includes('Això recordo que em costava')
+        Object.values(perAct).every(
+            ({ textos }) =>
+                textos.facil === 'Això em surt fàcilment' && textos.costava === 'Això recordo que em costava'
+        )
     );
     ok(
         '«Intents» i els punts no es veuen (css/primera.css)',
@@ -607,8 +787,10 @@ const atzar = llavor => () => {
     ok(
         'només si l’obre la Maryam: AMB_MARYAM && ?primera=1',
         /const PRIMERA = AMB_MARYAM && Primera\.demanada\(window\.location\.search\);/.test(eqs) &&
-            /const PRIMERA = MODE_GUIA && !!TESTIMONI && Primera\.demanada\(window\.location\.search\);/.test(
-                llegeix('js/percentatges/percentatges.js')
+            ['percentatges', 'enters', 'equacions-segon-grau'].every(act =>
+                /const PRIMERA = MODE_GUIA && !!TESTIMONI && Primera\.demanada\(window\.location\.search\);/.test(
+                    llegeix(`js/${act}/${act}.js`)
+                )
             )
     );
 

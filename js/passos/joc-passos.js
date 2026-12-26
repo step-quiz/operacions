@@ -309,7 +309,8 @@ export function iniciaJocPassos(config) {
         state.isTransitioning = true;
         els.pas.hidden = true;
         hideCustomKeyboard();
-        config.primera.acabada(codi <= MAX_INTENTS ? codi : 0, pregunta.solucio);
+        // (una pregunta llarga, amb dos intents a cada pas, es pot acabar amb més d'un error: li ha sortit, a la segona)
+        config.primera.acabada(codi < 4 ? Math.min(codi, 2) : 0, pregunta.solucio);
     }
 
     // ---- ESVAÏMENT ----

@@ -10,14 +10,17 @@
  *      a CADA operació, com les preguntes llargues del joc de passos (el David, 22/12/2026): ben feta vol dir un error
  *      com a molt en tota l'expressió.
  *      ?prova=nivell&escala=1,2,3,4,5&per=2: la prova de nivell (js/prova-nivell.js), amb els mateixos nivells.
- * DEPENDÈNCIES: Mòdul ES (<script type="module">). Importa game-core.js, config.js, guia.js, prova-nivell.js, pistes.js
- *      i math-engine.js (les expressions, compartides amb la resolució pas a pas).
+ *      ?primera=1 (només si l'obre la Maryam): «la primera activitat», quan encara no sap què recorda l'alumne (primera.js).
+ * DEPENDÈNCIES: Mòdul ES (<script type="module">). Importa game-core.js, config.js, guia.js, prova-nivell.js, pistes.js,
+ *      explicacions.js i math-engine.js (les expressions, compartides amb la resolució pas a pas).
  * ============================================================================
  */
 
 import { MAX_INTENTS, TOTAL_SESSIONS, urlParams } from '../config.js';
+import { fraseSigne, passosEN } from './explicacions.js';
 import { PREGUNTA_NIVELL, generateExpression, calculate, valorExpressio } from './math-engine.js';
-import { diagnosticaEN, resolucioEN } from './pistes.js';
+import { diagnosticaEN, escriu, escriuTokens, resolucioEN } from './pistes.js';
+import * as Primera from './primera.js';
 import { MODE_GUIA, TESTIMONI, anotaError, dadesRetorn, marcaPregunta } from '../guia.js';
 import { TEXTOS_PASSOS } from '../passos/textos.js';
 import * as Prova from '../prova-nivell.js';
@@ -81,6 +84,8 @@ const NIVELL = MODE_GUIA ? getIntParam(urlParams, 'nivell', 0, 1, 5) : 0;
 const ESCALA = urlParams.get('prova') === 'nivell' ? Prova.escalaDe(urlParams, NIVELLS) : null;
 const PROVA_MARYAM = !!ESCALA && MODE_GUIA && !!TESTIMONI;
 if (PROVA_MARYAM) document.body.classList.add('prova-maryam');
+// Quina operació toca, a la primera activitat, ho decideix js/primera/pantalla.js; aquí es fa com sempre
+const PRIMERA = MODE_GUIA && !!TESTIMONI && Primera.demanada(window.location.search);
 const provaLocal = []; // sense mode guia, les preguntes de la prova: { encert, intents, ajuda }
 const fetesProva = () => (MODE_GUIA ? dadesRetorn().preguntes : provaLocal);
 
@@ -190,7 +195,7 @@ function showOpPriorityErrorThenCue() {
 
 function updateUI() {
     els.sessionDisplay.innerText = `Sessió ${state.currentSession + 1} de ${TOTAL_SESSIONS}`;
-    els.lvlDisplay.innerText = `Operació ${comptePreguntes()}`;
+    els.lvlDisplay.innerText = `Operació ${PRIMERA ? Primera.compte() : comptePreguntes()}`;
     els.scoreDisplay.innerText = `Punts: ${state.sessionScore}`;
     els.attemptsDisplay.innerText = `Intents: ${state.attemptsLeft}`;
     els.attemptsDisplay.className = 'attempts-counter' + (state.attemptsLeft < 3 ? ' danger' : '');
@@ -259,13 +264,7 @@ function novaExpressio() {
 }
 
 function buildLevel() {
-    state.attemptsLeft = MAX_INTENTS;
-    netejaDiagnosi();
-    if (els.solucio) els.solucio.hidden = true;
-    expressio = novaExpressio();
-    tokens = expressio.slice();
-    errors = 0;
-    intentsPerOperacio = MODE_GUIA && tokens.filter(t => t.type === 'op').length > 1;
+    posaExpressio(novaExpressio());
     // «Mira com es resol»: el nivell de la resolució pas a pas amb el mateix tipus d'expressió (com generateExpression:
     // pregunta 0 → 1, 1 → 2, 2–4 → 3, 5–7 → 4, 8 i més → 5)
     if (els.miraCom && ESCALA) els.miraCom.style.display = 'none';
@@ -274,14 +273,77 @@ function buildLevel() {
         const nivell = NIVELL || (q === 0 ? 1 : q === 1 ? 2 : q <= 4 ? 3 : q <= 7 ? 4 : 5);
         els.miraCom.href = `resolucio.html?activitat=enters&nivell=${nivell}`;
     }
+}
+
+/**
+ * Posa una expressió a la pantalla. A la primera activitat, els primers passos poden sortir ja fets: `fets`, quants; o
+ * `meus`, quants en fa l'alumne (els últims). Cada operació és un pas; si n'hi ha una de sola, el signe i el valor.
+ */
+function posaExpressio(nova, { fets = 0, meus = null } = {}) {
+    state.attemptsLeft = MAX_INTENTS;
+    netejaDiagnosi();
+    if (els.solucio) els.solucio.hidden = true;
+    expressio = nova;
+    tokens = nova.slice();
+    errors = 0;
+    intentsPerOperacio = MODE_GUIA && tokens.filter(t => t.type === 'op').length > 1;
     activeOpIndex = -1;
     expectedSubAns = null;
     state.isTransitioning = false;
     isPenalizing = false;
     opCueLocked = false;
-
+    els.expressionBox.hidden = false;
     clearOpSelectionCue();
+
+    const quants = intentsPerOperacio ? passosEN(nova).length : 2;
+    const escrits = Math.min(quants - 1, meus === null ? fets : Math.max(0, quants - meus));
+    if (els.fets) els.fets.remove();
+    if (escrits && intentsPerOperacio) escriuOperacions(escrits);
     updateUI();
+    if (escrits && !intentsPerOperacio) escriuSigne();
+}
+
+/** Els passos que ja surten fets: les frases de la pissarra, i l'expressió tal com era. */
+function posaFets(...frases) {
+    els.fets = document.createElement('div');
+    els.fets.className = 'en-fets';
+    els.fets.append(
+        ...frases.map(text => {
+            const p = document.createElement('p');
+            p.textContent = text;
+            return p;
+        })
+    );
+    return els.fets;
+}
+
+function escriuOperacions(quantes) {
+    const passos = passosEN(expressio).slice(0, quantes);
+    tokens = passos[quantes - 1].tokens.slice();
+    els.expressionBox.before(posaFets(escriuTokens(expressio), ...passos.map(p => p.frase)));
+}
+
+/** Una operació sola, amb el signe ja dit: l'alumne en fa el valor. */
+function escriuSigne() {
+    const [{ val: a }, { val: op }, { val: b }] = tokens;
+    handleOpClick(1, document.getElementById('op-1'));
+    const frases = [fraseSigne(a, op, b)];
+    if (b < 0 && '+-'.includes(op)) {
+        const [abans, ara] = op === '-' ? ['−', '+'] : ['+', '−'];
+        frases.unshift(`Treu el parèntesi: ${abans}(${escriu(b)})\u00a0=\u00a0${ara}${-b}.`);
+    }
+    els.subProblem.after(posaFets(...frases));
+    demanaValor();
+}
+
+/** Treu l'expressió de la pantalla (la primera activitat, mentre es veu la pissarra). */
+function amagaExpressio() {
+    state.isTransitioning = true;
+    hideCustomKeyboard();
+    clearOpSelectionCue();
+    if (els.fets) els.fets.remove();
+    els.expressionBox.hidden = true;
+    els.resolutionPanel.style.display = 'none';
 }
 
 function penalize() {
@@ -308,7 +370,14 @@ function penalize() {
 
 function _finishOp(resolta) {
     const codi = resolta ? Math.min(errors + 1, 3) : 4;
-    recordResult(codi);
+    if (!PRIMERA || Primera.esPregunta()) recordResult(codi);
+    if (PRIMERA) {
+        clearOpSelectionCue();
+        els.resolutionPanel.style.display = 'none';
+        // (amb dos intents a cada operació, es pot acabar amb més d'un error: li ha sortit, a la segona)
+        Primera.acabada(resolta ? Math.min(codi, 2) : 0, String(valorExpressio(expressio)));
+        return;
+    }
     const final = { encert: resolta, solucio: valorExpressio(expressio) };
     if (ESCALA) {
         if (!MODE_GUIA) provaLocal.push({ encert: resolta, intents: codi, ajuda: false });
@@ -399,17 +468,18 @@ function checkSign(selectedSign, btnElement) {
     recordAnswerToHistory(stepQuestion, selectedSign, true);
     netejaDiagnosi();
 
-    if (correctSign === 'zero') {
-        finalizeSubProblem();
+    if (correctSign === 'zero') finalizeSubProblem();
+    else demanaValor();
+}
+
+function demanaValor() {
+    els.stepSign.classList.remove('active');
+    els.stepValue.classList.add('active');
+    els.valueInput.value = '';
+    if (isTouchDevice()) {
+        showCustomKeyboard(els.valueInput);
     } else {
-        els.stepSign.classList.remove('active');
-        els.stepValue.classList.add('active');
-        els.valueInput.value = '';
-        if (isTouchDevice()) {
-            showCustomKeyboard(els.valueInput);
-        } else {
-            els.valueInput.focus();
-        }
+        els.valueInput.focus();
     }
 }
 
@@ -495,4 +565,5 @@ if (ESCALA) {
     const { feta, torna, gracies } = TEXTOS_PASSOS.prova;
     fixaResumFinal(() => `<p class="prova-feta">${feta} ${MODE_GUIA ? torna : gracies}</p>`);
 }
-startGame();
+if (PRIMERA) Primera.comenca({ posaExpressio, amagaExpressio });
+else startGame();
