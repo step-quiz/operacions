@@ -1152,7 +1152,7 @@ suite('14. El web publicat: adreces, cercadors i cap petició a tercers');
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-suite('15. El tour pels webs (tour.html)');
+suite('15. El tour pels webs i les activitats (tour.html)');
 {
     // El primer <script> només té les dades: els blocs, cadascun amb les seves parades
     const dades = stripNoise(read('tour.html')).match(/<script>([\s\S]*?)<\/script>/)[1];
@@ -1162,20 +1162,20 @@ suite('15. El tour pels webs (tour.html)');
         `els ${blocs.length} blocs tenen nom i alguna parada`,
         blocs.every(b => b.bloc && b.parades.length)
     );
+    // Una parada és un altre web (repo) o una activitat d'aquest (pagina), mai totes dues coses
+    const clau = p => p.repo || p.pagina;
     const mal = parades.filter(
-        p =>
-            !/^[a-z0-9-]+$/.test(p.repo) ||
-            !p.nom ||
-            typeof p.text !== 'string' ||
-            (p.web && !/^https:\/\/([a-z0-9-]+\.)?step-quiz\.net\/$/.test(p.web))
+        p => !p.repo === !p.pagina || !/^[a-z0-9-]+$/.test(clau(p)) || !p.nom || typeof p.text !== 'string'
     );
     ok(
-        `les ${parades.length} parades tenen repo, nom i text, i l'adreça és de step-quiz.net`,
+        `les ${parades.length} parades tenen repo o pagina, nom i text`,
         parades.length > 0 && !mal.length,
-        mal.map(p => p.repo).join(', ')
+        mal.map(p => clau(p) || p.nom).join(', ')
     );
-    const repetides = parades.map(p => p.repo).filter((r, i, tots) => tots.indexOf(r) !== i);
-    ok('cap web no hi surt dues vegades', !repetides.length, repetides.join(', '));
+    const falten = parades.filter(p => p.pagina && !exists(`${p.pagina}.html`)).map(p => p.pagina);
+    ok('la pàgina de cada activitat del tour existeix', !falten.length, falten.join(', '));
+    const repetides = parades.map(clau).filter((r, i, tots) => tots.indexOf(r) !== i);
+    ok('cap web ni cap activitat no hi surt dues vegades', !repetides.length, repetides.join(', '));
 }
 
 finish('COMPROVACIONS DEL REPOSITORI');

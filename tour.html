@@ -3,26 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Un tour pels webs de Step Quiz, per al professorat: cada web s'obre aquí dins, amb una frase que explica què és.">
+    <meta name="description" content="Un tour pels webs i les activitats de Step Quiz, per al professorat: tot s'obre aquí dins, amb una frase que explica què és.">
     <link rel="icon" href="icon.png">
     <title>Tour de Step Quiz</title>
     <link rel="canonical" href="https://step-quiz.net/tour">
 
     <script>
-        /* Les parades del tour, per blocs i en l'ordre en què surten. Per afegir-hi un web, afegeix una línia al seu bloc:
-             repo  el nom del repositori; l'adreça és https://<repo>.step-quiz.net/
-             nom   el títol que es veu a dalt
-             text  què és, en una frase per al professorat (pot ser buit: '')
-             web   només si l'adreça és una altra
+        /* Les parades del tour, per blocs i en l'ordre en què surten. Per afegir-hi un web o una activitat, afegeix una
+           línia al seu bloc:
+             repo    un altre web: el nom del repositori (l'adreça és https://<repo>.step-quiz.net/)
+             pagina  una activitat d'aquest web: el nom del fitxer, sense «.html»
+             nom     el títol que es veu a dalt
+             text    què és, en una frase per al professorat (pot ser buit: '')
            Si el repositori té un _headers amb «frame-ancestors», hi ha de dir https://step-quiz.net: si no, el
            navegador no deixa veure aquell web aquí dins. */
         const BLOCS = [
             { bloc: 'Per començar', parades: [
                 { repo: 'guia', nom: 'Mates-PRO', text: "Una tutora virtual, la Maryam, proposa a cada alumne què practicar avui, un pas cada vegada, amb les activitats de Step Quiz." },
-                { repo: 'operacions', nom: 'Step Quiz', web: 'https://step-quiz.net/', text: "Activitats d'ESO i Batxillerat que es corregeixen soles: tria'n una, copia l'enllaç i passa'l a la classe." },
                 { repo: 'errades', nom: "Localitza l'errada", text: "Un alumne inventat s'equivoca en un exercici: la classe ha de trobar la línia de l'errada, explicar-la i corregir-la." },
                 { repo: 'parelles', nom: 'Parelles', text: "Troba en què es diferencia un quadrat d'un rombe. O una aresta d'un costat. O l'àrea del perímetre..." },
                 { repo: 'tales', nom: 'Mesurar indirectament', text: "Teorema de Tales: escenes en 3D per mesurar alçades i distàncies sense arribar-hi, i un generador d'exercicis amb la solució." },
+            ] },
+            { bloc: 'Activitats de Step Quiz', parades: [
+                { pagina: 'vocabulari', nom: 'Vocabulari de geometria', text: "L'alumne posa el nom a cada part d'una figura: aresta, cara, vèrtex, altura…" },
+                { pagina: 'recta-numerica', nom: 'Lectura de gràfiques', text: "Una gràfica de temperatures sota i sobre zero, amb preguntes per aprendre a llegir-la." },
+                { pagina: 'arbre', nom: 'Arbres de factorització', text: "L'alumne planta un nombre i en fa créixer l'arbre: les fulles són els factors primers." },
+                { pagina: 'decimals', nom: 'Nombres decimals', text: "Decimals amb diners: l'alumne compra i calcula el canvi que li han de tornar." },
+                { pagina: 'llenguatge-algebraic', nom: 'Llenguatge algebraic', text: "De la frase a l'expressió: «el triple de x» és 3x." },
+                { pagina: 'gots-fitxes', nom: 'Gots i fitxes', text: "Equacions amb material manipulatiu: quantes fitxes hi ha a sota de cada got?" },
+                { pagina: 'ruffini', nom: 'Regla de Ruffini', text: "L'alumne busca les arrels enteres d'un polinomi amb la regla de Ruffini." },
+                { pagina: 'grafica-funcio-i-derivada', nom: 'Gràfiques de la funció i de la derivada', text: "Dues gràfiques juntes: quina és la funció i quina la derivada?" },
             ] },
             { bloc: "Activitats d'aula", parades: [
                 { repo: 'comptabilitat', nom: 'Comptes clars', text: "Per aprendre a llegir els papers que arriben a casa: tiquets, factures, nòmines, préstecs, hipoteques i targetes." },
@@ -120,7 +130,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
                 <select id="tria" aria-label="Ves a una altra parada"></select>
             </div>
-            <p><span id="text"></span> <a id="fora" target="_blank" rel="noopener">Obre'l a part</a></p>
+            <p><span id="text"></span> <a id="fora" target="_blank" rel="noopener">Obre-ho a part</a></p>
         </div>
     </header>
     <nav class="passos" aria-label="Tour">
@@ -132,24 +142,25 @@
     <script>
         const PARADES = BLOCS.flatMap(b => b.parades);
         const el = id => document.getElementById(id);
-        const adreca = p => p.web || `https://${p.repo}.step-quiz.net/`;
+        const clau = p => p.repo || p.pagina; // el que surt a l'adreça del tour: tour.html#tales, tour.html#vocabulari
+        const adreca = p => p.repo ? `https://${p.repo}.step-quiz.net/` : `${p.pagina}.html`;
 
         /** El botó porta a la parada; si no n'hi ha cap, es queda sense enllaç i no es veu. */
         function enllaca(boto, parada) {
-            if (parada) boto.href = '#' + parada.repo;
+            if (parada) boto.href = '#' + clau(parada);
             else boto.removeAttribute('href');
         }
 
         /** Ensenya la parada que diu l'adreça (tour.html#tales); si no en diu cap, la primera. */
         function mostra() {
-            const i = Math.max(0, PARADES.findIndex(p => '#' + p.repo === location.hash));
+            const i = Math.max(0, PARADES.findIndex(p => '#' + clau(p) === location.hash));
             const p = PARADES[i];
             document.title = `${p.nom} · Tour de Step Quiz`;
             el('nom').textContent = p.nom;
             el('compte').textContent = `${i + 1} de ${PARADES.length}`;
             el('text').textContent = p.text;
             el('fora').href = adreca(p);
-            el('tria').value = p.repo;
+            el('tria').value = clau(p);
             enllaca(el('anterior'), PARADES[i - 1]);
             enllaca(el('seguent'), PARADES[i + 1]);
 
@@ -174,7 +185,7 @@
         for (const { bloc, parades } of BLOCS) {
             const grup = document.createElement('optgroup');
             grup.label = bloc;
-            grup.append(...parades.map(p => new Option(`${PARADES.indexOf(p) + 1}. ${p.nom}`, p.repo)));
+            grup.append(...parades.map(p => new Option(`${PARADES.indexOf(p) + 1}. ${p.nom}`, clau(p))));
             el('tria').append(grup);
         }
         el('tria').addEventListener('change', e => { location.hash = e.target.value; });
