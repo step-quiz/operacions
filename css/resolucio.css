@@ -1459,3 +1459,10 @@ body.portal .titol-escala {
     outline: 3px solid var(--primary);
     outline-offset: 2px;
 }
+
+/* En un mòbil baix, quan l'explicació és llarga, el peu flotant tapava «Torna a la Maryam» */
+@media (max-width: 820px) {
+    body:has(#btn-maryam) .peu {
+        display: none;
+    }
+}

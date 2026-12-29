@@ -19,6 +19,7 @@
  * ADREÇA (la Maryam, tema «Teorema de Pitàgores»): ?nivell=1|2|3 només problemes d'aquell nivell, amb nombres nous
  *   (problemes.js); ?prova=nivell&escala=1,2,3&per=3 la prova de nivell (el mòdul genèric js/prova-nivell.js; sense
  *   escala vàlida, aquesta): s'atura a la primera pregunta que no surt bé, sense «Mira com es resol» ni «Ajuda».
+ *   ?primera=1 (només amb la Maryam): «la primera activitat» del tema (primera.js).
  *   Un sol intent per pregunta amb la Maryam (?guia=): quatre opcions a la vista, un segon intent seria triar a l'atzar
  *   entre tres (decisió del David, 18/12/2026; APP_CONFIG.opcions, js/config.js).
  * PROBLEMES: problemes.js (purs).
@@ -42,6 +43,7 @@ import {
 } from '../game-core.js';
 import { MODE_GUIA, TESTIMONI, dadesRetorn, marcaPregunta } from '../guia.js';
 import * as Prova from '../prova-nivell.js';
+import * as Primera from './primera.js';
 import {
     NIVELLS,
     PROBLEMS,
@@ -83,7 +85,9 @@ const ESCALA = PROVA
     : null;
 const PROVA_MARYAM = PROVA && MODE_GUIA && !!TESTIMONI;
 // les adreces noves (?nivell=, la prova): sense, la pàgina fa exactament el de sempre
-const MARYAM = !!nivellUrl || PROVA;
+// ?primera=1: quin triangle toca ho decideix js/primera/pantalla.js; aquí es fa com sempre
+const PRIMERA = MODE_GUIA && !!TESTIMONI && Primera.demanada(window.location.search);
+const MARYAM = !!nivellUrl || PROVA || PRIMERA;
 if (PROVA_MARYAM) document.body.classList.add('prova-maryam');
 const provaLocal = []; // sense mode guia, les preguntes de la prova: { encert, intents, ajuda }
 const fetesProva = () => (MODE_GUIA ? dadesRetorn().preguntes : provaLocal);
@@ -271,16 +275,24 @@ function drawRightTriangle(p) {
 
 /* ── CONSTRUIR UN NIVELL ─────────────────────────────────────────────────── */
 function buildLevel() {
+    posaProblema(selectProblem());
+}
+
+/**
+ * Posa un problema a la pantalla. A la primera activitat, els primers passos poden sortir ja fets (`fets`, quants; o tots menys
+ * els `meus` últims): el teorema, amb els nombres, i els càlculs; l'últim és triar la resposta.
+ */
+function posaProblema(problema, { fets = 0, meus = null } = {}) {
     state.attemptsLeft = MAX_INTENTS;
     isPenalizing = false;
     state.isTransitioning = false;
 
-    currentProblem = selectProblem();
+    currentProblem = problema;
 
     drawRightTriangle(currentProblem);
 
     els.sessionDisplay.innerText = `Sessió ${state.currentSession + 1} de ${TOTAL_SESSIONS}`;
-    els.lvlDisplay.innerText = `Problema ${comptePreguntes()}`;
+    els.lvlDisplay.innerText = PRIMERA ? `Exercici ${Primera.compte()}` : `Problema ${comptePreguntes()}`;
     els.scoreDisplay.innerText = `Punts: ${state.sessionScore}`;
     els.attemptsDisplay.innerText = `Intents: ${state.attemptsLeft}`;
     els.attemptsDisplay.className = 'attempts-counter';
@@ -294,8 +306,8 @@ function buildLevel() {
 
     // «Mira com es resol»: el nivell de la resolució pas a pas (1 la hipotenusa, 2 un catet, 3 amb arrels)
     // La prova no mostra ni «Mira com es resol» ni «Ajuda» (la fórmula): la pregunta ja no diria què en sap
-    if (els.miraCom) els.miraCom.style.display = PROVA ? 'none' : '';
-    if (els.helpBtn) els.helpBtn.style.display = PROVA ? 'none' : '';
+    if (els.miraCom) els.miraCom.style.display = PROVA || PRIMERA ? 'none' : '';
+    if (els.helpBtn) els.helpBtn.style.display = PROVA || PRIMERA ? 'none' : '';
     if (els.miraCom && !PROVA) {
         const p = currentProblem;
         const nivell = nivellDelProblema(p);
@@ -309,10 +321,33 @@ function buildLevel() {
     els.helpBtn.textContent = '💡 Ajuda';
 
     buildValueButtons();
+    escriuFets(problema, meus === null ? fets : 4 - meus);
 
     els.problemBox.style.display = 'flex';
     els.resolutionPanel.style.display = 'flex';
     els.stepValue.classList.add('active');
+}
+
+/** Els passos que ja surten fets, a sobre de la pregunta (cap, si no és un exercici a mitges de la primera activitat). */
+function escriuFets(problema, quants) {
+    document.querySelector('.primera-fets')?.remove();
+    if (quants <= 0) return;
+    const caixa = document.createElement('div');
+    caixa.className = 'primera-fets';
+    caixa.append(
+        ...Primera.fets(problema, LLETRA)
+            .slice(0, quants)
+            .map(text => {
+                const p = document.createElement('p');
+                p.textContent = text;
+                return p;
+            })
+    );
+    els.stepInstruction.before(caixa);
+}
+
+function amagaProblema() {
+    state.isTransitioning = true;
 }
 
 /* ── BOTONS DE VALOR (4 opcions múltiples barrejades) ───────────────────── */
@@ -388,6 +423,12 @@ function _finishOp(points) {
         .join(', ');
     recordAnswerToHistory(`${labelMap[p.find]} del triangle (${dades})`, p.answer, preguntaResolta());
     const codi = resultatDeLaPregunta();
+    if (PRIMERA) {
+        if (Primera.esPregunta()) recordResult(codi);
+        els.resolutionPanel.style.display = 'none';
+        Primera.acabada(codi <= 3 ? Math.min(codi, 2) : 0, `${LLETRA[p.find]} = ${p.answer}`);
+        return;
+    }
     recordResult(codi);
     if (PROVA && !MODE_GUIA) provaLocal.push({ encert: codi <= 3, intents: codi, ajuda: false });
 
@@ -471,7 +512,8 @@ function initGame() {
     shuffleDeck();
     injectSharedHTML();
     validateConfig();
-    startGame();
+    if (PRIMERA) Primera.comenca({ posaProblema, amagaProblema });
+    else startGame();
 }
 
 // Arrencada (abans era un <script> inline a l'HTML, però un mòdul s'executa

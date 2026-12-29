@@ -2,8 +2,7 @@
  * ============================================================================
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: tests/primera.test.js
- * ROL: «La primera activitat» que obre la Maryam (?primera=1 a equacions, percentatges, enters i equacions-segon-grau; David,
- *      24/12/2026): la confiança en la paraula de l'alumne (js/confianca.js), les regles, l'ordre dels exercicis i els textos
+ * ROL: «La primera activitat» que obre la Maryam (?primera=1 als deu temes d'ESO; David, 24/12/2026): la confiança en la paraula de l'alumne (js/confianca.js), les regles, l'ordre dels exercicis i els textos
  *      (js/primera/), i els exercicis de cada tema (primera-families.js).
  *      Al navegador, tests/navegador/prova-primera.js.
  * ÚS: node tests/primera.test.js
@@ -716,13 +715,155 @@ const atzar = llavor => () => {
         ) && /opcions: Object\.freeze\(\['maryam', 'neta'\]\)/.test(llegeix('js/resolucio/activitats.js'))
     );
 
+    suite('Sistemes, fraccions, potències, Pitàgores i la recta: els exercicis de cada família');
+    const pgcd = (a, b) => (b ? pgcd(b, a % b) : Math.abs(a));
+    const perTots = (F, prova) =>
+        F.FAMILIES.length === 10 &&
+        F.FAMILIES.every((_, f) => Array.from({ length: F.PASSOS }, (_x, i) => i + 1).every(p => prova(f, p)));
+    const diferentsEn = (F, exercici) =>
+        Array.from({ length: F.PASSOS }, (_, i) => i + 1).every(
+            p => new Set(F.FAMILIES.map((_f, f) => JSON.stringify(exercici(f, p)))).size === 10
+        );
+    {
+        const Suma = await load('js/fraccions/primera-families.js');
+        const Producte = await load('js/fraccions/primera-families-producte.js');
+        const { Resolucio } = await load('js/fraccions/resolucio.js');
+        const net = ({ n, d }) => pgcd(n, d) === 1;
+        const positiu = o => Resolucio.resultat(o).n > 0;
+        const pissarra = o => Resolucio.passos(o, { oberts: new Set(['2']), maryam: true }).length > 1;
+        ok(
+            'suma: mateix denominador; un, múltiple de l’altre; cap dels dos no ho és. El resultat, positiu',
+            perTots(Suma, (f, p) => {
+                const o = Suma.operacio(f, p);
+                const m = (o.a.d * o.b.d) / pgcd(o.a.d, o.b.d);
+                const tipus = o.a.d === o.b.d ? 1 : [o.a.d, o.b.d].includes(m) ? 2 : 3;
+                return tipus === p && (p === 1 || (net(o.a) && net(o.b))) && positiu(o) && pissarra(o);
+            }) && diferentsEn(Suma, Suma.operacio)
+        );
+        ok(
+            'producte: primer, multiplicar; després, dividir. Fraccions irreductibles',
+            perTots(Producte, (f, p) => {
+                const o = Producte.operacio(f, p);
+                return o.op === (p === 1 ? '·' : ':') && net(o.a) && net(o.b) && pissarra(o);
+            }) && diferentsEn(Producte, Producte.operacio)
+        );
+        eq('producte: tots dos passos són el mateix nivell de la Maryam', String(Producte.NIVELLS), '1,1');
+        const resum = (lloc, passos, mirats = []) => ({
+            lloc,
+            passos,
+            mirats,
+            explicacions: [{ pas: 2, diu: 'clar' }],
+        });
+        const agrupat = (...x) => JSON.stringify(R.agrupa(resum(...x), Producte.NIVELLS));
+        eq(
+            'agrupa: multiplicar li surt i dividir no → el nivell 1, per treballar, ja explicat',
+            agrupat(2, ['surt', 'treball'], [2]),
+            '{"lloc":1,"passos":["treball"],"mirats":[1],"explicacions":[{"pas":1,"diu":"clar"}]}'
+        );
+        eq(
+            'agrupa: si ha de treballar dividir i només s’ha mirat multiplicar, encara se li ha d’explicar',
+            agrupat(2, ['recuperat', 'treball'], [1]),
+            '{"lloc":1,"passos":["treball"],"mirats":[],"explicacions":[{"pas":1,"diu":"clar"}]}'
+        );
+        eq(
+            'agrupa: si li surten totes dues, passa del nivell 1',
+            agrupat(3, ['surt', 'surt']),
+            '{"lloc":2,"passos":["surt"],"mirats":[],"explicacions":[{"pas":1,"diu":"clar"}]}'
+        );
+    }
+    {
+        const Rc = await load('js/recta/primera-families.js');
+        const { puntsEntersRC } = await load('js/recta/math-engine.js');
+        const { ResolucioRC } = await load('js/recta/resolucio.js');
+        const caben = (...ns) => ns.flat().every(v => Math.abs(v) <= 5);
+        ok(
+            'la recta: tot es veu a la quadrícula, i el pendent només és una fracció a l’últim pas',
+            perTots(Rc, (f, p) => {
+                const r = Rc.recta(f, p);
+                const punts =
+                    p === 1 ? puntsEntersRC(r.m, r.n).length >= 2 : p === 2 ? caben(r.a, r.y1) : caben(r.A, r.B);
+                return punts && caben(r.n) && Array.isArray(r.m) === (p === 4) && ResolucioRC.passos(r).length > 2;
+            }) && diferentsEn(Rc, Rc.recta)
+        );
+    }
+    {
+        const Tr = await load('js/triangle-rectangle/primera-families.js');
+        const { nivellDelProblema } = await load('js/triangle-rectangle/problemes.js');
+        const { ResolucioTR } = await load('js/triangle-rectangle/resolucio.js');
+        const LL = { a: 'a', b: 'b', c: 'c' };
+        const quadrat = v => (v.startsWith('√') ? Number(v.slice(1)) : Number(v) ** 2);
+        ok(
+            'Pitàgores: la hipotenusa, un catet i les arrels, com a l’escala; el resultat compleix el teorema',
+            perTots(Tr, (f, p) => {
+                const t = Tr.problema(f, p);
+                const c = { ...t.given, [t.find]: t.answer };
+                return (
+                    nivellDelProblema(t) === p &&
+                    quadrat(c.a) === quadrat(c.b) + quadrat(c.c) &&
+                    ResolucioTR.passos(Tr.pissarra(f, p)).length > 3
+                );
+            }) && diferentsEn(Tr, Tr.problema)
+        );
+        eq(
+            'Pitàgores: el que ja surt fet d’un exercici a mitges, amb els càlculs',
+            Tr.fets({ find: 'b', given: { a: '10', c: '6' }, answer: '8' }, LL)
+                .join(' ')
+                .replace(/\u00a0/g, ' '),
+            'El teorema de Pitàgores: a² = b² + c². Amb els nombres: 10² = b² + 6². Els càlculs: b² = 100 − 36 = 64.'
+        );
+    }
+    {
+        const Pt = await load('js/potencies/primera-families.js');
+        const { ResolucioPT } = await load('js/potencies/resolucio.js');
+        const REPTES = [1, 2, 4, 3, 5];
+        ok(
+            'potències: els cinc reptes, en l’ordre de l’escala de la Maryam, amb la solució i la pissarra de cada un',
+            perTots(
+                Pt,
+                (f, p) =>
+                    Pt.exercici(f, p).repte === REPTES[p - 1] &&
+                    Pt.solucio(f, p).length > 0 &&
+                    ResolucioPT.passos(Pt.pissarra(f, p)).length > 1
+            ) && diferentsEn(Pt, Pt.exercici)
+        );
+    }
+    {
+        const Se = await load('js/sistemes-equacions/primera-families.js');
+        const { ResolucioSE } = await load('js/sistemes-equacions/resolucio.js');
+        ok(
+            'sistemes: una lletra amb coeficient 1 o −1 per aïllar-la; o un sol factor perquè en desaparegui una. Solució entera',
+            perTots(Se, (f, p) => {
+                const s = Se.sistema(f, p);
+                const compleix = [1, 2].every(i => s[`a${i}`] * s.x0 + s[`b${i}`] * s.y0 === s[`c${i}`]);
+                const [k1, k2] = s.elimEq === 1 ? [s.factor, 1] : [1, s.factor];
+                const coef = (i, v) => s[`${v === 'x' ? 'a' : 'b'}${i}`];
+                const pas =
+                    p === 1
+                        ? Math.abs(coef(s.isoEq, s.isoVar)) === 1
+                        : k1 * coef(1, s.elimVar) + k2 * coef(2, s.elimVar) === 0;
+                return (
+                    compleix &&
+                    pas &&
+                    Number.isInteger(s.x0) &&
+                    Number.isInteger(s.y0) &&
+                    ResolucioSE.passos(s).length > 3
+                );
+            }) && diferentsEn(Se, Se.sistema)
+        );
+    }
+
     suite('Els textos i la pàgina');
-    const { DIFERENT, femeni, masculi } = await load('js/primera/textos.js');
+    const { diferents, diferentsMasculi, femeni, masculi } = await load('js/primera/textos.js');
     const TEMES = {
         'equacions': [femeni, 'equació', 'Resol-la', 'una'],
         'percentatges': [masculi, 'problema', 'Resol-lo', 'un'],
         'enters': [femeni, 'operació', 'Fes-la', 'una'],
-        'equacions-segon-grau': [femeni, 'equació', 'Resol-la', 'una', { complexa: DIFERENT }],
+        'equacions-segon-grau': [femeni, 'equació', 'Resol-la', 'una', { complexa: diferents('equació') }],
+        'fraccions': [femeni, 'operació', 'Fes-la', 'una'],
+        'sistemes-equacions': [masculi, 'sistema', 'Resol-lo', 'un', { complexa: diferentsMasculi('sistema') }],
+        'potencies': [masculi, 'exercici', 'Fes-lo', 'un', { complexa: diferentsMasculi('exercici') }],
+        'triangle-rectangle': [masculi, 'exercici', 'Fes-lo', 'un', { complexa: diferentsMasculi('exercici') }],
+        'recta': [masculi, 'exercici', 'Fes-lo', 'un', { complexa: diferentsMasculi('exercici') }],
     };
     const perAct = Object.fromEntries(
         Object.entries(TEMES).map(([act, [f, nom, fes, , canvis]]) => [act, f(nom, fes, canvis)])
@@ -754,14 +895,12 @@ const atzar = llavor => () => {
                 )
             )
         );
-        const noms = ['equació', 'operació', 'problema'];
+        const noms = ['equació', 'operació', 'problema', 'sistema', 'exercici'];
         ok(
             `${act}: diu «${un} ${nom}», i no el nom de cap altre tema`,
             T.some(t => t.includes(`${un} ${nom}`)) &&
                 !T.some(t => noms.some(x => x !== nom && new RegExp(`\\b(un|una) ${x}`).test(t))) &&
-                llegeix(`js/${act}/primera.js`).includes(
-                    `...${fn.name}('${nom}', '${fes}'${act === 'equacions-segon-grau' ? ', { complexa: DIFERENT }' : ''}),`
-                )
+                llegeix(`js/${act}/primera.js`).includes(`...${fn.name}('${nom}', '${fes}'`)
         );
         const torns = T_.perTorns('ABCD2345complexa', complexa);
         const surten = complexa.map(torns);

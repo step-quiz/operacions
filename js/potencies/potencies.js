@@ -12,6 +12,7 @@
  *      ?prova=nivell&escala=1,2,4,3,5&per=2 és la prova de nivell del tema «Potències» de la Maryam (el mòdul genèric
  *      js/prova-nivell.js; sense escala vàlida, aquesta): s'atura a la primera pregunta que no surt bé, sense «Mira com
  *      es resol», i cada pregunta diu el seu graó a la Maryam.
+ *      ?primera=1 (només amb la Maryam): «la primera activitat» del tema (primera.js).
  * DEPENDÈNCIES: Mòdul ES (<script type="module">). Importa game-core.js, config.js, guia.js, prova-nivell.js,
  *      reptes-nous.js i math-engine.js (els reptes 1–3, compartits amb la resolució pas a pas).
  * ============================================================================
@@ -38,7 +39,8 @@ import {
 } from '../game-core.js';
 import { MODE_GUIA, TESTIMONI, dadesRetorn, marcaPregunta } from '../guia.js';
 import * as Prova from '../prova-nivell.js';
-import { PISTA_GENERICA, comprova, generaRepte4, generaRepte5, AVISOS } from './reptes-nous.js';
+import * as Primera from './primera.js';
+import { ESCRIPTURA_POT, PISTA_GENERICA, comprova, generaRepte4, generaRepte5, AVISOS } from './reptes-nous.js';
 import { genRepte1, genRepte2, genRepte3 } from './math-engine.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
@@ -90,6 +92,9 @@ const ESCALA = PROVA
     : null;
 const PROVA_MARYAM = PROVA && MODE_GUIA && !!TESTIMONI;
 if (PROVA_MARYAM) document.body.classList.add('prova-maryam');
+// ?primera=1: quin exercici toca ho decideix js/primera/pantalla.js; aquí es fa com sempre
+const PRIMERA = MODE_GUIA && !!TESTIMONI && Primera.demanada(window.location.search);
+let solucioPrimera = '';
 const provaLocal = []; // sense mode guia, les preguntes de la prova: { encert, intents, ajuda }
 const fetesProva = () => (MODE_GUIA ? dadesRetorn().preguntes : provaLocal);
 
@@ -257,6 +262,8 @@ function buildStepsRepte1(p) {
     // PAS 1: triar l'operació amb exponents
     const step1 = {
         title: `En aquest cas, quina operació cal fer amb els exponents?`,
+        fet: () =>
+            `Amb els exponents cal ${{ suma: 'sumar', resta: 'restar', multiplica: 'multiplicar' }[info.opValue]}.`,
         hideBtnOk: true /* [ROUND 1 — auto-submit, no cal OK] */,
         buildSchema: buildEmpty(),
         buildBtns: buildBtnSelect([
@@ -321,9 +328,16 @@ function buildStepsRepte2(p) {
         signExplanation = `Exponent senar → nombre senar de factors negatius → resultat negatiu.`;
     }
 
+    const signeFet = !p.hasParen
+        ? `Sense parèntesis, l'exponent només afecta el ${p.base}: el resultat és negatiu.`
+        : p.isEven
+          ? `Hi ha ${p.exp} factors negatius, un nombre parell: el resultat és positiu.`
+          : `Hi ha ${p.exp} factors negatius, un nombre senar: el resultat és negatiu.`;
+
     // PAS 1: determinar el signe  [ROUND 5 — títol únic; 3 botons amb Zero com a distractor]
     const step1 = {
         title: `El resultat de la potència serà positiu, negatiu o zero?`,
+        fet: () => signeFet,
         buildSchema: buildEmpty(),
         hideBtnOk: true,
         buildBtns: buildBtnSelect([
@@ -621,9 +635,19 @@ function exponentAmbBase(base, id) {
     return wrap;
 }
 
+/** El que es diu d'un pas que ja surt fet (la primera activitat), segons la mena: els dels reptes 4 (aⁿ negatiu) i 5. */
+const FETS_NOUS = {
+    tria: (pas, { dades: { a, n } }) =>
+        `Un exponent negatiu vol dir l'invers: ${a}<sup>−${n}</sup> = 1/${a}<sup>${n}</sup>.`,
+    decimal: (pas, { tipus }) =>
+        `${tipus === 'producte' ? 'Multiplica' : 'Divideix'} les mantisses: ${pas.prefix} = ${ESCRIPTURA_POT.dec(pas.solucio)}.`,
+    exponent: (pas, { tipus }) =>
+        `${tipus === 'producte' ? 'Suma' : 'Resta'} els exponents: ${pas.prefix} = 10${ESCRIPTURA_POT.supHtml(pas.solucio)}.`,
+};
+
 function passosNous(p) {
     return p.passos.map(pas => {
-        const step = { title: pas.titol, tros: null, missatgeError: '' };
+        const step = { title: pas.titol, tros: null, missatgeError: '', fet: () => FETS_NOUS[pas.mena](pas, p) };
         // El resultat de comprova(): bo (true), avís (no resta intents) o error (amb el seu missatge)
         const valora = r => {
             if (r.estat === 'ok') return true;
@@ -898,7 +922,7 @@ function afegeixBotonsMenu() {
 
 function updateUI() {
     els.sessionDisplay.innerText = `Sessió ${state.currentSession + 1} de ${TOTAL_SESSIONS}`;
-    els.lvlDisplay.innerText = `Exercici ${comptePreguntes()}`;
+    els.lvlDisplay.innerText = `Exercici ${PRIMERA ? Primera.compte() : comptePreguntes()}`;
     els.scoreDisplay.innerText = `Punts: ${state.sessionScore}`;
     els.attemptsDisplay.innerText = `Intents: ${state.attemptsLeft}`;
     els.attemptsDisplay.className = 'attempts-counter';
@@ -948,6 +972,13 @@ function buildLevel() {
         els.miraCom.href = `resolucio.html?activitat=potencies&nivell=${nivell}`;
     }
 
+    posaPassos(p);
+    showCurrentStep();
+    updateUI();
+}
+
+/** L'expressió i els passos d'un exercici del repte triat. */
+function posaPassos(p) {
     // Renderitza l'expressió
     renderExpr(p);
 
@@ -958,8 +989,55 @@ function buildLevel() {
     else currentSteps = passosNous(p);
 
     currentStepIdx = 0;
+}
+
+/**
+ * La primera activitat: posa un exercici. Els primers passos poden sortir ja fets: `fets`, quants; o `meus`, quants en fa
+ * l'alumne (els últims). El de notació científica es fa d'un sol cop: a mitges, la mantissa ja hi és.
+ */
+function posaExercici({ repte, p, solucio }, { fets = 0, meus = null } = {}) {
+    state.attemptsLeft = MAX_INTENTS;
+    treuExplicacio();
+    state.isTransitioning = isPenalizing = false;
+    selectedRepte = repte;
+    currentProblem = p;
+    solucioPrimera = solucio;
+    posaPassos(p);
+    const caixa = document.createElement('div');
+    caixa.className = 'primera-fets';
+    document.querySelector('.primera-fets')?.remove();
+    const escriu = text => {
+        const par = document.createElement('p');
+        par.innerHTML = text;
+        caixa.append(par);
+    };
+    const quants = repte === 3 ? 2 : currentSteps.length;
+    const escrits = Math.min(quants - 1, meus === null ? fets : Math.max(0, quants - meus));
+    if (repte !== 3)
+        for (; currentStepIdx < escrits; currentStepIdx++) {
+            const pas = currentSteps[currentStepIdx];
+            escriu(pas.fet());
+            if (pas.onCorrect) pas.onCorrect();
+        }
+    if (repte === 3 && escrits) currentSteps[0].title = `Escriu l'exponent:`;
     showCurrentStep();
+    if (repte === 3 && escrits) {
+        escriu(`La mantissa ha de ser entre 1 i 10: ${p.mantissaStr}.`);
+        const mantissa = document.getElementById('step-input-mant');
+        mantissa.value = p.mantissaStr;
+        currentSteps[0].validate(); // la deixa en verd i bloquejada
+    }
+    if (escrits) {
+        els.stepFeedback.innerText = ''; // (el que en diria ja és a dalt)
+        els.stepFeedback.className = '';
+        els.currentStep.before(caixa);
+    }
     updateUI();
+}
+
+function amagaExercici() {
+    state.isTransitioning = true;
+    hideCustomKeyboard();
 }
 
 function penalize() {
@@ -1010,6 +1088,15 @@ function showCorrectAnswer(p) {
 function finalizeProblem(forcedPoints) {
     if (forcedPoints === undefined) forcedPoints = null;
     const codi = forcedPoints === 0 ? 4 : Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3);
+    if (PRIMERA) {
+        if (Primera.esPregunta()) recordResult(codi);
+        state.isTransitioning = true;
+        hideCustomKeyboard();
+        els.currentStep.classList.remove('active');
+        els.resolutionPanel.style.display = 'none';
+        Primera.acabada(codi < 4 ? Math.min(codi, 2) : 0, solucioPrimera);
+        return;
+    }
     recordResult(codi);
     if (PROVA && !MODE_GUIA) provaLocal.push({ encert: codi <= 3, intents: codi, ajuda: false });
     state.isTransitioning = true;
@@ -1096,9 +1183,17 @@ function checkCurrentCell() {
 registerScreens(['selection-screen', 'game-screen', 'session-end-screen', 'final-screen']);
 injectSharedHTML();
 // obert amb un repte o com a prova, el menú no s'hi veu mai (tornar-hi el tornaria a obrir igual)
-if (!PROVA && !repteUrl) afegeixBotonsMenu();
+if (!PROVA && !repteUrl && !PRIMERA) afegeixBotonsMenu();
 validateConfig();
 initCustomKeyboard({ allowNegative: true });
-if (PROVA) selectRepte(Prova.nivellDe(ESCALA, 0));
+if (PRIMERA) {
+    if (els.miraCom) els.miraCom.style.display = 'none';
+    const enfoca = () => {
+        const casella = casellesObertes()[0];
+        if (casella && !isTouchDevice()) casella.focus({ preventScroll: true });
+        else if (casella) showCustomKeyboard(casella);
+    };
+    Primera.comenca({ posaExercici, amagaExercici, enfoca });
+} else if (PROVA) selectRepte(Prova.nivellDe(ESCALA, 0));
 else if (repteUrl) selectRepte(repteUrl);
 else showScreen('selection-screen');

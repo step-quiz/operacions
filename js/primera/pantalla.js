@@ -4,7 +4,7 @@
  * FITXER: js/primera/pantalla.js
  * ROL: «La primera activitat» (?guia=<testimoni>&primera=1): la que fa l'alumne quan la Maryam encara no sap què recorda
  *      d'un tema. Substitueix la prova de nivell i la tanda que venia després (David, 24/12/2026). Comuna a tots els temes
- *      que en tenen (js/<activitat>/primera.js): equacions, percentatges, nombres enters i equacions de 2n grau.
+ *      que en tenen (js/<activitat>/primera.js).
  *      Què toca a cada moment ho decideixen les regles (regles.js); l'exercici es fa com sempre, a la pantalla de cada
  *      activitat. Aquí hi ha el que es veu de més:
  *        · les dues frases, sota l'exercici: «Això em surt fàcilment» i «Això recordo que em costava»;
@@ -31,6 +31,7 @@
  *        act              l'activitat, per desar-ne el progrés («equacions»)
  *        textos, finals   les frases, amb el nom que té l'exercici al tema (textos.js, femeni o masculi)
  *        families, passos quantes famílies d'exercicis té, i quants passos l'escala (primera-families.js)
+ *        nivells          (opcional) el nivell de l'escala de la Maryam de cada pas, si algun nivell en té més d'un (regles.js, agrupa)
  *        mitgesDes        el primer pas de l'escala que es pot deixar a mitges (regles.js)
  *        nous(pas)        quants passos de l'exercici, els primers, són el que té de nou
  *        panell           l'element on es fa l'exercici: les frases i la pissarra van a sota
@@ -120,7 +121,11 @@ const clauDesat = () => ({ act: tema.act, operacions: 1, sessions: 1 });
 function desa() {
     const c = estat.confianca;
     const r2 = v => Math.round(v * 100) / 100;
-    posaPrimera({ ...Regles.resum(estat), paraula: { ...c, a: r2(c.a), b: r2(c.b) } });
+    const resum = Regles.resum(estat);
+    posaPrimera({
+        ...(tema.nivells ? Regles.agrupa(resum, tema.nivells) : resum),
+        paraula: { ...c, a: r2(c.a), b: r2(c.b) },
+    });
     // (els camps que llegeixProgres comprova per a les altres activitats, i els fets d'aquesta)
     desaProgres({ ...clauDesat(), seguent: 1, punts: 0, resultats: [], historial: [], fetes: 0, primera: fets });
 }
@@ -138,7 +143,7 @@ const crea = (etiqueta, atributs = {}, ...fills) => {
 const els = {};
 
 function munta() {
-    document.body.classList.add('primera');
+    document.body.classList.add('primera', `primera-${tema.act}`);
     els.diu = crea('p', { 'id': 'primera-diu', 'aria-live': 'polite' });
     document.querySelector('.header-left').append(els.diu);
     const boto = (diu, text) => {
@@ -189,7 +194,7 @@ function frasesPremudes() {
 
 const marca = () =>
     marcaPregunta({
-        nivell: ara.pas,
+        nivell: tema.nivells ? tema.nivells[ara.pas - 1] : ara.pas,
         id: `f${ara.familia}.${ara.pas}`,
         diu: estat.mostra.segur ? 'facil' : estat.mostra.dubta || estat.mostra.com === 'seva' ? 'costava' : null,
     });

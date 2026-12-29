@@ -121,8 +121,8 @@ const importa = f => import(pathToFileURL(path.join(ROOT, f)).href);
     );
     ok(
         'la prova, sense «Mira com es resol» ni «Ajuda»',
-        tr.includes("els.helpBtn.style.display = PROVA ? 'none' : '';") &&
-            tr.includes("els.miraCom.style.display = PROVA ? 'none' : '';")
+        tr.includes("els.helpBtn.style.display = PROVA || PRIMERA ? 'none' : '';") &&
+            tr.includes("els.miraCom.style.display = PROVA || PRIMERA ? 'none' : '';")
     );
     ok(
         'opcions: un sol intent amb la Maryam',

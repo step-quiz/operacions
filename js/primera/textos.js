@@ -8,10 +8,10 @@
  *   femeni(nom, fes, canvis) → { textos, finals } d'un tema que en diu «una equació» o «una operació»: nom, el de l'exercici; fes, com
  *                         es demana que el faci («Resol-la», «Fes-la»)
  *                         canvis, si n'hi ha, els textos que el tema diu d'una altra manera
- *   masculi(nom, fes)   → els mateixos, amb «un problema»
+ *   masculi(nom, fes, canvis) → els mateixos, amb «un problema»
  *     textos   el que diu la Maryam i els botons
  *     finals   el que pot dir l'alumne al final d'una explicació (regles.js, OPCIONS)
- *   DIFERENT            → a 2n grau, d'un pas a l'altre canvia la manera de resoldre-les: «diferent», i no «més complexa»
+ *   diferents(nom), diferentsMasculi(nom)  → les frases de textos.complexa dels temes on cada pas es resol d'una altra manera
  * DEPENDÈNCIES: Cap.
  * ============================================================================
  */
@@ -35,17 +35,31 @@ const FINALS = {
 };
 
 // complexa i senzilla: moltes maneres de dir el mateix; cada vegada en surt una altra (torns.js, perTorns)
-export const DIFERENT = [
-    'Et proposo una equació diferent.',
+/** Als temes on d'un pas a l'altre canvia la manera de resoldre'ls: «diferent», i no «més complexa» (el David, 29/12/2026). */
+export const diferents = nom => [
+    `Et proposo una ${nom} diferent.`,
     'Ara, una que es pot resoldre diferent.',
-    'La següent equació és diferent.',
+    `La següent ${nom} és diferent.`,
     'Fem un pas més amb aquesta.',
     'Provem-ne una diferent.',
-    "Mira aquesta: és una equació d'un altre tipus.",
+    `Mira aquesta: és una ${nom} d'un altre tipus.`,
     'Ja pots provar una diferent.',
     'Continuem amb una diferent.',
-    "Ara faràs una equació d'un altre tipus.",
+    `Ara faràs una ${nom} d'un altre tipus.`,
     "Què et sembla aquesta? És d'un altre tipus.",
+];
+/** Els mateixos, amb un nom masculí. */
+export const diferentsMasculi = nom => [
+    `Et proposo un ${nom} diferent.`,
+    'Ara, un que es pot resoldre diferent.',
+    `El següent ${nom} és diferent.`,
+    'Fem un pas més amb aquest.',
+    'Provem-ne un de diferent.',
+    `Mira aquest: és un ${nom} d'un altre tipus.`,
+    'Ja pots provar un de diferent.',
+    'Continuem amb un de diferent.',
+    `Ara faràs un ${nom} d'un altre tipus.`,
+    "Què et sembla aquest? És d'un altre tipus.",
 ];
 
 export const femeni = (nom, fes, canvis = {}) => ({
@@ -97,7 +111,7 @@ export const femeni = (nom, fes, canvis = {}) => ({
     finals: { ...FINALS, altra: "Vull veure'n una altra" },
 });
 
-export const masculi = (nom, fes) => ({
+export const masculi = (nom, fes, canvis = {}) => ({
     textos: {
         ...COMUNS,
         comenca: 'Comencem per aquest:',
@@ -141,6 +155,7 @@ export const masculi = (nom, fes) => ({
         miraAltra: 'Mirem-ne un altre.',
         franjaMira: `Resolució d'aquest ${nom}.`,
         passem: 'Passem al següent. Solució:',
+        ...canvis,
     },
     finals: { ...FINALS, altra: "Vull veure'n un altre" },
 });

@@ -287,6 +287,9 @@ function negatiu() {
     let a, n;
     do [a, n] = [pick([2, 3, 4, 5, 6, 10]), randInt(2, 4)];
     while (a ** n > 1000 || a * n === a ** n);
+    return potenciaNegativa(a, n);
+}
+export function potenciaNegativa(a, n) {
     const v = a ** n;
     const pas1 = pasTria(
         `Com s'escriu ${potTxt(a, -n)} amb exponent positiu?`,
@@ -491,6 +494,19 @@ const valorNum = x => {
 const notHtml = (m, e) => `${dec(m)}&thinsp;·&thinsp;10${supHtml(e)}`;
 const notTxt = (m, e) => `${dec(m)} · 10${supTxt(e)}`;
 
+/** m0 · 10^e0, amb la mantissa entre 1 i 10. */
+function ajusta(m0, e0) {
+    if (valorNum(m0) >= 10) return [quocientCoef(m0, 10), e0 + 1];
+    if (valorNum(m0) < 1) return [producteCoef(m0, 10), e0 - 1];
+    return [m0, e0];
+}
+/** Les dades d'operacioRepte5 d'una operació concreta (m1 · 10^e1) op (m2 · 10^e2). */
+export function dadesRepte5(op, m1, e1, m2, e2) {
+    const m0 = op === '·' ? producteCoef(m1, m2) : quocientCoef(m1, m2);
+    const e0 = op === '·' ? e1 + e2 : e1 - e2;
+    const [m, e] = ajusta(m0, e0);
+    return { m1, e1, m2, e2, op, m0, e0, m, e };
+}
 /** Les mantisses i els exponents d'una operació: { m1, e1, m2, e2, op, m0 (sense ajustar), e0, m, e }. */
 function operandsRepte5(op) {
     for (;;) {
@@ -507,15 +523,7 @@ function operandsRepte5(op) {
         const m0 = op === '·' ? producteCoef(m1, m2) : quocientCoef(m1, m2);
         const e0 = op === '·' ? e1 + e2 : e1 - e2;
         if (decimals(m0) > 3 || coefsIguals(m1, m2) || e1 === 0 || e2 === 0 || Math.abs(e0) > 15) continue;
-        let m = m0,
-            e = e0;
-        if (valorNum(m0) >= 10) {
-            m = quocientCoef(m0, 10);
-            e = e0 + 1;
-        } else if (valorNum(m0) < 1) {
-            m = producteCoef(m0, 10);
-            e = e0 - 1;
-        }
+        const [m, e] = ajusta(m0, e0);
         if (decimals(m) > 3 || e0 === 0 || e === 0) continue;
         return { m1, e1, m2, e2, op, m0, e0, m, e };
     }
@@ -523,9 +531,11 @@ function operandsRepte5(op) {
 
 /** Un exercici del repte 5: alterna producte i quocient. */
 export function generaRepte5(opIdx = 0) {
-    const op = opIdx % 2 === 0 ? '·' : ':';
-    const d = operandsRepte5(op);
-    const { m1, e1, m2, e2, m0, e0, m, e } = d;
+    return operacioRepte5(operandsRepte5(opIdx % 2 === 0 ? '·' : ':'));
+}
+/** L'exercici d'una operació concreta (les dades d'operandsRepte5). */
+export function operacioRepte5(d) {
+    const { m1, e1, m2, e2, op, m0, e0, m, e } = d;
     const opHtml = `<span class="expr-op">${op}</span>`;
     const html = `(${notHtml(m1, e1)})${opHtml}(${notHtml(m2, e2)})`;
     const text = `(${notTxt(m1, e1)}) ${op} (${notTxt(m2, e2)})`;

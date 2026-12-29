@@ -105,8 +105,10 @@ function pasRC(id, extra) {
 const quadricula = opcions => svgQuadricula({ limit: LIMIT_RC, ...opcions });
 
 // ── Els quatre tipus ─────────────────────────────────────────────────────────
-function llegirRC(nivell) {
-    const { m, n } = generaRectaRC(nivell);
+const llegirRC = nivell => preguntaLlegirRC(nivell, generaRectaRC(nivell));
+
+/** Llegir una recta concreta de la quadrícula. */
+export function preguntaLlegirRC(nivell, { m, n }) {
     const [p, q] = comRacional(m);
     const campM = nivell === 1 ? 'enter' : 'racional';
     const tallX = signeCoef(m) !== 0 ? quocientCoef(oposatCoef(n), m) : null;
@@ -172,62 +174,74 @@ function dibuixarRC(nivell) {
         const a = pick([q, 2 * q, -q, 3 * q].filter(x => Math.abs(x) <= LIMIT_RC - 1));
         const y1 = valorY(m, n, a);
         if (!enter(y1) || Math.abs(y1) > LIMIT_RC - 1) continue;
-        const ma = producteCoef(m, a);
-        return {
-            enunciat: TEXTOS_RC.problema.dibuixar,
-            textCurt: equacioRC(m, n, false),
-            tex: equacioRC(m, n),
-            clau: `d${texRacional(m)}${n}`,
-            passos: [
-                pasRC('taula', {
-                    enunciat: TEXTOS_RC.enunciat.taula,
-                    plantilla: [
-                        { tex: 'x = 0 \\;\\Rightarrow\\; y =' },
-                        { camp: 'y0' },
-                        { tex: `,\\qquad x = ${a} \\;\\Rightarrow\\; y =` },
-                        { camp: 'y1' },
-                    ],
-                    camps: { y0: 'enter', y1: 'enter' },
-                    solucio: { y0: n, y1 },
-                    dades: {
-                        distractors: {
-                            y0: netsRC(n, [[m, 'M_N']], true),
-                            y1: netsRC(
-                                y1,
-                                [
-                                    [ma, 'TAULA_SENSE_N'],
-                                    [sumaCoef(oposatCoef(ma), n), 'TAULA_SIGNE'],
-                                    [sumaCoef(ma, oposatCoef(n)), 'TAULA_SIGNE'],
-                                ],
-                                true
-                            ),
-                        },
-                    },
-                    linia: `x = 0 \\;\\Rightarrow\\; y = ${n},\\qquad x = ${a} \\;\\Rightarrow\\; y = ${y1}`,
-                }),
-                pasRC('punts', {
-                    enunciat: TEXTOS_RC.enunciat.punts,
-                    plantilla: [{ camp: 'p', quadricula: { limit: LIMIT_RC } }],
-                    camps: { p: 'punts' },
-                    solucio: { p: { recta: [m, n], quants: 2 } },
-                    dades: { m, n },
-                    linia: equacioRC(m, n),
-                    svgResolt: quadricula({
-                        rectes: [{ m, n }],
-                        punts: [
-                            { x: 0, y: n },
-                            { x: a, y: y1 },
-                        ],
-                    }),
-                }),
-            ],
-        };
+        return preguntaDibuixarRC(null, { m, n, a });
     }
+}
+
+/** Dibuixar y = mx + n, amb els punts de x = 0 i x = a. */
+export function preguntaDibuixarRC(_nivell, { m, n, a }) {
+    const y1 = valorY(m, n, a);
+    const ma = producteCoef(m, a);
+    return {
+        enunciat: TEXTOS_RC.problema.dibuixar,
+        textCurt: equacioRC(m, n, false),
+        tex: equacioRC(m, n),
+        clau: `d${texRacional(m)}${n}`,
+        passos: [
+            pasRC('taula', {
+                enunciat: TEXTOS_RC.enunciat.taula,
+                plantilla: [
+                    { tex: 'x = 0 \\;\\Rightarrow\\; y =' },
+                    { camp: 'y0' },
+                    { tex: `,\\qquad x = ${a} \\;\\Rightarrow\\; y =` },
+                    { camp: 'y1' },
+                ],
+                camps: { y0: 'enter', y1: 'enter' },
+                solucio: { y0: n, y1 },
+                dades: {
+                    distractors: {
+                        y0: netsRC(n, [[m, 'M_N']], true),
+                        y1: netsRC(
+                            y1,
+                            [
+                                [ma, 'TAULA_SENSE_N'],
+                                [sumaCoef(oposatCoef(ma), n), 'TAULA_SIGNE'],
+                                [sumaCoef(ma, oposatCoef(n)), 'TAULA_SIGNE'],
+                            ],
+                            true
+                        ),
+                    },
+                },
+                linia: `x = 0 \\;\\Rightarrow\\; y = ${n},\\qquad x = ${a} \\;\\Rightarrow\\; y = ${y1}`,
+            }),
+            pasRC('punts', {
+                enunciat: TEXTOS_RC.enunciat.punts,
+                plantilla: [{ camp: 'p', quadricula: { limit: LIMIT_RC } }],
+                camps: { p: 'punts' },
+                solucio: { p: { recta: [m, n], quants: 2 } },
+                dades: { m, n },
+                linia: equacioRC(m, n),
+                svgResolt: quadricula({
+                    rectes: [{ m, n }],
+                    punts: [
+                        { x: 0, y: n },
+                        { x: a, y: y1 },
+                    ],
+                }),
+            }),
+        ],
+    };
 }
 
 function dosPuntsRC(nivell, opcions) {
     const { m, n } = generaRectaRC(nivell, opcions);
-    const [[xa, ya], [xb, yb]] = shuffle(puntsEntersRC(m, n)).slice(0, 2);
+    const [A, B] = shuffle(puntsEntersRC(m, n)).slice(0, 2);
+    return preguntaDosPuntsRC(nivell, { m, n, A, B });
+}
+
+/** La recta que passa per A i B. */
+export function preguntaDosPuntsRC(nivell, { m, n, A, B }) {
+    const [[xa, ya], [xb, yb]] = [A, B];
     const campM = nivell === 1 ? 'enter' : 'racional';
     const dy = yb - ya;
     const dx = xb - xa;

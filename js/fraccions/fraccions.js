@@ -4,6 +4,7 @@
  * FITXER: js/fraccions/fraccions.js
  * ROL: Joc «Operacions amb Fraccions» (fraccions.html). Abans era dins de l'HTML.
  *      ?tipus=suma&nivell=1|2|3 o ?tipus=producte: comença sense el menú (l'arrencada, al final del fitxer).
+ *      ?primera=1&tipus=suma|producte (només amb la Maryam): «la primera activitat» d'un dels dos temes (primera.js).
  *      ?prova=nivell&tipus=suma|producte: la prova de nivell d'un dels dos temes de fraccions de la Maryam
  *      (prova-nivell.js).
  * DEPENDÈNCIES: Mòdul ES (<script type="module">). Importa game-core.js, utils.js, config.js
@@ -35,6 +36,7 @@ import {
 } from '../game-core.js';
 import { MODE_GUIA, TESTIMONI, dadesRetorn, marcaPregunta } from '../guia.js';
 import { diagnostica } from './errors-fraccions.js';
+import * as Primera from './primera.js';
 import * as Prova from './prova-nivell.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
@@ -82,6 +84,8 @@ const PROVA = urlParams.get('prova') === 'nivell';
 const TIPUS_PROVA = Prova.tipusDe((urlParams.get('tipus') || '').toLowerCase());
 const PROVA_MARYAM = PROVA && MODE_GUIA && !!TESTIMONI;
 if (PROVA_MARYAM) document.body.classList.add('prova-maryam');
+// ?primera=1: quina operació toca ho decideix js/primera/pantalla.js; aquí es fa com sempre
+const PRIMERA = MODE_GUIA && !!TESTIMONI && Primera.demanada(window.location.search);
 const provaLocal = []; // sense mode guia, les preguntes de la prova: { encert, intents, ajuda }
 // Les preguntes ja acabades de la prova: en mode guia, les de la Maryam (també les d'abans de reprendre)
 const fetesProva = () => (MODE_GUIA ? dadesRetorn().preguntes : provaLocal);
@@ -180,6 +184,15 @@ function generateProblem() {
             n2 = tn;
             d2 = td;
         }
+    } else {
+        op = Math.random() > 0.5 ? '·' : ':';
+    }
+    calculaResultat();
+}
+
+/** El resultat de l'operació que hi ha posada: sense simplificar (producte i divisió) i irreductible. */
+function calculaResultat() {
+    if (currentMode === 'addsub') {
         let tn1 = n1 * (getMCM(d1, d2) / d1),
             tn2 = n2 * (getMCM(d1, d2) / d2),
             td = getMCM(d1, d2);
@@ -188,7 +201,6 @@ function generateProblem() {
         finalResN = resN / mcd;
         finalResD = td / mcd;
     } else {
-        op = Math.random() > 0.5 ? '·' : ':';
         if (op === '·') {
             unsimpResN = n1 * n2;
             unsimpResD = d1 * d2;
@@ -258,7 +270,7 @@ function showStep(id) {
 // ---- UI ----
 function updateUI() {
     els.sessionDisplay.innerText = `Sessió ${state.currentSession + 1} de ${TOTAL_SESSIONS}`;
-    els.lvlDisplay.innerText = `Operació ${comptePreguntes()}`;
+    els.lvlDisplay.innerText = `Operació ${PRIMERA ? Primera.compte() : comptePreguntes()}`;
     els.scoreDisplay.innerText = `Punts: ${state.sessionScore}`;
     els.attemptsDisplay.innerText = `Intents: ${state.attemptsLeft}`;
     els.attemptsDisplay.className = 'attempts-counter';
@@ -280,7 +292,11 @@ function buildLevel() {
     }
 
     generateProblem();
+    pintaOperacio();
+    mostraPrimerPas();
+}
 
+function pintaOperacio() {
     els.exprBox.innerHTML = `
         <div class="expr-line">
             ${formatFraction(n1, d1)}
@@ -292,8 +308,51 @@ function buildLevel() {
 
     updateUI();
     document.querySelectorAll('input[type="text"].math-cell').forEach(inp => (inp.value = ''));
+}
 
-    mostraPrimerPas();
+/**
+ * La primera activitat: posa una operació. Els primers passos poden sortir ja fets: `fets`, quants; o `meus`, quants en fa
+ * l'alumne (els últims).
+ */
+function posaOperacio({ nivell, a, op: signe, b }, { fets = 0, meus = null } = {}) {
+    state.attemptsLeft = MAX_INTENTS;
+    state.isTransitioning = isPenalizing = false;
+    resetWarnings();
+    mostraDiagnostic(null);
+    currentMode = nivell === 4 ? 'muldiv' : 'addsub';
+    if (nivell < 4) currentLevelSelection = nivell;
+    [n1, d1, op, n2, d2] = [a.n, a.d, signe, b.n, b.d];
+    calculaResultat();
+    pintaOperacio();
+    const quants = nivell === 4 ? (op === ':' ? 2 : 1) : d1 === d2 ? 1 : 3;
+    const escrits = Math.min(quants - 1, meus === null ? fets : Math.max(0, quants - meus));
+    if (!escrits) return mostraPrimerPas();
+    if (op === ':') {
+        escriuFet(`Dividir per una fracció és multiplicar per la seva inversa: gira ${n2}/${d2}.`);
+        return passaAMultiplicar();
+    }
+    userDen = getMCM(d1, d2);
+    const comu = `Un múltiple comú dels denominadors ${d1} i ${d2} és ${userDen}.`;
+    if (escrits === 1) {
+        escriuFet(comu);
+        return passaAAmpliar();
+    }
+    escriuFet(`${comu} Les dues fraccions, amb aquest denominador:`);
+    [userNum1, userNum2] = [(n1 * userDen) / d1, (n2 * userDen) / d2];
+    passaAOperar();
+}
+
+function escriuFet(text) {
+    const p = document.createElement('p');
+    p.className = 'expr-line primera-fets';
+    p.textContent = text;
+    els.exprBox.append(p);
+}
+
+function amagaOperacio() {
+    state.isTransitioning = true;
+    hideCustomKeyboard();
+    document.querySelectorAll('.step-container').forEach(s => s.classList.remove('active'));
 }
 
 function mostraPrimerPas() {
@@ -368,6 +427,68 @@ function processFailure(diag = null) {
         isPenalizing = false;
     }, 1000);
 }
+// ---- D'UN PAS A L'ALTRE ----
+/** El denominador comú ja hi és (userDen): ara, les dues fraccions equivalents. */
+function passaAAmpliar() {
+    document.getElementById('s2-orig-n1').innerText = n1;
+    document.getElementById('s2-orig-d1').innerText = d1;
+    document.getElementById('s2-d1-text').innerText = userDen;
+    document.getElementById('s2-orig-n2').innerText = n2;
+    document.getElementById('s2-orig-d2').innerText = d2;
+    document.getElementById('s2-d2-text').innerText = userDen;
+
+    const row1 = document.getElementById('s2-row-1');
+    const row2 = document.getElementById('s2-row-2');
+    if (row1 && row2) {
+        row1.style.display = 'flex';
+        row2.style.display = 'flex';
+        if (userDen === d1) {
+            row1.style.display = 'none';
+            document.getElementById('s2-f1-top').value = 1;
+            document.getElementById('s2-f1-bot').value = 1;
+            document.getElementById('s2-n1').value = n1;
+        }
+        if (userDen === d2) {
+            row2.style.display = 'none';
+            document.getElementById('s2-f2-top').value = 1;
+            document.getElementById('s2-f2-bot').value = 1;
+            document.getElementById('s2-n2').value = n2;
+        }
+    }
+    hideCustomKeyboard();
+    showStep('step-2');
+}
+/** Les dues fraccions ja tenen el mateix denominador: ara, l'operació. */
+function passaAOperar() {
+    appendToExpression(
+        `
+            <span class="operator">=</span>
+            ${formatFraction(userNum1, userDen)}
+            <span class="operator">${op}</span>
+            ${formatFraction(userNum2, userDen)}
+        `
+    );
+    hideCustomKeyboard();
+    showStep('step-3');
+}
+/** La segona fracció, girada: la divisió ja és un producte. */
+function passaAMultiplicar() {
+    let invHTML =
+        n2 === 1
+            ? `<div class="fraction"><span class="math-cell">${d2}</span><hr><span class="math-cell">1</span></div>`
+            : formatFraction(d2, n2);
+    appendToExpression(
+        `
+            <span class="operator">=</span>
+            ${formatFraction(n1, d1)}
+            <span class="operator">·</span>
+            ${invHTML}
+        `
+    );
+    hideCustomKeyboard();
+    showStep('step-md-2');
+}
+
 // ---- COMPROVAR VALOR ----
 function checkValue() {
     if (state.isTransitioning || isPenalizing) return; // [CANVI 4] Afegit guard isPenalizing
@@ -380,33 +501,7 @@ function checkValue() {
         if (isNaN(ansD)) return;
         if (ansD > 0 && ansD % d1 === 0 && ansD % d2 === 0) {
             userDen = ansD;
-            document.getElementById('s2-orig-n1').innerText = n1;
-            document.getElementById('s2-orig-d1').innerText = d1;
-            document.getElementById('s2-d1-text').innerText = userDen;
-            document.getElementById('s2-orig-n2').innerText = n2;
-            document.getElementById('s2-orig-d2').innerText = d2;
-            document.getElementById('s2-d2-text').innerText = userDen;
-
-            const row1 = document.getElementById('s2-row-1');
-            const row2 = document.getElementById('s2-row-2');
-            if (row1 && row2) {
-                row1.style.display = 'flex';
-                row2.style.display = 'flex';
-                if (userDen === d1) {
-                    row1.style.display = 'none';
-                    document.getElementById('s2-f1-top').value = 1;
-                    document.getElementById('s2-f1-bot').value = 1;
-                    document.getElementById('s2-n1').value = n1;
-                }
-                if (userDen === d2) {
-                    row2.style.display = 'none';
-                    document.getElementById('s2-f2-top').value = 1;
-                    document.getElementById('s2-f2-bot').value = 1;
-                    document.getElementById('s2-n2').value = n2;
-                }
-            }
-            hideCustomKeyboard();
-            showStep('step-2');
+            passaAAmpliar();
         } else {
             processFailure(diagnostica('step-1', { d1, d2, ans: ansD }));
         }
@@ -445,16 +540,7 @@ function checkValue() {
         }
 
         if (ok1 && ok2) {
-            appendToExpression(
-                `
-                    <span class="operator">=</span>
-                    ${formatFraction(userNum1, userDen)}
-                    <span class="operator">${op}</span>
-                    ${formatFraction(userNum2, userDen)}
-                `
-            );
-            hideCustomKeyboard();
-            showStep('step-3');
+            passaAOperar();
         } else {
             processFailure(diagnostica('step-2', { fila1: ok1 ? null : fila1, fila2: ok2 ? null : fila2 }));
         }
@@ -549,20 +635,7 @@ function checkValue() {
         if (isNaN(inN) || isNaN(inD)) return;
 
         if (inN === d2 && inD === n2) {
-            let invHTML =
-                n2 === 1
-                    ? `<div class="fraction"><span class="math-cell">${d2}</span><hr><span class="math-cell">1</span></div>`
-                    : formatFraction(d2, n2);
-            appendToExpression(
-                `
-                    <span class="operator">=</span>
-                    ${formatFraction(n1, d1)}
-                    <span class="operator">·</span>
-                    ${invHTML}
-                `
-            );
-            hideCustomKeyboard();
-            showStep('step-md-2');
+            passaAMultiplicar();
         } else {
             processFailure(diagnostica('step-md-1', { n1, d1, n2, d2, inN, inD }));
         }
@@ -648,6 +721,14 @@ function finishSuccess() {
 
 function triggerMiniVictory(isSuccess, points) {
     const codi = isSuccess ? Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3) : 4;
+    if (PRIMERA) {
+        if (Primera.esPregunta()) recordResult(codi);
+        state.isTransitioning = true;
+        hideCustomKeyboard();
+        document.querySelectorAll('.step-container').forEach(s => s.classList.remove('active'));
+        Primera.acabada(isSuccess ? codi : 0, finalResD === 1 ? `${finalResN}` : `${finalResN}/${finalResD}`);
+        return;
+    }
     recordResult(codi);
     if (PROVA && !MODE_GUIA) provaLocal.push({ encert: codi <= 3, intents: codi, ajuda: false });
     document.querySelectorAll('.step-container').forEach(s => s.classList.remove('active'));
@@ -750,7 +831,17 @@ const MODES_URL = { suma: 'addsub', producte: 'muldiv' };
 const modeUrl = MODES_URL[(urlParams.get('tipus') || '').toLowerCase()];
 const nivellUrl = [1, 2, 3].find(n => String(n) === urlParams.get('nivell')) || 3;
 // la prova de nivell també comença de seguida, amb el seu tipus (prova-nivell.js; el nivell, el de cada pregunta)
-if (PROVA) selectMode(TIPUS_PROVA === 'producte' ? 'muldiv' : 'addsub', Prova.nivellDe(TIPUS_PROVA, 0));
+if (PRIMERA) {
+    if (els.miraCom) els.miraCom.style.display = 'none';
+    els.mainSubtitle.innerText = '';
+    document.querySelector('.irreducible-toggle').style.display = 'none'; // amb la Maryam, no es demana mai
+    const enfoca = () => {
+        const casella = document.querySelector('.step-container.active input');
+        if (casella && isTouchDevice()) showCustomKeyboard(casella);
+        else if (casella) casella.focus({ preventScroll: true });
+    };
+    Primera.comenca({ tipus: TIPUS_PROVA, posaOperacio, amagaOperacio, enfoca });
+} else if (PROVA) selectMode(TIPUS_PROVA === 'producte' ? 'muldiv' : 'addsub', Prova.nivellDe(TIPUS_PROVA, 0));
 else if (modeUrl) selectMode(modeUrl, modeUrl === 'addsub' ? nivellUrl : undefined);
 else showScreen('menu-screen');
 

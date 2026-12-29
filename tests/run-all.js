@@ -114,6 +114,10 @@ const TESTS = [
     ['Percentatges amb la Maryam al navegador (si hi ha Playwright)', 'tests/navegador/prova-percentatges-guia.js'],
     ["Prova de nivell d'equacions al navegador (si hi ha Playwright)", 'tests/navegador/prova-nivell.js'],
     ["La primera activitat d'un tema al navegador (si hi ha Playwright)", 'tests/navegador/prova-primera.js'],
+    [
+        'La primera activitat dels altres temes al navegador (si hi ha Playwright)',
+        'tests/navegador/prova-primera-temes.js',
+    ],
     ['La revisió de les frases al navegador (si hi ha Playwright)', 'tests/navegador/prova-frases.js'],
     [
         'La recta, 2n grau i enters amb la Maryam al navegador (si hi ha Playwright)',

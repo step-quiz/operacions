@@ -8,6 +8,7 @@
  *      dos-punts · classificar) i ?nivell=1-3 (0 o absent: progressiu).
  *      ?prova=nivell&escala=1,2,3,4: la prova de nivell (js/passos/prova-passos.js). Els seus nivells són els graons
  *      del tema de la Maryam: 1 llegir, 2 dibuixar, 3 dos punts amb pendent enter, 4 dos punts amb pendent fraccionari.
+ *      ?primera=1 (només amb la Maryam): «la primera activitat» d'un tema (primera.js).
  *      Amb la Maryam (?guia=), els pendents de cada graó i unes quantes frases són a maryam.js. Sense ?guia=, res no
  *      canvia.
  * DEPENDÈNCIES: Mòdul ES (<script type="module">). KaTeX (global, vendor/).
@@ -15,12 +16,13 @@
  */
 
 import { urlParams } from '../config.js';
-import { MODE_GUIA } from '../guia.js';
+import { MODE_GUIA, TESTIMONI } from '../guia.js';
 import { iniciaJocPassos } from '../passos/joc-passos.js';
 import { ambProva } from '../passos/prova-passos.js';
 import { diagnosticaRC } from './errors.js';
 import { diagnosticaMaryamRC, frasesMaryamRC, preguntaGraoRC } from './maryam.js';
 import { TIPUS_RC, generaPreguntaRC, tipusRC } from './math-engine.js';
+import * as Primera from './primera.js';
 import { TEXTOS_RC } from './strings.js';
 
 const tipusUrl = urlParams.get('tipus') || '';
@@ -43,8 +45,11 @@ const config = {
 };
 
 // A la prova, la segona pregunta de cada graó ja porta mitjos (el pendent del graó 3, sempre enter; el del 4, mai)
+const PRIMERA = MODE_GUIA && !!TESTIMONI && Primera.demanada(window.location.search);
 iniciaJocPassos(
-    ambProva(config, [1, 2, 3, 4], (grao, k) =>
-        frases(preguntaGraoRC(GRAONS[grao], grao === 3 ? 1 : grao === 4 ? 2 + k : 1 + k))
-    )
+    PRIMERA
+        ? { ...config, element: 'Exercici', compte: Primera.compte, primera: Primera }
+        : ambProva(config, [1, 2, 3, 4], (grao, k) =>
+              frases(preguntaGraoRC(GRAONS[grao], grao === 3 ? 1 : grao === 4 ? 2 + k : 1 + k))
+          )
 );

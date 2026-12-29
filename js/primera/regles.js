@@ -2,8 +2,7 @@
  * ============================================================================
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: js/primera/regles.js
- * ROL: Les regles de «la primera activitat» d'un tema (?primera=1: equacions, percentatges, nombres enters i equacions de
- *      2n grau), quan la Maryam encara no sap què recorda l'alumne: en lloc d'una prova de nivell i després una tanda, una
+ * ROL: Les regles de «la primera activitat» d'un tema (?primera=1), quan la Maryam encara no sap què recorda l'alumne: en lloc d'una prova de nivell i després una tanda, una
  *      sola activitat que comença per un exercici curt, puja segons com li surten i segons el que ell en diu, i ja li
  *      ensenya el que no li surt. Són les mateixes per a tots els temes. Decisions del David (24/12/2026, artifact «Primera
  *      activitat flexible», 17 punts). Pur: sense DOM ni atzar.
@@ -55,6 +54,8 @@
  *   resum(estat)        → el que se'n guarda la Maryam: { lloc, passos, mirats, explicacions } (passos: de cada un, 'surt',
  *                         'recuperat', 'diu', 'treball' o 'nose'; mirats: els que ja no cal tornar-li a explicar;
  *                         explicacions: què n'ha dit, { pas, diu })
+ *   agrupa(resum, nivells) → el resum, amb els nivells de l'escala de la Maryam. nivells: el de cada pas, si un nivell en té
+ *                         més d'un (multiplicar i dividir fraccions: [1, 1])
  * ============================================================================
  */
 import * as Confianca from '../confianca.js';
@@ -278,4 +279,17 @@ export function resum(e) {
     const mirats = [...e.mirats].sort().filter(p => !['encaraNo', 'despistat', 'sense'].includes(ultima(p)));
     const explicacions = e.explicacions.filter(x => !['res', 'sense'].includes(x.diu)); // «Res a dir»: no s'apunta
     return { lloc: e.lloc, passos, mirats, explicacions };
+}
+
+export function agrupa({ lloc, passos, mirats, explicacions }, nivells) {
+    const nivell = p => (p > nivells.length ? Math.max(...nivells) + 1 : nivells[p - 1]);
+    // d'un nivell se sap el que se sap del pas més fluix, de menys a més
+    const ORDRE = ['treball', 'nose', 'diu', 'recuperat', 'surt'];
+    return {
+        lloc: lloc && nivell(lloc),
+        passos: [...new Set(nivells)].map(n => ORDRE.find(que => passos.some((q, i) => nivells[i] === n && q === que))),
+        // ja no cal tornar-lo a explicar si se n'ha mirat el pas on ha de treballar
+        mirats: [...new Set(mirats.filter(p => !lloc || nivell(p) !== nivell(lloc) || p === lloc).map(nivell))],
+        explicacions: explicacions.map(x => ({ ...x, pas: nivell(x.pas) })),
+    };
 }

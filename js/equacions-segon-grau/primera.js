@@ -10,7 +10,7 @@
  * ============================================================================
  */
 import * as Pantalla from '../primera/pantalla.js';
-import { DIFERENT, femeni } from '../primera/textos.js';
+import { diferents, femeni } from '../primera/textos.js';
 import * as Families from './primera-families.js';
 
 export { acabada, compte, demanada, esPregunta } from '../primera/pantalla.js';
@@ -19,7 +19,7 @@ export { acabada, compte, demanada, esPregunta } from '../primera/pantalla.js';
 export const comenca = ({ posa, amaga, enfoca }) =>
     Pantalla.comenca({
         act: 'equacions-segon-grau',
-        ...femeni('equació', 'Resol-la', { complexa: DIFERENT }),
+        ...femeni('equació', 'Resol-la', { complexa: diferents('equació') }),
         families: Families.FAMILIES.length,
         passos: Families.PASSOS,
         mitgesDes: 1,

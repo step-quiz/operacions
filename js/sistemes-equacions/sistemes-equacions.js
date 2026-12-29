@@ -34,6 +34,7 @@ import {
 import { MODE_GUIA, TESTIMONI, dadesRetorn, marcaPregunta } from '../guia.js';
 import { posaBotoGrafica } from './grafica.js'; // botó «Mira-ho a la gràfica» en acabar cada sistema
 import { genRepte1, genRepte2, genRepte3 } from './math-engine.js';
+import * as Primera from './primera.js';
 import * as Prova from './prova-nivell.js';
 
 // Aquest fitxer és un mòdul ES: les seves funcions no són globals. Exposem a
@@ -91,6 +92,9 @@ let errorsPas = 0;
 const PROVA = urlParams.get('prova') === 'nivell';
 const PROVA_MARYAM = PROVA && MODE_GUIA && !!TESTIMONI;
 if (PROVA_MARYAM) document.body.classList.add('prova-maryam');
+// ?primera=1 (només amb la Maryam): «la primera activitat» del tema (primera.js). Quin sistema toca ho decideix
+// js/primera/pantalla.js; aquí es resol com sempre
+const PRIMERA = MODE_GUIA && !!TESTIMONI && Primera.demanada(window.location.search);
 const provaLocal = []; // sense mode guia, les preguntes de la prova: { encert, intents, ajuda }
 // Les preguntes ja acabades de la prova: en mode guia, les de la Maryam (també les d'abans de reprendre)
 const fetesProva = () => (MODE_GUIA ? dadesRetorn().preguntes : provaLocal);
@@ -235,6 +239,17 @@ function addExprRow(latexStr, cls, label) {
     row.innerHTML = tex(latexStr);
     if (label) row.innerHTML += '<span class="eq-label">' + label + '</span>';
     stack.appendChild(row);
+}
+
+const menys = n => String(n).replace('-', '−');
+const fmtTerme = (coef, lletra) => (Math.abs(coef) === 1 ? (coef < 0 ? '−' : '') : menys(coef)) + lletra;
+
+/** El que s'ha fet en un pas que ja surt escrit (la primera activitat, un exercici a mitges). */
+function escriuFet(text) {
+    var p = document.createElement('p');
+    p.className = 'primera-fets';
+    p.textContent = text;
+    els.expressionBox.querySelector('.eq-stack').appendChild(p);
 }
 
 /** Mostra el resultat final (solució del sistema) */
@@ -494,6 +509,9 @@ function buildStepsRepte1(p) {
         validate: function () {
             return validEqs().includes(Number(selectedOption));
         },
+        fes: function () {
+            selectedOption = String(p.isoEq);
+        },
         onCorrect: function () {
             chosenEq = Number(selectedOption);
             // Destacar l'equació escollida amb fons groc (marcador)
@@ -523,6 +541,10 @@ function buildStepsRepte1(p) {
                 els.stepFeedback.className = 'feedback-msg important';
             }
             return false;
+        },
+        fes: function () {
+            selectedOption = p.isoVar;
+            escriuFet('Aïlla la ' + p.isoVar + ' a la ' + p.isoEq + 'a equació:');
         },
         onCorrect: function () {
             chosenVar = selectedOption;
@@ -780,6 +802,10 @@ function buildStepsRepte1(p) {
             }
             return true;
         },
+        fes: function () {
+            var d = isoData();
+            escriuFet('Substitueix-la a la ' + d.subEq + 'a equació i resol:');
+        },
         onCorrect: function () {
             var d = isoData();
             addExprRow(d.varResultat + ' = ' + d.solResultat, 'result-row');
@@ -882,8 +908,29 @@ function buildStepsRepte2(p) {
         },
     });
 
+    // (per a la primera activitat: el pas, fet; el factor que elimina la lletra de l'exercici)
+    steps[0].fes = function () {
+        chosenF1 = p.elimEq === 1 ? p.factor : 1;
+        chosenF2 = p.elimEq === 2 ? p.factor : 1;
+        chosenElimVar = p.elimVar;
+        escriuFet(
+            'Multiplica la ' +
+                p.elimEq +
+                'a equació per ' +
+                p.factor +
+                ': en sumar-les, desapareix la ' +
+                p.elimVar +
+                '.'
+        );
+    };
+
     // PAS 2 — Alineació: equacions mult. + suma + solució
     steps.push({
+        fes: function () {
+            this.buildSchema(document.createElement('div')); // (calcula sumGetters)
+            var suma = fmtTerme(sumGetters.altCoef, chosenElimVar === 'x' ? 'y' : 'x');
+            escriuFet('Suma-les: ' + suma + ' = ' + menys(sumGetters.sumC) + '. Per tant:');
+        },
         title: function () {
             var s1 = chosenF1 === 1 ? '' : chosenF1 + '·';
             var s2 = chosenF2 === 1 ? '' : chosenF2 + '·';
@@ -1433,11 +1480,13 @@ function checkStep() {
 
     if (res !== true) {
         var hasSoftWarning = els.stepFeedback && els.stepFeedback.innerText !== '';
-        if (!hasSoftWarning) {
+        // (a la primera activitat, l'avís que diu què mirar també compta: si no, qui no sap triar els factors no en sortiria)
+        if (!hasSoftWarning || PRIMERA) {
             stepPoints = Math.max(0, stepPoints - 2);
             errorsPas++;
 
             if (stepPoints === 0 || (MODE_GUIA && errorsPas >= INTENTS_GUIA)) {
+                if (PRIMERA) return finalizeProblem(0);
                 // Intents esgotats: bloquejem interacció, mostrem solució i passem endavant
                 isPenalizing = true;
                 state.isTransitioning = true; // la pregunta ja s'ha acabat: «No recordo res» no la pot saltar
@@ -1460,7 +1509,7 @@ function checkStep() {
             }
 
             flashError();
-            clearAndFocus();
+            if (!hasSoftWarning) clearAndFocus();
         }
         return;
     }
@@ -1496,6 +1545,16 @@ function finalizeProblem(forcedPoints) {
     // d'aquí surten els errors per al codi (1 = sense errors, 2 = un error, 3 = més)
     var errors = (10 - stepPoints) / 2;
     var codi = forcedPoints === 0 ? 4 : Math.min(errors + 1, 3);
+    if (PRIMERA) {
+        if (Primera.esPregunta()) recordResult(codi);
+        state.isTransitioning = true;
+        hideCustomKeyboard();
+        els.currentStep.classList.remove('active');
+        els.resolutionPanel.style.display = 'none';
+        // (dos intents a cada pas: amb més d'un error, li ha sortit, a la segona)
+        Primera.acabada(codi < 4 ? Math.min(codi, 2) : 0, `x = ${currentProblem.x0}, y = ${currentProblem.y0}`);
+        return;
+    }
     recordResult(codi);
     if (PROVA && !MODE_GUIA) provaLocal.push({ encert: codi <= 3, intents: codi, ajuda: false });
     state.isTransitioning = true;
@@ -1531,7 +1590,8 @@ function selectRepte(n) {
 
 function updateUI() {
     els.sessionDisplay.innerText = 'Sessió ' + (state.currentSession + 1) + ' de ' + TOTAL_SESSIONS;
-    els.lvlDisplay.innerText = (PROVA ? 'Sistema ' : 'Exercici ') + comptePreguntes();
+    els.lvlDisplay.innerText =
+        (PROVA || PRIMERA ? 'Sistema ' : 'Exercici ') + (PRIMERA ? Primera.compte() : comptePreguntes());
     els.scoreDisplay.innerText = 'Punts: ' + state.sessionScore; // el total de la sessió
 }
 
@@ -1609,11 +1669,43 @@ function buildLevel() {
         if (n) els.miraCom.href = `resolucio.html?activitat=sistemes-equacions&nivell=${n}`;
     }
 
+    posaPassos(p);
+    showCurrentStep();
+    updateUI();
+}
+
+function posaPassos(p) {
     currentSteps =
         selectedRepte === 1 ? buildStepsRepte1(p) : selectedRepte === 2 ? buildStepsRepte2(p) : buildStepsRepte3(p);
     currentStepIdx = 0;
+}
+
+/**
+ * La primera activitat: posa un sistema. Els primers passos poden sortir ja fets: `fets`, quants; o `meus`, quants en fa
+ * l'alumne (els últims).
+ */
+function posaSistema(p, { fets = 0, meus = null } = {}) {
+    selectedRepte = p.type === 'subst' ? 1 : 2;
+    currentProblem = p;
+    stepPoints = 10;
+    errorsPas = 0;
+    isPenalizing = false;
+    renderSistema(p);
+    posaPassos(p);
+    const quants = currentSteps.length;
+    const escrits = Math.min(quants - 1, meus === null ? fets : Math.max(0, quants - meus));
+    for (; currentStepIdx < escrits; currentStepIdx++) {
+        const pas = currentSteps[currentStepIdx];
+        if (pas.fes) pas.fes();
+        if (pas.onCorrect) pas.onCorrect();
+    }
     showCurrentStep();
     updateUI();
+}
+
+function amagaSistema() {
+    state.isTransitioning = true;
+    hideCustomKeyboard();
 }
 
 // ══════════════════════════════════════════════════════════
@@ -1691,7 +1783,17 @@ var metodeParam = (urlParams.get('metode') || '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
 
-if (PROVA) {
+if (PRIMERA) {
+    if (els.miraCom) els.miraCom.hidden = true;
+    document.querySelector('.score-bar').classList.add('header-left');
+    document.body.classList.add('en-vertical'); // hi cap: no cal girar el mòbil
+    const enfoca = () => {
+        const casella = els.stepSchema.querySelector('input:not(.locked-green)');
+        if (casella && isTouchDevice()) showCustomKeyboard(casella);
+        else if (casella) casella.focus({ preventScroll: true });
+    };
+    Primera.comenca({ posaSistema, amagaSistema, enfoca });
+} else if (PROVA) {
     selectRepte(Prova.repteDe(0).repte);
 } else if (metodeParam === 'substitucio') {
     selectRepte(1);
