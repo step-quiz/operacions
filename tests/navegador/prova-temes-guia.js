@@ -387,7 +387,7 @@ async function encertaOperacio(pg) {
             eq(
                 'sense-b: l’enunciat diu «costat esquerre»',
                 await text(pg, '#jp-enunciat'),
-                'Deixa el terme en x² sol al costat esquerre.'
+                'Aïlla el terme en x² al costat esquerre.'
             );
             const p = await pas(pg);
             await pg.fill('#jp-plantilla input', String(-p.solucio.k));

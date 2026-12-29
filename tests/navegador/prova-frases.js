@@ -46,7 +46,7 @@ async function engegaServidor() {
 const MARYAM =
     src => `<!doctype html><meta charset="utf-8"><iframe src="${src}" style="width:380px;height:700px"></iframe>
 <script>window.rebut=[];onmessage=e=>{if(!e.data||e.data.tipus!=='frases')return;rebut.push(e.data);
-if(e.data.nou)e.source.postMessage({tipus:'frases-ok',canvis:{'operacions · Comencem per un de curt.':{web:'operacions',lloc:'',original:'Comencem per un de curt.',nova:'Comencem amb un de curt.'}}},e.origin)}</script>`;
+if(e.data.nou)e.source.postMessage({tipus:'frases-ok',canvis:{'operacions · Comencem per aquest:':{web:'operacions',lloc:'',original:'Comencem per aquest:',nova:'Comencem amb un de curt.'}}},e.origin)}</script>`;
 
 const casella = (pg, frase) => pg.locator(`.frases-casella[data-frases="${frase}"] textarea`).first();
 const boto = pg => pg.innerText('.frases-barra button');
@@ -91,7 +91,7 @@ const boto = pg => pg.innerText('.frases-barra button');
         const totes = await pg.$$eval('.frases-casella', cs => cs.map(c => [c.dataset.frases, c.firstChild.value]));
         ok(
             'cada frase, la seva casella, amb la frase d’ara; el teclat i els comptadors, cap',
-            ['Comencem per un de curt.', 'Això em surt fàcilment', 'Això recordo que em costava'].every(f =>
+            ['Comencem per aquest:', 'Això em surt fàcilment', 'Això recordo que em costava'].every(f =>
                 totes.some(([o]) => o === f)
             ) &&
                 totes.every(([o, v]) => o === v) &&
@@ -153,7 +153,7 @@ const boto = pg => pg.innerText('.frases-barra button');
         ok('el botó és el d’ella', !(await f.isVisible('.frases-barra')));
         eq(
             'i el que ella ja tenia hi surt',
-            await casella(f, 'Comencem per un de curt.').inputValue(),
+            await casella(f, 'Comencem per aquest:').inputValue(),
             'Comencem amb un de curt.'
         );
         await casella(f, 'Això recordo que em costava').fill('Això em costava');

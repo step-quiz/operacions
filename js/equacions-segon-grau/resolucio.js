@@ -338,10 +338,7 @@ export const ResolucioSG = (() => {
     function senseB(H, ex, v, curt) {
         const { a, c } = ex;
         const fi = curt ? 'solucio' : '';
-        H.escriu(
-            [...pecesEq([a, 0, c], v), P('q', '='), P('z', '0')],
-            `Resol l’equació de segon grau incompleta (no té terme en $${v}$).`
-        );
+        H.escriu([...pecesEq([a, 0, c], v), P('q', '='), P('z', '0')], 'Resol l’equació de segon grau.');
         const ax2 = texPol([a, 0, 0], v);
         H.escriu(
             [P('ta', ax2), P('q', '='), P('k', String(-c))],
@@ -388,12 +385,9 @@ export const ResolucioSG = (() => {
     /** ax² + bx = 0: factor comú i un producte zero; després, si no és curt, la fórmula (c = 0). */
     function senseC(H, ex, v, curt) {
         const { a, b } = ex;
-        H.escriu(
-            [...pecesEq([a, b, 0], v), P('q', '='), P('z', '0')],
-            `Resol l’equació de segon grau incompleta (no té terme independent).`
-        );
+        H.escriu([...pecesEq([a, b, 0], v), P('q', '='), P('z', '0')], 'Resol l’equació de segon grau.');
         const dins = texPol([0, a, b], v);
-        H.escriu([P('f', `${v}\\,(${dins})`), P('q', '='), P('z', '0')], `Treu $${v}$ factor comú.`, {
+        H.escriu([P('f', `${v}\\,(${dins})`), P('q', '='), P('z', '0')], `Treu com a factor comú $${v}$.`, {
             mou: { q: 'q', z: 'z' },
             fusiona: { f: ['ta', 'tb'] },
         });

@@ -217,7 +217,7 @@ async function tria(pg, vist) {
         ok(
             'la franja, neutra i sense la solució',
             (await pg.$eval('.franja-final', f => f.className)).includes('franja-neutra') &&
-                (await pg.innerText('.franja-titol')) === 'Aquesta, mirem-la.'
+                (await pg.innerText('.franja-titol')) === "Resolució d'aquesta equació."
         );
         await seguent(pg);
         await pg.waitForSelector(fletxa, { timeout: 15000 });
@@ -236,7 +236,7 @@ async function tria(pg, vist) {
         );
         const mirada = await miraLaPissarra(pg);
         ok('es passa pas a pas fins al final, i pel camí no hi ha cap botó', mirada.n >= 4 && !mirada.abans);
-        eq('al final, com ho veu', await pg.innerText('.primera-avis'), 'Com ho veus, ara?');
+        eq('al final, com ho veu', await pg.innerText('.primera-avis'), 'Creus que ara ho entens millor?');
         eq(
             'cinc opcions',
             await opcions(pg),
@@ -248,7 +248,7 @@ async function tria(pg, vist) {
         ok('si torna enrere, no hi són', !(await pg.isVisible('.primera-opcions')));
         await miraLaPissarra(pg);
         await pg.click('[data-vist="altra"]'); // acaben de sortir: qui prem de pressa no tria sense voler
-        eq('un toc que arriba massa aviat no compta', await diu(pg), 'Mirem com es fa.');
+        eq('un toc que arriba massa aviat no compta', await diu(pg), 'Mirem com es resol.');
         await tria(pg, 'altra');
         eq('«Vull veure’n una altra»: una altra explicació', await diu(pg), 'Mirem-ne una altra.');
         ok('… des del principi, sense cap botó', !(await pg.isVisible('.primera-opcions')));
@@ -284,15 +284,15 @@ async function tria(pg, vist) {
         eq('la setena', await capcalera(pg), 'Equació 7 de 10');
         await pg.click('[data-diu="costava"]');
         await miraLaPissarra(pg);
-        eq('l’ha demanada: dues opcions', await opcions(pg), 'Ara ho recordo · Encara no ho veig clar');
+        eq('l’ha demanada: dues opcions', await opcions(pg), 'Sí, ara millor · Encara no ho veig clar');
         await pg.close();
         pg = await obre(ctx, 'PRIMERA1', errors);
         await pg.waitForSelector(fletxa, { timeout: 15000 });
-        ok('4. tancada mirant la pissarra: hi torna', /^Gràcies per dir-m/.test(await diu(pg)));
+        ok('4. tancada mirant la pissarra: hi torna', /^Gràcies! Seguim/.test(await diu(pg)));
         await miraLaPissarra(pg);
         await tria(pg, 'recordo');
         eq('torna a la seva', (await ara(pg)).text, e5.text);
-        eq('i ho diu', await diu(pg), 'Ara, la teva.');
+        eq('i ho diu', await diu(pg), 'Ara et toca a tu.');
         eq('… i encara és la setena: l’explicació no en fa fer cap més', await capcalera(pg), 'Equació 7 de 10');
         await pg.click('[data-diu="costava"]');
         ok(
@@ -311,7 +311,7 @@ async function tria(pg, vist) {
         eq(
             '4. tancada a la franja: continua amb la que venia',
             await diu(pg),
-            "Aquesta la fem a mitges: l'últim pas et toca a tu."
+            "En aquesta equació jo t'ajudo a començar."
         );
         const escrits = await pg.$$eval('.eq-history .eq-frase', fs => fs.map(f => f.textContent));
         ok(
@@ -331,8 +331,7 @@ async function tria(pg, vist) {
         await pg.waitForSelector('.franja-final #btn-maryam', { timeout: 8000 });
         ok(
             '«Ja està, gràcies!» i «Torna a la Maryam», sense cap resum',
-            (await pg.innerText('.franja-titol')) === 'Ja està, gràcies! No cal fer-ne més.' &&
-                !(await pg.isVisible('#final-screen'))
+            (await pg.innerText('.franja-titol')) === 'Ja està, gràcies!' && !(await pg.isVisible('#final-screen'))
         );
         const d = await pg.evaluate(() => import('/js/guia.js').then(m => m.dadesRetorn()));
         eq('la Maryam rep on ha de treballar', d.primera.lloc, 5);
@@ -550,7 +549,7 @@ async function tria(pg, vist) {
             }
         };
         pg = await obreP();
-        eq('comença per un de curt', await diu(pg), 'Comencem per un de curt.');
+        eq('comença per un de curt', await diu(pg), 'Comencem per aquest:');
         eq('quin és i quants n’hi haurà', await capcalera(pg), 'Problema 1 de 8');
         ok(
             'una sola casella, les dues frases i res que recordi un examen',
@@ -579,7 +578,7 @@ async function tria(pg, vist) {
             await hiCap()
         );
         await faP(false);
-        eq('no li surt: la pissarra', await pg.innerText('.franja-final .btn-next'), 'Mira com es fa');
+        eq('no li surt: la pissarra', await pg.innerText('.franja-final .btn-next'), 'Mira, pas a pas, com es resol.');
         await seguent(pg);
         await miraLaPissarra(pg);
         ok('mentre mira, el problema no surt dues vegades', !(await pg.isVisible('#jp-resolucio')));
@@ -665,7 +664,7 @@ async function tria(pg, vist) {
             vistos.join(' · '),
             [1, 2, 3, 4, 5, 6].map(i => `Equació ${i} de 8`).join(' · ')
         );
-        eq('… i diu que no en calen més', await pg.innerText('.franja-titol'), 'Ja està, gràcies! No cal fer-ne més.');
+        eq('… i diu que no en calen més', await pg.innerText('.franja-titol'), 'Ja està, gràcies!');
         ok('… amb «Torna a la Maryam»', await pg.isVisible('.franja-final #btn-maryam'));
         await pg.close();
         pg = await obre(c9, 'PRIMERAB', errors9, 4);
@@ -677,7 +676,8 @@ async function tria(pg, vist) {
         await tria(pg, 'clar');
         ok(
             'amb quatre: després de la segona, que no li surt, l’explicació i ja la del final',
-            (await capcalera(pg)) === 'Equació 3 de 4' && /^Aquesta la fem a mitges/.test(await diu(pg)),
+            (await capcalera(pg)) === 'Equació 3 de 4' &&
+                /^(En aquesta equació jo t'ajudo|Aquesta la fem a mitges)/.test(await diu(pg)),
             `${await capcalera(pg)} ${await diu(pg)}`
         );
         await fa(pg, 0);
@@ -767,7 +767,7 @@ async function tria(pg, vist) {
         eq(
             'comença per una de curta, i diu quantes n’hi haurà',
             `${await capcalera(pg)} · ${await diu(pg)}`,
-            'Operació 1 de 8 · Comencem per una de curta.'
+            'Operació 1 de 8 · Comencem per aquesta:'
         );
         ok(
             'res que recordi un examen, ni cap enllaç a la resolució',
@@ -775,7 +775,7 @@ async function tria(pg, vist) {
         );
         await faEN([0]); // el signe, a la segona
         await seguent(pg);
-        eq('bé, però a la segona: una altra de semblant', await diu(pg), 'Una altra de semblant.');
+        eq('bé, però a la segona: una altra de semblant', await diu(pg), "Una altra operació semblant a l'anterior.");
         eq('«Molt bé!»', await faEN(), 'Molt bé!');
         await seguent(pg);
         ok(
@@ -783,7 +783,7 @@ async function tria(pg, vist) {
             /^-?\(?\d+\)? [·:]/.test(await expressio()) && !/equaci|problema/.test(await diu(pg)),
             `${await expressio()} ${await diu(pg)}`
         );
-        eq('no li surt', await faEN('tots'), 'Aquesta, mirem-la.');
+        eq('no li surt', await faEN('tots'), "Resolució d'aquesta operació.");
         await seguent(pg);
         ok('mentre mira la pissarra, l’operació no es veu', (await res('#expression-box')) && (await res('.en-fets')));
         const signe = await frasesPissarra();
@@ -830,7 +830,11 @@ async function tria(pg, vist) {
             'triar primer la suma: diu que hi ha una prioritat',
             (await pg.innerText('#op-instruction')).includes('prioritat')
         );
-        eq('un altre error a la mateixa operació, i «Mira com es fa»', await faEN('tots'), 'Aquesta, mirem-la.');
+        eq(
+            'un altre error a la mateixa operació, i «Mira com es fa»',
+            await faEN('tots'),
+            "Resolució d'aquesta operació."
+        );
         ok('… sense cap consigna antiga', !(await pg.innerText('#op-instruction')));
         await seguent(pg);
         const primer = await frasesPissarra();
@@ -850,11 +854,7 @@ async function tria(pg, vist) {
         await faEN();
         await pg.close();
         pg = await obreM('enters', 'ENTERS11', 8);
-        eq(
-            'es tanca i es torna a obrir: continua',
-            await diu(pg),
-            "Aquesta la fem a mitges: l'últim pas et toca a tu."
-        );
+        eq('es tanca i es torna a obrir: continua', await diu(pg), "En aquesta operació jo t'ajudo a començar.");
         const escrites = await fets();
         const queda = await expressio();
         ok(
@@ -864,12 +864,8 @@ async function tria(pg, vist) {
         );
         eq('… i s’acaba quan toca', await faEN(), 'Molt bé!');
         await seguent(pg);
-        eq(
-            'un tros més llarg: sencera',
-            [await diu(pg), (await fets()).length].join(),
-            'Ara et deixo un tros més llarg.,0'
-        );
-        eq('… i ja està', await faEN(), 'Ja està, gràcies! No cal fer-ne més.');
+        eq('un tros més llarg: sencera', [await diu(pg), (await fets()).length].join(), 'Ara intenta fer aquesta.,0');
+        eq('… i ja està', await faEN(), 'Ja està, gràcies!');
         const den = await pg.evaluate(() => import('/js/guia.js').then(m => m.dadesRetorn()));
         eq(
             'el que rep la Maryam: cinc passos',
@@ -924,7 +920,7 @@ async function tria(pg, vist) {
         eq(
             'comença per una de curta, i diu quantes n’hi haurà',
             `${await capcalera(pg)} · ${await diu(pg)}`,
-            'Equació 1 de 6 · Comencem per una de curta.'
+            'Equació 1 de 6 · Comencem per aquesta:'
         );
         ok(
             'res que recordi un examen, ni el subtítol, ni cap enllaç a la resolució',
@@ -948,7 +944,7 @@ async function tria(pg, vist) {
                 !vistesSG[3].endsWith('=0'),
             vistesSG.join(' · ')
         );
-        eq('totes bé: s’acaba', await pg.innerText('.franja-titol'), 'Ja està, gràcies! No cal fer-ne més.');
+        eq('totes bé: s’acaba', await pg.innerText('.franja-titol'), 'Ja està, gràcies!');
         const dsg = await pg.evaluate(() => import('/js/guia.js').then(m => m.dadesRetorn().primera));
         eq('el que rep la Maryam: quatre passos', `${dsg.lloc} · ${dsg.passos.join(' ')}`, '5 · surt surt surt surt');
         await pg.close();
@@ -965,8 +961,8 @@ async function tria(pg, vist) {
         eq('els tres coeficients, en una sola fila: cap casella no queda lluny de la seva lletra', files, 0);
         eq('una de completa, amb un error en dos dels passos: li ha sortit', await faSG([1, 3]), 'Molt bé!');
         await seguent(pg);
-        eq('… i en fa una altra de semblant', await diu(pg), 'Una altra de semblant.');
-        eq('no li surt', await faSG('tots'), 'Aquesta, mirem-la.');
+        eq('… i en fa una altra de semblant', await diu(pg), "Una altra equació semblant a l'anterior.");
+        eq('no li surt', await faSG('tots'), "Resolució d'aquesta equació.");
         await seguent(pg);
         await miraLaPissarra(pg);
         const sols = await darreraLinia(pg);
@@ -987,7 +983,7 @@ async function tria(pg, vist) {
             `${await capcalera(pg)} ${JSON.stringify(alcades)}`,
             'Equació 5 de 6 {"fets":4,"camps":2,"numero":true,"teclat":true,"casella":true}'
         );
-        eq('… i s’ha acabat', await faSG(), 'Ja està, gràcies! No cal fer-ne més.');
+        eq('… i s’ha acabat', await faSG(), 'Ja està, gràcies!');
         const dsg2 = await pg.evaluate(() => import('/js/guia.js').then(m => m.dadesRetorn()));
         eq(
             'ha de treballar a les completes',

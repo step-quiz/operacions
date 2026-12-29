@@ -459,7 +459,7 @@ la pregunta nova).
 podia preveure quanta estona hi estaria; `comptePreguntes` de `js/game-core.js`): la capçalera diu «Equació 3 de 16». El 16
 (`totaloperations`: les posicions de l'escala i la de reserva) és el màxim, i la Maryam li ho ha dit abans («Et proposo 16
 equacions, com a màxim»). Les que salta amb «No recordo res» no compten: la següent té el mateix número. Si s'acaba abans, la franja diu «Ja
-està, gràcies! No cal fer-ne més.» (`titolFinal` de `js/seguent.js`). Sense la Maryam, la prova no diu de quantes.
+està, gràcies!» (`TITOL_FINAL` de `js/seguent.js`). Sense la Maryam, la prova no diu de quantes.
 
 **Una pregunta no resolta, amb la Maryam** (auditoria v140, A1; el David, 22/12/2026): la franja és neutra (ni verda ni
 vermella) i diu «Passem a la següent» en lloc d'«Intents esgotats» (`js/seguent.js`, `TITOL_NO_RESOLTA_MARYAM`; als
@@ -508,15 +508,14 @@ que hi posa cada tema** (`js/<activitat>/primera-families.js` i `primera.js`): e
   no n'hi havia cap, i els alumnes simulats de la guia en feien entre 3 i 18. Quan ja només hi caben els del final (`FINAL`), el pas on
   ha de treballar es decideix amb el que se sap; amb 8, comencen al seu lloc tan sovint com sense cap límit (el 83 % de
   les vegades, a un pas com a molt; abans, el 80 %). Mirar una explicació no en fa fer cap més: l'exercici que l'alumne tenia al davant conserva el
-  número. Si acaba abans, la franja ho diu: «Ja està, gràcies! No cal fer-ne més.» (`titolFinal` de `js/seguent.js`), perquè
-  ningú no es pensi que s'ha aturat perquè li anava malament. A 2n grau són 6 (una de cada pas i les dues del final), perquè cada
+  número. Si acaba abans, la franja diu, com sempre, «Ja està, gràcies!» (el David, 29/12/2026: sense «No cal fer-ne més.»). A 2n grau són 6 (una de cada pas i les dues del final), perquè cada
   equació completa té cinc passos: la meitat dels alumnes simulats hi passa uns 8 minuts, i nou de cada deu, com a molt 13; amb 8
   equacions, 11 i 19, i no quedaven més ben situats.
 - **Al final de cada explicació, i només llavors, diu com ho veu.** Mentre mira, cap botó, tret de les fletxes de la
   pissarra. Si no li havia sortit: «Ara ho veig clar» o «Res a dir» (en fa un de semblant), «Encara no ho veig clar» (un a
   mitges i després un de sencer), «M'havia despistat» (en fa un altre; si li surt a la primera, l'errada s'oblida, mentre la
   seva paraula valgui 0,6 o més) i «Vull veure'n una altra» o «un altre» (una sola vegada). Si l'explicació l'havia
-  demanada: «Ara ho recordo» (torna al seu) i «Encara no ho veig clar».
+  demanada: «Sí, ara millor» (torna al seu) i «Encara no ho veig clar».
 - **Res no recorda un examen** (S1: «L'alumne ja ha escoltat massa vegades que no és bo en matemàtiques»): no es veu
   «Intents: 2» (en té dos, com sempre), ni punts, ni cap resum del que li ha sortit (`css/primera.css`).
 - **El que rep la Maryam** (`posaPrimera` de `js/guia.js`; el contracte: guia, ARCHITECTURE.md §7.2): a cada pregunta, el

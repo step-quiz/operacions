@@ -15,7 +15,7 @@
  *      matemàtiques»): ni «Intents: 2» (en té dos, com sempre), ni punts, ni cap resum. S'acaba com qualsevol activitat de
  *      la Maryam: «Ja està, gràcies!» i «Torna a la Maryam».
  *      Quants exercicis hi haurà, sí que ho diu («Equació 3 de 8»; el David, 25/12/2026: l'alumne ha de poder preveure quanta
- *      estona hi estarà). Són com a màxim, i la Maryam li ho ha dit abans: si acaba abans, «No cal fer-ne més».
+ *      estona hi estarà). Són com a màxim, i la Maryam li ho ha dit abans.
  *
  *      Què en rep la Maryam (js/guia.js, posaPrimera): el pas on ha de treballar, què se sap de cada pas, què ha dit al
  *      final de cada explicació i la confiança que es mereix la seva paraula (js/confianca.js), que l'alumne no veu mai.
@@ -58,7 +58,7 @@ import {
     restauraGuia,
 } from '../guia.js';
 import { paraulesMaryam } from '../paraules-maryam.js';
-import { amagaSeguent, mostraSeguent, titolFinal } from '../seguent.js';
+import { amagaSeguent, mostraSeguent, TITOL_FINAL } from '../seguent.js';
 import * as Confianca from '../confianca.js';
 import * as Regles from './regles.js';
 import { perTorns, repartidor } from './torns.js';
@@ -243,7 +243,7 @@ function acaba() {
         punts: null,
         encert: true,
         ultima: true,
-        titol: titolFinal(estat.n < estat.maxim),
+        titol: TITOL_FINAL,
         boto: document.getElementById('fila-maryam') || botoTornada(),
         neutre: true,
     });

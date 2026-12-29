@@ -717,14 +717,16 @@ const atzar = llavor => () => {
     );
 
     suite('Els textos i la pàgina');
-    const { femeni, masculi } = await load('js/primera/textos.js');
+    const { DIFERENT, femeni, masculi } = await load('js/primera/textos.js');
     const TEMES = {
         'equacions': [femeni, 'equació', 'Resol-la', 'una'],
         'percentatges': [masculi, 'problema', 'Resol-lo', 'un'],
         'enters': [femeni, 'operació', 'Fes-la', 'una'],
-        'equacions-segon-grau': [femeni, 'equació', 'Resol-la', 'una'],
+        'equacions-segon-grau': [femeni, 'equació', 'Resol-la', 'una', { complexa: DIFERENT }],
     };
-    const perAct = Object.fromEntries(Object.entries(TEMES).map(([act, [f, nom, fes]]) => [act, f(nom, fes)]));
+    const perAct = Object.fromEntries(
+        Object.entries(TEMES).map(([act, [f, nom, fes, , canvis]]) => [act, f(nom, fes, canvis)])
+    );
     ok(
         'els mateixos textos a tots els temes',
         new Set(Object.values(perAct).map(t => `${Object.keys(t.textos)} ${Object.keys(t.finals)}`)).size === 1
@@ -738,7 +740,7 @@ const atzar = llavor => () => {
             T.length > 40 && complexa.length >= 10 && senzilla.length >= 8 && new Set(T).size === T.length,
             String(T.length)
         );
-        const avalua = /intent|punts?\b|nota|examen|prova de|encert|error|malament|membre|nivell/i;
+        const avalua = /\bintents?\b|punts?\b|nota|examen|prova de|encert|error|malament|membre|nivell/i;
         ok(
             `${act}: cap no recorda una avaluació ni diu «membre» (S1 del David; js/paraules-maryam.js)`,
             !T.some(t => avalua.test(t)),
@@ -757,7 +759,9 @@ const atzar = llavor => () => {
             `${act}: diu «${un} ${nom}», i no el nom de cap altre tema`,
             T.some(t => t.includes(`${un} ${nom}`)) &&
                 !T.some(t => noms.some(x => x !== nom && new RegExp(`\\b(un|una) ${x}`).test(t))) &&
-                llegeix(`js/${act}/primera.js`).includes(`...${fn.name}('${nom}', '${fes}'),`)
+                llegeix(`js/${act}/primera.js`).includes(
+                    `...${fn.name}('${nom}', '${fes}'${act === 'equacions-segon-grau' ? ', { complexa: DIFERENT }' : ''}),`
+                )
         );
         const torns = T_.perTorns('ABCD2345complexa', complexa);
         const surten = complexa.map(torns);

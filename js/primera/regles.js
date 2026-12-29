@@ -18,8 +18,8 @@
  *      El que en diu l'alumne mai no decideix sol on ha de treballar: ho decideixen els exercicis.
  *
  *      AL FINAL D'UNA EXPLICACIÓ (i només al final; el David, 24/12/2026), l'alumne diu com ho veu (OPCIONS):
- *        «Ara ho veig clar», «Res a dir»  en fa un de semblant, tot sol. (Si l'explicació l'havia demanada, «Ara ho
- *                                         recordo», i fa el seu.)
+ *        «Ara ho veig clar», «Res a dir»  en fa un de semblant, tot sol. (Si l'explicació l'havia demanada, «Sí,
+ *                                         ara millor», i fa el seu.)
  *        «Encara no ho veig clar»         primer un a mitges: el que té de nou ja surt fet, i ell l'acaba. Després, un de
  *                                         sencer. Si tampoc no li surt, la Maryam li ho tornarà a explicar (resum).
  *        «M'havia despistat»              en fa un altre. Si li surt a la primera, l'errada s'oblida; si no, la seva

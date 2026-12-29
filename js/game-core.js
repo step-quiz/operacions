@@ -84,7 +84,7 @@ import { FixedSessions } from './fixed-sessions.js';
 const SESSIO_FIXA = !!FixedSessions && !FixedSessions.guia;
 import { ESVAIMENT } from './esvaiment.js'; // mode «Esvaïment» (?esvaiment=1): no dona codi
 import { PUNTS_MAX, puntsAmbErrors, validaPunts } from './punts.js'; // la regla única dels punts
-import { TITOL_NO_RESOLTA_MARYAM, mostraSeguent, titolFinal } from './seguent.js'; // la franja del final de pregunta amb el botó «Següent»
+import { TITOL_NO_RESOLTA_MARYAM, mostraSeguent, TITOL_FINAL } from './seguent.js'; // la franja del final de pregunta amb el botó «Següent»
 import { hideCustomKeyboard, injectaTeclat } from './teclat.js'; // el teclat numèric propi
 import { htmlDeResposta } from './text-formula.js'; // l'informe final, sense codi TeX a la vista
 import {
@@ -216,7 +216,7 @@ function reprenSessio(p) {
                 punts: null,
                 encert: true,
                 ultima: true,
-                titol: titolDelFinal(),
+                titol: TITOL_FINAL,
                 boto: tornada,
                 neutre: true,
                 onSeguent: endSession,
@@ -329,9 +329,6 @@ export function comptePreguntes() {
     return `${numeroPregunta()} de ${TOTAL_OPERATIONS}`;
 }
 
-/** El que diu la franja quan s'acaba una activitat de la Maryam. */
-const titolDelFinal = () => titolFinal(PROVA_NIVELL && !!TESTIMONI && numeroPregunta() < TOTAL_OPERATIONS);
-
 /**
  * Final de la pregunta actual: suma els punts, tanca el teclat i mostra la franja amb
  * el botó «Següent» (o «Veure resultats» a l'última pregunta de la sessió). Quan
@@ -411,7 +408,7 @@ export function acabaPregunta(
             ? titol ||
               (TESTIMONI && solucio !== undefined && !resolta && !PROVA_NIVELL
                   ? `Solució: ${ambMenys(solucio)}. Ja està, gràcies!`
-                  : titolDelFinal())
+                  : TITOL_FINAL)
             : titol ||
               (ambSolucio
                   ? `${TESTIMONI ? TITOL_NO_RESOLTA_MARYAM : 'Intents esgotats'}. Solució: ${ambMenys(solucio)}`

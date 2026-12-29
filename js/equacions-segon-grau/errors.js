@@ -115,7 +115,7 @@ export const ERRORS_SG = {
     NOMBRE_QUADRAT: {
         etiqueta: 'nombre de solucions',
         missatge:
-            'Pensa quins nombres, elevats al quadrat, donen aquest resultat. Un quadrat mai és negatiu, i un nombre i el seu oposat tenen el mateix quadrat.',
+            'Pensa quins nombres, elevats al quadrat, donen aquest resultat. Una pista: pensa en nombres positius i també en nombres negatius.',
     },
     ARRELS_NOMES_POSITIVA: {
         etiqueta: 'falta la solució negativa',

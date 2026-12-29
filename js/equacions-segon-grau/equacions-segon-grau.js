@@ -2,7 +2,7 @@
  * ============================================================================
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: js/equacions-segon-grau/equacions-segon-grau.js
- * ROL: Controlador d'«Equacions de 2n Grau» (equacions-segon-grau.html): diu al
+ * ROL: Controlador d'«Equacions de 2n grau» (equacions-segon-grau.html): diu al
  *      joc de passos comú (js/passos/joc-passos.js) quina equació toca i com es
  *      diagnostiquen els errors. Les equacions i els passos són a math-engine.js;
  *      el diagnòstic, a errors.js; els textos, a strings.js.

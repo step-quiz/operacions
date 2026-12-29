@@ -39,7 +39,7 @@ export function perTorns(testimoni, llista) {
 
 /**
  * De cada pas, les famílies surten en ordre: els primers exercicis són de la mateixa família, i un de semblant és d'una
- * altra. «Ara, la teva» torna al que l'alumne tenia al davant quan ha dit que li costava, encara que pel mig n'hagi vist dos
+ * altra. «Ara et toca a tu» torna al que l'alumne tenia al davant quan ha dit que li costava, encara que pel mig n'hagi vist dos
  * o n'hagi acabat un a mitges.
  */
 export function repartidor(testimoni, families) {

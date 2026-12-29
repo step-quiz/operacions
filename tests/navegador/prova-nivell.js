@@ -153,7 +153,7 @@ const capcalera = pg => pg.innerText('#lvl-display');
             'directament: ni «Veure resultats» ni «Intents esgotats», i la franja ni verda ni vermella; no en calen més',
             !(await pg.$('.btn-next')) &&
                 (await pg.$eval('.franja-final', f => f.className)).includes('franja-neutra') &&
-                (await pg.innerText('.franja-titol')) === 'Ja està, gràcies! No cal fer-ne més.' &&
+                (await pg.innerText('.franja-titol')) === 'Ja està, gràcies!' &&
                 !(await pg.isVisible('#final-screen'))
         );
         ok('els intents, sense vermell', !(await pg.$eval('#attempts-display', e => e.classList.contains('danger'))));

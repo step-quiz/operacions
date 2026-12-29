@@ -2,41 +2,56 @@
  * ============================================================================
  * PROJECTE: Motor Educatiu Step Quiz (Vanilla JS)
  * FITXER: js/primera/textos.js
- * ROL: Els textos de «la primera activitat» (js/primera/pantalla.js), revisats frase a frase pel David (24/12/2026). Cap no diu
+ * ROL: Els textos de «la primera activitat» (js/primera/pantalla.js), revisats frase a frase pel David (24 i 29/12/2026). Cap no diu
  *      què té de nou l'exercici («No m'agrada que entris en detalls»), i cap no fa servir el masculí genèric («junts»). Pur.
  *
- *   femeni(nom, fes)    → { textos, finals } d'un tema que en diu «una equació» o «una operació»: nom, el de l'exercici; fes, com
+ *   femeni(nom, fes, canvis) → { textos, finals } d'un tema que en diu «una equació» o «una operació»: nom, el de l'exercici; fes, com
  *                         es demana que el faci («Resol-la», «Fes-la»)
+ *                         canvis, si n'hi ha, els textos que el tema diu d'una altra manera
  *   masculi(nom, fes)   → els mateixos, amb «un problema»
  *     textos   el que diu la Maryam i els botons
  *     finals   el que pot dir l'alumne al final d'una explicació (regles.js, OPCIONS)
+ *   DIFERENT            → a 2n grau, d'un pas a l'altre canvia la manera de resoldre-les: «diferent», i no «més complexa»
  * DEPENDÈNCIES: Cap.
  * ============================================================================
  */
 const COMUNS = {
     facil: 'Això em surt fàcilment',
     costava: 'Això recordo que em costava',
-    mitgesMes: 'Ara et deixo un tros més llarg.',
-    mira: 'Mirem com es fa.',
-    botoMira: 'Mira com es fa',
+    mira: 'Mirem com es resol.',
+    botoMira: 'Mira, pas a pas, com es resol.',
     prem: 'Prem la fletxa per veure cada pas.',
-    comHoVeus: 'Com ho veus, ara?',
+    comHoVeus: 'Creus que ara ho entens millor?',
     sensePissarra: "Ara no et puc ensenyar l'explicació.",
+    seva: 'Ara et toca a tu.',
     continua: 'Continua',
 };
 const FINALS = {
     clar: 'Ara ho veig clar',
-    recordo: 'Ara ho recordo',
+    recordo: 'Sí, ara millor',
     encaraNo: 'Encara no ho veig clar',
     despistat: "M'havia despistat",
     res: 'Res a dir',
 };
 
 // complexa i senzilla: moltes maneres de dir el mateix; cada vegada en surt una altra (torns.js, perTorns)
-export const femeni = (nom, fes) => ({
+export const DIFERENT = [
+    'Et proposo una equació diferent.',
+    'Ara, una que es pot resoldre diferent.',
+    'La següent equació és diferent.',
+    'Fem un pas més amb aquesta.',
+    'Provem-ne una diferent.',
+    "Mira aquesta: és una equació d'un altre tipus.",
+    'Ja pots provar una diferent.',
+    'Continuem amb una diferent.',
+    "Ara faràs una equació d'un altre tipus.",
+    "Què et sembla aquesta? És d'un altre tipus.",
+];
+
+export const femeni = (nom, fes, canvis = {}) => ({
     textos: {
         ...COMUNS,
-        comenca: 'Comencem per una de curta.',
+        comenca: 'Comencem per aquesta:',
         complexa: [
             `Et proposo una ${nom} més complexa.`,
             'Ara, una de més complexa.',
@@ -63,20 +78,21 @@ export const femeni = (nom, fes) => ({
             'Tornem un moment a una de més senzilla.',
         ],
         cregut: "D'acord! Doncs una de més llarga.",
-        semblant: 'Una altra de semblant.',
+        semblant: `Una altra ${nom} semblant a l'anterior.`,
         ara: 'Ara tu: una de semblant.',
         sencera: 'Ara, una de sencera.',
-        seva: 'Ara, la teva.',
         despistat: "D'acord, a tothom li passa. Prova amb aquesta.",
         capProblema: 'Cap problema. Aquesta la fem a mitges: acaba-la tu.',
         acabala: 'Aquesta la fem a mitges: acaba-la tu.',
-        mitges: "Aquesta la fem a mitges: l'últim pas et toca a tu.",
+        mitges: `En aquesta ${nom} jo t'ajudo a començar.`,
+        mitgesMes: 'Ara intenta fer aquesta.',
         apuntat: `D'acord! ${fes}, i si et surt en farem de més llargues.`,
         apuntatSol: `D'acord! ${fes} i ho veiem.`,
-        miraSemblant: 'Gràcies per dir-m’ho. Mirem com es fa una de semblant, i després fas la teva.',
+        miraSemblant: `Gràcies! Seguim. Fixa't com es resol aquesta ${nom}, i després tu en faràs una.`,
         miraAltra: 'Mirem-ne una altra.',
-        franjaMira: 'Aquesta, mirem-la.',
+        franjaMira: `Resolució d'aquesta ${nom}.`,
         passem: 'Passem a la següent. Solució:',
+        ...canvis,
     },
     finals: { ...FINALS, altra: "Vull veure'n una altra" },
 });
@@ -84,7 +100,7 @@ export const femeni = (nom, fes) => ({
 export const masculi = (nom, fes) => ({
     textos: {
         ...COMUNS,
-        comenca: 'Comencem per un de curt.',
+        comenca: 'Comencem per aquest:',
         complexa: [
             `Et proposo un ${nom} més complex.`,
             'Ara, un de més complex.',
@@ -111,19 +127,19 @@ export const masculi = (nom, fes) => ({
             'Tornem un moment a un de més senzill.',
         ],
         cregut: "D'acord! Doncs un de més complex.",
-        semblant: 'Un altre de semblant.',
+        semblant: `Un altre ${nom} semblant a l'anterior.`,
         ara: 'Ara tu: un de semblant.',
         sencera: 'Ara, un de sencer.',
-        seva: 'Ara, el teu.',
         despistat: "D'acord, a tothom li passa. Prova amb aquest.",
         capProblema: "No passa res. Aquest el fem a mitges: acaba'l tu.",
         acabala: "Aquest el fem a mitges: acaba'l tu.",
-        mitges: "Aquest el fem a mitges: l'últim pas et toca a tu.",
+        mitges: `En aquest ${nom} jo t'ajudo a començar.`,
+        mitgesMes: 'Ara intenta fer aquest.',
         apuntat: `D'acord! ${fes}, i si et surt en farem de més complexos.`,
         apuntatSol: `D'acord! ${fes} i ho veiem.`,
-        miraSemblant: 'Gràcies per dir-m’ho. Mirem com es fa un de semblant, i després fas el teu.',
+        miraSemblant: `Gràcies! Seguim. Fixa't com es resol aquest ${nom}, i després tu en faràs un.`,
         miraAltra: 'Mirem-ne un altre.',
-        franjaMira: 'Aquest, mirem-lo.',
+        franjaMira: `Resolució d'aquest ${nom}.`,
         passem: 'Passem al següent. Solució:',
     },
     finals: { ...FINALS, altra: "Vull veure'n un altre" },

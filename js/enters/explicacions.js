@@ -29,7 +29,7 @@ export function fraseSigne(a, op, b) {
     const signe = a + s < 0 ? 'negatiu' : 'positiu';
     return a < 0 === s < 0
         ? `Mateix signe: el resultat és ${signe}.`
-        : `Signes diferents: guanya el ${Math.max(Math.abs(a), Math.abs(s))}, que és més gran; el resultat és ${signe}.`;
+        : `Els signes són diferents, i guanya el ${a + s < 0 ? '−' : '+'}${Math.max(Math.abs(a), Math.abs(s))}: sabem que el resultat és ${signe}.`;
 }
 
 export function comencament(op, ops, fetes) {

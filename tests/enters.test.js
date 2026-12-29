@@ -384,7 +384,7 @@ suite('4. Amb la Maryam: l’explicació, sense «Vull més detall»');
     eq(
         'el guió de −9 + 4',
         textos({ nivell: 1, tokens: T(-9, '+', 4) }).join(' | '),
-        'Calcula aquesta expressió: $-9 + 4$. | A la recta numèrica: surts del −9 i avances 4 cap a la dreta. | Signes diferents: guanya el 9, que és més gran; el resultat és negatiu. | Resta els valors: $9 - 4 = 5$. | Surt −5.'
+        'Calcula aquesta expressió: $-9 + 4$. | A la recta numèrica: surts del −9 i avances 4 cap a la dreta. | Els signes són diferents, i guanya el −9: sabem que el resultat és negatiu. | Resta els valors: $9 - 4 = 5$. | Surt −5.'
     );
     eq(
         'el de 2 · (−6) − 12 : 4',

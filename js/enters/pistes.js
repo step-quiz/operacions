@@ -31,7 +31,7 @@ export const PISTES_EN = {
     VALOR_SIGNE: signe => `Atenció, havies dit que el resultat seria ${signe}.`,
     CALCUL_PRODUCTE: 'Repassa la multiplicació que has fet. El signe que has posat ja és correcte.',
     CALCUL_DIVISIO: 'Repassa la divisió que has fet. El signe que has posat ja és correcte.',
-    CALCUL_SUMA: 'Repassa els càlculs.',
+    CALCUL_SUMA: 'No és correcte: repassa els càlculs.',
     // El mateix text que a Potències (potencies/reptes-nous.js, PISTA_GENERICA)
     GENERICA: 'Torna-ho a mirar amb calma i prova-ho una altra vegada.',
 };
