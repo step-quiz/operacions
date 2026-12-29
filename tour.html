@@ -71,51 +71,57 @@
             grid-template: 'que passos' auto 'web web' minmax(0, 1fr) / minmax(0, 1fr) auto;
             font: 15px/1.4 'Segoe UI', system-ui, -apple-system, sans-serif;
             color: var(--text-main);
-            background: var(--panel-bg);
+            background: #e3e3e3; /* la barra: un gris neutre, que cap web no fa servir de fons */
         }
         :focus-visible { outline: 3px solid #3b82f6; outline-offset: 2px; }
         .tria:has(:focus-visible) { outline: 3px solid #3b82f6; outline-offset: 2px; }
 
-        /* Què s'està veient: el títol (que és el menú de les parades) i la frase */
-        .que { grid-area: que; display: flex; gap: 14px; padding: 10px 16px 12px; }
-        .logo { flex: none; align-self: flex-start; padding-top: 4px; border-radius: 6px; }
-        .logo img { display: block; width: 48px; height: 32px; }
-        .parada { min-width: 0; }
-        .parada p { margin: 0; max-width: 85ch; color: var(--text-soft); }
-        .parada a { color: #1d4ed8; white-space: nowrap; }
-        .tria { position: relative; display: inline-flex; align-items: center; gap: 8px; max-width: 100%; margin-left: -8px; padding: 4px 8px; border-radius: 8px; }
+        /* Què s'està veient: el títol (que és el menú de les parades) i la frase, en una sola fila. La barra ha de ser
+           tan baixa com es pugui: si la frase no hi cap, fa dues línies, que no passen de l'altura dels botons */
+        .que { grid-area: que; display: flex; align-items: center; gap: 14px; padding: 5px 16px; }
+        .logo { flex: none; border-radius: 6px; }
+        .logo img { display: block; width: 42px; height: 28px; }
+        .parada { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .parada p { margin: 0; font-size: 14px; line-height: 1.25; color: var(--text-soft); }
+        .tria { position: relative; flex: none; display: inline-flex; align-items: center; gap: 8px; max-width: 100%; margin-left: -8px; padding: 4px 8px; border-radius: 8px; }
         .tria select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; font-size: 16px; cursor: pointer; }
         .tria svg { flex: none; width: 16px; height: 16px; color: var(--text-soft); }
-        h1 { min-width: 0; margin: 0; font-size: 20px; line-height: 1.25; font-weight: 800; }
+        h1 { min-width: 0; margin: 0; font-size: 18px; line-height: 1.25; font-weight: 800; }
         #compte { flex: none; color: var(--text-soft); }
 
-        .passos { grid-area: passos; display: flex; align-items: flex-start; gap: 8px; padding: 12px 16px 12px 0; }
+        .passos { grid-area: passos; display: flex; align-items: center; gap: 8px; padding: 5px 16px 5px 0; }
         .boto {
             display: inline-flex; align-items: center; justify-content: center;
-            min-height: 44px; padding: 0 18px;
+            min-height: 36px; padding: 0 14px;
             border: 1px solid var(--border-strong); border-radius: 10px;
             background: var(--panel-bg); color: var(--text-main);
             font-weight: 600; text-decoration: none; white-space: nowrap;
         }
         .principal { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
         @media (hover: hover) {
-            .tria:hover { background: var(--bg-soft-alt); }
+            .tria:hover { background: #d0d0d0; }
             .boto:hover { background: var(--border-light); border-color: #000; box-shadow: 0 0 0 1px #000; }
             .principal:hover { background: #1e3a8a; }
         }
         .boto:not([href]) { visibility: hidden; } /* a la primera parada no hi ha anterior; a l'última, no hi ha següent */
 
-        #web { grid-area: web; position: relative; border-top: 1px solid var(--border-heavy); background: var(--panel-bg); }
+        #web { grid-area: web; position: relative; border-top: 1px solid #8f8f8f; background: var(--panel-bg); }
         #web iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
         #web p { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; padding: 24px; text-align: center; font-size: 17px; color: var(--text-soft); }
+
+        /* Si no hi ha prou amplada, la frase va a sota del títol */
+        @media (max-width: 1000px) {
+            .parada { display: block; }
+            .tria { padding-block: 2px; }
+        }
 
         /* Mòbil: els botons, a baix, a l'abast del dit */
         @media (max-width: 700px) {
             body { grid-template: 'que' auto 'web' minmax(0, 1fr) 'passos' auto / minmax(0, 1fr); }
-            .que { padding: 6px 14px 10px; }
+            .que { padding: 4px 14px 7px; }
             .logo { display: none; }
-            .passos { padding: 8px 14px; border-top: 1px solid var(--border-heavy); }
-            .boto { flex: 1; }
+            .passos { padding: 8px 14px; border-top: 1px solid #8f8f8f; }
+            .boto { flex: 1; min-height: 44px; }
         }
     </style>
 </head>
@@ -130,7 +136,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
                 <select id="tria" aria-label="Ves a una altra parada"></select>
             </div>
-            <p><span id="text"></span> <a id="fora" target="_blank" rel="noopener">Obre-ho a part</a></p>
+            <p id="text"></p>
         </div>
     </header>
     <nav class="passos" aria-label="Tour">
@@ -159,7 +165,6 @@
             el('nom').textContent = p.nom;
             el('compte').textContent = `${i + 1} de ${PARADES.length}`;
             el('text').textContent = p.text;
-            el('fora').href = adreca(p);
             el('tria').value = clau(p);
             enllaca(el('anterior'), PARADES[i - 1]);
             enllaca(el('seguent'), PARADES[i + 1]);
