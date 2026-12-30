@@ -682,8 +682,14 @@ buida la treu.
 - **La prova de nivell:** `enters.html?prova=nivell&escala=1,2,3,4,5&per=2&totaloperations=11`.
 - **Dos intents a cada operació** (D1, 22/12/2026), només amb `guia` i a les expressions de més d'una operació (graons 3,
   4 i 5), com les preguntes llargues del joc de passos: ben feta vol dir un error com a molt en tota l'expressió.
-- **Pista primer** (`js/enters/pistes.js`; textos del David, revisió del 22/12/2026): cada error té la seva pista, que
-  no diu ni el signe (al pas del signe) ni el valor, i la seva etiqueta per a la Maryam (`RESTA_NEGATIU`,
+- **El signe, un sol intent** (David, 30/12/2026), només amb `guia`: el resultat és zero en un 3-6 % de les operacions, i amb
+  dos intents qui respon a l'atzar l'encertava sempre. Qui el falla llegeix que no ho és, quin signe té i per què
+  (`corregeixSigne` de `js/enters/explicacions.js`) i calcula el valor, amb els seus dos intents. L'expressió s'acaba, però no
+  compta com a ben feta (codi 4), i la franja ho diu (`AVIS_SIGNE` de `js/seguent.js`, `avis` d'`acabaPregunta`). A totes les
+  operacions, també a la prova de nivell i a la primera activitat. El mateix a `potencies.html`, repte 2 (base negativa, on
+  mai no és zero).
+- **Pista primer** (`js/enters/pistes.js`; textos del David, revisió del 22/12/2026): cada error de càlcul té la seva pista, que
+  no diu el valor, i la seva etiqueta per a la Maryam (`RESTA_NEGATIU`,
   `REGLA_SIGNES`, `PRODUCTE_ZERO`, `SIGNE_SUMA`, `VALOR_SUMA`, `VALOR_SIGNE`, `CALCUL`, `PRIORITAT`). Al darrer intent,
   cap pista: es veu la resolució sencera, una operació per línia, com la pissarra.
 - **Proves:** les mateixes que a la secció anterior.

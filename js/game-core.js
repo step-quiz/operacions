@@ -335,6 +335,7 @@ export function comptePreguntes() {
  * l'alumne el prem, passa a la pregunta següent o crida `alFinal` (endSession).
  * @param {number} punts         punts de la pregunta (normalment puntsDeLaPregunta(), o 0)
  * @param {object} [o]
+ * @param {string}  [o.avis]     el que diu la franja d'una pregunta acabada que no compta com a ben feta (i a l'última, que ja està)
  * @param {boolean} [o.encert]   cert si l'ha resolta (per defecte, si té punts o li queda algun intent: preguntaResolta)
  * @param {Function} [o.alFinal] què fer després de l'última pregunta (per defecte, endSession)
  * @param {Function} [o.alSeguent] com es munta la pregunta següent (per defecte, window.buildLevel)
@@ -359,6 +360,7 @@ export function acabaPregunta(
         lloc,
         titol,
         solucio,
+        avis,
         darrera = false,
         ambPunts = true,
         boto = null,
@@ -404,15 +406,17 @@ export function acabaPregunta(
         ultima,
         lloc,
         // l'última que no surt també ensenya la solució, menys a la prova de nivell (el David, 23/12/2026)
-        titol: propi
-            ? titol ||
-              (TESTIMONI && solucio !== undefined && !resolta && !PROVA_NIVELL
-                  ? `Solució: ${ambMenys(solucio)}. Ja està, gràcies!`
-                  : TITOL_FINAL)
-            : titol ||
-              (ambSolucio
-                  ? `${TESTIMONI ? TITOL_NO_RESOLTA_MARYAM : 'Intents esgotats'}. Solució: ${ambMenys(solucio)}`
-                  : undefined),
+        titol: avis
+            ? `${avis}${propi ? ` ${TITOL_FINAL}` : ''}`
+            : propi
+              ? titol ||
+                (TESTIMONI && solucio !== undefined && !resolta && !PROVA_NIVELL
+                    ? `Solució: ${ambMenys(solucio)}. Ja està, gràcies!`
+                    : TITOL_FINAL)
+              : titol ||
+                (ambSolucio
+                    ? `${TESTIMONI ? TITOL_NO_RESOLTA_MARYAM : 'Intents esgotats'}. Solució: ${ambMenys(solucio)}`
+                    : undefined),
         boto: propi || undefined,
         neutre: !!propi,
         onSeguent: () => {

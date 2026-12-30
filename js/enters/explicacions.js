@@ -6,6 +6,8 @@
  *      primera activitat» de la Maryam (js/enters/primera.js), als exercicis a mitges. Pur: sense DOM.
  *
  *   fraseSigne(a, op, b)            → quin signe té el resultat, i per què (cap dels dos nombres no és 0)
+ *   corregeixSigne(a, op, b, dit)   → amb la Maryam, el que es diu a qui ha dit un altre signe (`dit`): que no ho és, quin
+ *                                     signe té i per què (també si el resultat, o un dels dos nombres, és 0)
  *   comencament(op, ops, fetes)     → com comença la frase d'una operació: per què va ara («Primer, la multiplicació: »), si a
  *                                     l'expressió n'hi ha de dues menes. ops: les que queden, amb la seva; fetes: quantes
  *                                     multiplicacions i divisions s'hi han fet ja
@@ -16,7 +18,7 @@
  * ============================================================================
  */
 import { calculate } from './math-engine.js';
-import { escriu } from './pistes.js';
+import { PISTES_EN, escriu } from './pistes.js';
 
 const NOMS = { '·': ['multiplicació', 'multiplicacions'], ':': ['divisió', 'divisions'] };
 const esProducte = op => op in NOMS;
@@ -30,6 +32,24 @@ export function fraseSigne(a, op, b) {
     return a < 0 === s < 0
         ? `Mateix signe: el resultat és ${signe}.`
         : `Els signes són diferents, i guanya el ${a + s < 0 ? '−' : '+'}${Math.max(Math.abs(a), Math.abs(s))}: sabem que el resultat és ${signe}.`;
+}
+
+export function corregeixSigne(a, op, b, dit) {
+    const frases = [`No és ${dit}.`];
+    if (b < 0 && op === '-') frases.push(PISTES_EN.RESTA_NEGATIU(a, b));
+    if (b < 0 && op === '+') frases.push(`Treu el parèntesi: +(${escriu(b)})\u00a0=\u00a0${escriu(b)}.`);
+    const s = op === '-' ? -b : b;
+    const r = calculate(a, op, b);
+    const signe = r < 0 ? 'negatiu' : 'positiu';
+    if (esProducte(op)) frases.push(r === 0 ? 'Un dels dos nombres és 0: el resultat és zero.' : fraseSigne(a, op, b));
+    else if (r === 0)
+        frases.push(
+            `${a === 0 ? 'Els dos nombres són 0' : op === '-' && b > 0 ? 'Restes el mateix nombre' : 'Són dos nombres oposats'}: el resultat és zero.`
+        );
+    else if (a === 0 || s === 0)
+        frases.push(`Un dels dos nombres és 0, i l'altre és ${escriu(a || s)}: el resultat és ${signe}.`);
+    else frases.push(fraseSigne(a, op, b));
+    return frases.join(' ');
 }
 
 export function comencament(op, ops, fetes) {

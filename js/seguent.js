@@ -23,6 +23,8 @@ let _tecla = null;
 
 /** Amb la Maryam (A1, el David 22/12/2026), una pregunta no resolta no és vermella ni diu «Intents esgotats». */
 export const TITOL_NO_RESOLTA_MARYAM = 'Passem a la següent';
+/** Acabada, però amb el signe fallat: amb la Maryam té un sol intent, i l'exercici no compta com a ben fet (David, 30/12/2026). */
+export const AVIS_SIGNE = "El resultat és correcte, però el signe no t'ha sortit.";
 /** El final d'una activitat de la Maryam, també si n'havia anunciat més de les que han calgut. */
 export const TITOL_FINAL = 'Ja està, gràcies!';
 const ambMaryam = () =>

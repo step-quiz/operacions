@@ -48,7 +48,8 @@ estarà). I **sempre dos intents per pregunta** (decisió del David, «SEMPRE»,
 a qualsevol activitat d'ara o futura): amb `?guia=`, `js/config.js` fixa `MAX_INTENTS = INTENTS_GUIA = 2`, digui el que
 digui `?maxintents=` (`tests/intents-guia.test.js`); una activitat nova ha de llegir els intents de `MAX_INTENTS`. L'única excepció (David, 18/12/2026): una activitat de preguntes d'opció múltiple
 (`APP_CONFIG.opcions: true`, ara `triangle-rectangle.html`) en dona UN (`INTENTS_GUIA_OPCIONS`), com les preguntes
-d'opcions de repas. Una
+d'opcions de repas. I la pregunta del **signe**, positiu, negatiu o zero (Nombres enters i el repte 2 de Potències), també en té UN
+(David, 30/12/2026): qui el falla llegeix quin és i per què, i calcula el valor, però l'exercici no compta com a ben fet. Una
 activitat que no gasta intents sinó punts (Sistemes) dona dos intents per pas amb `INTENTS_GUIA`: al segon error d'un
 mateix pas, la pregunta no surt i se'n veu la solució. El joc de passos (`js/passos/joc-passos.js`) fa el mateix amb les
 preguntes de 4 passos o més (`PASSOS_LLARGA`; David, 21/12/2026), i Nombres enters, a cada operació d'una expressió de més

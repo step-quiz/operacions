@@ -379,6 +379,21 @@ function engegaServidor() {
             avis
         );
         await pg.close();
+        pg = await obre('potencies', 'TEMES006');
+        await fa(pg, 'potencies', true);
+        await seguent(pg);
+        await pg.evaluate(respon, ['potencies', false]);
+        await pg.waitForTimeout(600);
+        const signe = await pg.innerText('#step-feedback');
+        await hiCap(pg, 'potencies, el signe');
+        await fa(pg, 'potencies', true);
+        ok(
+            'potències: el signe té un sol intent; es diu quin és i per què, i l’exercici s’acaba però no li ha sortit',
+            /^No és .+: el resultat és (positiu|negatiu)\.$/.test(signe) &&
+                /Mira, pas a pas, com es resol/.test(await pg.innerText('.franja-final')),
+            signe
+        );
+        await pg.close();
         pg = await obre('suma', 'TEMES005');
         ok('fraccions: no hi ha la casella de la fracció irreductible', !(await pg.isVisible('#irreducible-toggle')));
         await pg.close();

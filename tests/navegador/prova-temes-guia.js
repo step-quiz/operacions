@@ -129,7 +129,7 @@ const operacio = async pg => {
 /** Obre l'operació que toca (la primera · o :, o la primera + o −), si la pàgina no l'ha oberta sola. */
 async function tria(pg) {
     await pg.waitForTimeout(120);
-    if (await pg.isVisible('#step-sign')) return;
+    if ((await pg.isVisible('#step-sign')) || (await pg.isVisible('#step-value'))) return;
     const ts = await tokens(pg);
     const i = ts.findIndex(t => t === '·' || t === ':');
     await pg.click(`#op-${i < 0 ? 1 : i}`);
@@ -140,10 +140,18 @@ async function resolEnters(pg) {
     while (!(await acabada(pg))) await encertaOperacio(pg);
 }
 const dolent = async pg => boto(calcula(...(await operacio(pg))) === 0 ? 'Positiu' : 'Zero');
+/** Falla l'operació oberta: el valor, que té dos intents (si és 0, no es demana: amb la Maryam, abans, el signe). */
 async function fallaEnters(pg, vegades = 2) {
     await tria(pg);
+    const v = calcula(...(await operacio(pg)));
+    const maryam = pg.url().includes('guia=');
+    if (v !== 0 || maryam) await pg.click(v === 0 ? await dolent(pg) : boto(signe(v)));
     for (let k = 0; k < vegades; k++) {
-        await pg.click(await dolent(pg));
+        if (v === 0 && !maryam) await pg.click(await dolent(pg));
+        else {
+            await pg.fill('#value-input', String(v + 1));
+            await pg.click('#btn-submit-val');
+        }
         await pg.waitForTimeout(1100);
     }
 }
@@ -151,8 +159,9 @@ async function fallaEnters(pg, vegades = 2) {
 async function encertaOperacio(pg) {
     await tria(pg);
     const v = calcula(...(await operacio(pg)));
-    await pg.click(boto(signe(v)));
-    if (v !== 0) {
+    const falta = await pg.isVisible('#step-sign'); // (després d'un error de càlcul, el signe ja hi és)
+    if (falta) await pg.click(boto(signe(v)));
+    if (v !== 0 || !falta) {
         await pg.fill('#value-input', String(v));
         await pg.click('#btn-submit-val');
     }
@@ -169,8 +178,13 @@ async function encertaOperacio(pg) {
         );
         const errors = [];
         let n = 0;
-        const obre = async adreca => {
+        const obre = async (adreca, llavor = null) => {
             const pg = await ctx.newPage();
+            // (una llavor fixa, on cal que cap resultat no sigui 0)
+            if (llavor)
+                await pg.addInitScript(a => {
+                    Math.random = () => (a = (a * 16807) % 2147483647) / 2147483647;
+                }, llavor);
             pg.on('pageerror', e => errors.push(`${adreca}: ${e}`));
             pg.on('console', m => m.type() === 'error' && !/net::|status of 4/.test(m.text()) && errors.push(m.text()));
             await pg.goto(BASE + adreca.replace('guia=T', `guia=TEMES${String(100 + n++)}`));
@@ -482,7 +496,7 @@ async function encertaOperacio(pg) {
             await pg.close();
 
             // Tres operacions (nivell 4): dos intents a cadascuna
-            pg = await obre('/enters.html?nivell=4&totaloperations=3' + COMU);
+            pg = await obre('/enters.html?nivell=4&totaloperations=3' + COMU, 11);
             for (const quina of ['primera', 'segona']) {
                 await fallaEnters(pg, 1);
                 eq(`la ${quina} operació, un error: queda un intent`, await intents(pg), 1);
@@ -523,11 +537,14 @@ async function encertaOperacio(pg) {
             const ts = await tokens(pg);
             await tria(pg);
             const v = calcula(...(await operacio(pg)));
-            await pg.click(boto(v === 0 ? 'Positiu' : 'Zero'));
-            ok('un error de signe té pista', (await text(pg, '#step-diagnosi')).length > 20);
+            await pg.click(boto(signe(v)));
+            await pg.fill('#value-input', String(v - 1));
+            await pg.click('#btn-submit-val');
+            ok('un error de càlcul té pista', (await text(pg, '#step-diagnosi')).length > 20);
             ok('mentre queda un intent, cap resolució', !(await pg.isVisible('#en-solucio')));
             await pg.waitForTimeout(1100);
-            await pg.click(boto(v === 0 ? 'Negatiu' : 'Zero'));
+            await pg.fill('#value-input', String(v - 1));
+            await pg.click('#btn-submit-val');
             eq('al darrer intent, cap pista: ve la resolució', await text(pg, '#step-diagnosi'), '');
             await pg.waitForSelector('#en-solucio', { state: 'visible', timeout: 4000 });
             const linies = await pg.$$eval('#en-solucio div', xs => xs.map(x => x.textContent));
@@ -545,6 +562,97 @@ async function encertaOperacio(pg) {
             );
             await seguent(pg);
             ok('a la pregunta següent, la resolució ja no hi és', !(await pg.isVisible('#en-solucio')));
+            await pg.close();
+        }
+
+        suite('4 bis. El signe, un sol intent amb la Maryam (David, 30/12/2026)');
+        {
+            // enters, amb dues operacions: el signe de la primera, fallat; la resta, bé
+            let pg = await obre('/enters.html?nivell=3&totaloperations=2' + COMU, 11);
+            await tria(pg);
+            const v = calcula(...(await operacio(pg)));
+            await pg.click(boto(v > 0 ? 'Negatiu' : 'Positiu'));
+            const dit = await text(pg, '#step-diagnosi');
+            ok(
+                'enters: diu que no ho és, quin signe té i per què',
+                dit.startsWith(`No és ${v > 0 ? 'negatiu' : 'positiu'}.`) &&
+                    dit.endsWith(`el resultat és ${v > 0 ? 'positiu' : 'negatiu'}.`),
+                dit
+            );
+            ok(
+                'i demana el valor, amb els dos intents de sempre',
+                (await pg.isVisible('#step-value')) && !(await pg.isVisible('#step-sign')) && (await intents(pg)) === 2
+            );
+            await pg.fill('#value-input', String(v));
+            await pg.click('#btn-submit-val');
+            await resolEnters(pg);
+            eq(
+                'l’expressió s’acaba, i no compta com a ben feta',
+                await text(pg, '.franja-titol'),
+                "El resultat és correcte, però el signe no t'ha sortit."
+            );
+            ok('sense vermell ni la resolució', !(await pg.$('.franja-ko')) && !(await pg.isVisible('#en-solucio')));
+            await seguent(pg);
+            await resolEnters(pg);
+            eq(
+                'la Maryam rep una de fallada i una de bona',
+                (await retorn(pg)).map(p => p.encert).join(),
+                'false,true'
+            );
+            await pg.close();
+
+            // potències de base negativa
+            pg = await obre('/potencies.html?repte=2&totaloperations=1' + COMU);
+            const signePt = async s => {
+                await pg.locator('#step-btns button', { hasText: s }).click();
+                await pg.waitForTimeout(400);
+            };
+            await signePt('Zero'); // mai no ho és
+            const explica = await text(pg, '#step-feedback');
+            ok(
+                'potències: el mateix, amb el perquè',
+                /^No és zero\. .+: el resultat és (positiu|negatiu)\.$/.test(explica) &&
+                    (await pg.isVisible('#step-input')),
+                explica
+            );
+            eq('i els dos intents del valor', await intents(pg), 2);
+            await pg.fill('#step-input', '1000');
+            await pg.click('#btn-submit-step');
+            await pg.waitForTimeout(1100);
+            eq('un error de càlcul en gasta un', await intents(pg), 1);
+            const e = (await text(pg, '#expression-box')).replace(/\s/g, '');
+            const [, par, base, exp] = /^(\()?[-−](\d+)\)?(\d)=/.exec(e) || [];
+            const r = (par && exp % 2 === 0 ? 1 : -1) * base ** exp;
+            await pg.fill('#step-input', String(r));
+            await pg.click('#btn-submit-step');
+            await pg.waitForTimeout(300);
+            eq(
+                'acabada, i a l’última també ho diu',
+                await text(pg, '.franja-titol'),
+                "El resultat és correcte, però el signe no t'ha sortit. Ja està, gràcies!"
+            );
+            eq('la Maryam la rep com a fallada', (await retorn(pg)).map(p => p.encert).join(), 'false');
+            await pg.close();
+
+            // sense la Maryam, com sempre
+            pg = await obre('/enters.html?totaloperations=1&totalsessions=1&maxintents=3', 11);
+            await tria(pg);
+            await pg.click(await dolent(pg));
+            await pg.waitForTimeout(1100);
+            ok(
+                'sense ?guia=, el signe es pot tornar a provar',
+                (await pg.isVisible('#step-sign')) && (await intents(pg)) === 2
+            );
+            for (let k = 0; k < 2; k++) {
+                await pg.click(await dolent(pg));
+                await pg.waitForTimeout(1100);
+            }
+            const esgotats = await text(pg, '.franja-titol');
+            ok(
+                '… i, esgotats els intents, la franja diu la solució',
+                /^Intents esgotats\. Solució: /.test(esgotats),
+                esgotats
+            );
             await pg.close();
         }
 

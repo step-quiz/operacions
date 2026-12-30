@@ -94,7 +94,7 @@ suite('2. Repte 3: els missatges de validate() i les seves classes');
     );
     ok(
         "checkStep només perdona un text que no és d'error",
-        /innerText !== '' && els\.stepFeedback\.className !== 'error'/.test(src)
+        /innerText !== '' &&\s+!\['error', 'signe'\]\.includes\(els\.stepFeedback\.className\)/.test(src)
     );
 }
 

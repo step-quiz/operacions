@@ -38,6 +38,7 @@ import {
     puntsDeLaPregunta,
 } from '../game-core.js';
 import { MODE_GUIA, TESTIMONI, dadesRetorn, marcaPregunta } from '../guia.js';
+import { AVIS_SIGNE } from '../seguent.js';
 import * as Prova from '../prova-nivell.js';
 import * as Primera from './primera.js';
 import { ESCRIPTURA_POT, PISTA_GENERICA, comprova, generaRepte4, generaRepte5, AVISOS } from './reptes-nous.js';
@@ -79,6 +80,7 @@ let currentProblem = null;
 let currentSteps = [];
 let currentStepIdx = 0;
 let selectedOption = null; // per als passos de botons
+let signeFallat = false; // amb la Maryam, el signe (repte 2) té un sol intent: fallat, l'exercici ja no compta com a ben fet
 
 // ?repte=1–5: aquell repte de seguida, sense el menú (la Maryam hi envia cada nivell del tema «Potències»)
 const REPTES = [1, 2, 3, 4, 5];
@@ -338,6 +340,8 @@ function buildStepsRepte2(p) {
     const step1 = {
         title: `El resultat de la potència serà positiu, negatiu o zero?`,
         fet: () => signeFet,
+        // Un sol intent (David, 30/12/2026): mai no és zero, i amb dos s'encertava a l'atzar
+        corregeix: () => `No és ${selectedOption}. ${signeFet}`,
         buildSchema: buildEmpty(),
         hideBtnOk: true,
         buildBtns: buildBtnSelect([
@@ -839,12 +843,24 @@ function checkStep() {
     }
     const res = step.validate();
 
+    if (res !== true && step.corregeix && MODE_GUIA) {
+        // El signe, fallat: es diu quin és, i per què, i l'alumne calcula el valor
+        signeFallat = true;
+        const text = step.corregeix();
+        currentStepIdx++;
+        showCurrentStep();
+        els.stepFeedback.innerText = text;
+        els.stepFeedback.className = 'signe';
+        return;
+    }
     if (res !== true) {
         // [ROUND 9 — si validate ha escrit un avís suau al feedback, no penalitzar ni buidar]
         // A text left by validate() is a soft warning (class «important») unless it is an error: the partial check of
         // repte 3 («Mantissa incorrecta.», «Exponent incorrecte.») is a real mistake and costs an attempt
         const hasSoftWarning =
-            els.stepFeedback && els.stepFeedback.innerText !== '' && els.stepFeedback.className !== 'error';
+            els.stepFeedback &&
+            els.stepFeedback.innerText !== '' &&
+            !['error', 'signe'].includes(els.stepFeedback.className);
         if (!hasSoftWarning) {
             if (avisaCasellaBuida()) return; // una casella buida no és un error: no gasta cap intent
             flashError();
@@ -989,6 +1005,7 @@ function posaPassos(p) {
     else currentSteps = passosNous(p);
 
     currentStepIdx = 0;
+    signeFallat = false;
 }
 
 /**
@@ -1087,7 +1104,7 @@ function showCorrectAnswer(p) {
 
 function finalizeProblem(forcedPoints) {
     if (forcedPoints === undefined) forcedPoints = null;
-    const codi = forcedPoints === 0 ? 4 : Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3);
+    const codi = forcedPoints === 0 || signeFallat ? 4 : Math.min(MAX_INTENTS - state.attemptsLeft + 1, 3);
     if (PRIMERA) {
         if (Primera.esPregunta()) recordResult(codi);
         state.isTransitioning = true;
@@ -1104,22 +1121,22 @@ function finalizeProblem(forcedPoints) {
     els.currentStep.classList.remove('active');
     els.resolutionPanel.style.display = 'none';
 
-    const pts = forcedPoints !== null ? forcedPoints : puntsDeLaPregunta();
+    const pts = signeFallat ? 0 : forcedPoints !== null ? forcedPoints : puntsDeLaPregunta();
 
     // A la prova de nivell, la sessió s'acaba a la primera pregunta que no surt bé, i no es corregeix
     if (PROVA) {
         const prova = { darrera: !Prova.continua(ESCALA, fetesProva()), ambPunts: !PROVA_MARYAM };
-        acabaPregunta(pts, { encert: forcedPoints !== 0, ...prova });
+        acabaPregunta(pts, { encert: codi < 4, ...prova });
         return;
     }
 
     // [ROUND 4 — si intents esgotats (pts=0), mostra la solució correcta en verd]
-    if (pts === 0) {
+    if (pts === 0 && (forcedPoints === 0 || !signeFallat)) {
         showCorrectAnswer(currentProblem);
         mostraExplicacio();
     }
 
-    acabaPregunta(pts, { encert: forcedPoints !== 0 });
+    acabaPregunta(pts, { encert: codi < 4, avis: signeFallat && forcedPoints !== 0 ? AVIS_SIGNE : undefined });
 }
 
 // La prova de nivell no posa nota: diu que ja està (i, amb la Maryam, que hi torni)

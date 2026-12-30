@@ -7,8 +7,9 @@
  * ARQUITECTURA:
  * - diagnosticaEN(a, op, b, resposta): la resposta equivocada al signe ({ signe }) o al valor ({ valor }) de l'operació
  *   a op b → { etiqueta, pista }. L'etiqueta va a la Maryam («enters:ETIQUETA», content/errors.json de la guia).
- *   Una pista no diu mai el resultat ni, al pas del signe, quin signe té (decisió del David: pista primer, solució al
- *   darrer intent; tests/temes-guia.test.js). Al pas del valor, l'alumne ja ha triat el signe bo: la pista el pot dir.
+ *   Una pista no diu mai el resultat (decisió del David: pista primer, solució al darrer intent;
+ *   tests/temes-guia.test.js). Al pas del valor, l'alumne ja sap el signe: la pista el pot dir. Del signe, que té un sol
+ *   intent, només se'n fa servir l'etiqueta: el que es diu és corregeixSigne (explicacions.js).
  *   Els textos són del David (revisió del 22/12/2026): no es canvien sense dir-ho.
  * - resolucioEN(tokens): les línies de la resolució, una operació per línia i en el mateix ordre que la pissarra
  *   (js/enters/resolucio.js): les multiplicacions i divisions, d'esquerra a dreta; un negatiu entre parèntesis que

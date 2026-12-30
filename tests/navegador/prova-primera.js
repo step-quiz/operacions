@@ -773,7 +773,7 @@ async function tria(pg, vist) {
             'res que recordi un examen, ni cap enllaç a la resolució',
             (await res('#attempts-display')) && (await res('#score-display')) && (await res('#mira-com'))
         );
-        await faEN([0]); // el signe, a la segona
+        await faEN([1]); // el valor, a la segona (el signe té un sol intent)
         await seguent(pg);
         eq('bé, però a la segona: una altra de semblant', await diu(pg), "Una altra operació semblant a l'anterior.");
         eq('«Molt bé!»', await faEN(), 'Molt bé!');
@@ -844,7 +844,7 @@ async function tria(pg, vist) {
             primer.join(' · ')
         );
         await tria(pg, 'clar');
-        eq('acabada amb dos errors, un a cada operació: li ha sortit', await faEN([1, 3]), 'Molt bé!');
+        eq('acabada amb dos errors, un a cada operació: li ha sortit', await faEN([2, 4]), 'Molt bé!');
         await seguent(pg);
         ok(
             '… però com que ja l’hi havien explicat, un pas enrere',

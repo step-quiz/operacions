@@ -17,7 +17,7 @@
  */
 
 import { MAX_INTENTS, TOTAL_SESSIONS, urlParams } from '../config.js';
-import { fraseSigne, passosEN } from './explicacions.js';
+import { corregeixSigne, fraseSigne, passosEN } from './explicacions.js';
 import { PREGUNTA_NIVELL, generateExpression, calculate, valorExpressio } from './math-engine.js';
 import { diagnosticaEN, escriu, escriuTokens, resolucioEN } from './pistes.js';
 import * as Primera from './primera.js';
@@ -25,6 +25,7 @@ import { MODE_GUIA, TESTIMONI, anotaError, dadesRetorn, marcaPregunta } from '..
 import { TEXTOS_PASSOS } from '../passos/textos.js';
 import * as Prova from '../prova-nivell.js';
 import { puntsAmbErrors } from '../punts.js';
+import { AVIS_SIGNE } from '../seguent.js';
 import { getIntParam } from '../utils.js';
 import {
     state,
@@ -76,6 +77,7 @@ let opCueDelayTimeoutId = null;
 let opCueLocked = false;
 let expressio = []; // l'expressió sencera, tal com ha sortit
 let errors = 0; // els errors de tota l'expressió
+let signeFallat = false; // amb la Maryam, el signe té un sol intent: fallat, l'expressió ja no compta com a ben feta
 let intentsPerOperacio = false; // amb la Maryam i més d'una operació: els intents tornen a ser dos a cadascuna
 const vistes = new Set();
 
@@ -286,6 +288,7 @@ function posaExpressio(nova, { fets = 0, meus = null } = {}) {
     expressio = nova;
     tokens = nova.slice();
     errors = 0;
+    signeFallat = false;
     intentsPerOperacio = MODE_GUIA && tokens.filter(t => t.type === 'op').length > 1;
     activeOpIndex = -1;
     expectedSubAns = null;
@@ -368,7 +371,8 @@ function penalize() {
     }, 1000);
 }
 
-function _finishOp(resolta) {
+function _finishOp(acabada) {
+    const resolta = acabada && !signeFallat;
     const codi = resolta ? Math.min(errors + 1, 3) : 4;
     if (!PRIMERA || Primera.esPregunta()) recordResult(codi);
     if (PRIMERA) {
@@ -382,7 +386,8 @@ function _finishOp(resolta) {
     if (ESCALA) {
         if (!MODE_GUIA) provaLocal.push({ encert: resolta, intents: codi, ajuda: false });
         Object.assign(final, { darrera: !Prova.continua(ESCALA, fetesProva()), ambPunts: !PROVA_MARYAM });
-    } else if (!resolta && MODE_GUIA && els.solucio) mostraSolucio();
+    } else if (!acabada && MODE_GUIA && els.solucio) mostraSolucio();
+    else if (acabada && signeFallat) final.avis = AVIS_SIGNE;
     acabaPregunta(resolta ? puntsAmbErrors(errors) : 0, final);
 }
 
@@ -455,6 +460,16 @@ function checkSign(selectedSign, btnElement) {
     const b = tokens[activeOpIndex + 1].val;
     const stepQuestion = `Signe de: ${formatNum(a, true)} ${op} ${formatNum(b)}`;
 
+    if (selectedSign !== correctSign && MODE_GUIA) {
+        // Un sol intent (David, 30/12/2026): el resultat gairebé mai no és zero, i amb dos s'encertava a l'atzar. Es diu el
+        // signe, i per què, i l'alumne calcula el valor
+        signeFallat = true;
+        marcaError(a, op, b, { signe: selectedSign });
+        recordAnswerToHistory(stepQuestion, selectedSign, false);
+        els.diagnosi.textContent = corregeixSigne(a, op, b, selectedSign);
+        demanaValor();
+        return;
+    }
     if (selectedSign !== correctSign) {
         marcaError(a, op, b, { signe: selectedSign });
         btnElement.classList.add('error-shake');

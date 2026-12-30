@@ -431,3 +431,7 @@ DEPENDÈNCIES: css/tokens.css, css/temes.css, css/shared.css, css/passos.css.
         font-size: 1.7em;
     }
 }
+/* Què es diu d'un error, separat de les dues frases */
+.primera .step-diagnosi:not(:empty) {
+    margin-bottom: 8px;
+}
