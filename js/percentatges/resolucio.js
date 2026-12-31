@@ -361,6 +361,7 @@ export const ResolucioPE = (() => {
                       : `Drecera: el $${tx(d.p)}\\,\\%$ com a decimal, $${tx(dec)}$ (divideix entre $100$: la coma salta dues xifres a l’esquerra).`,
                 {
                     mou: { dp: 'ep@6' },
+                    perque: { abans: `Expressa $${tx(d.p)}\\,\\%$ com un decimal.` },
                     detall: ambFr
                         ? undefined
                         : D => {

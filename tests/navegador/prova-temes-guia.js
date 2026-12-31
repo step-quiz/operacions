@@ -356,25 +356,19 @@ async function encertaOperacio(pg) {
             await pg.close();
         }
 
-        suite('2b. Els intents, mai en vermell amb la Maryam');
+        suite('2b. Ni «Punts» ni «Intents» amb la Maryam (el David, 31/12/2026)');
         {
-            const vermells = async (pagina, extra) => {
+            const comptadors = async (pagina, extra) => {
                 const pg = await ctx.newPage();
                 await pg.goto(`${BASE}/${pagina}&totaloperations=2&maxintents=2&totalsessions=1${extra}`);
                 await pg.waitForSelector(extra ? '.amb-maryam #attempts-display' : '#attempts-display', {
                     state: 'attached',
                 });
-                const color = await pg.$eval('#attempts-display', e => {
-                    e.classList.add('danger'); // com amb el darrer intent
-                    e.style.transition = 'none';
-                    const v = document.createElement('i');
-                    v.style.color = 'var(--danger)';
-                    document.body.append(v);
-                    const [c, d] = [getComputedStyle(e), getComputedStyle(v).color];
-                    return c.color === d || c.borderTopColor === d;
-                });
+                const visibles = [];
+                for (const s of ['#attempts-display', '#score-display'])
+                    if (await pg.$eval(s, e => getComputedStyle(e).display !== 'none')) visibles.push(s);
                 await pg.close();
-                return color;
+                return visibles.length;
             };
             const dolentes = [];
             for (const p of [
@@ -390,9 +384,9 @@ async function encertaOperacio(pg) {
                 'recta.html?tipus=llegir',
                 'triangle-rectangle.html?nivell=1',
             ])
-                if (await vermells(p, '&guia=INTENTS1')) dolentes.push(p);
+                if (await comptadors(p, '&guia=INTENTS1')) dolentes.push(p);
             eq('cap de les activitats que obre', dolentes.join(' '), '');
-            ok('sense la Maryam, com sempre', await vermells('enters.html?', ''));
+            eq('sense la Maryam, com sempre: tots dos', await comptadors('enters.html?', ''), 2);
         }
 
         suite('3. «Costat», i els graons de 2n grau i de la recta');

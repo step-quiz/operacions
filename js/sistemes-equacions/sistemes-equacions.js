@@ -1493,7 +1493,8 @@ function checkStep() {
                 flashError();
                 if (els.stepFeedback) {
                     els.stepFeedback.innerHTML =
-                        'Intents esgotats. La solució del sistema és: ' +
+                        (TESTIMONI ? '' : 'Intents esgotats. ') +
+                        'La solució del sistema és: ' +
                         '<strong>x&nbsp;=&nbsp;' +
                         currentProblem.x0 +
                         ',&nbsp; y&nbsp;=&nbsp;' +

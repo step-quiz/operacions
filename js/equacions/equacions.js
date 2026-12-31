@@ -36,6 +36,7 @@ import {
 import { MathEngine } from './math-engine.js';
 import { MODE_GUIA, TESTIMONI, anotaError, anotaMostra, dadesRetorn, marcaPregunta } from '../guia.js';
 import { PISTA_GENERICA, paraulesMaryam } from '../paraules-maryam.js';
+import { pista } from './pistes.js';
 import * as Primera from './primera.js';
 import * as Prova from './prova-nivell.js';
 import { Renderer } from './renderer.js';
@@ -158,7 +159,11 @@ const FORMES = (() => {
     }
 })();
 
-// Una equació nova, amb el nivell (?nivell=), ?lefttoright=1, ?formes= i el nombre d'equacions de la sessió
+// ?curtes=1 (només en mode guia): totes les equacions de la tanda, com les dues primeres (genSenzilla, math-engine.js): amb
+// parèntesis, de 3 i 4 passos. La Maryam el posa fins que una tanda del pas li surt bé.
+const CURTES = MODE_GUIA && new URLSearchParams(window.location.search).get('curtes') === '1';
+
+// Una equació nova, amb el nivell (?nivell=), ?lefttoright=1, ?formes=, ?curtes=1 i el nombre d'equacions de la sessió
 function generateEquation(opIndex) {
     const nivell = typeof state.currentDifficulty === 'number' ? state.currentDifficulty : 0;
     return MathEngine.generateEquation(opIndex, {
@@ -172,6 +177,7 @@ function generateEquation(opIndex) {
         // sense això, al nivell 3 (parèntesis, el 40 %) una tanda de cada tres en portava una o cap.
         pur: MODE_GUIA && !PROVA && opIndex % 2 === 0,
         graduada: AMB_MARYAM && !PROVA,
+        curtes: CURTES,
     });
 }
 
@@ -452,9 +458,10 @@ function checkValue() {
         const concreta = (diagnosi && diagnosi[2]) || etiquetes.find(t => t.startsWith('DEN_')) || etiquetes[0];
         if (concreta) anotaMostra({ eq: textEquacio, etiqueta: concreta, escrit: userAnswer, bo: step.answer });
         const mostra = diagnosi && (!diagnosi[2] || MODE_GUIA);
-        const generica = !mostra && MODE_GUIA && state.attemptsLeft > 1;
-        if (els.diagnosi)
-            els.diagnosi.textContent = mostra ? paraulesMaryam(diagnosi[1]) : generica ? PISTA_GENERICA : '';
+        // sense cap error catalogat i amb un intent més, què ha de mirar (pistes.js); a la prova, només la genèrica
+        const ambPista = !mostra && MODE_GUIA && state.attemptsLeft > 1;
+        const queMirar = () => (PROVA ? PISTA_GENERICA : pista(step, userAnswer));
+        if (els.diagnosi) els.diagnosi.textContent = mostra ? paraulesMaryam(diagnosi[1]) : ambPista ? queMirar() : '';
         els.btnSubmitVal.classList.add('error-shake');
         setTimeout(() => els.btnSubmitVal.classList.remove('error-shake'), 200);
 

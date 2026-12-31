@@ -32,9 +32,7 @@ export function comenca({ tipus, posaOperacio, amagaOperacio, enfoca }) {
         enfoca,
         carrega: async () => {
             const { Resolucio } = await import('./resolucio.js');
-            // l'explicació hi és sencera, sense haver-la de demanar: el denominador comú i girar la fracció
-            return (familia, pas) =>
-                Resolucio.passos(F.operacio(familia, pas), { oberts: new Set(['2']), maryam: true });
+            return (familia, pas, oberts) => Resolucio.passos(F.operacio(familia, pas), { oberts, maryam: true });
         },
     });
 }

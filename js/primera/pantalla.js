@@ -39,7 +39,8 @@
  *                         o tots menys els últims (meus)
  *        amaga()          el treu, mentre es mira la pissarra
  *        enfoca()         torna a la casella
- *        carrega()        → promesa de (familia, pas, oberts) => els passos de la pissarra d'aquell exercici
+ *        carrega()        → promesa de (familia, pas, oberts) => els passos de la pissarra d'aquell exercici (el perquè del que s'hi
+ *                         aprèn surt obert: js/pissarra/formules.js, ambElPerque)
  *   acabada(r, solucio)   l'exercici s'ha acabat: bé a la primera (1), a la segona (2) o no li ha sortit (0)
  *   esPregunta()          si el que hi ha a la pantalla compta com a pregunta per a la Maryam (a mitges, no)
  * DEPENDÈNCIES: regles.js, torns.js, confianca.js, guia.js, seguent.js, game-core.js; la pissarra (i KaTeX) només es carrega
@@ -255,7 +256,7 @@ function acaba() {
 }
 
 // ── LA PISSARRA ──────────────────────────────────────────────────────────────────────────────────────────
-let eines = null; // una sola càrrega: { creaPissarra…, creaReproductor…, passos }
+let eines = null; // una sola càrrega: { creaPissarra…, creaReproductor…, ambElPerque, passos }
 
 /** Els mateixos estils que resolucio.html, i en el mateix ordre: el motor i les figures (la recta dels enters). */
 const ESTILS = ['css/pissarra.css', 'css/pissarra-figures.css'];
@@ -269,13 +270,14 @@ const carregaEstil = href =>
 function carregaEines() {
     eines ||= (async () => {
         const ambEstils = ESTILS.map(carregaEstil);
-        const [P, R, passos] = await Promise.all([
+        const [P, R, { ambElPerque }, passos] = await Promise.all([
             import('../pissarra/pissarra.js'),
             import('../pissarra/reproductor.js'),
+            import('../pissarra/formules.js'),
             tema.carrega(),
         ]);
         await Promise.all([P.carregaKatex(), ...ambEstils]);
-        return { ...P, ...R, passos };
+        return { ...P, ...R, ambElPerque, passos };
     })().catch(error => {
         eines = null; // el proper cop ho torna a provar
         throw error;
@@ -332,9 +334,8 @@ async function mira(m) {
             });
             muntada = { pissarra, reproductor };
         }
-        await muntada.reproductor.carrega(oberts =>
-            E.passos(familia, pas, oberts).map(p => ({ ...p, text: paraulesMaryam(p.text) }))
-        );
+        const passos = E.ambElPerque(oberts => E.passos(familia, pas, oberts));
+        await muntada.reproductor.carrega(passos.map(p => ({ ...p, text: paraulesMaryam(p.text) })));
     } catch (error) {
         console.error('La pissarra no s’ha pogut carregar:', error);
         posaOpcions(['sense', TEXTOS.continua]); // sense explicació, l'activitat continua

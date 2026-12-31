@@ -30,7 +30,7 @@ export const comenca = ({ posaExercici, amagaExercici, enfoca }) =>
         enfoca,
         carrega: async () => {
             const { ResolucioPT } = await import('./resolucio.js');
-            return (familia, pas) =>
-                ResolucioPT.passos(Families.pissarra(familia, pas), { oberts: new Set(), maryam: true });
+            return (familia, pas, oberts) =>
+                ResolucioPT.passos(Families.pissarra(familia, pas), { oberts, maryam: true });
         },
     });

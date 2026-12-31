@@ -258,6 +258,7 @@ export const Resolucio = (() => {
                         : `Redueix les fraccions a comú denominador: el mcm de ${a.d} i ${b.d} és ${m}.`,
                     mou: { an: 'an', ad: 'ad', o: 'o', bn: 'bn', bd: 'bd' },
                     detall: detallComu(a, op, b, m),
+                    perque: {},
                 });
                 actual = { a: a2, b: b2 };
             }
@@ -291,6 +292,7 @@ export const Resolucio = (() => {
                 text: `Divideix multiplicant en creu: $${a.n} \\cdot ${b.d} = ${r.n}$ i $${a.d} \\cdot ${b.n} = ${r.d}$.`,
                 fusiona: { rn: ['an', 'o', 'bd'], rd: ['ad', 'bn'] },
                 detall: detallDivideix(a, b, r),
+                perque: {},
                 r,
             });
         }
@@ -330,7 +332,7 @@ export const Resolucio = (() => {
         const fi = ` El resultat és $${texFr(res)}$.`;
         llista.forEach((e, j) => {
             const final = j === llista.length - 1;
-            const op = { mou: e.mou, fusiona: e.fusiona, final };
+            const op = { mou: e.mou, fusiona: e.fusiona, final, perque: e.perque };
             const det = e.detall;
             if (det)
                 Object.assign(op, {

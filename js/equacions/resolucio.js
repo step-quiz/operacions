@@ -407,9 +407,9 @@ export const Resolucio = (() => {
      * s’ha fet als dos costats és el que en diem «passar»: el pont entre el detall i el pas («Passa els nombres a la
      * dreta») i els missatges de la Maryam, que diuen «passa a l’altre costat restant».
      */
-    let ambPont = false;
+    let ambMaryam = false;
     const pont = (terme, com) =>
-        ambPont ? ` (És el que en diem «passar el $${terme}$ a l’altre costat ${com}».)` : '';
+        ambMaryam ? ` (És el que en diem «passar el $${terme}$ a l’altre costat ${com}».)` : '';
 
     /** 2x + 4 = 10: resta 4 als dos membres; 4 − 4 = 0; sumar 0 no canvia res. */
     function detallPassaNombres(pas) {
@@ -634,6 +634,51 @@ export const Resolucio = (() => {
         };
     }
 
+    // ---- EL PERQUÈ, OBERT (la Maryam; el David, 31/12/2026) ----
+    //
+    // Amb la Maryam, cada pissarra ensenya obert el detall del pas que s'hi aprèn, i només aquest (perque: js/pissarra/formules.js,
+    // ambElPerque): el que és nou al nivell de l'equació a la seva escala (MathEngine.nivellEscala). Aïllar la x només té
+    // detall amb la Maryam.
+
+    const PAS_NOU = Object.freeze({
+        1: ['solve'],
+        2: ['group_num'],
+        3: ['group_x'],
+        4: ['distribute_left', 'distribute_right'],
+        5: ['clear_den'],
+        6: ['distribute_left'], // el parèntesi que queda en treure el denominador, amb el menys davant
+    });
+
+    /** La marca perque d'un pas (null: surt tancat). abans: què es fa, amb les paraules de l'activitat. */
+    const perqueDe = (pas, nivell) =>
+        (PAS_NOU[nivell] || []).includes(pas.type)
+            ? { abans: { solve: 'Aïlla la x.', clear_den: 'Treu el denominador.' }[pas.type] || frase(pas) }
+            : null;
+
+    /** Què vol dir el terme amb x: «3x vol dir 3 vegades x», «−3x vol dir −3 multiplicat per x». */
+    const queVolDir = c =>
+        `$${tex(monomi(c))}$ vol dir $${tex(ambSigne(c))}$ ${c > 0 ? 'vegades' : 'multiplicat per'} $x$.`;
+
+    /** 3x = 12: 3x/3 = 12/3, i d'aquí a la línia del càlcul sense fer, x = 12/3 (calculSenseFer). */
+    function detallDivideix(pas, calcul) {
+        const { t, i } = visibles(pas.dispLeftBefore)[0];
+        const X = p => `L${i}${p}`;
+        const dreta = calcul.linia.peces[calcul.linia.peces.length - 1];
+        const den = [...(t.c < 0 ? [pc('Es', '−')] : []), pc('Ec', Math.abs(t.c))];
+        const queden = ps => Object.fromEntries(ps.map(p => [p.id, p.id]));
+        const reparteix = {};
+        if (t.c < 0) reparteix[X('s')] = [X('s'), 'Es', 'Ds'];
+        if (Math.abs(t.c) !== 1) reparteix[X('c')] = [X('c'), 'Ec', 'Dc'];
+        return {
+            titol: 'Detall: aïllar la x',
+            linia: linia([{ id: 'G', fraccio: [pecesTerme(t, 'L', i, true), den] }], [dreta]),
+            text: `Divideix els dos membres entre $${tex(ambSigne(t.c))}$: la igualtat es manté.`,
+            op: { mou: { [X('x')]: X('x'), ...queden(dreta.fraccio[0]) }, reparteix },
+            textAcaba: `${queVolDir(t.c)} Per tant, si divideixes entre $${tex(ambSigne(t.c))}$, queda $x$.`,
+            acaba: { mou: { L0x: X('x'), ...queden(planes([dreta])) } },
+        };
+    }
+
     // ---- LA PISSARRA DETALLADA (el David, 22/12/2026: per a tothom) ----
     //
     // Cada línia, un pas: l'enunciat girat (−21 = −4x − 1) es gira primer (−4x − 1 = −21); passar les x o els nombres
@@ -695,7 +740,8 @@ export const Resolucio = (() => {
             const a = visibles(pas.dispLeftBefore)[0].t.c;
             const vR = visibles(pas.dispRightBefore);
             const b = vR.length ? vR[0].t.v : 0;
-            return `Aïlla la x: divideix $${tex(ambSigne(b))}$ entre $${tex(ambSigne(a))}$.`;
+            const divideix = `divideix $${tex(ambSigne(b))}$ entre $${tex(ambSigne(a))}$.`;
+            return ambMaryam ? `Aïlla la x: ${queVolDir(a)} Per tant, ${divideix}` : `Aïlla la x: ${divideix}`;
         }
         return `${pas.instruction}.`;
     }
@@ -813,7 +859,8 @@ export const Resolucio = (() => {
      * l'enunciat, el càlcul sense fer de passar les x i els nombres) i, a l'últim pas, el de la divisió (calculSenseFer).
      */
     function passos(eq, { oberts = new Set(), intermedi = false, maryam = false } = {}) {
-        ambPont = maryam;
+        ambMaryam = maryam;
+        const nivell = maryam ? MathEngine.nivellEscala(eq) : 0;
         const etapes = etapesPissarra(eq);
         const g = guio(files(eq, etapes));
         const H = historial(g, { prefix: 'E', pinta: pintaTex, oberts, objectiu: true });
@@ -836,6 +883,7 @@ export const Resolucio = (() => {
                 H.escriu(darrer.linia, frase(pas), {
                     ...movimentsCalcul(pas, darrer.linia),
                     titol: det.titol,
+                    perque: perqueDe(pas, nivell),
                     detall: D => {
                         for (const sp of det.subpassos.slice(0, -1))
                             D.escriu(sp.linia, sp.text, { mou: sp.mou, fusiona: sp.fusiona, reparteix: sp.reparteix });
@@ -847,7 +895,18 @@ export const Resolucio = (() => {
             }
             const calcul = intermedi && final ? calculSenseFer(pas) : null;
             if (calcul) {
-                H.escriu(calcul.linia, frase(pas), calcul.op);
+                const explica = maryam && pas.type === 'solve' ? detallDivideix(pas, calcul) : null;
+                H.escriu(calcul.linia, frase(pas), {
+                    ...calcul.op,
+                    ...(explica && {
+                        titol: explica.titol,
+                        perque: perqueDe(pas, nivell),
+                        detall: D => {
+                            D.escriu(explica.linia, explica.text, explica.op);
+                            D.acaba(explica.textAcaba, explica.acaba);
+                        },
+                    }),
+                });
                 const fes = pas.type === 'solve' ? 'Fes la divisió' : 'Fes el càlcul';
                 const resultat = `${fes}: $${calcul.text} = ${tex(ambSigne(eq.xSol))}$.`;
                 H.escriu(linia, resultat + solucio, { ...calcul.acaba, final });
@@ -856,6 +915,7 @@ export const Resolucio = (() => {
             if (det)
                 Object.assign(op, {
                     titol: det.titol,
+                    perque: perqueDe(pas, nivell),
                     detall: D => {
                         for (const sp of det.subpassos)
                             D.escriu(sp.linia, sp.text, { mou: sp.mou, fusiona: sp.fusiona, reparteix: sp.reparteix });

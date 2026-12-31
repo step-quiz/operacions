@@ -41,7 +41,9 @@ repositori, si n'hi ha més avall, manen sobre aquestes quan diuen una altra cos
 (16/12/2026, «Ho voldré SEMPRE»): cap activitat oberta per la Maryam no mostra «Codi», «Mira com es resol» ni
 «Sessió 1 de 1». Ho fa `js/guia.js` (`body.amb-maryam`) amb les regles de `css/shared.css`; una pàgina nova que obri
 la Maryam ha d'enllaçar `css/shared.css` i fer servir els ids `#codi-icona`, `#mira-com` (o `.jp-enllac`) i
-`#session-display` (`tests/guia.test.js`). Tampoc cap subtítol (`.subtitle`, «Resol-la pas a pas»; 25/12/2026). I **la capçalera
+`#session-display` (`tests/guia.test.js`). Tampoc cap subtítol (`.subtitle`, «Resol-la pas a pas»; 25/12/2026), ni «Punts», ni
+«Intents», ni «0 punts», ni «Intents esgotats» (31/12/2026: `css/shared.css` i `acabaPregunta`). I les seves pissarres ensenyen
+**obert el perquè** del pas que s'hi aprèn, i només aquest (`perque`, `ambElPerque` de `js/pissarra/formules.js`; 31/12/2026). I **la capçalera
 diu sempre quina pregunta és i quantes n'hi haurà**, també quan pot acabar abans (la prova de nivell, la primera activitat):
 «Equació 3 de 8» (`comptePreguntes` de `js/game-core.js`; David, 25/12/2026: l'alumne ha de poder preveure quanta estona hi
 estarà). I **sempre dos intents per pregunta** (decisió del David, «SEMPRE», per

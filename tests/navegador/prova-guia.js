@@ -11,7 +11,7 @@
  *   3. Un altre testimoni comença de zero; sense ?guia= no hi ha botó ni es desa res; amb ?guia=1, missatges però
  *      cap botó.
  *   4. Equacions es carrega amb i sense mode guia (els missatges nous: tests/guia.test.js i tests/equacions.test.js).
- *   5. Amb la Maryam, una resposta sense diagnosi rep una pista genèrica (A2) i la pregunta no resolta acaba en una
+ *   5. Amb la Maryam, una resposta sense diagnosi rep una pista que diu què ha de mirar (A2) i la pregunta no resolta acaba en una
  *      franja neutra, «Passem a la següent» (A1); sense la Maryam, res d'això.
  *   i cap error a la consola.
  * - Si Playwright no hi és (p. ex. a GitHub), la prova s'omet i no falla.
@@ -335,8 +335,10 @@ async function obre(ctx, adreca, errors) {
         };
         const amb = await equivoca('/equacions.html?guia=PROVA005&totaloperations=2&totalsessions=1');
         ok(
-            'amb la Maryam, una resposta sense diagnosi rep la pista genèrica',
-            amb.primera === 'Encara no. Mira el pas amb calma i torna-ho a provar.',
+            'amb la Maryam, una resposta sense diagnosi rep la pista del pas (js/equacions/pistes.js)',
+            /^Encara no\. (Repassa la divisió que has fet, perquè .+ i ha de donar .+|Repassa aquest càlcul: .+)\.$/.test(
+                amb.primera
+            ),
             amb.primera
         );
         ok("a l'últim intent, cap pista que digui «torna-ho a provar»", amb.segona === '', amb.segona);

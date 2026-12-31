@@ -114,6 +114,7 @@ export const MathEngine = (() => {
             prova = false,
             formes = null,
             graduada = false,
+            curtes = false,
         } = {}
     ) {
         // La prova de nivell (prova-nivell.js): la pregunta opIndex és del nivell floor(opIndex / 3) + 1 de l'escala
@@ -127,7 +128,8 @@ export const MathEngine = (() => {
             return genDenominador();
         }
         if (graduada && totalOperations >= 5) {
-            if (nivell && opIndex < 2) return genSenzilla(nivell, formes, opIndex);
+            // curtes (?curtes=1): fins que una tanda li surti bé, totes com les dues primeres (el David, 31/12/2026)
+            if (nivell && (curtes || opIndex < 2)) return genSenzilla(nivell, formes, opIndex % 2);
             // de tant en tant, un menys sol davant del parèntesi: als altres generadors no surt mai (el David, 23/12/2026)
             if (nivell === 3 && opIndex === 3 && Math.random() < 0.35) return genMenysParentesi();
         }

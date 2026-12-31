@@ -313,6 +313,11 @@ export function enLinies(inici, peces, { ample = AMPLE_LINIA, sagnat = '\\qquad 
  * teDetall i estat (les línies escrites després del pas, sense claus:
  * [{ nivell, signatura }]; les d'un detall són d'un nivell més). comprovaDetall (comprova.js) revisa
  * la regla amb totes les vistes.
+ *
+ * EL PERQUÈ, OBERT (la Maryam; el David, 31/12/2026). Amb la Maryam no hi ha cap botó per demanar el detall: el procediment
+ * marca el del pas que s'aprèn en aquell nivell amb perque: { abans, despres }, i ambElPerque el dona obert des del principi.
+ * Com que així la frase del pas tancat no es llegeix, abans (què es fa) va davant del primer subpas, i despres (el que només
+ * deia aquella frase), al final de l'últim; tots dos poden faltar.
  */
 export const P = (id, tex, marca = '') => ({ id, tex, marca });
 export const grup = (peces, marca) => ({ grup: peces, marca });
@@ -448,12 +453,13 @@ export function historial(
     }
 
     // pares: els passos oberts on és el pas, del de fora al de dins (el seu pare és l'últim)
-    const meta = (id, pares, { teDetall = false, tanca = null } = {}) =>
+    const meta = (id, pares, { teDetall = false, perque = null, tanca = null } = {}) =>
         Object.assign(
             { id },
             pares.length ? { pare: pares[pares.length - 1], pares } : {},
             tanca ? { tanca } : {},
-            teDetall ? { teDetall: true } : {}
+            teDetall ? { teDetall: true } : {},
+            teDetall && perque ? { perque } : {}
         );
 
     /** Opcions que passen tal qual al pas: cursor, anunci i extra. */
@@ -542,7 +548,7 @@ export function historial(
                 op.detall(obre(id, linia, Object.assign({ titol: text }, op), classeDe(op), nivell, pares));
                 return g.passos[g.passos.length - 1];
             }
-            const m = meta(id, pares, { teDetall: !!op.detall });
+            const m = meta(id, pares, { teDetall: !!op.detall, perque: op.perque });
             return escriuLinia(linia, text, op, classeDe(op), nivell, pares, m);
         }
         /** Obre ara un pas (amb el seu id i la línia del pas tancat) i torna { escriu, canvia, obre, acaba }. */
@@ -624,6 +630,22 @@ export function historial(
         get passos() {
             return g.passos;
         },
+    });
+}
+
+/**
+ * Els passos d'un guió amb el perquè obert (vegeu la capçalera de l'historial). passosDe(oberts) → passos. Els subpassos són
+ * passos com qualsevol altre: ni «2a», ni res per obrir o plegar.
+ */
+export function ambElPerque(passosDe) {
+    const marcats = passosDe(new Set()).filter(p => p.perque);
+    const perques = new Map(marcats.map(p => [p.id, p.perque]));
+    let anterior; // el pas obert del subpas d'abans: el primer de cada pas porta el que es fa
+    return passosDe(new Set(perques.keys())).map(({ pare, pares, tanca, ...p }, i) => {
+        const { abans, despres } = perques.get(pare) || {};
+        const text = [pare !== anterior && abans, p.text, tanca && despres].filter(Boolean).join(' ');
+        anterior = pare;
+        return { ...p, text, id: String(i + 1) };
     });
 }
 

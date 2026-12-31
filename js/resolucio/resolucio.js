@@ -49,6 +49,7 @@
  */
 import { creaPissarra, element } from '../pissarra/pissarra.js';
 import { creaReproductor } from '../pissarra/reproductor.js';
+import { ambElPerque } from '../pissarra/formules.js';
 import { ambLlavor, llegeixLlavor, novaLlavor } from './llavor.js';
 import { ACTIVITATS, TEMES, WEB_ERRADES } from './activitats.js';
 import { mostraNivell } from './mostra.js';
@@ -766,7 +767,7 @@ async function inicia() {
         );
         // Amb la Maryam, les seves paraules a tots els temes («costat», mai «membre»; «MCD»): js/paraules-maryam.js
         const ambParaules = ps => (MODE_GUIA ? ps.map(p => ({ ...p, text: paraulesMaryam(p.text) })) : ps);
-        reproductor.carrega(oberts =>
+        const passosDe = oberts =>
             ambLlavor(n, () =>
                 ambParaules(
                     procediment.passos(exercici, {
@@ -776,8 +777,9 @@ async function inicia() {
                         maryam: MODE_GUIA,
                     })
                 )
-            )
-        );
+            );
+        // Amb la Maryam, el perquè del que s'hi aprèn surt obert, sense haver-lo de demanar (el David, 31/12/2026)
+        reproductor.carrega(MODE_GUIA ? ambElPerque(passosDe) : passosDe);
         triaNivell.posa(nivell);
         if (triaGrup) triaGrup.posa(grupDe(nivell));
         if (botoSeguent) botoSeguent.hidden = posicio() >= nivells.length - 1;

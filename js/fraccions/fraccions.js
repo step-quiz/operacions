@@ -741,7 +741,11 @@ function triggerMiniVictory(isSuccess, points) {
     } else {
         // Sense intents: la franja diu la solució (abans la deia la finestra)
         const solucio = finalResD === 1 ? `${finalResN}` : `${finalResN}/${finalResD}`;
-        acabaPregunta(0, { encert: false, titol: `Intents esgotats. Solució: ${solucio}` });
+        // (amb la Maryam, sense «Intents esgotats»: game-core.js hi posa «Passem a la següent»)
+        acabaPregunta(0, {
+            encert: false,
+            ...(TESTIMONI ? { solucio } : { titol: `Intents esgotats. Solució: ${solucio}` }),
+        });
     }
 }
 

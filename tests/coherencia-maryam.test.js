@@ -13,6 +13,7 @@
  *   PT2 la pissarra del quocient, mai amb el divisor a la 1.
  *   PT3 (S9) l'exemple que obre la pissarra de Potències 5, 6 i 7 és del tipus del primer exercici de la tanda.
  *   D4  (22/12/2026) «l'eix d'ordenades» i «l'eix d'abscisses», com la pissarra de la recta.
+ *   El perquè, obert (31/12/2026): la pissarra ensenya obert el detall del pas que s'hi aprèn (ambElPerque).
  *   Sense la Maryam, cada pissarra diu el de sempre.
  * ÚS: node tests/coherencia-maryam.test.js
  * ============================================================================
@@ -198,6 +199,88 @@ const tots = (R, ex, maryam) => {
                 .join(),
             'equacions-segon-grau,potencies,recta'
         );
+    }
+
+    suite('El perquè, obert: cada pissarra ensenya el detall del pas que s’hi aprèn, i només aquest');
+    {
+        const { ambElPerque } = await modul('js/pissarra/formules.js');
+        const { comprovaGuio } = await modul('js/pissarra/comprova.js');
+        const { MathEngine } = await modul('js/equacions/math-engine.js');
+        // el nivell de l'escala de la Maryam: [el nivell de la pissarra, les opcions, el pas (o els dos passos) que s'explica]
+        const ESCALA = {
+            1: [1, { formes: 'un-pas' }, ['Aïlla la x']],
+            2: [1, { formes: 'dos-passos' }, ['Passa els nombres a la dreta']],
+            3: [2, {}, ["Passa els termes amb x a l'esquerra"]],
+            4: [3, {}, ['Aplica la propietat distributiva', 'Aplica la propietat distributiva']],
+            5: [4, {}, ['Treu el denominador']],
+            6: [5, {}, ['Treu el parèntesi: el menys de davant canvia el signe']],
+        };
+        const dolents = [];
+        const nota = t => dolents.length < 5 && dolents.push(t);
+        for (const [n, [nivell, opcions, quins]] of Object.entries(ESCALA))
+            for (let i = 0; i < 60; i++) {
+                const ex = EQ.exercici(nivell, opcions);
+                const passosDe = (oberts, maryam = true) => EQ.passos(ex, { oberts, intermedi: true, maryam });
+                const tancat = passosDe(new Set());
+                const marcats = tancat.filter(p => p.perque);
+                const on = `escala ${n}, ${tancat[0].text}`;
+                if (MathEngine.nivellEscala(ex) !== Number(n))
+                    nota(`${on}: és del nivell ${MathEngine.nivellEscala(ex)}`);
+                if (marcats.length !== quins.length || !marcats.every((p, j) => p.text.startsWith(quins[j])))
+                    nota(`${on}: s'explica «${marcats.map(p => p.text).join(' | ')}»`);
+                const obert = ambElPerque(passosDe);
+                const de = passosDe(new Set(marcats.map(p => p.id)));
+                if (obert.length !== de.length || obert.length <= tancat.length) nota(`${on}: ${obert.length} passos`);
+                if (obert.some((p, j) => p.pare || p.pares || p.tanca || p.id !== String(j + 1)))
+                    nota(`${on}: queda algun subpas`);
+                // el primer subpas diu primer què es fa; de la resta, cap frase no canvia
+                de.forEach((p, j) => {
+                    const primer = p.pare && p.pare !== (de[j - 1] || {}).pare;
+                    if (
+                        primer
+                            ? !(obert[j].text.endsWith(p.text) && obert[j].text !== p.text)
+                            : obert[j].text !== p.text
+                    )
+                        nota(`${on}: «${obert[j].text}»`);
+                });
+                for (const e of comprovaGuio(obert, EQ.files(ex), on, { text: true })) nota(e);
+                if (passosDe(new Set(), false).some(p => p.perque)) nota(`${on}: sense la Maryam, amb marca`);
+            }
+        eq('equacions: el pas nou de cada nivell de l’escala', dolents.join('\n'), '');
+        const aillar = ambElPerque(oberts =>
+            EQ.passos(EQ.exercici(1, { formes: 'un-pas', neta: '1' }), { oberts, intermedi: true, maryam: true })
+        ).map(p => P(p.text).replace(/\$-?\d+\$/g, '#'));
+        ok(
+            'aïllar la x: 3x vol dir 3 vegades x',
+            /^Aïlla la x\. Divideix els dos costats entre #: la igualtat es manté\.$/.test(aillar[1]) &&
+                /^\$-?\d+x\$ vol dir # (vegades|multiplicat per) \$x\$\. Per tant, si divideixes entre #, queda \$x\$\.$/.test(
+                    aillar[2]
+                ),
+            aillar.join(' | ')
+        );
+
+        // tots els temes: el guió obert és correcte, i un pas que porta la marca sempre té detall
+        const altres = [];
+        let obertes = 0;
+        for (const [clau, a] of Object.entries(ACTIVITATS)) {
+            if (!a.nivells) continue;
+            const R = await a.carrega();
+            for (const [nivell] of a.nivells)
+                for (let i = 0; i < 12; i++) {
+                    const ex = R.exercici(nivell, a.maryamSempre ? { maryam: '1' } : {});
+                    const passosDe = oberts => R.passos(ex, { oberts, intermedi: true, maryam: true });
+                    const tancat = passosDe(new Set());
+                    const obert = ambElPerque(passosDe);
+                    const on = `${clau} ${nivell}, ${tancat[0].text}`;
+                    if (tancat.some(p => p.perque && !p.teDetall)) altres.push(`${on}: marca sense detall`);
+                    if (tancat.some(p => p.perque)) obertes++;
+                    if (tancat.some(p => p.perque) !== obert.length > tancat.length) altres.push(`${on}: no s'obre`);
+                    if (/undefined|\$\$/.test(textos(obert))) altres.push(`${on}: ${textos(obert)}`);
+                    altres.push(...comprovaGuio(obert, obert[0].files.length, on, { text: true }));
+                }
+        }
+        eq(`tots els temes: el guió amb el perquè obert (${obertes} pissarres)`, altres.slice(0, 5).join('\n'), '');
+        ok('n’hi ha de tots els temes que en tenen', obertes > 150, obertes);
     }
 
     suite('D4. Els eixos, amb el nom de la pissarra de la recta');

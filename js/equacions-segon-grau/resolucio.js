@@ -296,6 +296,7 @@ export const ResolucioSG = (() => {
         const quantes = 'Com que el discriminant és positiu, l’equació té dues solucions.';
         H.escriu([D, q, P('r', String(disc))], `Calcula: $\\Delta = ${resta} = ${disc}$. ${quantes}`, {
             mou: { D: 'D', q: 'q', r: 'r' },
+            perque: { despres: quantes },
             detall: T => {
                 T.escriu(
                     [D, q, P('r', resta)],

@@ -344,7 +344,7 @@ export function comptePreguntes() {
  * @param {string} [o.solucio]   la solució: si no l'ha resolta, la franja diu «Intents esgotats. Solució: …» (mai a la
  *                               prova de nivell, que no corregeix)
  * @param {boolean} [o.darrera]  cert si la sessió s'acaba aquí abans d'hora (la prova de nivell d'equacions)
- * @param {boolean} [o.ambPunts] fals: la franja no diu els punts (la prova de nivell amb la Maryam)
+ * @param {boolean} [o.ambPunts] fals: la franja no diu els punts (la prova de nivell; amb la Maryam, no els diu mai)
  * @param {Element} [o.boto]     a l'última pregunta, aquest botó en lloc de «Veure resultats», en una franja neutra
  *                               (la prova de nivell amb la Maryam: «Torna a la Maryam», sense pantalla final)
  * Amb la Maryam (mode guia amb testimoni; el David, 14/12/2026, versió 55 de la guia), l'última pregunta de l'última
@@ -401,7 +401,7 @@ export function acabaPregunta(
     const resolta = encert ?? (sumats > 0 || preguntaResolta());
     const ambSolucio = solucio !== undefined && !resolta && !PROVA_NIVELL && !propi;
     mostraSeguent({
-        punts: ambPunts && !propi ? sumats : null,
+        punts: ambPunts && !propi && !TESTIMONI ? sumats : null, // amb la Maryam, cap punt (el David, 31/12/2026)
         encert: resolta,
         ultima,
         lloc,
@@ -416,7 +416,9 @@ export function acabaPregunta(
               : titol ||
                 (ambSolucio
                     ? `${TESTIMONI ? TITOL_NO_RESOLTA_MARYAM : 'Intents esgotats'}. Solució: ${ambMenys(solucio)}`
-                    : undefined),
+                    : TESTIMONI && resolta && !sumats
+                      ? 'Exercici acabat' // sense els punts, la franja no ho sabria i diria «Molt bé!»
+                      : undefined),
         boto: propi || undefined,
         neutre: !!propi,
         onSeguent: () => {

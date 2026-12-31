@@ -375,15 +375,19 @@ suite('2. Resolució pas a pas (resolucio.html): el guió de cada equació');
     for (const nivell of Resolucio.NIVELLS)
         for (let k = 0; k < 600; k++) {
             const eqn = Resolucio.exercici(nivell);
-            const on = `nivell ${nivell}, equació ${k} (mode guia)`;
+            const maryam = k % 2 === 1; // amb la Maryam, aïllar la x també té detall: 3x/3 = 12/3 (el David, 31/12/2026)
+            const on = `nivell ${nivell}, equació ${k} (mode guia${maryam ? ', amb la Maryam' : ''})`;
             const sense = Resolucio.passos(eqn);
-            const amb = Resolucio.passos(eqn, { intermedi: true });
+            const amb = Resolucio.passos(eqn, { intermedi: true, maryam });
             const nota = t => malCalcul.length < 5 && malCalcul.push(`${on}: ${t}`);
             const tipus = w.MathEngine.determineSteps(eqn).map(p => p.type);
             const mous = tipus.filter(t => t === 'group_x' || t === 'group_num').length;
             const extra = (eqn.swapInitial ? 1 : 0) + mous + (tipus[tipus.length - 1] === 'solve' ? 1 : 0);
             if (amb.length !== sense.length + extra) nota(`${amb.length} passos en lloc de ${sense.length + extra}`);
             const nd = t => malDetall.length < 5 && malDetall.push(`${on}: ${t}`);
+            const aillar = amb.find(p => /^Aïlla la x: /.test(p.text));
+            if (aillar && (!!aillar.teDetall !== maryam || /vol dir/.test(aillar.text) !== maryam))
+                nd(`aïllar la x, ${aillar.teDetall ? 'amb' : 'sense'} detall: «${aillar.text}»`);
             if (eqn.swapInitial && !/^Gira la igualtat/.test(amb[1].text)) nd(`el segon pas és «${amb[1].text}»`);
             amb.forEach((p, i) => {
                 if (
@@ -394,7 +398,15 @@ suite('2. Resolució pas a pas (resolucio.html): el guió de cada equació');
             });
             // amb tot el detall obert, el guió també és correcte (el detall acaba al càlcul sense fer)
             const tots = new Set(amb.filter(p => p.teDetall).map(p => p.id));
-            const obert = Resolucio.passos(eqn, { intermedi: true, oberts: tots });
+            const obert = Resolucio.passos(eqn, { intermedi: true, oberts: tots, maryam });
+            if (maryam && k < 120)
+                for (const e of comprovaDetall(
+                    o => Resolucio.passos(eqn, { ...o, intermedi: true, maryam }),
+                    Resolucio.files(eqn),
+                    on,
+                    { text: true }
+                ))
+                    nd(e);
             for (const e of comprovaGuio(obert, Resolucio.files(eqn), `${on}, tot obert`, { text: true })) nd(e);
             for (const p of obert)
                 for (const fila of p.files.filter(Boolean)) {
@@ -468,6 +480,92 @@ suite('2. Resolució pas a pas (resolucio.html): el guió de cada equació');
         !malComprova.length,
         malComprova.join('\n      → ')
     );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+suite('2b. Amb la Maryam (el David, 31/12/2026): la pista de cada pas (pistes.js) i les tandes curtes (?curtes=1)');
+{
+    const w = loadModule(
+        ['js/utils.js', 'js/paraules-maryam.js', 'js/equacions/math-engine.js', 'js/equacions/pistes.js'],
+        {
+            seed: 3121,
+        }
+    );
+    const { MathEngine, pista } = w;
+    const aillar = (a, b, valor) =>
+        pista({ type: 'solve', dispLeftBefore: [{ k: 'x', c: a }], dispRightBefore: [{ k: 'n', v: b }] }, valor);
+    const has = (a, que) =>
+        `Encara no. El ${a} multiplica la x. Per tant, per aïllar-la no has de ${que}, sinó dividir.`;
+    eq('3x = 21, i escriu 18: ha restat', aillar(3, 21, 18), has('3', 'restar'));
+    eq('3x = 21, i escriu 24: ha sumat', aillar(3, 21, 24), has('3', 'sumar'));
+    eq('−3x = 21, i escriu 24: ha sumat', aillar(-3, 21, 24), has('−3', 'sumar'));
+    eq('3x = 21, i escriu 63: ha multiplicat', aillar(3, 21, 63), has('3', 'multiplicar'));
+    eq(
+        '−3x = 21, i escriu −8: la comprovació',
+        aillar(-3, 21, -8),
+        'Encara no. Repassa la divisió que has fet, perquè (−3) · (−8) = 24 i ha de donar 21.'
+    );
+    eq(
+        'un nombre gran, amb el punt dels milers',
+        aillar(6, -6, 987654),
+        'Encara no. Repassa la divisió que has fet, perquè 6 · 987.654 = 5.925.924 i ha de donar −6.'
+    );
+    // Una pista només porta nombres que l'alumne ja té: els de la línia, el seu, i el producte del seu. Mai el resultat
+    const dolentes = [];
+    let revisades = 0;
+    const nombresDe = t => (t.match(/−?\d+/g) || []).map(n => Math.abs(Number(n.replace('−', '-'))));
+    for (const nivell of [1, 2, 3, 4, 5])
+        for (let k = 0; k < 1500; k++) {
+            const eqn = MathEngine.generateEquation(k % 5, {
+                nivell,
+                totalOperations: 5,
+                graduada: true,
+                pur: k % 2 === 0,
+            });
+            for (const pas of MathEngine.determineSteps(eqn))
+                for (const valor of [pas.answer + 1, pas.answer - 2, pas.answer + 10]) {
+                    const text = pista(pas, valor);
+                    revisades++;
+                    const linia = [...pas.dispLeftBefore, ...pas.dispRightBefore].flatMap(t => [t.c, t.v, t.n, t.d]);
+                    const a = pas.type === 'solve' ? pas.dispLeftBefore.find(t => t.k === 'x').c : 0;
+                    const seus = [...linia, pas.denominador, valor, a * valor].map(n => Math.abs(n));
+                    if (
+                        !/^Encara no\. /.test(text) ||
+                        /undefined|NaN|\d-|-\d/.test(text) ||
+                        !nombresDe(text).every(n => seus.includes(n))
+                    )
+                        dolentes.push(`${pas.type} ${pas.answer}: ${text}`);
+                }
+        }
+    eq(`${revisades} pistes, i cap no diu el resultat`, dolentes.slice(0, 5).join('\n'), '');
+
+    // ?curtes=1: les cinc com les dues primeres; sense, a partir de la tercera, les del nivell
+    const passos = (i, curtes) =>
+        Math.max(
+            ...Array.from(
+                { length: 200 },
+                () =>
+                    MathEngine.determineSteps(
+                        MathEngine.generateEquation(i, {
+                            nivell: 3,
+                            totalOperations: 5,
+                            graduada: true,
+                            pur: i % 2 === 0,
+                            curtes,
+                        })
+                    ).length
+            )
+        );
+    eq(
+        'tanda curta, amb parèntesis: 3, 4, 3, 4 i 3 passos',
+        [0, 1, 2, 3, 4].map(i => passos(i, true)).join(),
+        '3,4,3,4,3'
+    );
+    const llargues = [0, 1, 2, 3, 4].map(i => passos(i, false));
+    ok('sense ?curtes=1, com sempre', llargues.slice(0, 2).join() === '3,4' && llargues[2] === 9, llargues.join());
+    const codi = require('fs').readFileSync(require('path').join(ROOT, 'js/equacions/equacions.js'), 'utf8');
+    ok('?curtes=1, només en mode guia', /const CURTES = MODE_GUIA && /.test(codi));
+    ok('a la prova de nivell, la pista genèrica', /PROVA \? PISTA_GENERICA : pista\(step, userAnswer\)/.test(codi));
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

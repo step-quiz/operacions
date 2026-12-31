@@ -353,6 +353,7 @@ export const ResolucioTR = (() => {
         const linQ = [val('h'), q, val('v'), s, val('o')];
         H.escriu(linQ, `Calcula els quadrats: $${textQ.join('$ i $')}$.`, {
             mou: { h: 'h', q: 'q', v: 'v', s: 's', o: 'o' },
+            perque: { abans: 'Calcula els quadrats.' },
             detall: ambArrel
                 ? D => {
                       const r = costats[ambArrel].arrel;

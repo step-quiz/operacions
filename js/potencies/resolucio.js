@@ -169,6 +169,7 @@ export const ResolucioPT = (() => {
             fusiona: { b: tipus === 'powpow' ? ['b1'] : ['b1', 'b2'] },
             mou: { m: 'm', n: 'n' },
             titol: 'Per què',
+            perque: { abans: `${text}.` },
             detall:
                 detall && Math.abs(m) + Math.abs(n) <= 12 && m > 0 && n > 0
                     ? D => detallPropietat(D, tipus, a, m, n, texMig)
@@ -300,6 +301,7 @@ export const ResolucioPT = (() => {
             fusiona: { v: ['b', 'e'] },
             final: !oposat,
             titol: 'El signe i el valor',
+            perque: { abans: 'Calcula la potència.' },
             detall: D => {
                 const sgB = sg(b);
                 D.escriu(
@@ -415,6 +417,7 @@ export const ResolucioPT = (() => {
                     fusiona: { u: ['b', 'e'] },
                     final: true,
                     titol: 'Per què',
+                    perque: { abans: 'Qualsevol nombre (que no sigui 0) elevat a 0 dona 1.' },
                     detall: D => {
                         D.escriu(
                             L(

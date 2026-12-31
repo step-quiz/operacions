@@ -356,6 +356,7 @@ export const ResolucioSE = (() => {
             const k = ex.elimEq,
                 f = ex.factor;
             const [a, b, c] = coefs(ex, k);
+            const multiplica = `Multiplica la (${k}) per $${f}$: així els coeficients de la $${e}$ són oposats.`;
             H.escriu(
                 [
                     P('l', `${f} \\cdot (${k})`),
@@ -363,9 +364,10 @@ export const ResolucioSE = (() => {
                     P('eq', eqTex(f * a, f * b, f * c)),
                     P('n', `\\qquad (${k}')`),
                 ],
-                `Multiplica la (${k}) per $${f}$: així els coeficients de la $${e}$ són oposats.`,
+                multiplica,
                 {
                     mou: { eq: `e${k}` },
+                    perque: { abans: multiplica },
                     detall: D => {
                         D.escriu(
                             [

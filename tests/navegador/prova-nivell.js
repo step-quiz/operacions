@@ -26,7 +26,7 @@
 'use strict';
 const path = require('path');
 const { spawn } = require('child_process');
-const { ROOT, suite, ok, finish } = require('../harness');
+const { ROOT, suite, ok, eq, finish } = require('../harness');
 
 let chromium;
 try {
@@ -216,13 +216,14 @@ const capcalera = pg => pg.innerText('#lvl-display');
             errors
         );
         const fora5 = [];
-        for (const s of ['#mira-com', '#session-display', '#codi-icona']) if (await pg.isVisible(s)) fora5.push(s);
-        ok('ni «Codi», ni «Mira com es resol», ni «Sessió 1 de 1»', !fora5.length, fora5.join(', '));
+        for (const s of ['#mira-com', '#session-display', '#codi-icona', '#score-display', '#attempts-display'])
+            if (await pg.isVisible(s)) fora5.push(s);
         ok(
-            '«Equació 1 de 5» i els punts, com sempre',
-            (await capcalera(pg)) === 'Equació 1 de 5' && (await pg.isVisible('#score-display')),
-            await capcalera(pg)
+            'ni «Codi», ni «Mira com es resol», ni «Sessió 1 de 1», ni punts ni intents',
+            !fora5.length,
+            fora5.join(', ')
         );
+        eq('«Equació 1 de 5», com sempre', await capcalera(pg), 'Equació 1 de 5');
         ok(
             'en obrir, el cursor ja és a la casella',
             (await pg.evaluate(() => document.activeElement && document.activeElement.id)) === 'value-input'

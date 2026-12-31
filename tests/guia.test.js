@@ -251,9 +251,9 @@ const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
         );
         const css = llig('css/shared.css');
         ok(
-            'css/shared.css hi amaga «Codi», els dos «Mira com es resol» i la sessió',
-            ['#codi-icona', '#mira-com', '.jp-enllac', '#session-display'].every(x =>
-                new RegExp(`\\.amb-maryam ${x.replace('.', '\\.')}[,\\s]`).test(css)
+            'css/shared.css hi amaga «Codi», els dos «Mira com es resol», la sessió, «Punts» i «Intents»',
+            ['#codi-icona', '#mira-com', '.jp-enllac', '#session-display', '#score-display', '#attempts-display'].every(
+                x => new RegExp(`\\.amb-maryam ${x.replace('.', '\\.')}[,\\s]`).test(css)
             ) && /display: none !important;/.test(css)
         );
         // every page Maryam opens (content/resources.json of guia) carries css/shared.css
@@ -270,6 +270,16 @@ const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
         ];
         const sense = pagines.filter(p => !/href="css\/shared\.css"/.test(llig(`${p}.html`)));
         ok('totes les pàgines que obre la Maryam enllacen css/shared.css', !sense.length, sense.join(', '));
+        // sense punts ni «Intents esgotats» (el David, 31/12/2026): la franja, Fraccions i Sistemes
+        ok(
+            'la franja no diu els punts amb la Maryam',
+            /punts: ambPunts && !propi && !TESTIMONI \? sumats : null,/.test(llig('js/game-core.js'))
+        );
+        ok(
+            'Fraccions i Sistemes, sense «Intents esgotats» amb la Maryam',
+            /TESTIMONI \? \{ solucio \} : \{ titol: `Intents esgotats\./.test(llig('js/fraccions/fraccions.js')) &&
+                /TESTIMONI \? '' : 'Intents esgotats\. '/.test(llig('js/sistemes-equacions/sistemes-equacions.js'))
+        );
     }
 
     finish('Mode guia');
