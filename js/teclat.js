@@ -14,6 +14,7 @@
  *   teclat (un sol listener per a tota la pàgina). Una casella que no ha de
  *   fer servir el teclat numèric es marca amb data-kb="off".
  * - Una casella amb data-locked="true" (resposta ja encertada) no s'activa.
+ * - A cap casella no s'hi pot escriure ni enganxar res que no sigui un nombre (nomesNombre).
  * - Una casella amb data-sign-id="id" té el signe en un element a part (la part
  *   imaginària de Complexos): la tecla «−» canvia aquell signe entre + i −.
  * - Estil: css/teclat.css.
@@ -57,6 +58,32 @@ function esCasellaTeclat(el) {
     if (!(el instanceof HTMLInputElement)) return false;
     if (el.type !== 'text' && el.type !== 'number') return false;
     return el.dataset.kb !== 'off';
+}
+
+// ── NOMÉS NOMBRES ────────────────────────────────────────────────────────────
+// Xifres, signes, la coma o el punt i la barra d'una fracció: la resta no s'escriu a cap casella, ni teclejada ni
+// enganxada (decisió del David: així ningú no hi pot posar una frase ni cap dada personal). Quina mena de nombre
+// accepta cada casella ho continua dient l'activitat.
+const NO_ES_DE_NOMBRE = /[^\d+\-−–—,./]/g;
+
+/** El text sense res que no pugui ser d'un nombre: «3 pomes» → «3». */
+export const nomesNombre = text => String(text).replace(NO_ES_DE_NOMBRE, '');
+
+// Un sol listener, en fase de captura: quan l'esdeveniment arriba a l'activitat, el valor de la casella ja és net
+if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener(
+        'input',
+        e => {
+            const inp = e.target;
+            if (!(inp instanceof HTMLInputElement) || inp.type !== 'text') return;
+            const net = nomesNombre(inp.value);
+            if (net === inp.value) return;
+            const cursor = nomesNombre(inp.value.slice(0, inp.selectionStart)).length;
+            inp.value = net;
+            inp.setSelectionRange(cursor, cursor);
+        },
+        true
+    );
 }
 
 // La tecla «→»: l'acció de la pàgina (onEnter), o checkCurrentCell() del joc, o un Enter de debò

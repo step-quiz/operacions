@@ -185,6 +185,8 @@ Fraccions ja té, a part, el seu diagnòstic d'errors: `js/fraccions/errors-frac
 
 En un aparell tàctil sense ratolí (tauleta, mòbil), les caselles de resposta no obren el teclat del sistema sinó un **teclat numèric propi**, centrat sota l'exercici (`js/teclat.js`, `css/teclat.css`). Qualsevol casella que l'alumne toqui passa a rebre'l, també la segona d'una pregunta. El tenen totes les activitats amb caselles numèriques, també les de Batxillerat (Complexos, Ruffini, Esglaonar, Inversa, Rectes i plans) i Estudi estadístic (amb la coma decimal). Si l'activitat necessita el signe menys i també decimals (Potències), la tecla − fa de coma a les caselles de decimals (`data-coma="true"`). En un Chromebook amb teclat físic no surt.
 
+**Només nombres** (David, 1/1/2027): a cap casella, ni amb el teclat físic ni enganxant, no s'hi pot escriure res que no sigui un nombre: xifres, signes, coma o punt i la barra d'una fracció (`nomesNombre`, a `js/teclat.js`). Així ningú no hi pot posar una frase ni cap dada personal. Cada activitat continua dient quina mena de nombre accepta.
+
 ## Colors
 
 La paleta és sòbria perquè l'alumne es concentri en les matemàtiques:

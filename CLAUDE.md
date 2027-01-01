@@ -70,6 +70,11 @@ són del David (o passen per la seva revisió frase a frase). Feta a Potències,
 que ja hi eren no es canvien sense el seu OK. Sense `?guia=`, cada
 pàgina fa el de sempre.
 
+**Només nombres** (decisió permanent del David, 1/1/2027: «Mai, mai, mai deixarem que un alumne escrigui res. És la manera que
+tenim de protegir la informació de menors»): l'alumne tria opcions o escriu nombres, i prou. Cap casella no admet lletres, ni
+teclejades ni enganxades (`nomesNombre`, a `js/teclat.js`, per a totes les activitats; l'`arbre.html`, que és autònom, ho porta a
+dins). Cap activitat nova pot tenir un camp de text lliure, ni demanar cap foto ni cap fitxer (`tests/nomes-nombres.test.js`).
+
 **Es publica tot el repositori** (decisió del David, 23/12/2026, la mateixa que a `guia` del 13/12/2026): els documents,
 les proves i les eines es poden obrir des del web, i no cal cap carpeta a part ni cap pas de compilació. Per tant, no s'hi
 ha de desar mai res que no pugui ser públic. No és cap descuit: no cal tornar-ho a proposar.
