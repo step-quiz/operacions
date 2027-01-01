@@ -8,6 +8,7 @@
  *        el temps i les etiquetes dels errors; i, per a tota l'activitat, el temps visible i les pauses.
  *      · Només amb un testimoni de debò (8 caràcters 0-9 A-Z), la pantalla final té «Torna a la Maryam», que porta
  *        aquesta mateixa pestanya a la Maryam amb el resultat. ?guia=1 dona els missatges sense el botó.
+ *      · Dins la capa de la Maryam, li diu quantes preguntes porta acabades (diuPerOnVa), per si la tanca a mitges.
  *      · Amb testimoni, la pàgina no mostra «Codi», «Mira com es resol» ni «Sessió 1 de 1» (body.amb-maryam,
  *        css/shared.css): ho vol el David per a totes les activitats que obre la Maryam.
  *      · Sense guia=, aquest mòdul no fa res: ni escolta la pàgina ni canvia el codi de verificació.
@@ -125,6 +126,22 @@ export function marcaAjuda() {
     actual.ajuda = true;
 }
 
+/**
+ * La Maryam obre l'activitat dins la seva pàgina (guia, js/app.js obreCapa). Si l'alumne la tanca a mitges i demana que
+ * el professor l'hi expliqui a classe (decisió del David, 01/01/2027), ella ha de saber en quina pregunta s'ha quedat:
+ * se li diu quantes en porta acabades, i prou. Només a la seva adreça, i només des de dins de la seva pàgina.
+ */
+function diuPerOnVa() {
+    const pare = typeof window === 'undefined' ? null : window.parent;
+    if (!TESTIMONI || !pare || pare === window) return;
+    try {
+        pare.postMessage({ tipus: 'guia-pas', tk: TESTIMONI, n: preguntes.length }, ORIGEN_GUIA);
+    } catch (e) {
+        /* la Maryam no en sabrà la pregunta, i prou */
+    }
+}
+diuPerOnVa();
+
 /** La pregunta acaba: el codi de recordResult (1, 2, 3: encertada al 1r, 2n, 3r intent o més; 4: fallada). */
 export function tancaPregunta(codi) {
     if (!MODE_GUIA || preguntes.length >= 100) return;
@@ -140,6 +157,7 @@ export function tancaPregunta(codi) {
         ...(marca || {}),
     });
     actual = { errors: [], mostres: [], ajuda: false, t: ara };
+    diuPerOnVa();
 }
 
 /**
@@ -280,6 +298,7 @@ export function restauraGuia(g) {
     if (!g) return;
     preguntes.length = 0;
     preguntes.push(...g.preguntes.slice(0, 100));
+    diuPerOnVa();
     if (Number.isFinite(g.inici)) inici = g.inici;
     previ = {
         visible: Math.max(0, Math.round(g.visible || 0)),

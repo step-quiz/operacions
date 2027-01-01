@@ -387,6 +387,9 @@ Quan la Maryam obre una activitat, l'adreça porta `&guia=<testimoni>` (8 caràc
 - Cada pregunta queda apuntada (encert, intents, si s'ha obert «Mira com es resol», segons i etiquetes d'error), i
   també el temps visible i les pauses (`js/guia.js`, `js/guia-pur.js`).
 - La pantalla final té «Torna a la Maryam», que li porta el resultat (el contracte és a la secció 7 de l'arquitectura del repositori guia).
+- Mentre és oberta dins la pàgina de la Maryam, l'activitat li diu quantes preguntes porta acabades (`diuPerOnVa` de
+  `js/guia.js`: `{ tipus: 'guia-pas', tk, n }`). Si l'alumne la tanca a mitges i demana que el professor l'hi expliqui a
+  classe, el professor veu l'equació que tenia a la pantalla.
 - **Les preguntes depenen del testimoni** (`js/fixed-sessions.js`: la llavor és el testimoni, una per pregunta), i
   després de cada pregunta acabada es desa el progrés al navegador (`guia:progres:<testimoni>`, 12 hores). Si
   l'alumne tanca la pestanya sense voler i la Maryam li torna a obrir l'activitat, continua on ho havia deixat:

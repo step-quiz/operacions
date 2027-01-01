@@ -7,7 +7,8 @@
  *   - l'adreça de «Torna a la Maryam»: base64url del JSON, que es llegeix igual;
  *   - les opcions de llenguatge algebraic: error d'ordre o d'operació, sobre tot el banc;
  *   - els errors de signe nous d'equacions (agrupar i resoldre): mai la resposta bona;
- *   - recordResult (game-core.js) apunta cada pregunta, i dadesRetorn() fa el que espera la Maryam.
+ *   - recordResult (game-core.js) apunta cada pregunta, i dadesRetorn() fa el que espera la Maryam;
+ *   - dins la seva capa, li diu quantes preguntes porta acabades, i només a ella.
  *   Sense ?guia=, el mòdul no fa res: ho comprova tests/esm.test.js, que carrega game-core.js sense paràmetres.
  * ÚS: node tests/guia.test.js
  * ============================================================================
@@ -20,6 +21,9 @@ const { ROOT, suite, ok, eq, finish } = require('./harness');
 // Una activitat oberta per la Maryam: equacions.html?guia=<testimoni>
 globalThis.window = globalThis;
 globalThis.location = { search: '?guia=ABCD2345&totaloperations=5', pathname: '/equacions.html' };
+// (dins la capa de la Maryam: la finestra de fora és la seva)
+const aMaryam = [];
+globalThis.parent = { postMessage: (m, origen) => aMaryam.push([m.tipus, m.tk, m.n, origen].join(' ')) };
 const _mem = {};
 globalThis.localStorage = {
     getItem: k => (k in _mem ? _mem[k] : null),
@@ -143,6 +147,8 @@ const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
     const G = await load('js/guia.js');
     const core = await load('js/game-core.js');
     ok('mode guia, amb testimoni', G.MODE_GUIA && G.TESTIMONI === 'ABCD2345');
+    const pas = n => `guia-pas ABCD2345 ${n} https://guia.step-quiz.net`;
+    eq('en obrir-se, la Maryam sap que no en porta cap', aMaryam.join(), pas(0));
     G.anotaError('AILLAR_SIGNE');
     core.recordResult(2);
     core.recordResult(1);
@@ -151,6 +157,7 @@ const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
     core.recordResult(4);
     const d = G.dadesRetorn();
     eq('tres preguntes', d.preguntes.length, 3);
+    eq('i ho ha sabut a cada una que acaba', aMaryam.join(), [0, 1, 2, 3].map(pas).join());
     eq(
         'a la segona, amb el seu error',
         JSON.stringify([d.preguntes[0].encert, d.preguntes[0].intents, d.preguntes[0].errors]),
@@ -238,6 +245,7 @@ const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
         "restaurat: les preguntes d'abans, el temps d'abans i la durada des de la primera obertura",
         d2.preguntes.length === 1 && d2.visible >= 400 && d2.pauses[0] === 70 && d2.durada >= 600
     );
+    eq('i la Maryam sap per on va', aMaryam.at(-1), pas(1));
 
     suite('Les activitats que obre la Maryam: sense «Codi», «Mira com es resol» ni «Sessió 1 de 1» (M1, 16/12/2026)');
     {
