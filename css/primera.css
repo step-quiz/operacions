@@ -42,7 +42,8 @@ DEPENDÈNCIES: css/tokens.css, css/temes.css, css/shared.css, css/passos.css.
     display: none;
 }
 
-/* Les frases dels passos que ja surten fets */
+/* Les frases dels passos que ja surten fets (i la de «No sé com començar», js/equacions/equacions.js) */
+.eq-comenca .eq-frase,
 .primera .eq-frase {
     display: block;
     color: var(--text-soft);

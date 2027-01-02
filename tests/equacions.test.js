@@ -843,4 +843,97 @@ suite('La pissarra del nivell 1 amb la Maryam: &formes=un-pas|dos-passos (revisi
     );
 }
 
+suite('«No sé com començar», amb la Maryam: el primer pas sense acabar (resolucio.js, senseAcabar)');
+{
+    const w = loadModule(
+        [
+            'js/utils.js',
+            'js/equacions/math-engine.js',
+            'js/equacions/renderer.js',
+            'js/pissarra/formules.js',
+            'js/pissarra/comprova.js',
+            'js/equacions/resolucio.js',
+        ],
+        { seed: 20270102 }
+    );
+    const { Resolucio, MathEngine, Renderer } = w;
+    /** El valor d'un costat de la línia que es veu (l'HTML sense etiquetes) quan la x val v. */
+    const valor = (html, v) => {
+        const t = html
+            .replace(/<span class="eq-num">(.*?)<\/span><span class="eq-den">/g, '(($1))/(')
+            .replace(/<span class="eq-frac">/g, '')
+            .replace(/<span class="eq-var">x<\/span>/g, `X`)
+            .replace(/<\/span><\/span>/g, ')')
+            .replace(/<[^>]+>/g, '')
+            .replace(/−/g, '-')
+            .replace(/·/g, '*')
+            .replace(/(\d|\))\s*(?=X|\()/g, '$1*')
+            .replace(/X/g, `(${v})`);
+        return Function(`"use strict";return (${t})`)();
+    };
+    const mal = [];
+    const tipus = {};
+    for (const [nivell, formes] of [[1, 'un-pas'], [1, 'dos-passos'], [2], [3], [4], [5]])
+        for (let k = 0; k < 700; k++) {
+            const e = MathEngine.generateEquation(k % 5, {
+                nivell,
+                formes,
+                totalOperations: 5,
+                pur: k % 2 === 0,
+                graduada: true,
+                prova: false,
+            });
+            const pas = MathEngine.determineSteps(e)[0];
+            const s = Resolucio.senseAcabar(pas);
+            tipus[pas.type] = (tipus[pas.type] || 0) + 1;
+            if (!s) {
+                mal.push(`${pas.type}: sense res per ensenyar`);
+                continue;
+            }
+            const html = Renderer.renderPeces(s.peces);
+            const [esq, dre] = html.split('<span class="eq-sign">=</span>');
+            const dif = Math.abs(valor(esq, e.xSol) - valor(dre, e.xSol));
+            if (!(dif < 1e-9)) mal.push(`${pas.type}: ${html} no té la solució ${e.xSol}`);
+            if (!s.text || /[$\\]/.test(s.text + s.fes)) mal.push(`${pas.type}: «${s.text}» «${s.fes}»`);
+            // el càlcul, sense fer: la línia no és la que deixa el pas
+            const feta = Renderer.renderTerms(pas.dispLeftAfter) + Renderer.renderTerms(pas.dispRightAfter);
+            if (esq + dre === feta) mal.push(`${pas.type}: ja surt fet, ${html}`);
+        }
+    ok(
+        '4.200 equacions: cada línia té la solució de l’equació, i el càlcul és per fer',
+        !mal.length,
+        mal.slice(0, 5).join('\n      → ')
+    );
+    ok(
+        'de tots els primers passos que surten a les tandes',
+        ['solve', 'group_num', 'group_x', 'simplify_left_x', 'distribute_left', 'clear_den'].every(t => tipus[t] > 20),
+        JSON.stringify(tipus)
+    );
+    const mostra = (esq, dre) => {
+        const pas = MathEngine.determineSteps({
+            dispLeft: esq,
+            dispRight: dre,
+            leftA: esq[0].c,
+            leftB: (esq[1] || { v: 0 }).v,
+            rightC: 0,
+            rightD: dre[0].v,
+            xSol: 0,
+        })[0];
+        const s = Resolucio.senseAcabar(pas);
+        return `${s.text} | ${Renderer.renderPeces(s.peces).replace(/<[^>]+>/g, '')} | ${s.fes}`;
+    };
+    const x = c => ({ k: 'x', c });
+    const n = v => ({ k: 'n', v });
+    eq(
+        '6x + 9 = 27',
+        mostra([x(6), n(9)], [n(27)]),
+        'Resta 9 als dos membres: la igualtat es manté. | 6x=27 − 9 | Fes el càlcul.'
+    );
+    eq(
+        '−3x = 12',
+        mostra([x(-3)], [n(12)]),
+        '−3x vol dir −3 multiplicat per x. Per tant, divideix 12 entre −3. | x=12−3 | Fes la divisió.'
+    );
+}
+
 finish('TESTS D’EQUACIONS');

@@ -387,9 +387,9 @@ Quan la Maryam obre una activitat, l'adreça porta `&guia=<testimoni>` (8 caràc
 - Cada pregunta queda apuntada (encert, intents, si s'ha obert «Mira com es resol», segons i etiquetes d'error), i
   també el temps visible i les pauses (`js/guia.js`, `js/guia-pur.js`).
 - La pantalla final té «Torna a la Maryam», que li porta el resultat (el contracte és a la secció 7 de l'arquitectura del repositori guia).
-- Mentre és oberta dins la pàgina de la Maryam, l'activitat li diu quantes preguntes porta acabades (`diuPerOnVa` de
-  `js/guia.js`: `{ tipus: 'guia-pas', tk, n }`). Si l'alumne la tanca a mitges i demana que el professor l'hi expliqui a
-  classe, el professor veu l'equació que tenia a la pantalla.
+- Mentre és oberta dins la pàgina de la Maryam, l'activitat li diu quantes preguntes porta acabades i, a les equacions, la
+  que té a la pantalla (`diuPerOnVa` de `js/guia.js`: `{ tipus: 'guia-pas', tk, n, eq }`; mai el que escriu l'alumne). Si
+  l'alumne la tanca a mitges, el professor veu l'equació que tenia, i la Maryam li pot preguntar on s'encalla.
 - **Les preguntes depenen del testimoni** (`js/fixed-sessions.js`: la llavor és el testimoni, una per pregunta), i
   després de cada pregunta acabada es desa el progrés al navegador (`guia:progres:<testimoni>`, 12 hores). Si
   l'alumne tanca la pestanya sense voler i la Maryam li torna a obrir l'activitat, continua on ho havia deixat:
@@ -449,6 +449,13 @@ auditoria «Maryam i els cinc Aran» E2: amb 2, una equació de sort col·locava
 `js/guia.js`), que en treu el nivell inicial de la temporada. La pantalla final no posa cap nota. Codi:
 `js/equacions/prova-nivell.js` (pur), `math-engine.js` (`prova: true`), `equacions.js` i `acabaPregunta(…, { darrera })`
 de `game-core.js`. Proves: `tests/prova-nivell.test.js` i `tests/navegador/prova-nivell.js`.
+
+**«No sé com començar»** (el David, 01/01/2027; `js/equacions/equacions.js`): a les tandes d'equacions que obre la Maryam, al
+primer pas de cada equació, un botó ensenya aquest pas **sense acabar**, amb la frase i la línia de la pissarra («Resta 9 als
+dos costats: la igualtat es manté.», 6x = 27 − 9; `senseAcabar` de `resolucio.js`), i a l'alumne li queda fer el càlcul. No
+gasta cap intent, però és una ajuda: a la Maryam li arriba amb `ajuda: true` i `comenca: true`, i l'equació no és «ben feta».
+Ni a la prova de nivell («No recordo res») ni a la primera activitat. El botó és com el de «No recordo res» (`posaBotoDiscret`
+de `js/game-core.js`): al costat d'«OK» si hi cap, o a sota. Proves: `tests/equacions.test.js`, `tests/navegador/prova-comenca.js`.
 
 **«No recordo res»** (el David, 22/12/2026, a totes les proves de nivell que obre la Maryam; `js/game-core.js`,
 `posaNoRecordo`): un botó discret salta la pregunta sense gastar intents ni ensenyar la solució, i passa directament a

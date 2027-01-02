@@ -158,6 +158,10 @@ const load = f => import(pathToFileURL(path.join(ROOT, f)).href);
     const d = G.dadesRetorn();
     eq('tres preguntes', d.preguntes.length, 3);
     eq('i ho ha sabut a cada una que acaba', aMaryam.join(), [0, 1, 2, 3].map(pas).join());
+    ok(
+        'cap sense ajuda no diu que en tingués',
+        d.preguntes.every(p => !p.ajuda && !('comenca' in p))
+    );
     eq(
         'a la segona, amb el seu error',
         JSON.stringify([d.preguntes[0].encert, d.preguntes[0].intents, d.preguntes[0].errors]),

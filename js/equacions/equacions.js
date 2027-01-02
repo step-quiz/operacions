@@ -31,10 +31,20 @@ import {
     comptePreguntes,
     puntsDeLaPregunta,
     fixaResumFinal,
+    posaBotoDiscret,
     resultatDeLaPregunta,
 } from '../game-core.js';
 import { MathEngine } from './math-engine.js';
-import { MODE_GUIA, TESTIMONI, anotaError, anotaMostra, dadesRetorn, marcaPregunta } from '../guia.js';
+import {
+    MODE_GUIA,
+    TESTIMONI,
+    anotaError,
+    anotaMostra,
+    dadesRetorn,
+    marcaComenca,
+    marcaEnunciat,
+    marcaPregunta,
+} from '../guia.js';
 import { PISTA_GENERICA, paraulesMaryam } from '../paraules-maryam.js';
 import { pista } from './pistes.js';
 import * as Primera from './primera.js';
@@ -136,6 +146,54 @@ let ajudaAra = false;
 // ?primera=1 (només si l'obre la Maryam): «la primera activitat», quan encara no sap què recorda l'alumne. Quina equació
 // toca ho decideix js/primera/pantalla.js; aquí es fa com sempre, pas a pas
 const PRIMERA = AMB_MARYAM && Primera.demanada(window.location.search);
+
+// «No sé com començar» (el David, 01/01/2027): a les tandes que obre la Maryam, al primer pas de cada equació. Ensenya aquest
+// pas sense acabar, com la pissarra (resolucio.js, senseAcabar: «Resta 9 als dos costats», 6x = 27 − 9), i a l'alumne li
+// queda el càlcul. No gasta cap intent, però és una ajuda: l'equació no és «ben feta», i la Maryam sap quina ajuda ha estat.
+// Ni a la prova de nivell («No recordo res») ni a la primera activitat (que ja ho explica). El botó surt quan hi ha la pissarra
+let pissarra = null;
+let comencada = false; // l'alumne ja ha vist el primer pas d'aquesta equació
+const btnComenca = AMB_MARYAM && !PROVA && !PRIMERA ? document.createElement('button') : null;
+if (btnComenca) {
+    Object.assign(btnComenca, { id: 'no-se-comencar', textContent: 'No sé com començar', hidden: true });
+    btnComenca.addEventListener('click', ensenyaPrimerPas);
+    import('./resolucio.js').then(
+        m => {
+            pissarra = m.Resolucio;
+            mostraComenca();
+        },
+        () => {} // sense la pissarra no hi ha botó, i prou
+    );
+}
+
+/** El botó, només mentre l'equació és al primer pas, i un sol cop. */
+function mostraComenca() {
+    if (btnComenca)
+        btnComenca.hidden = !(
+            pissarra &&
+            !comencada &&
+            currentStepIndex === 0 &&
+            !state.isTransitioning &&
+            steps.length &&
+            pissarra.senseAcabar(steps[0])
+        );
+}
+
+function ensenyaPrimerPas() {
+    if (state.isTransitioning || isPenalizing || comencada || currentStepIndex > 0) return;
+    const { text, peces, fes } = pissarra.senseAcabar(steps[0]);
+    comencada = true;
+    marcaComenca();
+    mostraComenca();
+    const linia = document.createElement('div');
+    linia.className = 'eq-history-line eq-comenca';
+    linia.innerHTML = `<small class="eq-frase"></small>${Renderer.renderPeces(peces)}`;
+    linia.firstElementChild.textContent = paraulesMaryam(text);
+    els.eqHistory.appendChild(linia);
+    if (els.diagnosi) els.diagnosi.textContent = '';
+    if (fes) els.stepInstruction.textContent = fes;
+    if (!isTouchDevice()) els.valueInput.focus();
+}
 // Les preguntes ja acabades de la prova: en mode guia, les de la Maryam (també les d'abans de reprendre)
 const fetesProva = () => (MODE_GUIA ? dadesRetorn().preguntes : provaLocal);
 
@@ -241,6 +299,8 @@ function posaEquacio(eq, { meus = null, fets = 0 } = {}) {
     const origRight = equation.swapInitial ? equation.dispLeft : equation.dispRight;
     addEquationToHistory(origLeft, origRight, 'eq-original');
     textEquacio = textTerms(origLeft) + ' = ' + textTerms(origRight);
+    marcaEnunciat(textEquacio);
+    comencada = false;
     for (; currentStepIndex < escrits; currentStepIndex++) escriuPas(currentStepIndex, true);
 
     updateHeader();
@@ -282,6 +342,7 @@ function showCurrentStep() {
         : step.instruction;
 
     renderStepHint(step);
+    mostraComenca();
 
     els.stepValue.classList.add('active');
     els.valueInput = document.getElementById('value-input');
@@ -534,6 +595,7 @@ function finishEquation(levelPoints) {
     if (PROVA && !MODE_GUIA) provaLocal.push({ encert: codi <= 3, intents: codi, ajuda: ajudaAra });
     els.resolutionPanel.style.display = 'none';
     els.stepHint.style.display = 'none';
+    if (btnComenca) btnComenca.hidden = true;
     if (PRIMERA) {
         state.isTransitioning = true;
         hideCustomKeyboard();
@@ -585,5 +647,6 @@ function checkCurrentCell() {
 injectSharedHTML();
 validateConfig();
 initCustomKeyboard({ allowNegative: true });
+if (btnComenca) posaBotoDiscret(btnComenca, els.resolutionPanel);
 if (PRIMERA) Primera.comenca({ posaEquacio, amagaEquacio });
 else startGame();

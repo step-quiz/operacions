@@ -111,6 +111,7 @@ const TESTS = [
     ['Mode guia al navegador (si hi ha Playwright)', 'tests/navegador/prova-guia.js'],
     ['Mides de pantalla: el que ha de ser sempre a la vista (si hi ha Playwright)', 'tests/navegador/prova-mides.js'],
     ['Exemples d’errades al navegador (si hi ha Playwright)', 'tests/navegador/prova-mostres.js'],
+    ['«No sé com començar» al navegador (si hi ha Playwright)', 'tests/navegador/prova-comenca.js'],
     ['Només nombres a les caselles, al navegador (si hi ha Playwright)', 'tests/navegador/prova-nomes-nombres.js'],
     ['Resolució amb la Maryam al navegador (si hi ha Playwright)', 'tests/navegador/prova-resolucio-guia.js'],
     ['Percentatges amb la Maryam al navegador (si hi ha Playwright)', 'tests/navegador/prova-percentatges-guia.js'],

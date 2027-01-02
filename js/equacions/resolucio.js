@@ -659,6 +659,12 @@ export const Resolucio = (() => {
     const queVolDir = c =>
         `$${tex(monomi(c))}$ vol dir $${tex(ambSigne(c))}$ ${c > 0 ? 'vegades' : 'multiplicat per'} $x$.`;
 
+    /** «3x vol dir 3 vegades x. Per tant, divideix 12 entre 3.» */
+    function perqueDivideix(pas) {
+        const a = visibles(pas.dispLeftBefore)[0].t.c;
+        return `${queVolDir(a)} Per tant, ${divideix(pas)}`;
+    }
+
     /** 3x = 12: 3x/3 = 12/3, i d'aquí a la línia del càlcul sense fer, x = 12/3 (calculSenseFer). */
     function detallDivideix(pas, calcul) {
         const { t, i } = visibles(pas.dispLeftBefore)[0];
@@ -736,14 +742,37 @@ export const Resolucio = (() => {
             return 'Treu el parèntesi: el menys de davant canvia el signe de cada terme de dins.';
         if (pas.type === 'group_x') return "Passa els termes amb x a l'esquerra.";
         if (pas.type === 'group_num') return 'Passa els nombres a la dreta.';
-        if (pas.type === 'solve') {
-            const a = visibles(pas.dispLeftBefore)[0].t.c;
-            const vR = visibles(pas.dispRightBefore);
-            const b = vR.length ? vR[0].t.v : 0;
-            const divideix = `divideix $${tex(ambSigne(b))}$ entre $${tex(ambSigne(a))}$.`;
-            return ambMaryam ? `Aïlla la x: ${queVolDir(a)} Per tant, ${divideix}` : `Aïlla la x: ${divideix}`;
-        }
+        if (pas.type === 'solve') return `Aïlla la x: ${ambMaryam ? perqueDivideix(pas) : divideix(pas)}`;
         return `${pas.instruction}.`;
+    }
+
+    /** «divideix 12 entre 3.» */
+    function divideix(pas) {
+        const vR = visibles(pas.dispRightBefore);
+        const b = vR.length ? vR[0].t.v : 0;
+        return `divideix $${tex(ambSigne(b))}$ entre $${tex(ambSigne(visibles(pas.dispLeftBefore)[0].t.c))}$.`;
+    }
+
+    // ---- UN PAS SENSE ACABAR («No sé com començar», amb la Maryam: equacions.js) ----
+
+    /** Un text de la pissarra sense TeX: «$-3x$ vol dir…» → «−3x vol dir…». */
+    const textPla = s => s.replace(/\$([^$]*)\$/g, (m, t) => t.replace(/-/g, '−').replace(/\s*\\cdot\s*/g, ' · '));
+
+    /**
+     * Un pas com el deixa la pissarra abans de fer-ne el càlcul: { text, peces, fes }, què s'hi fa i per què, la línia amb el
+     * càlcul sense fer (6x = 27 − 9) i el que queda per fer («Fes el càlcul.»; '' si ja ho diu la pregunta del pas). No en
+     * diu mai el resultat. null: un pas sense detall (ajuntar els nombres d'un costat).
+     */
+    function senseAcabar(pas) {
+        const det = detallPas(pas);
+        if (!det) return null;
+        const calcul = pas.type === 'solve' ? calculSenseFer(pas) : null;
+        const { linia: darrera } = calcul || det.subpassos[det.subpassos.length - 1];
+        return {
+            text: textPla(calcul ? perqueDivideix(pas) : det.subpassos[0].text),
+            peces: pecesDe(darrera),
+            fes: pas.type === 'clear_den' ? '' : `${det.textAcaba.split(':')[0]}.`,
+        };
     }
 
     // ---- COMPROVAR LA SOLUCIÓ (decisió 30: només si l'alumne ho demana, «Vull comprovar la solució») ----
@@ -965,6 +994,7 @@ export const Resolucio = (() => {
         passos,
         files,
         detallPas,
+        senseAcabar,
         moviments,
         pecesDe,
         texLinia,

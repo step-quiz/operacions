@@ -520,12 +520,19 @@ function segueixNoRecordo(boto, panell) {
     recol();
 }
 
+/** Un botó discret al plafó de la pregunta, com «No recordo res», al costat d'«OK» si hi cap. */
+export function posaBotoDiscret(boto, contenidor) {
+    const panell = contenidor || document.querySelector('.panel') || document.body;
+    boto.type = 'button';
+    boto.classList.add('no-recordo');
+    panell.appendChild(boto);
+    segueixNoRecordo(boto, panell);
+}
+
 export function posaNoRecordo(contenidor) {
     if (!PROVA_NIVELL || !MODE_GUIA || !TESTIMONI || document.getElementById('no-recordo')) return;
     const boto = document.createElement('button');
-    boto.type = 'button';
     boto.id = 'no-recordo';
-    boto.className = 'no-recordo';
     boto.textContent = 'No recordo res';
     const salta = () => {
         tancaPreguntaNoRecorda();
@@ -551,9 +558,7 @@ export function posaNoRecordo(contenidor) {
         await espera(500);
         ocupat = false;
     });
-    const panell = contenidor || document.querySelector('.panel') || document.body;
-    panell.appendChild(boto);
-    segueixNoRecordo(boto, panell);
+    posaBotoDiscret(boto, contenidor);
 }
 
 // ── NOTA FINAL ───────────────────────────────────────────────────────────────

@@ -32,6 +32,7 @@ const preguntes = [];
 // El que ja portava d'una obertura anterior de la mateixa activitat (la pestanya es va tancar): temps i pauses
 let previ = { visible: 0, pauses: [] };
 let actual = { errors: [], mostres: [], ajuda: false, t: inici };
+let enunciat = ''; // l'exercici que hi ha a la pantalla, en text pla (equacions): diuPerOnVa
 let marca = null; // el que l'activitat diu de la pregunta actual: { nivell } a la prova de nivell d'equacions
 
 // Una activitat oberta per la Maryam (amb testimoni): sense «Codi», «Mira com es resol» ni «Sessió 1 de 1»
@@ -127,15 +128,32 @@ export function marcaAjuda() {
 }
 
 /**
+ * «No sé com començar» (decisió del David, 01/01/2027; equacions): l'alumne ha vist el primer pas sense acabar. És una ajuda,
+ * i a la Maryam li arriba quina: fins ara, no saber com començar era una errada a l'atzar o una pàgina tancada.
+ */
+export function marcaComenca() {
+    actual.ajuda = true;
+    actual.comenca = true;
+}
+
+/** L'exercici que hi ha a la pantalla, en text pla («6x + 9 = 27»): on s'ha quedat, si tanca l'activitat a mitges. */
+export function marcaEnunciat(text) {
+    enunciat = String(text || '').slice(0, 80);
+    diuPerOnVa();
+}
+
+/**
  * La Maryam obre l'activitat dins la seva pàgina (guia, js/app.js obreCapa). Si l'alumne la tanca a mitges i demana que
- * el professor l'hi expliqui a classe (decisió del David, 01/01/2027), ella ha de saber en quina pregunta s'ha quedat:
- * se li diu quantes en porta acabades, i prou. Només a la seva adreça, i només des de dins de la seva pàgina.
+ * el professor l'hi expliqui a classe, o li diu que no l'ha pogut fer (decisions del David, 01/01/2027), ella ha de saber
+ * en quina pregunta s'ha quedat: se li diu quantes en porta acabades i, a les equacions, la que té a la pantalla. Res del
+ * que ha escrit l'alumne. Només a la seva adreça, i només des de dins de la seva pàgina.
  */
 function diuPerOnVa() {
     const pare = typeof window === 'undefined' ? null : window.parent;
     if (!TESTIMONI || !pare || pare === window) return;
     try {
-        pare.postMessage({ tipus: 'guia-pas', tk: TESTIMONI, n: preguntes.length }, ORIGEN_GUIA);
+        const eq = enunciat ? { eq: enunciat } : {};
+        pare.postMessage({ tipus: 'guia-pas', tk: TESTIMONI, n: preguntes.length, ...eq }, ORIGEN_GUIA);
     } catch (e) {
         /* la Maryam no en sabrà la pregunta, i prou */
     }
@@ -151,12 +169,14 @@ export function tancaPregunta(codi) {
         encert,
         intents: encert ? codi : Math.min(Math.max(MAX_INTENTS, 1), 20),
         ajuda: actual.ajuda,
+        ...(actual.comenca ? { comenca: true } : {}),
         segons: Math.min(86400, Math.max(0, Math.round((ara - actual.t) / 1000))),
         errors: actual.errors,
         ...(actual.mostres.length ? { mostres: actual.mostres } : {}),
         ...(marca || {}),
     });
     actual = { errors: [], mostres: [], ajuda: false, t: ara };
+    enunciat = ''; // la que ja ha fet
     diuPerOnVa();
 }
 

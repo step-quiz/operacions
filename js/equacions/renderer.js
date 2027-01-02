@@ -130,5 +130,22 @@ export const Renderer = (() => {
             .join('');
     }
 
-    return { renderOneToken, renderTerms, textTerms };
+    // ---- UNA LÍNIA DE LA PISSARRA ----
+    // renderPeces(peces) → l'HTML d'una línia de resolucio.js ({ t, tipus } o { fraccio: [numerador, denominador] }), per a
+    // «No sé com començar»
+    function renderPeces(peces) {
+        return peces
+            .map(p => {
+                if (p.fraccio) {
+                    const [num, den] = p.fraccio.map(renderPeces);
+                    return `<span class="eq-frac"><span class="eq-num">${num}</span><span class="eq-den">${den}</span></span>`;
+                }
+                if (p.tipus === 'igual') return '<span class="eq-sign">=</span>';
+                if (p.tipus === 'x') return '<span class="eq-var">x</span>';
+                return p.tipus === 'op' || p.t === '·' ? ` ${p.t} ` : p.t;
+            })
+            .join('');
+    }
+
+    return { renderOneToken, renderTerms, renderPeces, textTerms };
 })();
